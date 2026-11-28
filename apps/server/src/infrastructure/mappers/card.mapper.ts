@@ -62,7 +62,9 @@ export class CardMapper {
             expectedAt: model.expectedAt,
             status: toEnum(CardReceivableStatus, model.status),
             settledAt: model.settledAt,
-            destinationAccountId: model.destinationAccountId ? FinancialAccountId.from(model.destinationAccountId) : null,
+            destinationAccountId: model.destinationAccountId
+                ? FinancialAccountId.from(model.destinationAccountId)
+                : null,
             createdAt: model.createdAt,
             updatedAt: model.updatedAt,
             deletedAt: null,

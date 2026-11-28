@@ -56,12 +56,14 @@ export class GetCashFlowService implements ApplicationService<GetCashFlowDto, Ca
 
             return groupBy === 'month' ? day.slice(0, 7) : day;
         };
+
         const buckets = new Map<string, Totals>();
 
         for (let cursor = from.getTime(); cursor <= to.getTime(); cursor += DAY_MS) {
             const key = keyOf(new Date(cursor));
 
-            if (!buckets.has(key)) buckets.set(key, {realizedIn: 0, realizedOut: 0, forecastIn: 0, forecastOut: 0, card: 0});
+            if (!buckets.has(key))
+                buckets.set(key, {realizedIn: 0, realizedOut: 0, forecastIn: 0, forecastOut: 0, card: 0});
         }
 
         const bucket = (date: Date): Totals | undefined => buckets.get(keyOf(date));
@@ -98,6 +100,7 @@ export class GetCashFlowService implements ApplicationService<GetCashFlowDto, Ca
             if (toZonedParts(due).date < toZonedParts(today).date) {
                 if (receivable) overdueIn += remaining;
                 else overdueOut += remaining;
+
                 continue;
             }
 

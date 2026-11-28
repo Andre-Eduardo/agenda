@@ -9,8 +9,8 @@ import {
     PatientSubscriptionStatus,
 } from '@domain/patient-subscription/entities';
 import {PatientId} from '@domain/patient/entities';
-import {MapperWithoutDto} from '@infrastructure/mappers/mapper';
 import {decimalToNumber, numberToDecimal} from '@infrastructure/mappers/decimal';
+import {MapperWithoutDto} from '@infrastructure/mappers/mapper';
 
 export type PatientSubscriptionModel = PrismaClient.PatientSubscription;
 

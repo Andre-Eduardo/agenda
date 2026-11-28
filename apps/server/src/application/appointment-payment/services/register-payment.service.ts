@@ -228,7 +228,14 @@ export class RegisterPaymentService implements ApplicationService<RegisterPaymen
                     installments: part.installments ?? null,
                 })) ??
                 (resolvedStatus === AppointmentPaymentStatus.PAID && entry.amountCents > 0
-                    ? [{paymentMethod, amountCents: entry.amountCents, accountId: null, installments: installments ?? null}]
+                    ? [
+                          {
+                              paymentMethod,
+                              amountCents: entry.amountCents,
+                              accountId: null,
+                              installments: installments ?? null,
+                          },
+                      ]
                     : []);
 
             if (receipts.length > 0) {

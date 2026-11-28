@@ -2,16 +2,20 @@ import {Injectable} from '@nestjs/common';
 import {ApplicationService, Command} from '@application/@shared/application.service';
 import {InsuranceClaimDto, MarkInsuranceClaimPaidDto} from '@application/insurance-claim/dtos';
 import {PreconditionException, ResourceNotFoundException} from '@domain/@shared/exceptions';
+import {Transactional} from '@domain/@shared/repository';
 import {EventDispatcher} from '@domain/event';
+import {OriginEntries} from '@domain/financial-entry/services';
 import {InsuranceClaimRepository} from '@domain/insurance-claim/insurance-claim.repository';
 
 @Injectable()
 export class MarkInsuranceClaimPaidService implements ApplicationService<MarkInsuranceClaimPaidDto, InsuranceClaimDto> {
     constructor(
         private readonly claimRepository: InsuranceClaimRepository,
+        private readonly originEntries: OriginEntries,
         private readonly eventDispatcher: EventDispatcher
     ) {}
 
+    @Transactional()
     async execute({
         actor,
         payload: {id, approvedAmountBrl},
@@ -29,6 +33,8 @@ export class MarkInsuranceClaimPaidService implements ApplicationService<MarkIns
         claim.markPaid(approvedAmountBrl);
 
         await this.claimRepository.save(claim);
+        // Livro-caixa: o que a operadora pagou entra no banco como recebimento da guia.
+        await this.originEntries.insuranceClaimPaid(claim, 'Guia de convênio', actor.clinicMemberId);
 
         this.eventDispatcher.dispatch(actor, claim);
 

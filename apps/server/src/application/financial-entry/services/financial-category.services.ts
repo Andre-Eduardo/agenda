@@ -7,7 +7,11 @@ import {
 } from '@application/financial-entry/dtos';
 import {FinancialEntryView} from '@application/financial-entry/services/financial-entry-view';
 import {PreconditionException} from '@domain/@shared/exceptions';
-import {FinancialCategory, FinancialCategoryExceptions, type FinancialCategoryId} from '@domain/financial-entry/entities';
+import {
+    FinancialCategory,
+    FinancialCategoryExceptions,
+    type FinancialCategoryId,
+} from '@domain/financial-entry/entities';
 import {FinancialCategoryRepository} from '@domain/financial-entry/financial-category.repository';
 import {FinancialCategoryCatalog} from '@domain/financial-entry/services';
 

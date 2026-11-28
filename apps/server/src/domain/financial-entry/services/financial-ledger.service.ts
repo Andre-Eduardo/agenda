@@ -106,19 +106,19 @@ export class FinancialLedger {
      * Caixa do turno para a baixa: todo recebimento no balcão passa pelo caixa; num
      * pagamento, só o dinheiro em espécie sai do caixa.
      */
-    private async cashierFor(
+    private cashierFor(
         entry: FinancialEntry,
         parts: ReadonlyArray<{paymentMethod: PaymentMethod}>,
         memberId: ClinicMemberId,
         options: LedgerOptions
     ) {
-        if (options.counter === false) return null;
+        if (options.counter === false) return Promise.resolve(null);
 
         if (
             entry.direction === FinancialEntryDirection.PAYABLE &&
             !parts.some((part) => part.paymentMethod === PaymentMethod.CASH)
         ) {
-            return null;
+            return Promise.resolve(null);
         }
 
         return this.cashierGate.cashierForCounter(entry.clinicId, memberId);
@@ -175,11 +175,12 @@ export class FinancialLedger {
             throw new PreconditionException(FinancialEntryExceptions.method_not_allowed);
         }
 
-        if (accountId !== null) {
-            return this.accountOfClinic(clinicId, accountId);
-        }
+        const account =
+            accountId === null
+                ? await this.defaultAccount(clinicId, type)
+                : await this.accountOfClinic(clinicId, accountId);
 
-        return this.defaultAccount(clinicId, type);
+        return account;
     }
 
     /** Conta ativa da clínica, ou 404. */

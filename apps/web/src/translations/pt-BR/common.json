@@ -320,7 +320,13 @@
       "amount_below_received": "O novo valor não pode ser menor que o já recebido.",
       "has_receipts": "Já existem valores recebidos. Estorne antes de mudar o status.",
       "method_not_allowed": "Essa forma de pagamento não movimenta dinheiro na conta.",
-      "parts_required": "Pagamento dividido: registre o restante informando as formas."
+      "parts_required": "Pagamento dividido: registre o restante informando as formas.",
+      "canceled": "Este lançamento foi cancelado.",
+      "cannot_cancel": "Não é possível cancelar um lançamento com valores recebidos ou pagos.",
+      "description_required": "Informe a descrição do lançamento.",
+      "invalid_period": "Período inválido.",
+      "invalid_series": "Parcelamento ou recorrência inválidos.",
+      "not_manual": "Só lançamentos manuais podem ser editados ou cancelados."
     },
     "financial_account": {
       "not_found": "Conta financeira não encontrada.",
@@ -342,6 +348,36 @@
       "note_required": "Há diferença no fechamento: escreva uma justificativa para conferir.",
       "module_disabled": "A clínica não usa controle de caixa.",
       "same_account": "A sangria não pode ir para o próprio caixa."
+    },
+    "card_fee_rule": {
+      "already_exists": "Já existe uma taxa para esta conta, forma de pagamento e parcelas.",
+      "card_account_required": "A taxa de cartão precisa de uma conta do tipo maquininha.",
+      "invalid": "Taxa de cartão inválida.",
+      "not_found": "Taxa de cartão não encontrada."
+    },
+    "card_receivable": {
+      "invalid_installments": "Número de parcelas inválido.",
+      "not_found": "Recebível de cartão não encontrado.",
+      "not_pending": "Este recebível já foi liquidado ou cancelado.",
+      "same_account": "A conta de destino deve ser diferente da conta da maquininha."
+    },
+    "financial_category": {
+      "already_exists": "Já existe uma categoria com esse nome.",
+      "name_required": "Informe o nome da categoria.",
+      "not_found": "Categoria não encontrada.",
+      "system_category": "Categorias do sistema não podem ser alteradas.",
+      "wrong_kind": "A categoria não é do tipo deste lançamento."
+    },
+    "payout": {
+      "already_closed": "O repasse deste período já foi fechado.",
+      "cannot_cancel": "Não é possível cancelar um repasse já pago.",
+      "invalid_period": "Período inválido.",
+      "invalid_rule": "Regra de repasse inválida.",
+      "not_found": "Repasse não encontrado.",
+      "not_professional": "O membro informado não é um profissional.",
+      "period_not_over": "O repasse só pode ser fechado depois do fim do mês.",
+      "rule_exists": "Já existe uma regra de repasse para este escopo.",
+      "rule_not_found": "Regra de repasse não encontrada."
     }
   },
   "confirm": {

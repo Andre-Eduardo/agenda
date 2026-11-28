@@ -4,6 +4,7 @@ import {
     CardReceivableController,
     FinancialAccountController,
 } from '@application/financial-account/controllers';
+import {LEDGER_PROVIDERS} from '@application/financial-account/ledger.providers';
 import {
     CreateCardFeeRuleService,
     CreateFinancialAccountService,
@@ -16,7 +17,6 @@ import {
     ListFinancialAccountsService,
     UpdateFinancialAccountService,
 } from '@application/financial-account/services';
-import {LEDGER_PROVIDERS} from '@application/financial-account/ledger.providers';
 import {InfrastructureModule} from '@infrastructure/infrastructure.module';
 
 @Module({

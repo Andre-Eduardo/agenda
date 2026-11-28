@@ -2,8 +2,8 @@ import {Injectable} from '@nestjs/common';
 import * as PrismaClient from '@prisma/client';
 import {ClinicId} from '@domain/clinic/entities';
 import {PatientSubscriptionPlan, PatientSubscriptionPlanId} from '@domain/patient-subscription-plan/entities';
-import {MapperWithoutDto} from '@infrastructure/mappers/mapper';
 import {decimalToNumber, numberToDecimal} from '@infrastructure/mappers/decimal';
+import {MapperWithoutDto} from '@infrastructure/mappers/mapper';
 
 export type PatientSubscriptionPlanModel = PrismaClient.PatientSubscriptionPlan;
 

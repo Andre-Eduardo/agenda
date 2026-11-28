@@ -1,8 +1,8 @@
 import {Injectable} from '@nestjs/common';
-import {CashierId} from '@domain/cashier/entities';
 import * as PrismaClient from '@prisma/client';
 import {toEnum} from '@domain/@shared/utils';
 import {AppointmentPaymentId, PaymentMethod} from '@domain/appointment-payment/entities';
+import {CashierId} from '@domain/cashier/entities';
 import {ClinicMemberId} from '@domain/clinic-member/entities';
 import {ClinicId} from '@domain/clinic/entities';
 import {FinancialAccountId} from '@domain/financial-account/entities';

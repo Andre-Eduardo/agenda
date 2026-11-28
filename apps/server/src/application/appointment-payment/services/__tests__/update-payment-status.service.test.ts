@@ -7,14 +7,15 @@ import {AppointmentPaymentRepository} from '@domain/appointment-payment/appointm
 import {AppointmentPayment, AppointmentPaymentStatus, PaymentMethod} from '@domain/appointment-payment/entities';
 import {AppointmentRepository} from '@domain/appointment/appointment.repository';
 import {Appointment, AppointmentStatus, AppointmentType} from '@domain/appointment/entities';
+import {CashierGate} from '@domain/cashier/services';
 import {ClinicMemberId} from '@domain/clinic-member/entities';
 import {ClinicId} from '@domain/clinic/entities';
 import {EventDispatcher} from '@domain/event';
 import {FinancialAccountId} from '@domain/financial-account/entities';
 import {FinancialAccountRepository} from '@domain/financial-account/financial-account.repository';
+import type {CardRepository} from '@domain/financial-entry/card.repository';
 import {FinancialEntry, FinancialEntryExceptions} from '@domain/financial-entry/entities';
 import {FinancialEntryRepository} from '@domain/financial-entry/financial-entry.repository';
-import {CashierGate} from '@domain/cashier/services';
 import {AppointmentLedger, FinancialLedger} from '@domain/financial-entry/services';
 import {InsuranceClaim, InsuranceClaimStatus} from '@domain/insurance-claim/entities';
 import {InsuranceClaimRepository} from '@domain/insurance-claim/insurance-claim.repository';
@@ -90,7 +91,12 @@ describe('UpdatePaymentStatusService', () => {
             patientPackageCreditRepository,
             patientSubscriptionUsageRepository,
             new AppointmentLedger(
-                new FinancialLedger(financialAccountRepository, financialEntryRepository, cashierGateWithoutModule()),
+                new FinancialLedger(
+                    financialAccountRepository,
+                    financialEntryRepository,
+                    cashierGateWithoutModule(),
+                    cardRepositoryWithoutFees()
+                ),
                 financialEntryRepository
             ),
             eventDispatcher
@@ -355,4 +361,13 @@ function cashierGateWithoutModule(): CashierGate {
     gate.cashierForCounter.mockResolvedValue(null);
 
     return gate;
+}
+
+function cardRepositoryWithoutFees(): CardRepository {
+    const repository = mock<CardRepository>();
+
+    repository.findRule.mockResolvedValue(null);
+    repository.findReceivablesByPayments.mockResolvedValue([]);
+
+    return repository;
 }

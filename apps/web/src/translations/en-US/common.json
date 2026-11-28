@@ -320,7 +320,13 @@
       "amount_below_received": "The new amount cannot be lower than what was already received.",
       "has_receipts": "Money has already been received. Refund it before changing the status.",
       "method_not_allowed": "This payment method does not move money into an account.",
-      "parts_required": "Split payment: receive the rest by entering the methods."
+      "parts_required": "Split payment: receive the rest by entering the methods.",
+      "canceled": "This entry was canceled.",
+      "cannot_cancel": "An entry with received or paid amounts cannot be canceled.",
+      "description_required": "Enter the entry description.",
+      "invalid_period": "Invalid period.",
+      "invalid_series": "Invalid installments or recurrence.",
+      "not_manual": "Only manual entries can be edited or canceled."
     },
     "financial_account": {
       "not_found": "Financial account not found.",
@@ -342,6 +348,36 @@
       "note_required": "The closing has a difference: write a note to reconcile it.",
       "module_disabled": "The clinic does not use cash register control.",
       "same_account": "A withdrawal cannot go into the drawer itself."
+    },
+    "card_fee_rule": {
+      "already_exists": "A fee already exists for this account, payment method and installments.",
+      "card_account_required": "Card fees require a card machine account.",
+      "invalid": "Invalid card fee.",
+      "not_found": "Card fee not found."
+    },
+    "card_receivable": {
+      "invalid_installments": "Invalid number of installments.",
+      "not_found": "Card receivable not found.",
+      "not_pending": "This receivable was already settled or canceled.",
+      "same_account": "The destination account must differ from the card machine account."
+    },
+    "financial_category": {
+      "already_exists": "A category with this name already exists.",
+      "name_required": "Enter the category name.",
+      "not_found": "Category not found.",
+      "system_category": "System categories cannot be changed.",
+      "wrong_kind": "The category does not match this entry's type."
+    },
+    "payout": {
+      "already_closed": "The payout for this period is already closed.",
+      "cannot_cancel": "A paid payout cannot be canceled.",
+      "invalid_period": "Invalid period.",
+      "invalid_rule": "Invalid payout rule.",
+      "not_found": "Payout not found.",
+      "not_professional": "The selected member is not a professional.",
+      "period_not_over": "A payout can only be closed after the month ends.",
+      "rule_exists": "A payout rule already exists for this scope.",
+      "rule_not_found": "Payout rule not found."
     }
   },
   "confirm": {

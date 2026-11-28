@@ -70,7 +70,13 @@ export class AccountMovement extends Entity<AccountMovementId> {
     ): AccountMovement {
         const now = new Date();
 
-        return new AccountMovement({...props, id: AccountMovementId.generate(), createdAt: now, updatedAt: now, deletedAt: null});
+        return new AccountMovement({
+            ...props,
+            id: AccountMovementId.generate(),
+            createdAt: now,
+            updatedAt: now,
+            deletedAt: null,
+        });
     }
 
     /** Valor com sinal: positivo para entrada, negativo para saída. */

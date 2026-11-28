@@ -9,7 +9,10 @@ import type {AccountMovement} from '@domain/financial-entry/entities';
 import {FinancialEntryRepository} from '@domain/financial-entry/financial-entry.repository';
 import {FinancialLedger, type ReceiptRequest} from '@domain/financial-entry/services/financial-ledger.service';
 
-export {DEFAULT_ACCOUNT_TYPE_BY_METHOD, type ReceiptRequest} from '@domain/financial-entry/services/financial-ledger.service';
+export {
+    DEFAULT_ACCOUNT_TYPE_BY_METHOD,
+    type ReceiptRequest,
+} from '@domain/financial-entry/services/financial-ledger.service';
 
 /**
  * Liga o pagamento da consulta ao livro-caixa: abre a obrigação, registra recebimentos

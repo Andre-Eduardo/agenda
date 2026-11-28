@@ -16,10 +16,6 @@ describe('The cashier gate', () => {
     const cashierRepository = mock<CashierRepository>();
     const gate = new CashierGate(clinicRepository, cashierRepository);
 
-    function clinicWithCashier(enabled: boolean): Clinic {
-        return mock<Clinic>({cashierEnabled: enabled});
-    }
-
     function shift(businessDate: string): Cashier {
         return Cashier.open({
             clinicId,
@@ -65,3 +61,7 @@ describe('The cashier gate', () => {
         await expect(gate.cashierForCounter(clinicId, memberId, now)).resolves.toEqual(cashier.id);
     });
 });
+
+function clinicWithCashier(enabled: boolean): Clinic {
+    return mock<Clinic>({cashierEnabled: enabled});
+}

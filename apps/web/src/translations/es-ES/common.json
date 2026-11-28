@@ -320,7 +320,13 @@
       "amount_below_received": "El nuevo valor no puede ser menor que lo ya recibido.",
       "has_receipts": "Ya hay valores recibidos. Reembólselos antes de cambiar el estado.",
       "method_not_allowed": "Esta forma de pago no mueve dinero en una cuenta.",
-      "parts_required": "Pago dividido: registre el resto indicando las formas."
+      "parts_required": "Pago dividido: registre el resto indicando las formas.",
+      "canceled": "Este asiento fue cancelado.",
+      "cannot_cancel": "No se puede cancelar un asiento con importes cobrados o pagados.",
+      "description_required": "Indique la descripción del asiento.",
+      "invalid_period": "Período inválido.",
+      "invalid_series": "Cuotas o recurrencia inválidas.",
+      "not_manual": "Solo los asientos manuales se pueden editar o cancelar."
     },
     "financial_account": {
       "not_found": "Cuenta financiera no encontrada.",
@@ -342,6 +348,36 @@
       "note_required": "El cierre tiene diferencia: escribe una justificación para conciliarlo.",
       "module_disabled": "La clínica no usa control de caja.",
       "same_account": "El retiro no puede ir a la propia caja."
+    },
+    "card_fee_rule": {
+      "already_exists": "Ya existe una tarifa para esta cuenta, forma de pago y cuotas.",
+      "card_account_required": "La tarifa de tarjeta requiere una cuenta de datáfono.",
+      "invalid": "Tarifa de tarjeta inválida.",
+      "not_found": "Tarifa de tarjeta no encontrada."
+    },
+    "card_receivable": {
+      "invalid_installments": "Número de cuotas inválido.",
+      "not_found": "Cobro de tarjeta no encontrado.",
+      "not_pending": "Este cobro ya fue liquidado o cancelado.",
+      "same_account": "La cuenta de destino debe ser distinta de la del datáfono."
+    },
+    "financial_category": {
+      "already_exists": "Ya existe una categoría con ese nombre.",
+      "name_required": "Indique el nombre de la categoría.",
+      "not_found": "Categoría no encontrada.",
+      "system_category": "Las categorías del sistema no se pueden modificar.",
+      "wrong_kind": "La categoría no corresponde al tipo de este asiento."
+    },
+    "payout": {
+      "already_closed": "La liquidación de este período ya está cerrada.",
+      "cannot_cancel": "No se puede cancelar una liquidación ya pagada.",
+      "invalid_period": "Período inválido.",
+      "invalid_rule": "Regla de liquidación inválida.",
+      "not_found": "Liquidación no encontrada.",
+      "not_professional": "El miembro seleccionado no es un profesional.",
+      "period_not_over": "La liquidación solo se puede cerrar después de terminar el mes.",
+      "rule_exists": "Ya existe una regla de liquidación para este alcance.",
+      "rule_not_found": "Regla de liquidación no encontrada."
     }
   },
   "confirm": {

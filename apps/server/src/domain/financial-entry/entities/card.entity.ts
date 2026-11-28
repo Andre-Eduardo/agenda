@@ -59,7 +59,13 @@ export class CardFeeRule extends AggregateRoot<CardFeeRuleId> {
     }): CardFeeRule {
         const now = new Date();
 
-        return new CardFeeRule({...props, id: CardFeeRuleId.generate(), createdAt: now, updatedAt: now, deletedAt: null});
+        return new CardFeeRule({
+            ...props,
+            id: CardFeeRuleId.generate(),
+            createdAt: now,
+            updatedAt: now,
+            deletedAt: null,
+        });
     }
 
     change(props: {feeBps: number; settlementDays: number}): void {

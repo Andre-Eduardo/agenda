@@ -115,7 +115,7 @@ export class UpdateCardFeeRuleService implements ApplicationService<
 
 /** Remove a taxa: os próximos recebimentos não descontam nada. Os já feitos continuam como estão. */
 @Injectable()
-export class DeleteCardFeeRuleService implements ApplicationService<{id: CardFeeRuleId}, void> {
+export class DeleteCardFeeRuleService implements ApplicationService<{id: CardFeeRuleId}> {
     constructor(private readonly cardRepository: CardRepository) {}
 
     async execute({actor, payload}: Command<{id: CardFeeRuleId}>): Promise<void> {
@@ -155,10 +155,7 @@ export class ListCardReceivablesService implements ApplicationService<
 
 /** Baixa do depósito da adquirente: o líquido passa da maquininha para o banco. */
 @Injectable()
-export class SettleCardReceivablesService implements ApplicationService<
-    SettleCardReceivablesDto,
-    CardReceivableDto[]
-> {
+export class SettleCardReceivablesService implements ApplicationService<SettleCardReceivablesDto, CardReceivableDto[]> {
     constructor(
         private readonly cardRepository: CardRepository,
         private readonly financialEntryRepository: FinancialEntryRepository,
@@ -180,6 +177,7 @@ export class SettleCardReceivablesService implements ApplicationService<
         const destination = payload.destinationAccountId
             ? await this.financialLedger.accountOfClinic(actor.clinicId, payload.destinationAccountId)
             : await this.financialLedger.defaultAccount(actor.clinicId, FinancialAccountType.BANK);
+
         if (receivables.some((receivable) => receivable.accountId.equals(destination.id))) {
             throw new PreconditionException(CardExceptions.same_account);
         }

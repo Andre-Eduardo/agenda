@@ -55,8 +55,14 @@ describe('A cashier shift', () => {
         const bank = FinancialAccountId.generate();
         const [out, transfer] = cashier.withdraw(4_000, 'Depósito', operator, 10_000, bank);
 
-        expect(out).toMatchObject({direction: AccountMovementDirection.OUT, category: AccountMovementCategory.WITHDRAWAL});
-        expect(transfer).toMatchObject({direction: AccountMovementDirection.IN, category: AccountMovementCategory.TRANSFER});
+        expect(out).toMatchObject({
+            direction: AccountMovementDirection.OUT,
+            category: AccountMovementCategory.WITHDRAWAL,
+        });
+        expect(transfer).toMatchObject({
+            direction: AccountMovementDirection.IN,
+            category: AccountMovementCategory.TRANSFER,
+        });
         expect(transfer.accountId).toEqual(bank);
         expect(transfer.cashierId).toBeNull();
     });

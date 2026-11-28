@@ -1,4 +1,5 @@
 import {Module} from '@nestjs/common';
+import {LEDGER_PROVIDERS} from '@application/financial-account/ledger.providers';
 import {
     CashFlowController,
     FinancialCategoryController,
@@ -18,7 +19,6 @@ import {
     UpdateFinancialCategoryService,
     UpdateFinancialEntryService,
 } from '@application/financial-entry/services';
-import {LEDGER_PROVIDERS} from '@application/financial-account/ledger.providers';
 import {InfrastructureModule} from '@infrastructure/infrastructure.module';
 
 @Module({

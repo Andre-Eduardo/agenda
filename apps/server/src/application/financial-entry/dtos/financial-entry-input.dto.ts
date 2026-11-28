@@ -13,7 +13,9 @@ import {
 const money = z.number().positive().multipleOf(0.01).max(100_000_000);
 
 export const createFinancialEntrySchema = z.object({
-    direction: z.nativeEnum(FinancialEntryDirection).openapi({description: 'PAYABLE for an expense, RECEIVABLE for an income'}),
+    direction: z
+        .nativeEnum(FinancialEntryDirection)
+        .openapi({description: 'PAYABLE for an expense, RECEIVABLE for an income'}),
     description: z.string().trim().min(1).max(255),
     amountBrl: money.openapi({description: 'Total amount; split across installments when series.kind = INSTALLMENTS'}),
     competencyDate: datetime,

@@ -11,8 +11,13 @@ import {
 } from '@domain/insurance-claim/entities';
 import {InsurancePlanId} from '@domain/insurance-plan/entities';
 import {PatientInsuranceEnrollmentId} from '@domain/patient-insurance-enrollment/entities';
+import {
+    decimalToNumber,
+    decimalToNumberOrNull,
+    numberToDecimal,
+    numberToDecimalOrNull,
+} from '@infrastructure/mappers/decimal';
 import {MapperWithoutDto} from '@infrastructure/mappers/mapper';
-import {decimalToNumber, decimalToNumberOrNull, numberToDecimal, numberToDecimalOrNull} from '@infrastructure/mappers/decimal';
 
 export type InsuranceClaimModel = PrismaClient.InsuranceClaim;
 

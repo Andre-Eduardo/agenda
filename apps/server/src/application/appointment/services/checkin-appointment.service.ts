@@ -35,6 +35,7 @@ export class CheckinAppointmentService implements ApplicationService<
             }
 
             assertEntityBelongsToClinic(appointment.clinicId, actor.clinicId);
+
             // Quem opera a agenda registra a chegada mesmo sem acesso ao cadastro do paciente.
             if (!(await this.attendanceScope.canOperate(actor, appointment.attendedByMemberId))) {
                 await this.patientAccessChecker.assertCanAccess(actor, appointment.patientId, 'appointment');

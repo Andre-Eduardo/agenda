@@ -17,21 +17,24 @@ export const FinancialCategoryExceptions = {
 } as const;
 
 /** Categorias que toda clínica recebe; as de sistema são usadas pelos lançamentos automáticos. */
-export const DEFAULT_FINANCIAL_CATEGORIES: ReadonlyArray<{name: string; kind: FinancialCategoryKind; isSystem: boolean}> =
-    [
-        {name: 'Atendimentos', kind: FinancialCategoryKind.INCOME, isSystem: true},
-        {name: 'Pacotes', kind: FinancialCategoryKind.INCOME, isSystem: true},
-        {name: 'Assinaturas', kind: FinancialCategoryKind.INCOME, isSystem: true},
-        {name: 'Convênios', kind: FinancialCategoryKind.INCOME, isSystem: true},
-        {name: 'Outras receitas', kind: FinancialCategoryKind.INCOME, isSystem: false},
-        {name: 'Repasse a profissionais', kind: FinancialCategoryKind.EXPENSE, isSystem: true},
-        {name: 'Aluguel', kind: FinancialCategoryKind.EXPENSE, isSystem: false},
-        {name: 'Salários e encargos', kind: FinancialCategoryKind.EXPENSE, isSystem: false},
-        {name: 'Materiais e insumos', kind: FinancialCategoryKind.EXPENSE, isSystem: false},
-        {name: 'Impostos', kind: FinancialCategoryKind.EXPENSE, isSystem: false},
-        {name: 'Contas de consumo', kind: FinancialCategoryKind.EXPENSE, isSystem: false},
-        {name: 'Outras despesas', kind: FinancialCategoryKind.EXPENSE, isSystem: false},
-    ];
+export const DEFAULT_FINANCIAL_CATEGORIES: ReadonlyArray<{
+    name: string;
+    kind: FinancialCategoryKind;
+    isSystem: boolean;
+}> = [
+    {name: 'Atendimentos', kind: FinancialCategoryKind.INCOME, isSystem: true},
+    {name: 'Pacotes', kind: FinancialCategoryKind.INCOME, isSystem: true},
+    {name: 'Assinaturas', kind: FinancialCategoryKind.INCOME, isSystem: true},
+    {name: 'Convênios', kind: FinancialCategoryKind.INCOME, isSystem: true},
+    {name: 'Outras receitas', kind: FinancialCategoryKind.INCOME, isSystem: false},
+    {name: 'Repasse a profissionais', kind: FinancialCategoryKind.EXPENSE, isSystem: true},
+    {name: 'Aluguel', kind: FinancialCategoryKind.EXPENSE, isSystem: false},
+    {name: 'Salários e encargos', kind: FinancialCategoryKind.EXPENSE, isSystem: false},
+    {name: 'Materiais e insumos', kind: FinancialCategoryKind.EXPENSE, isSystem: false},
+    {name: 'Impostos', kind: FinancialCategoryKind.EXPENSE, isSystem: false},
+    {name: 'Contas de consumo', kind: FinancialCategoryKind.EXPENSE, isSystem: false},
+    {name: 'Outras despesas', kind: FinancialCategoryKind.EXPENSE, isSystem: false},
+];
 
 /** Categoria de receita ou despesa (plano de contas simples da clínica). */
 export class FinancialCategory extends AggregateRoot<FinancialCategoryId> {
@@ -50,7 +53,12 @@ export class FinancialCategory extends AggregateRoot<FinancialCategoryId> {
         this.isSystem = props.isSystem;
     }
 
-    static create(props: {clinicId: ClinicId; name: string; kind: FinancialCategoryKind; isSystem?: boolean}): FinancialCategory {
+    static create(props: {
+        clinicId: ClinicId;
+        name: string;
+        kind: FinancialCategoryKind;
+        isSystem?: boolean;
+    }): FinancialCategory {
         const now = new Date();
 
         return new FinancialCategory({

@@ -26,6 +26,7 @@ export class MarkNoShowAppointmentService implements ApplicationService<NoShowAp
         }
 
         assertEntityBelongsToClinic(appointment.clinicId, actor.clinicId);
+
         if (!(await this.attendanceScope.canOperate(actor, appointment.attendedByMemberId))) {
             await this.patientAccessChecker.assertCanAccess(
                 actor,

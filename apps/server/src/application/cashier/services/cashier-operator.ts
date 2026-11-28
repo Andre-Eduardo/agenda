@@ -13,7 +13,10 @@ export async function assertCanOperate(
 ): Promise<void> {
     if (cashier.operatorMemberId.equals(actor.clinicMemberId)) return;
 
-    if (allowReconciler && (await authorizer.validate(actor.clinicMemberId, actor.userId, CashierPermission.RECONCILE))) {
+    if (
+        allowReconciler &&
+        (await authorizer.validate(actor.clinicMemberId, actor.userId, CashierPermission.RECONCILE))
+    ) {
         return;
     }
 

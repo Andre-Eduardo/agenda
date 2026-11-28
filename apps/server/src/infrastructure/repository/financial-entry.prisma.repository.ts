@@ -20,7 +20,9 @@ import {FinancialEntryMapper} from '@infrastructure/mappers/financial-entry.mapp
 import {PrismaRepository} from '@infrastructure/repository/prisma.repository';
 import {PrismaProvider} from '@infrastructure/repository/prisma/prisma.provider';
 
-const WITH_MOVEMENTS = {movements: {orderBy: [{movedAt: 'asc'}, {createdAt: 'asc'}]}} satisfies PrismaClient.Prisma.FinancialEntryInclude;
+const WITH_MOVEMENTS = {
+    movements: {orderBy: [{movedAt: 'asc'}, {createdAt: 'asc'}]},
+} satisfies PrismaClient.Prisma.FinancialEntryInclude;
 
 @Injectable()
 export class FinancialEntryPrismaRepository extends PrismaRepository implements FinancialEntryRepository {
@@ -32,7 +34,10 @@ export class FinancialEntryPrismaRepository extends PrismaRepository implements 
     }
 
     async findById(id: FinancialEntryId): Promise<FinancialEntry | null> {
-        const entry = await this.prisma.financialEntry.findUnique({where: {id: id.toString()}, include: WITH_MOVEMENTS});
+        const entry = await this.prisma.financialEntry.findUnique({
+            where: {id: id.toString()},
+            include: WITH_MOVEMENTS,
+        });
 
         return entry === null ? null : this.mapper.toDomain(entry);
     }
@@ -65,9 +70,7 @@ export class FinancialEntryPrismaRepository extends PrismaRepository implements 
             categoryId: filter.categoryId?.toString(),
             canceledAt: filter.includeCanceled === true ? undefined : null,
             AND: [
-                filter.from || filter.to
-                    ? {OR: [{dueDate: range}, {dueDate: null, competencyDate: range}]}
-                    : {},
+                filter.from || filter.to ? {OR: [{dueDate: range}, {dueDate: null, competencyDate: range}]} : {},
                 filter.search
                     ? {
                           OR: [
@@ -157,11 +160,7 @@ export class FinancialEntryPrismaRepository extends PrismaRepository implements 
         return rows.map((row) => this.mapper.movementToDomain(row));
     }
 
-    async signedTotalBefore(
-        clinicId: ClinicId,
-        before: Date,
-        categories: AccountMovementCategory[]
-    ): Promise<number> {
+    async signedTotalBefore(clinicId: ClinicId, before: Date, categories: AccountMovementCategory[]): Promise<number> {
         const groups = await this.prisma.accountMovement.groupBy({
             by: ['direction'],
             where: {clinicId: clinicId.toString(), movedAt: {lt: before}, category: {in: categories}},

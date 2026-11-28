@@ -1,4 +1,5 @@
 import {Module} from '@nestjs/common';
+import {LEDGER_PROVIDERS} from '@application/financial-account/ledger.providers';
 import {InsuranceClaimController} from '@application/insurance-claim/controllers/insurance-claim.controller';
 import {
     AuthorizeInsuranceClaimService,
@@ -13,6 +14,7 @@ import {InfrastructureModule} from '@infrastructure/infrastructure.module';
     imports: [InfrastructureModule],
     controllers: [InsuranceClaimController],
     providers: [
+        ...LEDGER_PROVIDERS,
         ListInsuranceClaimsService,
         AuthorizeInsuranceClaimService,
         SubmitInsuranceClaimService,

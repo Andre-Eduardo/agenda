@@ -19,7 +19,9 @@ import {UserId} from '@domain/user/entities';
 function clinicRepositoryWith(accountType = ClinicAccountType.CLINIC, receptionEnabled = true) {
     const clinicRepository = mock<ClinicRepository>();
 
-    clinicRepository.findById.mockResolvedValue(fakeClinic({accountType, receptionEnabled, cashierEnabled: accountType === ClinicAccountType.CLINIC}));
+    clinicRepository.findById.mockResolvedValue(
+        fakeClinic({accountType, receptionEnabled, cashierEnabled: accountType === ClinicAccountType.CLINIC})
+    );
 
     return clinicRepository;
 }

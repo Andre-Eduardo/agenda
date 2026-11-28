@@ -27,7 +27,9 @@ export class ClinicDto extends EntityDto {
     @ApiProperty({description: 'Reception and patient call panel module. Always available on CLINIC; optional on SOLO'})
     receptionEnabled: boolean;
 
-    @ApiProperty({description: 'Cash register module (open, close, reconcile). On by default on CLINIC; optional on SOLO'})
+    @ApiProperty({
+        description: 'Cash register module (open, close, reconcile). On by default on CLINIC; optional on SOLO',
+    })
     cashierEnabled: boolean;
 
     @ApiProperty({deprecated: true, description: 'Use accountType. true when accountType = SOLO.'})

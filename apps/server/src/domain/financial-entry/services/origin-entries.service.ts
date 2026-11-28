@@ -1,5 +1,6 @@
 import {Injectable} from '@nestjs/common';
 import {centsFromBrl} from '@domain/appointment-payment/brl';
+import {PaymentMethod} from '@domain/appointment-payment/entities';
 import type {ClinicMemberId} from '@domain/clinic-member/entities';
 import {
     FinancialCategoryKind,
@@ -9,6 +10,8 @@ import {
 } from '@domain/financial-entry/entities';
 import {FinancialEntryRepository} from '@domain/financial-entry/financial-entry.repository';
 import {FinancialCategoryCatalog} from '@domain/financial-entry/services/financial-category-catalog.service';
+import {FinancialLedger} from '@domain/financial-entry/services/financial-ledger.service';
+import type {InsuranceClaim} from '@domain/insurance-claim/entities';
 import type {PatientPackage} from '@domain/patient-package/entities';
 import type {PatientSubscription} from '@domain/patient-subscription/entities';
 
@@ -27,7 +30,8 @@ export const SYSTEM_CATEGORY = {
 export class OriginEntries {
     constructor(
         private readonly financialEntryRepository: FinancialEntryRepository,
-        private readonly financialCategoryCatalog: FinancialCategoryCatalog
+        private readonly financialCategoryCatalog: FinancialCategoryCatalog,
+        private readonly financialLedger: FinancialLedger
     ) {}
 
     /** A receber da venda do pacote: o valor cheio, na data da compra. */
@@ -103,6 +107,62 @@ export class OriginEntries {
         });
 
         await this.financialEntryRepository.save(entry);
+
+        return entry;
+    }
+
+    /**
+     * Guia paga pela operadora: o valor aprovado (já sem a glosa) entra na conta bancária
+     * padrão. Num recurso pago depois, entra só a diferença.
+     */
+    async insuranceClaimPaid(
+        claim: InsuranceClaim,
+        description: string,
+        memberId: ClinicMemberId
+    ): Promise<FinancialEntry | null> {
+        const approvedCents = centsFromBrl(claim.approvedAmountBrl ?? 0);
+        let [entry] = await this.financialEntryRepository.findByOrigin(
+            FinancialEntryOriginType.INSURANCE_CLAIM,
+            claim.id.toString()
+        );
+
+        if (entry === undefined) {
+            if (approvedCents <= 0) return null;
+
+            const category = await this.financialCategoryCatalog.system(
+                claim.clinicId,
+                FinancialCategoryKind.INCOME,
+                SYSTEM_CATEGORY.insurance
+            );
+
+            entry = FinancialEntry.open({
+                clinicId: claim.clinicId,
+                direction: FinancialEntryDirection.RECEIVABLE,
+                originType: FinancialEntryOriginType.INSURANCE_CLAIM,
+                originId: claim.id.toString(),
+                description,
+                amountCents: approvedCents,
+                competencyDate: claim.resolvedAt ?? new Date(),
+                dueDate: claim.resolvedAt ?? new Date(),
+                categoryId: category.id,
+                createdByMemberId: memberId,
+            });
+        } else if (approvedCents > entry.amountCents) {
+            entry.changeAmount(approvedCents);
+        }
+
+        await this.financialEntryRepository.save(entry);
+
+        const remaining = Math.min(entry.remainingCents(), approvedCents - entry.receivedCents());
+
+        if (remaining > 0) {
+            await this.financialLedger.receive(
+                entry,
+                [{paymentMethod: PaymentMethod.BANK_TRANSFER, amountCents: remaining, accountId: null}],
+                memberId,
+                {counter: false}
+            );
+        }
 
         return entry;
     }

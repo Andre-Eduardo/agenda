@@ -4,8 +4,8 @@ import {toEnumOrNull} from '@domain/@shared/utils';
 import {AppointmentType} from '@domain/appointment/entities';
 import {ClinicId} from '@domain/clinic/entities';
 import {PackagePlan, PackagePlanId} from '@domain/package-plan/entities';
-import {MapperWithoutDto} from '@infrastructure/mappers/mapper';
 import {decimalToNumber, numberToDecimal} from '@infrastructure/mappers/decimal';
+import {MapperWithoutDto} from '@infrastructure/mappers/mapper';
 
 export type PackagePlanModel = PrismaClient.PackagePlan;
 

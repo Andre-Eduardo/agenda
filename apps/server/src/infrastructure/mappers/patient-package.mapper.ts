@@ -7,8 +7,8 @@ import {ClinicId} from '@domain/clinic/entities';
 import {PackagePlanId} from '@domain/package-plan/entities';
 import {PatientPackage, PatientPackageId, PatientPackageStatus} from '@domain/patient-package/entities';
 import {PatientId} from '@domain/patient/entities';
-import {MapperWithoutDto} from '@infrastructure/mappers/mapper';
 import {decimalToNumber, numberToDecimal} from '@infrastructure/mappers/decimal';
+import {MapperWithoutDto} from '@infrastructure/mappers/mapper';
 
 export type PatientPackageModel = PrismaClient.PatientPackage;
 

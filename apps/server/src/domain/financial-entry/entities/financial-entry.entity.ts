@@ -2,18 +2,18 @@ import {AggregateRoot, type AllEntityProps, type EntityJson} from '@domain/@shar
 import {EntityId} from '@domain/@shared/entity/id';
 import {InvalidInputException, PreconditionException} from '@domain/@shared/exceptions';
 import type {AppointmentPaymentId} from '@domain/appointment-payment/entities';
-import type {CashierId} from '@domain/cashier/entities/cashier.entity';
 import {PaymentMethod} from '@domain/appointment-payment/entities';
+import type {CashierId} from '@domain/cashier/entities/cashier.entity';
 import type {ClinicMemberId} from '@domain/clinic-member/entities';
 import type {ClinicId} from '@domain/clinic/entities';
 import type {FinancialAccountId} from '@domain/financial-account/entities';
-import type {FinancialCategoryId} from '@domain/financial-entry/entities/financial-category.entity';
 import {
     AccountMovement,
     AccountMovementCategory,
     AccountMovementDirection,
     AccountMovementId,
 } from '@domain/financial-entry/entities/account-movement.entity';
+import type {FinancialCategoryId} from '@domain/financial-entry/entities/financial-category.entity';
 
 export enum FinancialEntryDirection {
     RECEIVABLE = 'RECEIVABLE',
@@ -347,7 +347,7 @@ export class FinancialEntry extends AggregateRoot<FinancialEntryId> {
     receivedCents(): number {
         const signed = this.movements.reduce((total, movement) => total + movement.signedCents(), 0);
 
-        return this.direction === FinancialEntryDirection.PAYABLE ? -signed : signed;
+        return this.direction === FinancialEntryDirection.PAYABLE ? 0 - signed : signed;
     }
 
     remainingCents(): number {
@@ -391,7 +391,11 @@ export class FinancialEntry extends AggregateRoot<FinancialEntryId> {
         return pending;
     }
 
-    receive(parts: ReceiptPart[], responsibleMemberId: ClinicMemberId, options: MovementOptions = {}): AccountMovement[] {
+    receive(
+        parts: ReceiptPart[],
+        responsibleMemberId: ClinicMemberId,
+        options: MovementOptions = {}
+    ): AccountMovement[] {
         const movedAt = options.movedAt ?? new Date();
         const cashierId = options.cashierId ?? null;
 

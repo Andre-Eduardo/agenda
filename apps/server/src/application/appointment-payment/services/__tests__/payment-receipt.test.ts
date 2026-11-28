@@ -53,7 +53,9 @@ describe('payment receipt', () => {
             appointmentDate: new Date('2026-11-28T09:00:00.000Z'),
             description: 'Consulta',
             receivedBrl: 150,
-            lines: [{paymentMethod: PaymentMethod.PIX, amountBrl: 150, receivedAt: new Date('2026-11-28T10:00:00.000Z')}],
+            lines: [
+                {paymentMethod: PaymentMethod.PIX, amountBrl: 150, receivedAt: new Date('2026-11-28T10:00:00.000Z')},
+            ],
         });
 
         expect(pdf.subarray(0, 4).toString()).toBe('%PDF');

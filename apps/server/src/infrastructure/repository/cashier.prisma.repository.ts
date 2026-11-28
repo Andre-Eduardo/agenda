@@ -1,6 +1,6 @@
+import {randomUUID} from 'node:crypto';
 import {Injectable} from '@nestjs/common';
 import type * as PrismaClient from '@prisma/client';
-import {randomUUID} from 'node:crypto';
 import type {PaginatedList} from '@domain/@shared/repository';
 import {CashierListFilter, CashierRepository} from '@domain/cashier/cashier.repository';
 import type {Cashier, CashierId} from '@domain/cashier/entities';
@@ -74,7 +74,9 @@ export class CashierPrismaRepository extends PrismaRepository implements Cashier
 
     async save(cashier: Cashier): Promise<void> {
         const data = this.mapper.toPersistence(cashier);
-        const movements = cashier.takePendingMovements().map((movement) => this.entryMapper.movementToPersistence(movement));
+        const movements = cashier
+            .takePendingMovements()
+            .map((movement) => this.entryMapper.movementToPersistence(movement));
 
         await this.prisma.cashier.upsert({where: {id: data.id}, create: data, update: data});
 

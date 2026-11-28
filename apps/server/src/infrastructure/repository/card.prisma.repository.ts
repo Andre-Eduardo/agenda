@@ -2,9 +2,9 @@ import {Injectable} from '@nestjs/common';
 import type * as PrismaClient from '@prisma/client';
 import type {PaginatedList} from '@domain/@shared/repository';
 import type {PaymentMethod} from '@domain/appointment-payment/entities';
-import {CardReceivableFilter, CardRepository} from '@domain/financial-entry/card.repository';
 import type {ClinicId} from '@domain/clinic/entities';
 import type {FinancialAccountId} from '@domain/financial-account/entities';
+import {CardReceivableFilter, CardRepository} from '@domain/financial-entry/card.repository';
 import type {
     AccountMovementId,
     CardFeeRule,
