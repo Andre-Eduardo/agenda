@@ -35,6 +35,8 @@ export const registerPaymentSchema = z.object({
      * passar do valor; o pagamento fica pago quando a soma alcança o valor.
      */
     parts: receiptPartsSchema.optional(),
+    /** Parcelas no crédito quando o pagamento é numa forma só (1 = à vista). */
+    installments: z.number().int().min(1).max(24).nullish(),
 });
 
 export class RegisterPaymentDto extends createZodDto(registerPaymentSchema) {}

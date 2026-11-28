@@ -58,7 +58,7 @@ verificações de clínica e paciente às ações críticas.
 | document-permission | manage | manage | — | — | — |
 | financial-account | manage, view | manage, view | — | view | — |
 | cashier | operate, reconcile, view | operate, reconcile, view | — | operate, view | — |
-| expense | manage, pay, view | manage, pay, view | — | pay, view | — |
+| financial-entry | manage, settle, view | manage, settle, view | — | settle, view | — |
 | payout | manage, view | manage, view | view | — | — |
 | financial-report | view | view | — | — | — |
 | clinic-report | view | view | — | — | — |

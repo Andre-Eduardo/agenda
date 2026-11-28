@@ -188,11 +188,11 @@ export enum CashierPermission {
     RECONCILE = 'cashier:reconcile',
 }
 
-/** Contas a pagar (despesas), categorias e taxas de cartão. */
-export enum ExpensePermission {
-    VIEW = 'expense:view',
-    MANAGE = 'expense:manage',
-    PAY = 'expense:pay',
+/** Contas a pagar e a receber avulsas, categorias e fluxo de caixa. Baixar = receber ou pagar. */
+export enum FinancialEntryPermission {
+    VIEW = 'financial-entry:view',
+    MANAGE = 'financial-entry:manage',
+    SETTLE = 'financial-entry:settle',
 }
 
 /** Repasse a profissionais: regras e fechamento; `view` sem `manage` mostra só o próprio. */
@@ -349,7 +349,7 @@ const PERMISSIONS = [
     ...Object.values(AppointmentPaymentPermission),
     ...Object.values(FinancialAccountPermission),
     ...Object.values(CashierPermission),
-    ...Object.values(ExpensePermission),
+    ...Object.values(FinancialEntryPermission),
     ...Object.values(PayoutPermission),
     ...Object.values(PatientInsuranceEnrollmentPermission),
     ...Object.values(InsuranceClaimPermission),

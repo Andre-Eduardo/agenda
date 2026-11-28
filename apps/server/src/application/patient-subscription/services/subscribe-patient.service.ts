@@ -2,7 +2,9 @@ import {Injectable} from '@nestjs/common';
 import {ApplicationService, Command} from '@application/@shared/application.service';
 import {PatientSubscriptionDto, SubscribePatientDto} from '@application/patient-subscription/dtos';
 import {PreconditionException, ResourceNotFoundException} from '@domain/@shared/exceptions';
+import {Transactional} from '@domain/@shared/repository';
 import {EventDispatcher} from '@domain/event';
+import {OriginEntries} from '@domain/financial-entry/services';
 import {PatientSubscriptionPlanRepository} from '@domain/patient-subscription-plan/patient-subscription-plan.repository';
 import {PatientSubscription} from '@domain/patient-subscription/entities';
 import {PatientSubscriptionRepository} from '@domain/patient-subscription/patient-subscription.repository';
@@ -14,9 +16,11 @@ export class SubscribePatientService implements ApplicationService<SubscribePati
         private readonly subscriptionRepository: PatientSubscriptionRepository,
         private readonly subscriptionPlanRepository: PatientSubscriptionPlanRepository,
         private readonly patientRepository: PatientRepository,
+        private readonly originEntries: OriginEntries,
         private readonly eventDispatcher: EventDispatcher
     ) {}
 
+    @Transactional()
     async execute({actor, payload}: Command<SubscribePatientDto>): Promise<PatientSubscriptionDto> {
         const patient = await this.patientRepository.findById(payload.patientId, actor.clinicId);
 
@@ -60,6 +64,11 @@ export class SubscribePatientService implements ApplicationService<SubscribePati
         });
 
         await this.subscriptionRepository.save(subscription);
+
+        // Mensalidade do primeiro mês em contas a receber; a recepção dá baixa quando o paciente pagar.
+        if (subscription.priceBrlSnapshot > 0) {
+            await this.originEntries.subscriptionFee(subscription, patient.name, actor.clinicMemberId);
+        }
 
         this.eventDispatcher.dispatch(actor, subscription);
 

@@ -15,7 +15,9 @@ import {ClinicalDocumentTemplateMapper} from '@infrastructure/mappers/clinical-d
 import {ClinicalDocumentMapper} from '@infrastructure/mappers/clinical-document.mapper';
 import {ClinicalProfileMapper} from '@infrastructure/mappers/clinical-profile.mapper';
 import {DocumentPermissionMapper} from '@infrastructure/mappers/document-permission.mapper';
+import {CardMapper} from '@infrastructure/mappers/card.mapper';
 import {CashierMapper} from '@infrastructure/mappers/cashier.mapper';
+import {FinancialCategoryMapper} from '@infrastructure/mappers/financial-category.mapper';
 import {DraftEvolutionMapper} from '@infrastructure/mappers/draft-evolution.mapper';
 import {EventMapper} from '@infrastructure/mappers/event.mapper';
 import {FinancialAccountMapper} from '@infrastructure/mappers/financial-account.mapper';
@@ -77,6 +79,8 @@ const mappers = [
     FinancialAccountMapper,
     FinancialEntryMapper,
     CashierMapper,
+    CardMapper,
+    FinancialCategoryMapper,
     AppointmentReminderMapper,
     AppointmentReminderEventMapper,
     PatientCommunicationPreferenceChangeMapper,

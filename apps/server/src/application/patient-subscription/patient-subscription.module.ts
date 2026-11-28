@@ -6,12 +6,14 @@ import {
     ListPatientSubscriptionsService,
     SubscribePatientService,
 } from '@application/patient-subscription/services';
+import {LEDGER_PROVIDERS} from '@application/financial-account/ledger.providers';
 import {InfrastructureModule} from '@infrastructure/infrastructure.module';
 
 @Module({
     imports: [InfrastructureModule],
     controllers: [PatientSubscriptionController],
     providers: [
+        ...LEDGER_PROVIDERS,
         ListPatientSubscriptionsService,
         SubscribePatientService,
         CancelPatientSubscriptionService,

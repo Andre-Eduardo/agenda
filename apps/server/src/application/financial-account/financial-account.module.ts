@@ -1,7 +1,17 @@
 import {Module} from '@nestjs/common';
-import {FinancialAccountController} from '@application/financial-account/controllers';
 import {
+    CardFeeRuleController,
+    CardReceivableController,
+    FinancialAccountController,
+} from '@application/financial-account/controllers';
+import {
+    CreateCardFeeRuleService,
     CreateFinancialAccountService,
+    DeleteCardFeeRuleService,
+    ListCardFeeRulesService,
+    ListCardReceivablesService,
+    SettleCardReceivablesService,
+    UpdateCardFeeRuleService,
     GetAccountStatementService,
     ListFinancialAccountsService,
     UpdateFinancialAccountService,
@@ -11,13 +21,19 @@ import {InfrastructureModule} from '@infrastructure/infrastructure.module';
 
 @Module({
     imports: [InfrastructureModule],
-    controllers: [FinancialAccountController],
+    controllers: [FinancialAccountController, CardFeeRuleController, CardReceivableController],
     providers: [
         ...LEDGER_PROVIDERS,
         ListFinancialAccountsService,
         CreateFinancialAccountService,
         UpdateFinancialAccountService,
         GetAccountStatementService,
+        ListCardFeeRulesService,
+        CreateCardFeeRuleService,
+        UpdateCardFeeRuleService,
+        DeleteCardFeeRuleService,
+        ListCardReceivablesService,
+        SettleCardReceivablesService,
     ],
 })
 export class FinancialAccountModule {}

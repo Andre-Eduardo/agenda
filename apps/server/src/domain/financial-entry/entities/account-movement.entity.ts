@@ -24,6 +24,8 @@ export enum AccountMovementCategory {
     WITHDRAWAL = 'WITHDRAWAL',
     /** Transferência entre contas. */
     TRANSFER = 'TRANSFER',
+    /** Taxa da adquirente descontada de um recebimento em cartão. */
+    FEE = 'FEE',
 }
 
 /**

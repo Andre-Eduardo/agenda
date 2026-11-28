@@ -17,6 +17,8 @@ export const receiptPartSchema = z.object({
     amountBrl: z.number().positive().multipleOf(0.01),
     /** Conta que recebe a parte. Sem conta, vai para a conta padrão da forma. */
     accountId: entityId(FinancialAccountId).nullish(),
+    /** Parcelas no crédito (1 = à vista); usado para a taxa e os repasses da adquirente. */
+    installments: z.number().int().min(1).max(24).nullish(),
 });
 
 export const receiptPartsSchema = z.array(receiptPartSchema).min(1).max(10);

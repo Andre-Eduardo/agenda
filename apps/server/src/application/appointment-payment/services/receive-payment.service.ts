@@ -53,6 +53,7 @@ export class ReceivePaymentService implements ApplicationService<ReceivePaymentC
                 paymentMethod: part.paymentMethod,
                 amountCents: centsFromBrl(part.amountBrl),
                 accountId: part.accountId ?? null,
+                installments: part.installments ?? null,
             })),
             actor.clinicMemberId
         );

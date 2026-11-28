@@ -7,14 +7,32 @@ import type {ClinicId} from '@domain/clinic/entities';
 import {FinancialAccount, FinancialAccountExceptions, FinancialAccountType} from '@domain/financial-account/entities';
 import type {FinancialAccountId} from '@domain/financial-account/entities';
 import {FinancialAccountRepository} from '@domain/financial-account/financial-account.repository';
-import {FinancialEntryExceptions, isLedgerPaymentMethod} from '@domain/financial-entry/entities';
-import type {AccountMovement, FinancialEntry, ReceiptPart} from '@domain/financial-entry/entities';
+import {CardRepository} from '@domain/financial-entry/card.repository';
+import {
+    CARD_METHODS,
+    CardExceptions,
+    FinancialEntryDirection,
+    FinancialEntryExceptions,
+    isLedgerPaymentMethod,
+} from '@domain/financial-entry/entities';
+import type {AccountMovement, CardReceivable, FinancialEntry, ReceiptPart} from '@domain/financial-entry/entities';
 import {FinancialEntryRepository} from '@domain/financial-entry/financial-entry.repository';
 
 export type ReceiptRequest = {
     paymentMethod: PaymentMethod;
     amountCents: number;
     accountId?: FinancialAccountId | null;
+    /** Parcelas no crédito (1 = à vista). */
+    installments?: number | null;
+};
+
+export type LedgerOptions = {
+    /**
+     * Baixa feita no balcão (padrão): com o módulo de caixa ligado, exige o caixa aberto
+     * do membro. Falso para baixas que não passam pelo balcão (ex.: depósito do convênio).
+     */
+    counter?: boolean;
+    movedAt?: Date;
 };
 
 /** Conta padrão que recebe cada forma de pagamento quando nenhuma conta é escolhida. */
@@ -35,27 +53,103 @@ export class FinancialLedger {
     constructor(
         private readonly financialAccountRepository: FinancialAccountRepository,
         private readonly financialEntryRepository: FinancialEntryRepository,
-        private readonly cashierGate: CashierGate
+        private readonly cashierGate: CashierGate,
+        private readonly cardRepository: CardRepository
     ) {}
 
-    /** Recebe (a receber) as partes informadas, cada uma na conta escolhida ou na padrão da forma. */
-    async receive(entry: FinancialEntry, receipts: ReceiptRequest[], memberId: ClinicMemberId): Promise<AccountMovement[]> {
+    /**
+     * Liquida o lançamento com as partes informadas, cada uma na conta escolhida ou na padrão
+     * da forma: entrada num a receber, saída num a pagar. Recebimento em cartão com taxa
+     * cadastrada gera a taxa e as parcelas a receber da adquirente.
+     */
+    async receive(
+        entry: FinancialEntry,
+        receipts: ReceiptRequest[],
+        memberId: ClinicMemberId,
+        options: LedgerOptions = {}
+    ): Promise<AccountMovement[]> {
         const parts = await this.resolveParts(entry.clinicId, receipts);
-        const cashierId = await this.cashierGate.cashierForCounter(entry.clinicId, memberId);
-        const movements = entry.receive(parts, memberId, {cashierId});
+        const cashierId = await this.cashierFor(entry, parts, memberId, options);
+        const movements = entry.receive(parts, memberId, {cashierId, movedAt: options.movedAt});
 
         await this.financialEntryRepository.save(entry);
+
+        if (entry.direction === FinancialEntryDirection.RECEIVABLE) {
+            await this.applyCardFees(movements, receipts);
+        }
 
         return movements;
     }
 
-    async refund(entry: FinancialEntry, reason: string, memberId: ClinicMemberId): Promise<AccountMovement[]> {
-        const cashierId = await this.cashierGate.cashierForCounter(entry.clinicId, memberId);
-        const movements = entry.refundAll(reason, memberId, {cashierId});
+    async refund(
+        entry: FinancialEntry,
+        reason: string,
+        memberId: ClinicMemberId,
+        options: LedgerOptions = {}
+    ): Promise<AccountMovement[]> {
+        const standing = entry.movements.map((movement) => movement.id);
+        const cashierId = await this.cashierFor(entry, entry.movements, memberId, options);
+        const movements = entry.refundAll(reason, memberId, {cashierId, movedAt: options.movedAt});
 
         await this.financialEntryRepository.save(entry);
 
+        // O que a adquirente ainda não depositou deixa de ser esperado.
+        const receivables = await this.cardRepository.findReceivablesByPayments(standing);
+
+        receivables.forEach((receivable) => receivable.cancel());
+        await this.cardRepository.saveReceivables(receivables);
+
         return movements;
+    }
+
+    /**
+     * Caixa do turno para a baixa: todo recebimento no balcão passa pelo caixa; num
+     * pagamento, só o dinheiro em espécie sai do caixa.
+     */
+    private async cashierFor(
+        entry: FinancialEntry,
+        parts: ReadonlyArray<{paymentMethod: PaymentMethod}>,
+        memberId: ClinicMemberId,
+        options: LedgerOptions
+    ) {
+        if (options.counter === false) return null;
+
+        if (
+            entry.direction === FinancialEntryDirection.PAYABLE &&
+            !parts.some((part) => part.paymentMethod === PaymentMethod.CASH)
+        ) {
+            return null;
+        }
+
+        return this.cashierGate.cashierForCounter(entry.clinicId, memberId);
+    }
+
+    private async applyCardFees(movements: AccountMovement[], receipts: ReceiptRequest[]): Promise<void> {
+        const fees: AccountMovement[] = [];
+        const receivables: CardReceivable[] = [];
+
+        for (const [index, movement] of movements.entries()) {
+            if (!CARD_METHODS.includes(movement.paymentMethod)) continue;
+
+            const installments = receipts[index]?.installments ?? 1;
+
+            if (movement.paymentMethod === PaymentMethod.DEBIT_CARD && installments !== 1) {
+                throw new PreconditionException(CardExceptions.invalid_installments);
+            }
+
+            const rule = await this.cardRepository.findRule(movement.accountId, movement.paymentMethod, installments);
+
+            if (rule === null) continue;
+
+            const applied = rule.apply(movement, installments);
+
+            if (applied.fee !== null) fees.push(applied.fee);
+
+            receivables.push(...applied.receivables);
+        }
+
+        await this.financialEntryRepository.saveMovements(fees);
+        await this.cardRepository.saveReceivables(receivables);
     }
 
     async resolveParts(clinicId: ClinicId, receipts: ReceiptRequest[]): Promise<ReceiptPart[]> {

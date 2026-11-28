@@ -23,6 +23,8 @@ import {ClinicalDocumentRepository} from '@domain/clinical-document/clinical-doc
 import {ClinicalProfileRepository} from '@domain/clinical-profile/clinical-profile.repository';
 import {DocumentPermissionRepository} from '@domain/document-permission/document-permission.repository';
 import {CashierRepository} from '@domain/cashier/cashier.repository';
+import {CardRepository} from '@domain/financial-entry/card.repository';
+import {FinancialCategoryRepository} from '@domain/financial-entry/financial-category.repository';
 import {DraftEvolutionRepository} from '@domain/draft-evolution/draft-evolution.repository';
 import {EventRepository} from '@domain/event/event.repository';
 import {UploadFileRepository} from '@domain/file/upload-file.repository';
@@ -77,6 +79,8 @@ import {ClinicalDocumentPrismaRepository} from '@infrastructure/repository/clini
 import {ClinicalProfilePrismaRepository} from '@infrastructure/repository/clinical-profile.prisma.repository';
 import {DocumentPermissionPrismaRepository} from '@infrastructure/repository/document-permission.prisma.repository';
 import {CashierPrismaRepository} from '@infrastructure/repository/cashier.prisma.repository';
+import {CardPrismaRepository} from '@infrastructure/repository/card.prisma.repository';
+import {FinancialCategoryPrismaRepository} from '@infrastructure/repository/financial-category.prisma.repository';
 import {DraftEvolutionPrismaRepository} from '@infrastructure/repository/draft-evolution.prisma.repository';
 import {EventPrismaRepository} from '@infrastructure/repository/event.prisma.repository';
 import {FinancialAccountPrismaRepository} from '@infrastructure/repository/financial-account.prisma.repository';
@@ -151,6 +155,8 @@ const repositories: Provider[] = [
     {provide: FinancialAccountRepository, useClass: FinancialAccountPrismaRepository},
     {provide: FinancialEntryRepository, useClass: FinancialEntryPrismaRepository},
     {provide: CashierRepository, useClass: CashierPrismaRepository},
+    {provide: CardRepository, useClass: CardPrismaRepository},
+    {provide: FinancialCategoryRepository, useClass: FinancialCategoryPrismaRepository},
     {provide: AppointmentReminderRepository, useClass: AppointmentReminderPrismaRepository},
     {provide: AppointmentReminderEventRepository, useClass: AppointmentReminderEventPrismaRepository},
     {

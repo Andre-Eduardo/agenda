@@ -27,6 +27,7 @@ import {ClinicalProfileModule} from '@application/clinical-profile/clinical-prof
 import {DocumentPermissionModule} from '@application/document-permission/document-permission.module';
 import {EventModule} from '@application/event/event.module';
 import {CashierModule} from '@application/cashier/cashier.module';
+import {FinancialEntryModule} from '@application/financial-entry/financial-entry.module';
 import {FinancialAccountModule} from '@application/financial-account/financial-account.module';
 import {FinancialReportModule} from '@application/financial-report/financial-report.module';
 import {FormTemplateModule} from '@application/form-template/form-template.module';
@@ -197,6 +198,7 @@ const guards: Provider[] = [
         RoomModule,
         FinancialAccountModule,
         CashierModule,
+        FinancialEntryModule,
         WhatsAppConfigModule,
     ],
     providers: [...exceptionFilters, ...pipes, ...interceptors, ...guards],

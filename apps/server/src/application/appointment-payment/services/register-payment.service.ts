@@ -61,6 +61,7 @@ export class RegisterPaymentService implements ApplicationService<RegisterPaymen
             patientSubscriptionId,
             notes,
             parts,
+            installments,
         } = payload;
 
         const appointment = await this.appointmentRepository.findById(appointmentId);
@@ -224,9 +225,10 @@ export class RegisterPaymentService implements ApplicationService<RegisterPaymen
                     paymentMethod: part.paymentMethod,
                     amountCents: centsFromBrl(part.amountBrl),
                     accountId: part.accountId ?? null,
+                    installments: part.installments ?? null,
                 })) ??
                 (resolvedStatus === AppointmentPaymentStatus.PAID && entry.amountCents > 0
-                    ? [{paymentMethod, amountCents: entry.amountCents, accountId: null}]
+                    ? [{paymentMethod, amountCents: entry.amountCents, accountId: null, installments: installments ?? null}]
                     : []);
 
             if (receipts.length > 0) {

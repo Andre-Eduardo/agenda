@@ -6,12 +6,14 @@ import {
     GetPatientPackagesService,
     SellPatientPackageService,
 } from '@application/patient-package/services';
+import {LEDGER_PROVIDERS} from '@application/financial-account/ledger.providers';
 import {InfrastructureModule} from '@infrastructure/infrastructure.module';
 
 @Module({
     imports: [InfrastructureModule],
     controllers: [PatientPackageController],
     providers: [
+        ...LEDGER_PROVIDERS,
         GetPatientPackagesService,
         SellPatientPackageService,
         GetPatientPackageCreditHistoryService,
