@@ -1,6 +1,8 @@
 import {
+    CashierPermission,
     ClinicPatientAccessPermission,
     PatientCallPermission,
+    PayoutPermission,
     ProfessionalAgendaAccessPermission,
     RecordPermission,
 } from '@domain/auth/permission';
@@ -23,6 +25,8 @@ describe('The clinic module catalog', () => {
         [ProfessionalAgendaAccessPermission.GRANT, OperationalModuleType.TEAM],
         [ClinicPatientAccessPermission.MANAGE, OperationalModuleType.TEAM],
         [PatientCallPermission.OPERATE, OperationalModuleType.RECEPTION],
+        [CashierPermission.OPERATE, OperationalModuleType.CASHIER],
+        [PayoutPermission.MANAGE, OperationalModuleType.PAYOUT],
     ])('keeps %s out of the base system, in %s', (permission, module) => {
         expect(basicPermissions.has(permission)).toBe(false);
         expect(operationalModulesGranting(permission)).toEqual([module]);
@@ -40,12 +44,18 @@ describe('The clinic module catalog', () => {
         expect(permissions.has(ProfessionalAgendaAccessPermission.GRANT)).toBe(false);
     });
 
+    const {TEAM, RECEPTION, CASHIER, PAYOUT} = OperationalModuleType;
+
     it.each([
-        [ClinicAccountType.CLINIC, true, [OperationalModuleType.TEAM, OperationalModuleType.RECEPTION]],
-        [ClinicAccountType.CLINIC, false, [OperationalModuleType.TEAM]],
-        [ClinicAccountType.SOLO, true, [OperationalModuleType.RECEPTION]],
-        [ClinicAccountType.SOLO, false, []],
-    ])('turns on the right modules for a %s account (reception %s)', (accountType, receptionEnabled, expected) => {
-        expect([...operationalModulesOf({accountType, receptionEnabled})]).toEqual(expected);
-    });
+        [ClinicAccountType.CLINIC, true, true, [TEAM, RECEPTION, CASHIER, PAYOUT]],
+        [ClinicAccountType.CLINIC, false, false, [TEAM, PAYOUT]],
+        [ClinicAccountType.SOLO, true, false, [RECEPTION]],
+        [ClinicAccountType.SOLO, false, true, [CASHIER]],
+        [ClinicAccountType.SOLO, false, false, []],
+    ])(
+        'turns on the right modules for a %s account (reception %s, cashier %s)',
+        (accountType, receptionEnabled, cashierEnabled, expected) => {
+            expect([...operationalModulesOf({accountType, receptionEnabled, cashierEnabled})]).toEqual(expected);
+        }
+    );
 });

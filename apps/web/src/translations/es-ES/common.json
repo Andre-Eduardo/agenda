@@ -185,7 +185,8 @@
         "PAYMENT": "Cobro",
         "REFUND": "Reembolso",
         "ADJUSTMENT": "Ajuste"
-      }
+      },
+      "receipt": "Recibo (PDF)"
     },
     "accounts": {
       "tab": "Cuentas",
@@ -290,7 +291,8 @@
     "appointment_payment": {
       "amount_required": "Ingresa un importe para una cita sin precio de procedimiento.",
       "package_requires_completed_appointment": "El paquete solo puede usarse después de completar la atención.",
-      "subscription_requires_completed_appointment": "La suscripción solo puede usarse después de completar la atención."
+      "subscription_requires_completed_appointment": "La suscripción solo puede usarse después de completar la atención.",
+      "receipt_unavailable": "Aún no hay valor recibido para emitir el recibo."
     },
     "clinic_module": {
       "not_enabled": "Su clínica no contrató este paquete de IA.",
@@ -325,6 +327,21 @@
       "inactive": "Esta cuenta está inactiva.",
       "cannot_deactivate_default": "La cuenta predeterminada no se puede desactivar.",
       "name_required": "Indique el nombre de la cuenta."
+    },
+    "cashier": {
+      "not_found": "Caja no encontrada.",
+      "not_open": "Abre tu caja antes de cobrar en el mostrador.",
+      "already_open": "Ya tienes una caja abierta.",
+      "stale": "Tu caja está abierta desde otro día. Ciérrala y abre una nueva para seguir cobrando.",
+      "not_closed": "Solo se puede conciliar una caja cerrada.",
+      "invalid_amount": "Indica un importe válido.",
+      "reason_required": "Indica el motivo.",
+      "insufficient_cash": "No hay suficiente efectivo en la caja para este retiro.",
+      "not_operator": "Solo quien abrió la caja puede moverla.",
+      "cash_account_required": "Elige una cuenta de tipo caja.",
+      "note_required": "El cierre tiene diferencia: escribe una justificación para conciliarlo.",
+      "module_disabled": "La clínica no usa control de caja.",
+      "same_account": "El retiro no puede ir a la propia caja."
     }
   },
   "confirm": {

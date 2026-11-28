@@ -22,6 +22,7 @@ import {ClinicalDocumentTemplateRepository} from '@domain/clinical-document/clin
 import {ClinicalDocumentRepository} from '@domain/clinical-document/clinical-document.repository';
 import {ClinicalProfileRepository} from '@domain/clinical-profile/clinical-profile.repository';
 import {DocumentPermissionRepository} from '@domain/document-permission/document-permission.repository';
+import {CashierRepository} from '@domain/cashier/cashier.repository';
 import {DraftEvolutionRepository} from '@domain/draft-evolution/draft-evolution.repository';
 import {EventRepository} from '@domain/event/event.repository';
 import {UploadFileRepository} from '@domain/file/upload-file.repository';
@@ -75,6 +76,7 @@ import {ClinicalDocumentTemplatePrismaRepository} from '@infrastructure/reposito
 import {ClinicalDocumentPrismaRepository} from '@infrastructure/repository/clinical-document.prisma.repository';
 import {ClinicalProfilePrismaRepository} from '@infrastructure/repository/clinical-profile.prisma.repository';
 import {DocumentPermissionPrismaRepository} from '@infrastructure/repository/document-permission.prisma.repository';
+import {CashierPrismaRepository} from '@infrastructure/repository/cashier.prisma.repository';
 import {DraftEvolutionPrismaRepository} from '@infrastructure/repository/draft-evolution.prisma.repository';
 import {EventPrismaRepository} from '@infrastructure/repository/event.prisma.repository';
 import {FinancialAccountPrismaRepository} from '@infrastructure/repository/financial-account.prisma.repository';
@@ -148,6 +150,7 @@ const repositories: Provider[] = [
     {provide: AppointmentPaymentRepository, useClass: AppointmentPaymentPrismaRepository},
     {provide: FinancialAccountRepository, useClass: FinancialAccountPrismaRepository},
     {provide: FinancialEntryRepository, useClass: FinancialEntryPrismaRepository},
+    {provide: CashierRepository, useClass: CashierPrismaRepository},
     {provide: AppointmentReminderRepository, useClass: AppointmentReminderPrismaRepository},
     {provide: AppointmentReminderEventRepository, useClass: AppointmentReminderEventPrismaRepository},
     {

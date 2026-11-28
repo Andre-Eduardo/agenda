@@ -9,6 +9,7 @@ export function fakeClinic(payload: Partial<Clinic> = {}): Clinic {
         email: null,
         accountType: ClinicAccountType.CLINIC,
         receptionEnabled: true,
+        cashierEnabled: true,
         termsAcceptedAt: null,
         termsVersion: null,
         createdAt: new Date(1000),

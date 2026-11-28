@@ -10,7 +10,7 @@ import {
     useRefundPayment,
 } from '@agenda-app/client';
 import {useQueryClient} from '@tanstack/react-query';
-import {Plus, Trash2} from 'lucide-react';
+import {FileText, Plus, Trash2} from 'lucide-react';
 import {useTranslation} from 'react-i18next';
 import {toast} from 'sonner';
 import {Badge} from '@/components/ui/componentes/badge';
@@ -22,6 +22,7 @@ import {Select, SelectContent, SelectItem, SelectTrigger, SelectValue} from '@/c
 import {Textarea} from '@/components/ui/componentes/textarea';
 import {useCan} from '@/hooks/useCan';
 import {formatBRL} from '@/lib/utils';
+import {saveFile} from '@/utils/saveFile';
 import {getApiErrorDetail} from '../../shared/appointment-helpers';
 import * as styles from '../../styles';
 import * as ledgerStyles from './styles';
@@ -242,6 +243,7 @@ export function PaymentLedgerPanel({appointmentId, onChanged}: {appointmentId: s
     const isRefunded = data.payment.status === 'REFUNDED';
     const mayReceive = canRegister && !isRefunded && data.remainingBrl > 0;
     const mayRefund = canRefund && !isRefunded && data.receivedBrl > 0;
+    const canDownloadReceipt = !isRefunded && data.receivedBrl > 0;
 
     function refresh() {
         void queryClient.invalidateQueries({queryKey: getGetPaymentLedgerQueryKey(appointmentId)});
@@ -339,11 +341,25 @@ export function PaymentLedgerPanel({appointmentId, onChanged}: {appointmentId: s
                 </>
             )}
 
-            {parts === null && (mayReceive || mayRefund) && (
+            {parts === null && (mayReceive || mayRefund || canDownloadReceipt) && (
                 <div className={ledgerStyles.actions}>
                     {mayReceive && (
                         <Button size="sm" variant="outline" onClick={startReceiving}>
                             {t('appointmentRevenue.ledger.receiveRest')}
+                        </Button>
+                    )}
+                    {canDownloadReceipt && (
+                        <Button
+                            size="sm"
+                            variant="ghost"
+                            onClick={() => {
+                                saveFile(`/api/v1/appointments/${appointmentId}/payment/receipt`).catch((error: unknown) =>
+                                    toast.error(getApiErrorDetail(error) ?? t('appointmentRevenue.saveError'))
+                                );
+                            }}
+                        >
+                            <FileText className={styles.icon35} />
+                            {t('appointmentRevenue.ledger.receipt')}
                         </Button>
                     )}
                     {mayRefund && (

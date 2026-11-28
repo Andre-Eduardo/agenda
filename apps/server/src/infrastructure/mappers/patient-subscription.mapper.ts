@@ -10,6 +10,7 @@ import {
 } from '@domain/patient-subscription/entities';
 import {PatientId} from '@domain/patient/entities';
 import {MapperWithoutDto} from '@infrastructure/mappers/mapper';
+import {decimalToNumber, numberToDecimal} from '@infrastructure/mappers/decimal';
 
 export type PatientSubscriptionModel = PrismaClient.PatientSubscription;
 
@@ -23,7 +24,7 @@ export class PatientSubscriptionMapper extends MapperWithoutDto<PatientSubscript
             subscriptionPlanId: PatientSubscriptionPlanId.from(model.subscriptionPlanId),
             planNameSnapshot: model.planNameSnapshot,
             monthlyQuotaSnapshot: model.monthlyQuotaSnapshot,
-            priceBrlSnapshot: model.priceBrlSnapshot,
+            priceBrlSnapshot: decimalToNumber(model.priceBrlSnapshot),
             status: toEnum(PatientSubscriptionStatus, model.status),
             currentPeriodStart: model.currentPeriodStart,
             currentPeriodEnd: model.currentPeriodEnd,
@@ -43,7 +44,7 @@ export class PatientSubscriptionMapper extends MapperWithoutDto<PatientSubscript
             subscriptionPlanId: entity.subscriptionPlanId.toString(),
             planNameSnapshot: entity.planNameSnapshot,
             monthlyQuotaSnapshot: entity.monthlyQuotaSnapshot,
-            priceBrlSnapshot: entity.priceBrlSnapshot,
+            priceBrlSnapshot: numberToDecimal(entity.priceBrlSnapshot),
             status: entity.status,
             currentPeriodStart: entity.currentPeriodStart,
             currentPeriodEnd: entity.currentPeriodEnd,

@@ -1,4 +1,5 @@
 import {Injectable} from '@nestjs/common';
+import {CashierId} from '@domain/cashier/entities';
 import * as PrismaClient from '@prisma/client';
 import {toEnum} from '@domain/@shared/utils';
 import {AppointmentPaymentId, PaymentMethod} from '@domain/appointment-payment/entities';
@@ -46,7 +47,8 @@ export class FinancialEntryMapper {
         return new AccountMovement({
             id: AccountMovementId.from(model.id),
             clinicId: ClinicId.from(model.clinicId),
-            entryId: FinancialEntryId.from(model.entryId),
+            entryId: model.entryId ? FinancialEntryId.from(model.entryId) : null,
+            cashierId: model.cashierId ? CashierId.from(model.cashierId) : null,
             accountId: FinancialAccountId.from(model.accountId),
             direction: toEnum(AccountMovementDirection, model.direction),
             category: toEnum(AccountMovementCategory, model.category),
@@ -82,7 +84,8 @@ export class FinancialEntryMapper {
         return {
             id: entity.id.toString(),
             clinicId: entity.clinicId.toString(),
-            entryId: entity.entryId.toString(),
+            entryId: entity.entryId?.toString() ?? null,
+            cashierId: entity.cashierId?.toString() ?? null,
             accountId: entity.accountId.toString(),
             direction: entity.direction,
             category: entity.category,

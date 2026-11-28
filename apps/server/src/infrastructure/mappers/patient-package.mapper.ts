@@ -8,6 +8,7 @@ import {PackagePlanId} from '@domain/package-plan/entities';
 import {PatientPackage, PatientPackageId, PatientPackageStatus} from '@domain/patient-package/entities';
 import {PatientId} from '@domain/patient/entities';
 import {MapperWithoutDto} from '@infrastructure/mappers/mapper';
+import {decimalToNumber, numberToDecimal} from '@infrastructure/mappers/decimal';
 
 export type PatientPackageModel = PrismaClient.PatientPackage;
 
@@ -21,7 +22,7 @@ export class PatientPackageMapper extends MapperWithoutDto<PatientPackage, Patie
             packagePlanId: PackagePlanId.from(model.packagePlanId),
             planNameSnapshot: model.planNameSnapshot,
             totalCredits: model.totalCredits,
-            priceBrl: model.priceBrl,
+            priceBrl: decimalToNumber(model.priceBrl),
             remainingCredits: model.remainingCredits,
             status: toEnum(PatientPackageStatus, model.status),
             purchasedAt: model.purchasedAt,
@@ -43,7 +44,7 @@ export class PatientPackageMapper extends MapperWithoutDto<PatientPackage, Patie
             packagePlanId: entity.packagePlanId.toString(),
             planNameSnapshot: entity.planNameSnapshot,
             totalCredits: entity.totalCredits,
-            priceBrl: entity.priceBrl,
+            priceBrl: numberToDecimal(entity.priceBrl),
             remainingCredits: entity.remainingCredits,
             status: entity.status,
             purchasedAt: entity.purchasedAt,

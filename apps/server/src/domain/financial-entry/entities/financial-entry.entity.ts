@@ -2,6 +2,7 @@ import {AggregateRoot, type AllEntityProps, type EntityJson} from '@domain/@shar
 import {EntityId} from '@domain/@shared/entity/id';
 import {InvalidInputException, PreconditionException} from '@domain/@shared/exceptions';
 import type {AppointmentPaymentId} from '@domain/appointment-payment/entities';
+import type {CashierId} from '@domain/cashier/entities/cashier.entity';
 import {PaymentMethod} from '@domain/appointment-payment/entities';
 import type {ClinicMemberId} from '@domain/clinic-member/entities';
 import type {ClinicId} from '@domain/clinic/entities';
@@ -52,6 +53,12 @@ export type ReceiptPart = {
     accountId: FinancialAccountId;
     paymentMethod: PaymentMethod;
     amountCents: number;
+};
+
+export type MovementOptions = {
+    movedAt?: Date;
+    /** Turno de caixa em que a baixa foi feita (módulo de caixa ligado). */
+    cashierId?: CashierId | null;
 };
 
 export type OpenAppointmentReceivable = {
@@ -159,7 +166,10 @@ export class FinancialEntry extends AggregateRoot<FinancialEntryId> {
         return pending;
     }
 
-    receive(parts: ReceiptPart[], responsibleMemberId: ClinicMemberId, movedAt = new Date()): AccountMovement[] {
+    receive(parts: ReceiptPart[], responsibleMemberId: ClinicMemberId, options: MovementOptions = {}): AccountMovement[] {
+        const movedAt = options.movedAt ?? new Date();
+        const cashierId = options.cashierId ?? null;
+
         if (parts.length === 0) {
             throw new InvalidInputException(FinancialEntryExceptions.parts_required);
         }
@@ -193,12 +203,15 @@ export class FinancialEntry extends AggregateRoot<FinancialEntryId> {
                 reason: null,
                 reversesMovementId: null,
                 responsibleMemberId,
+                cashierId,
             })
         );
     }
 
     /** Devolve tudo o que foi recebido: um movimento de saída para cada recebimento ainda em pé. */
-    refundAll(reason: string, responsibleMemberId: ClinicMemberId, movedAt = new Date()): AccountMovement[] {
+    refundAll(reason: string, responsibleMemberId: ClinicMemberId, options: MovementOptions = {}): AccountMovement[] {
+        const movedAt = options.movedAt ?? new Date();
+        const cashierId = options.cashierId ?? null;
         const trimmed = reason.trim();
 
         if (trimmed.length === 0) {
@@ -220,6 +233,7 @@ export class FinancialEntry extends AggregateRoot<FinancialEntryId> {
                     reason: trimmed,
                     reversesMovementId: movement.id,
                     responsibleMemberId,
+                    cashierId,
                 })
             );
 

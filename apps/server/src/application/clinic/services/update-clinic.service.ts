@@ -56,6 +56,7 @@ export class UpdateClinicService implements ApplicationService<UpdateClinicDto, 
             clinicSpecialties: payload.clinicSpecialties,
             roomManagementEnabled: payload.roomManagementEnabled,
             receptionEnabled: payload.receptionEnabled,
+            cashierEnabled: payload.cashierEnabled,
             triageRequired: payload.triageRequired,
         });
 

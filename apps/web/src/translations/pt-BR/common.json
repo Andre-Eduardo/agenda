@@ -185,7 +185,8 @@
         "PAYMENT": "Recebimento",
         "REFUND": "Estorno",
         "ADJUSTMENT": "Ajuste"
-      }
+      },
+      "receipt": "Recibo (PDF)"
     },
     "accounts": {
       "tab": "Contas",
@@ -290,7 +291,8 @@
     "appointment_payment": {
       "amount_required": "Informe o valor para um agendamento sem preço de procedimento.",
       "package_requires_completed_appointment": "O pacote só pode ser utilizado após a conclusão do atendimento.",
-      "subscription_requires_completed_appointment": "A assinatura só pode ser utilizada após a conclusão do atendimento."
+      "subscription_requires_completed_appointment": "A assinatura só pode ser utilizada após a conclusão do atendimento.",
+      "receipt_unavailable": "Ainda não há valor recebido para emitir recibo."
     },
     "clinic_module": {
       "not_enabled": "Sua clínica não contratou este pacote de IA.",
@@ -325,6 +327,21 @@
       "inactive": "Esta conta está inativa.",
       "cannot_deactivate_default": "A conta padrão não pode ser desativada.",
       "name_required": "Informe o nome da conta."
+    },
+    "cashier": {
+      "not_found": "Caixa não encontrado.",
+      "not_open": "Abra o seu caixa antes de receber no balcão.",
+      "already_open": "Você já tem um caixa aberto.",
+      "stale": "Seu caixa está aberto desde outro dia. Feche-o e abra um novo para continuar recebendo.",
+      "not_closed": "Só é possível conferir um caixa fechado.",
+      "invalid_amount": "Informe um valor válido.",
+      "reason_required": "Informe o motivo.",
+      "insufficient_cash": "Não há dinheiro suficiente no caixa para essa sangria.",
+      "not_operator": "Só quem abriu o caixa pode movimentá-lo.",
+      "cash_account_required": "Escolha uma conta do tipo caixa.",
+      "note_required": "Há diferença no fechamento: escreva uma justificativa para conferir.",
+      "module_disabled": "A clínica não usa controle de caixa.",
+      "same_account": "A sangria não pode ir para o próprio caixa."
     }
   },
   "confirm": {

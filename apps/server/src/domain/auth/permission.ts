@@ -181,6 +181,26 @@ export enum FinancialAccountPermission {
     MANAGE = 'financial-account:manage',
 }
 
+/** Turno de caixa: abrir, reforço, sangria, fechar; conferir inclui fechar o caixa de outro membro. */
+export enum CashierPermission {
+    VIEW = 'cashier:view',
+    OPERATE = 'cashier:operate',
+    RECONCILE = 'cashier:reconcile',
+}
+
+/** Contas a pagar (despesas), categorias e taxas de cartão. */
+export enum ExpensePermission {
+    VIEW = 'expense:view',
+    MANAGE = 'expense:manage',
+    PAY = 'expense:pay',
+}
+
+/** Repasse a profissionais: regras e fechamento; `view` sem `manage` mostra só o próprio. */
+export enum PayoutPermission {
+    VIEW = 'payout:view',
+    MANAGE = 'payout:manage',
+}
+
 export enum PatientInsuranceEnrollmentPermission {
     VIEW = 'patient-insurance-enrollment:view',
     CREATE = 'patient-insurance-enrollment:create',
@@ -328,6 +348,9 @@ const PERMISSIONS = [
     ...Object.values(PaymentPermission),
     ...Object.values(AppointmentPaymentPermission),
     ...Object.values(FinancialAccountPermission),
+    ...Object.values(CashierPermission),
+    ...Object.values(ExpensePermission),
+    ...Object.values(PayoutPermission),
     ...Object.values(PatientInsuranceEnrollmentPermission),
     ...Object.values(InsuranceClaimPermission),
     ...Object.values(PackagePlanPermission),

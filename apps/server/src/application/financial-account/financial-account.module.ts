@@ -6,14 +6,14 @@ import {
     ListFinancialAccountsService,
     UpdateFinancialAccountService,
 } from '@application/financial-account/services';
-import {AppointmentLedger} from '@domain/financial-entry/services';
+import {LEDGER_PROVIDERS} from '@application/financial-account/ledger.providers';
 import {InfrastructureModule} from '@infrastructure/infrastructure.module';
 
 @Module({
     imports: [InfrastructureModule],
     controllers: [FinancialAccountController],
     providers: [
-        AppointmentLedger,
+        ...LEDGER_PROVIDERS,
         ListFinancialAccountsService,
         CreateFinancialAccountService,
         UpdateFinancialAccountService,

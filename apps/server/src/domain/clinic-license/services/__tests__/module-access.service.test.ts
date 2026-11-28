@@ -19,7 +19,7 @@ import {UserId} from '@domain/user/entities';
 function clinicRepositoryWith(accountType = ClinicAccountType.CLINIC, receptionEnabled = true) {
     const clinicRepository = mock<ClinicRepository>();
 
-    clinicRepository.findById.mockResolvedValue(fakeClinic({accountType, receptionEnabled}));
+    clinicRepository.findById.mockResolvedValue(fakeClinic({accountType, receptionEnabled, cashierEnabled: accountType === ClinicAccountType.CLINIC}));
 
     return clinicRepository;
 }
@@ -138,11 +138,16 @@ describe('Module access', () => {
         await expect(access.getClinicModulesOfMember(ClinicMemberId.generate())).resolves.toEqual(new Set());
     });
 
-    it('turns on the team and reception for a clinic account', async () => {
+    it('turns on the team, reception, cashier and payout for a clinic account', async () => {
         const {clinicId, memberId, access} = setup();
 
         await expect(access.getOperationalModules(clinicId)).resolves.toEqual(
-            new Set([OperationalModuleType.TEAM, OperationalModuleType.RECEPTION])
+            new Set([
+                OperationalModuleType.TEAM,
+                OperationalModuleType.RECEPTION,
+                OperationalModuleType.CASHIER,
+                OperationalModuleType.PAYOUT,
+            ])
         );
 
         const permissions = await access.getAllowedPermissions(memberId);

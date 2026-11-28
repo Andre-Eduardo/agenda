@@ -1,5 +1,6 @@
-import {Body, Controller, Get, Patch, Post} from '@nestjs/common';
+import {Body, Controller, Get, Patch, Post, Res, StreamableFile} from '@nestjs/common';
 import {ApiTags} from '@nestjs/swagger';
+import {Response} from 'express';
 import {z} from 'zod';
 import {Authorize} from '@application/@shared/auth';
 import {RequestActor} from '@application/@shared/auth/request-actor.decorator';
@@ -18,6 +19,7 @@ import {
 import {
     GetPaymentByAppointmentService,
     GetPaymentLedgerService,
+    GetPaymentReceiptService,
     ReceivePaymentService,
     RefundPaymentService,
     RegisterPaymentService,
@@ -37,6 +39,7 @@ export class AppointmentPaymentController {
         private readonly updatePaymentStatusService: UpdatePaymentStatusService,
         private readonly getPaymentByAppointmentService: GetPaymentByAppointmentService,
         private readonly getPaymentLedgerService: GetPaymentLedgerService,
+        private readonly getPaymentReceiptService: GetPaymentReceiptService,
         private readonly receivePaymentService: ReceivePaymentService,
         private readonly refundPaymentService: RefundPaymentService
     ) {}
@@ -116,6 +119,38 @@ export class AppointmentPaymentController {
         @ValidatedParam('id', appointmentIdSchema.shape.id) id: AppointmentId
     ): Promise<AppointmentPaymentLedgerDto> {
         return this.getPaymentLedgerService.execute({actor, payload: {appointmentId: id}});
+    }
+
+    @ApiOperation({
+        summary: 'Download the patient receipt (PDF) for what was received',
+        operationId: 'downloadPaymentReceipt',
+        parameters: [entityIdParam('Appointment ID')],
+        responses: [
+            {
+                status: 200,
+                description: 'Receipt PDF',
+                content: {'application/pdf': {schema: {type: 'string', format: 'binary'}}},
+            },
+            {status: 404, description: 'Appointment or payment not found'},
+            {status: 409, description: 'Nothing received yet'},
+        ],
+    })
+    @Authorize(AppointmentPaymentPermission.VIEW)
+    @Get('receipt')
+    async downloadReceipt(
+        @RequestActor() actor: Actor,
+        @ValidatedParam('id', appointmentIdSchema.shape.id) id: AppointmentId,
+        @Res({passthrough: true}) response: Response
+    ): Promise<StreamableFile> {
+        const file = await this.getPaymentReceiptService.execute({actor, payload: {appointmentId: id}});
+
+        response.set({
+            'Content-Type': file.contentType,
+            'Content-Disposition': `attachment; filename="${file.fileName}"`,
+            'Cache-Control': 'no-store',
+        });
+
+        return new StreamableFile(file.content);
     }
 
     @ApiOperation({

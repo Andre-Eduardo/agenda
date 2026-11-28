@@ -14,7 +14,8 @@ import {FinancialAccountId} from '@domain/financial-account/entities';
 import {FinancialAccountRepository} from '@domain/financial-account/financial-account.repository';
 import {FinancialEntry, FinancialEntryExceptions} from '@domain/financial-entry/entities';
 import {FinancialEntryRepository} from '@domain/financial-entry/financial-entry.repository';
-import {AppointmentLedger} from '@domain/financial-entry/services';
+import {CashierGate} from '@domain/cashier/services';
+import {AppointmentLedger, FinancialLedger} from '@domain/financial-entry/services';
 import {InsuranceClaim, InsuranceClaimStatus} from '@domain/insurance-claim/entities';
 import {InsuranceClaimRepository} from '@domain/insurance-claim/insurance-claim.repository';
 import {InsurancePlanId} from '@domain/insurance-plan/entities';
@@ -88,7 +89,10 @@ describe('UpdatePaymentStatusService', () => {
             patientPackageRepository,
             patientPackageCreditRepository,
             patientSubscriptionUsageRepository,
-            new AppointmentLedger(financialAccountRepository, financialEntryRepository),
+            new AppointmentLedger(
+                new FinancialLedger(financialAccountRepository, financialEntryRepository, cashierGateWithoutModule()),
+                financialEntryRepository
+            ),
             eventDispatcher
         );
         (service as unknown as {atomicExecutor: AtomicExecutor}).atomicExecutor = atomicExecutor;
@@ -344,3 +348,11 @@ describe('UpdatePaymentStatusService', () => {
         });
     });
 });
+
+function cashierGateWithoutModule(): CashierGate {
+    const gate = mock<CashierGate>();
+
+    gate.cashierForCounter.mockResolvedValue(null);
+
+    return gate;
+}

@@ -10,6 +10,9 @@ Feature: Financial report (GET)
         And a professional "dr_house" exists with specialty "MEDICINA"
         And the clinic member "dr_house" also has the role "OWNER"
         And I am signed in as "dr_house" with professional "${ref:id:professional:dr_house}"
+        When I send a "POST" request to "/api/v1/cashiers" with:
+            | openingFloatBrl | 0 |
+        Then the request should succeed with a 201 status code
         When I send a "POST" request to "/api/v1/patients" with:
             | name           | Report Patient                  |
             | documentId     | 666.777.888-99                  |

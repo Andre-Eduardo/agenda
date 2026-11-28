@@ -12,8 +12,11 @@ export class AccountMovementDto {
     @ApiProperty({format: 'uuid'})
     id: string;
 
-    @ApiProperty({format: 'uuid'})
-    entryId: string;
+    @ApiProperty({type: 'string', format: 'uuid', nullable: true, description: 'Null for cash register movements'})
+    entryId: string | null;
+
+    @ApiProperty({type: 'string', format: 'uuid', nullable: true, description: 'Cash register shift, when used'})
+    cashierId: string | null;
 
     @ApiProperty({format: 'uuid'})
     accountId: string;
@@ -47,7 +50,8 @@ export class AccountMovementDto {
 
     constructor(movement: AccountMovement, accountName: string | null) {
         this.id = movement.id.toString();
-        this.entryId = movement.entryId.toString();
+        this.entryId = movement.entryId?.toString() ?? null;
+        this.cashierId = movement.cashierId?.toString() ?? null;
         this.accountId = movement.accountId.toString();
         this.accountName = accountName;
         this.direction = movement.direction;

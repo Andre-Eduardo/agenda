@@ -185,7 +185,8 @@
         "PAYMENT": "Receipt",
         "REFUND": "Refund",
         "ADJUSTMENT": "Adjustment"
-      }
+      },
+      "receipt": "Receipt (PDF)"
     },
     "accounts": {
       "tab": "Accounts",
@@ -290,7 +291,8 @@
     "appointment_payment": {
       "amount_required": "Enter an amount for an appointment without a procedure price.",
       "package_requires_completed_appointment": "A package can only be used after the appointment is completed.",
-      "subscription_requires_completed_appointment": "A subscription can only be used after the appointment is completed."
+      "subscription_requires_completed_appointment": "A subscription can only be used after the appointment is completed.",
+      "receipt_unavailable": "Nothing has been received yet, so there is no receipt."
     },
     "clinic_module": {
       "not_enabled": "Your clinic has not contracted this AI module.",
@@ -325,6 +327,21 @@
       "inactive": "This account is inactive.",
       "cannot_deactivate_default": "The default account cannot be deactivated.",
       "name_required": "Enter the account name."
+    },
+    "cashier": {
+      "not_found": "Cash register not found.",
+      "not_open": "Open your cash register before taking payments at the counter.",
+      "already_open": "You already have an open cash register.",
+      "stale": "Your cash register has been open since another day. Close it and open a new one to keep taking payments.",
+      "not_closed": "Only a closed cash register can be reconciled.",
+      "invalid_amount": "Enter a valid amount.",
+      "reason_required": "Enter the reason.",
+      "insufficient_cash": "There is not enough cash in the drawer for this withdrawal.",
+      "not_operator": "Only the person who opened the cash register can use it.",
+      "cash_account_required": "Choose a cash drawer account.",
+      "note_required": "The closing has a difference: write a note to reconcile it.",
+      "module_disabled": "The clinic does not use cash register control.",
+      "same_account": "A withdrawal cannot go into the drawer itself."
     }
   },
   "confirm": {

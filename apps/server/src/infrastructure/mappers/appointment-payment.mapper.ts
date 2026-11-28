@@ -15,6 +15,7 @@ import {PatientPackageId} from '@domain/patient-package/entities';
 import {PatientSubscriptionId} from '@domain/patient-subscription/entities';
 import {PatientId} from '@domain/patient/entities';
 import {MapperWithoutDto} from '@infrastructure/mappers/mapper';
+import {decimalToNumber, numberToDecimal} from '@infrastructure/mappers/decimal';
 
 export type AppointmentPaymentModel = PrismaClient.AppointmentPayment;
 
@@ -30,7 +31,7 @@ export class AppointmentPaymentMapper extends MapperWithoutDto<AppointmentPaymen
             registeredByMemberId: ClinicMemberId.from(model.registeredByMemberId),
             paymentMethod: toEnum(PaymentMethod, model.paymentMethod),
             status: toEnum(AppointmentPaymentStatus, model.status),
-            amountBrl: model.amountBrl,
+            amountBrl: decimalToNumber(model.amountBrl),
             paidAt: model.paidAt ?? null,
             insurancePlanId: model.insurancePlanId ? InsurancePlanId.from(model.insurancePlanId) : null,
             insuranceAuthCode: model.insuranceAuthCode ?? null,
@@ -52,7 +53,7 @@ export class AppointmentPaymentMapper extends MapperWithoutDto<AppointmentPaymen
             registeredByMemberId: entity.registeredByMemberId.toString(),
             paymentMethod: entity.paymentMethod,
             status: entity.status,
-            amountBrl: entity.amountBrl,
+            amountBrl: numberToDecimal(entity.amountBrl),
             paidAt: entity.paidAt,
             insurancePlanId: entity.insurancePlanId?.toString() ?? null,
             insuranceAuthCode: entity.insuranceAuthCode,

@@ -57,6 +57,9 @@ verificações de clínica e paciente às ações críticas.
 | draft-evolution | approve, update, view | approve, update, view | approve, update, view | — | — |
 | document-permission | manage | manage | — | — | — |
 | financial-account | manage, view | manage, view | — | view | — |
+| cashier | operate, reconcile, view | operate, reconcile, view | — | operate, view | — |
+| expense | manage, pay, view | manage, pay, view | — | pay, view | — |
+| payout | manage, view | manage, view | view | — | — |
 | financial-report | view | view | — | — | — |
 | clinic-report | view | view | — | — | — |
 | form-template | create, delete, publish, update, view | create, delete, publish, update, view | view | — | — |

@@ -191,6 +191,6 @@ Given(
 Given('the clinic {string} is a solo account', async function (this: Context, key: string) {
     await this.prisma.clinic.update({
         where: {id: this.getVariableId('clinic', key)},
-        data: {accountType: 'SOLO', receptionEnabled: false},
+        data: {accountType: 'SOLO', receptionEnabled: false, cashierEnabled: false},
     });
 });

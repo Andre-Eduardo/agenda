@@ -1,6 +1,7 @@
 import {Entity, type AllEntityProps, type EntityJson} from '@domain/@shared/entity';
 import {EntityId} from '@domain/@shared/entity/id';
 import type {PaymentMethod} from '@domain/appointment-payment/entities';
+import type {CashierId} from '@domain/cashier/entities/cashier.entity';
 import type {ClinicMemberId} from '@domain/clinic-member/entities';
 import type {ClinicId} from '@domain/clinic/entities';
 import type {FinancialAccountId} from '@domain/financial-account/entities';
@@ -15,6 +16,14 @@ export enum AccountMovementCategory {
     PAYMENT = 'PAYMENT',
     REFUND = 'REFUND',
     ADJUSTMENT = 'ADJUSTMENT',
+    /** Troco inicial colocado no caixa na abertura. */
+    OPENING_FLOAT = 'OPENING_FLOAT',
+    /** Reforço de caixa. */
+    REINFORCEMENT = 'REINFORCEMENT',
+    /** Sangria de caixa. */
+    WITHDRAWAL = 'WITHDRAWAL',
+    /** Transferência entre contas. */
+    TRANSFER = 'TRANSFER',
 }
 
 /**
@@ -23,7 +32,10 @@ export enum AccountMovementCategory {
  */
 export class AccountMovement extends Entity<AccountMovementId> {
     readonly clinicId: ClinicId;
-    readonly entryId: FinancialEntryId;
+    /** Lançamento liquidado; nulo em movimentos de caixa (troco, reforço, sangria, transferência). */
+    readonly entryId: FinancialEntryId | null;
+    /** Turno de caixa em que o movimento foi feito. */
+    readonly cashierId: CashierId | null;
     readonly accountId: FinancialAccountId;
     readonly direction: AccountMovementDirection;
     readonly category: AccountMovementCategory;
@@ -39,6 +51,7 @@ export class AccountMovement extends Entity<AccountMovementId> {
         super(props);
         this.clinicId = props.clinicId;
         this.entryId = props.entryId;
+        this.cashierId = props.cashierId;
         this.accountId = props.accountId;
         this.direction = props.direction;
         this.category = props.category;
@@ -50,6 +63,14 @@ export class AccountMovement extends Entity<AccountMovementId> {
         this.responsibleMemberId = props.responsibleMemberId;
     }
 
+    static create(
+        props: Omit<AllEntityProps<AccountMovement>, 'id' | 'createdAt' | 'updatedAt' | 'deletedAt'>
+    ): AccountMovement {
+        const now = new Date();
+
+        return new AccountMovement({...props, id: AccountMovementId.generate(), createdAt: now, updatedAt: now, deletedAt: null});
+    }
+
     /** Valor com sinal: positivo para entrada, negativo para saída. */
     signedCents(): number {
         return this.direction === AccountMovementDirection.IN ? this.amountCents : -this.amountCents;
@@ -59,7 +80,8 @@ export class AccountMovement extends Entity<AccountMovementId> {
         return {
             id: this.id.toJSON(),
             clinicId: this.clinicId.toJSON(),
-            entryId: this.entryId.toJSON(),
+            entryId: this.entryId?.toJSON() ?? null,
+            cashierId: this.cashierId?.toJSON() ?? null,
             accountId: this.accountId.toJSON(),
             direction: this.direction,
             category: this.category,

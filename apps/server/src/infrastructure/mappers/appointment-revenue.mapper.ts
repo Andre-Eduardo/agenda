@@ -3,6 +3,7 @@ import {toEnum} from '@domain/@shared/utils';
 import type {RevenuePayment} from '@domain/appointment-payment/appointment-revenue';
 import {AppointmentPaymentStatus, PaymentMethod} from '@domain/appointment-payment/entities';
 import {InsuranceClaimStatus} from '@domain/insurance-claim/entities';
+import {decimalToNumber, decimalToNumberOrNull} from '@infrastructure/mappers/decimal';
 
 export const revenuePaymentSelect = {
     id: true,
@@ -40,14 +41,14 @@ export function toRevenuePayment(row: RevenuePaymentModel): RevenuePayment {
     return {
         status: toEnum(AppointmentPaymentStatus, row.status),
         paymentMethod: toEnum(PaymentMethod, row.paymentMethod),
-        amountBrl: row.amountBrl,
+        amountBrl: decimalToNumber(row.amountBrl),
         paidAt: row.paidAt,
         insuranceClaim:
             claim?.clinicId === row.clinicId
                 ? {
                       status: toEnum(InsuranceClaimStatus, claim.claimStatus),
-                      submittedAmountBrl: claim.submittedAmountBrl,
-                      approvedAmountBrl: claim.approvedAmountBrl,
+                      submittedAmountBrl: decimalToNumber(claim.submittedAmountBrl),
+                      approvedAmountBrl: decimalToNumberOrNull(claim.approvedAmountBrl),
                       resolvedAt: claim.resolvedAt,
                   }
                 : null,

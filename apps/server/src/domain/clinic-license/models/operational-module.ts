@@ -1,8 +1,10 @@
 import {
+    CashierPermission,
     ClinicPatientAccessPermission,
     DocumentPermissionPermission,
     PatientCallPermission,
     type Permission,
+    PayoutPermission,
     ProfessionalAgendaAccessPermission,
 } from '@domain/auth/permission';
 import {type Clinic, ClinicAccountType} from '@domain/clinic/entities';
@@ -18,6 +20,10 @@ export enum OperationalModuleType {
     TEAM = 'TEAM',
     /** Recepção e painel de chamada de pacientes. */
     RECEPTION = 'RECEPTION',
+    /** Turno de caixa: abertura, sangria, reforço, fechamento e conferência. */
+    CASHIER = 'CASHIER',
+    /** Repasse a profissionais. */
+    PAYOUT = 'PAYOUT',
 }
 
 export type OperationalModuleDefinition = {
@@ -43,17 +49,33 @@ export const allOperationalModules: readonly OperationalModuleDefinition[] = [
         type: OperationalModuleType.RECEPTION,
         permissions: new Set<Permission>(Object.values(PatientCallPermission)),
     },
+    {
+        type: OperationalModuleType.CASHIER,
+        permissions: new Set<Permission>(Object.values(CashierPermission)),
+    },
+    {
+        type: OperationalModuleType.PAYOUT,
+        permissions: new Set<Permission>(Object.values(PayoutPermission)),
+    },
 ];
 
-/** Módulos de clínica ligados: equipe só em CLINIC; recepção quando a clínica ligou. */
+/**
+ * Módulos de clínica ligados: equipe e repasse só em CLINIC; recepção e caixa quando a
+ * clínica ligou (o caixa vem ligado em CLINIC e desligado em SOLO).
+ */
 export function operationalModulesOf(
-    clinic: Pick<Clinic, 'accountType' | 'receptionEnabled'>
+    clinic: Pick<Clinic, 'accountType' | 'receptionEnabled' | 'cashierEnabled'>
 ): Set<OperationalModuleType> {
     const modules = new Set<OperationalModuleType>();
+    const isClinic = clinic.accountType === ClinicAccountType.CLINIC;
 
-    if (clinic.accountType === ClinicAccountType.CLINIC) modules.add(OperationalModuleType.TEAM);
+    if (isClinic) modules.add(OperationalModuleType.TEAM);
 
     if (clinic.receptionEnabled) modules.add(OperationalModuleType.RECEPTION);
+
+    if (clinic.cashierEnabled) modules.add(OperationalModuleType.CASHIER);
+
+    if (isClinic) modules.add(OperationalModuleType.PAYOUT);
 
     return modules;
 }

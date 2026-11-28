@@ -12,6 +12,7 @@ import {
 import {InsurancePlanId} from '@domain/insurance-plan/entities';
 import {PatientInsuranceEnrollmentId} from '@domain/patient-insurance-enrollment/entities';
 import {MapperWithoutDto} from '@infrastructure/mappers/mapper';
+import {decimalToNumber, decimalToNumberOrNull, numberToDecimal, numberToDecimalOrNull} from '@infrastructure/mappers/decimal';
 
 export type InsuranceClaimModel = PrismaClient.InsuranceClaim;
 
@@ -27,10 +28,10 @@ export class InsuranceClaimMapper extends MapperWithoutDto<InsuranceClaim, Insur
             authorizationCode: model.authorizationCode ?? null,
             authorizationStatus: toEnum(InsuranceAuthorizationStatus, model.authorizationStatus),
             claimStatus: toEnum(InsuranceClaimStatus, model.claimStatus),
-            submittedAmountBrl: model.submittedAmountBrl,
-            approvedAmountBrl: model.approvedAmountBrl ?? null,
+            submittedAmountBrl: decimalToNumber(model.submittedAmountBrl),
+            approvedAmountBrl: decimalToNumberOrNull(model.approvedAmountBrl),
             glosaReason: model.glosaReason ?? null,
-            glosaAmountBrl: model.glosaAmountBrl ?? null,
+            glosaAmountBrl: decimalToNumberOrNull(model.glosaAmountBrl),
             submittedAt: model.submittedAt ?? null,
             resolvedAt: model.resolvedAt ?? null,
             createdAt: model.createdAt,
@@ -49,10 +50,10 @@ export class InsuranceClaimMapper extends MapperWithoutDto<InsuranceClaim, Insur
             authorizationCode: entity.authorizationCode,
             authorizationStatus: entity.authorizationStatus,
             claimStatus: entity.claimStatus,
-            submittedAmountBrl: entity.submittedAmountBrl,
-            approvedAmountBrl: entity.approvedAmountBrl,
+            submittedAmountBrl: numberToDecimal(entity.submittedAmountBrl),
+            approvedAmountBrl: numberToDecimalOrNull(entity.approvedAmountBrl),
             glosaReason: entity.glosaReason,
-            glosaAmountBrl: entity.glosaAmountBrl,
+            glosaAmountBrl: numberToDecimalOrNull(entity.glosaAmountBrl),
             submittedAt: entity.submittedAt,
             resolvedAt: entity.resolvedAt,
             createdAt: entity.createdAt,

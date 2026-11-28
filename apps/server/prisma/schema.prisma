@@ -103,6 +103,8 @@ model Clinic {
   accountType           ClinicAccountType  @default(CLINIC) @map("account_type")
   /// Módulo de recepção e painel de chamada. Ligado em CLINIC; opcional no SOLO.
   receptionEnabled      Boolean            @default(true) @map("reception_enabled")
+  /// Módulo de caixa (abertura, sangria, fechamento e conferência). Ligado em CLINIC; opcional no SOLO.
+  cashierEnabled        Boolean            @default(false) @map("cashier_enabled")
   /// Aceite dos termos de uso no cadastro self-service (LGPD). Null para clínicas criadas pela equipe.
   termsAcceptedAt       DateTime?          @map("terms_accepted_at")
   /// Versão dos termos aceitos (ex.: "0.2-2026-11-27", ver /legal/terms).
@@ -168,6 +170,7 @@ model Clinic {
   financialAccounts         FinancialAccount[]
   financialEntries          FinancialEntry[]
   accountMovements          AccountMovement[]
+  cashiers                  Cashier[]
   paymentEvents             PaymentEvent[]
   chatMessages              PatientChatMessage[]
   workingHoursEntries       WorkingHours[]
@@ -285,6 +288,9 @@ model ClinicMember {
   registeredPayments       AppointmentPayment[]     @relation("AppointmentPaymentRegisteredBy")
   createdFinancialEntries  FinancialEntry[]         @relation("FinancialEntryCreatedBy")
   accountMovements         AccountMovement[]        @relation("AccountMovementResponsible")
+  operatedCashiers         Cashier[]                @relation("CashierOperator")
+  closedCashiers           Cashier[]                @relation("CashierClosedBy")
+  reconciledCashiers       Cashier[]                @relation("CashierReconciledBy")
   subscriptionAddons       SubscriptionAddon[]      @relation("AddonMember")
   grantedAddons            SubscriptionAddon[]      @relation("AddonGrantedBy")
   paymentEvents            PaymentEvent[]           @relation("PaymentEventMember")
@@ -942,7 +948,7 @@ model AppointmentPayment {
 
   paymentMethod PaymentMethod            @map("payment_method")
   status        AppointmentPaymentStatus @default(PENDING) @map("status")
-  amountBrl     Float                    @map("amount_brl")
+  amountBrl     Decimal                  @map("amount_brl") @db.Decimal(12, 2)
   paidAt        DateTime?                @map("paid_at")
 
   insurancePlanId   String?        @map("insurance_plan_id") @db.Uuid
@@ -2278,7 +2284,7 @@ model PackagePlan {
   name            String
   description     String?
   totalCredits    Int              @map("total_credits")
-  priceBrl        Float            @map("price_brl")
+  priceBrl        Decimal          @map("price_brl") @db.Decimal(12, 2)
   /// Dias de validade a partir da compra. Null = sem expiração.
   validityDays    Int?             @map("validity_days")
   /// Restringe o pacote a um tipo de atendimento específico. Null = qualquer tipo.
@@ -2307,7 +2313,7 @@ model PatientPackage {
 
   planNameSnapshot String               @map("plan_name_snapshot")
   totalCredits     Int                  @map("total_credits")
-  priceBrl         Float                @map("price_brl")
+  priceBrl         Decimal              @map("price_brl") @db.Decimal(12, 2)
   remainingCredits Int                  @map("remaining_credits")
   status           PatientPackageStatus @default(ACTIVE) @map("status")
 
@@ -2410,10 +2416,10 @@ model InsuranceClaim {
   authorizationStatus InsuranceAuthorizationStatus @default(NOT_REQUIRED) @map("authorization_status")
   claimStatus         InsuranceClaimStatus         @default(DRAFT) @map("claim_status")
 
-  submittedAmountBrl Float   @map("submitted_amount_brl")
-  approvedAmountBrl  Float?  @map("approved_amount_brl")
-  glosaReason        String? @map("glosa_reason")
-  glosaAmountBrl     Float?  @map("glosa_amount_brl")
+  submittedAmountBrl Decimal  @map("submitted_amount_brl") @db.Decimal(12, 2)
+  approvedAmountBrl  Decimal? @map("approved_amount_brl") @db.Decimal(12, 2)
+  glosaReason        String?  @map("glosa_reason")
+  glosaAmountBrl     Decimal? @map("glosa_amount_brl") @db.Decimal(12, 2)
 
   submittedAt DateTime? @map("submitted_at")
   resolvedAt  DateTime? @map("resolved_at")
@@ -2436,7 +2442,7 @@ model PatientSubscriptionPlan {
   name                    String
   description             String?
   monthlyAppointmentQuota Int       @map("monthly_appointment_quota")
-  priceBrl                Float     @map("price_brl")
+  priceBrl                Decimal   @map("price_brl") @db.Decimal(12, 2)
   isActive                Boolean   @default(true) @map("is_active")
   createdAt               DateTime  @map("created_at")
   updatedAt               DateTime  @map("updated_at")
@@ -2461,9 +2467,9 @@ model PatientSubscription {
   subscriptionPlanId String                  @map("subscription_plan_id") @db.Uuid
   subscriptionPlan   PatientSubscriptionPlan @relation(fields: [subscriptionPlanId], references: [id])
 
-  planNameSnapshot     String @map("plan_name_snapshot")
-  monthlyQuotaSnapshot Int    @map("monthly_quota_snapshot")
-  priceBrlSnapshot     Float  @map("price_brl_snapshot")
+  planNameSnapshot     String  @map("plan_name_snapshot")
+  monthlyQuotaSnapshot Int     @map("monthly_quota_snapshot")
+  priceBrlSnapshot     Decimal @map("price_brl_snapshot") @db.Decimal(12, 2)
 
   status             PatientSubscriptionStatus @default(ACTIVE) @map("status")
   currentPeriodStart DateTime                  @map("current_period_start")
@@ -2646,6 +2652,14 @@ enum AccountMovementCategory {
   PAYMENT
   REFUND
   ADJUSTMENT
+  /// Troco inicial colocado no caixa na abertura.
+  OPENING_FLOAT
+  /// Reforço: dinheiro colocado no caixa durante o turno.
+  REINFORCEMENT
+  /// Sangria: dinheiro retirado do caixa durante o turno ou no fechamento.
+  WITHDRAWAL
+  /// Transferência entre contas (ex.: sangria depositada no banco).
+  TRANSFER
 
   @@map("account_movement_category")
 }
@@ -2654,8 +2668,12 @@ model AccountMovement {
   id                  String                   @id @db.Uuid
   clinicId            String                   @map("clinic_id") @db.Uuid
   clinic              Clinic                   @relation(fields: [clinicId], references: [id])
-  entryId             String                   @map("entry_id") @db.Uuid
-  entry               FinancialEntry           @relation(fields: [entryId], references: [id])
+  /// Lançamento liquidado por este movimento; nulo em movimentos de caixa (troco, reforço, sangria).
+  entryId             String?                  @map("entry_id") @db.Uuid
+  entry               FinancialEntry?          @relation(fields: [entryId], references: [id])
+  /// Turno de caixa em que o movimento foi feito, quando o módulo de caixa está ligado.
+  cashierId           String?                  @map("cashier_id") @db.Uuid
+  cashier             Cashier?                 @relation(fields: [cashierId], references: [id])
   accountId           String                   @map("account_id") @db.Uuid
   account             FinancialAccount         @relation(fields: [accountId], references: [id])
   direction           AccountMovementDirection
@@ -2671,7 +2689,66 @@ model AccountMovement {
   createdAt           DateTime                 @map("created_at")
 
   @@index([entryId], name: "account_movement_entry_idx")
+  @@index([cashierId], name: "account_movement_cashier_idx")
   @@index([accountId, movedAt], name: "account_movement_account_moved_at_idx")
   @@index([clinicId, movedAt], name: "account_movement_clinic_moved_at_idx")
   @@map("account_movement")
+}
+
+enum CashierStatus {
+  OPEN
+  /// Fechado pelo operador, aguardando conferência.
+  CLOSED
+  /// Conferido sem diferença.
+  RECONCILED
+  /// Conferido com diferença entre o declarado e o sistema.
+  DIVERGENT
+
+  @@map("cashier_status")
+}
+
+/// Turno de caixa de um membro. Ver docs/financial-ledger.md (caixa diário).
+model Cashier {
+  id                   String        @id @db.Uuid
+  clinicId             String        @map("clinic_id") @db.Uuid
+  clinic               Clinic        @relation(fields: [clinicId], references: [id])
+  operatorMemberId     String        @map("operator_member_id") @db.Uuid
+  operator             ClinicMember  @relation("CashierOperator", fields: [operatorMemberId], references: [id])
+  /// Conta de dinheiro (CASH_DRAWER) que o caixa movimenta.
+  cashAccountId        String        @map("cash_account_id") @db.Uuid
+  status               CashierStatus
+  /// Dia do caixa no fuso da clínica (YYYY-MM-DD).
+  businessDate         String        @map("business_date") @db.VarChar(10)
+  openingFloatCents    Int           @map("opening_float_cents")
+  openedAt             DateTime      @map("opened_at")
+  closedAt             DateTime?     @map("closed_at")
+  closedByMemberId     String?       @map("closed_by_member_id") @db.Uuid
+  closedBy             ClinicMember? @relation("CashierClosedBy", fields: [closedByMemberId], references: [id])
+  closingNote          String?       @map("closing_note") @db.VarChar(500)
+  reconciledAt         DateTime?     @map("reconciled_at")
+  reconciledByMemberId String?       @map("reconciled_by_member_id") @db.Uuid
+  reconciledBy         ClinicMember? @relation("CashierReconciledBy", fields: [reconciledByMemberId], references: [id])
+  reconciliationNote   String?       @map("reconciliation_note") @db.VarChar(500)
+  createdAt            DateTime      @map("created_at")
+  updatedAt            DateTime      @map("updated_at")
+
+  movements    AccountMovement[]
+  closingLines CashierClosingLine[]
+
+  @@index([clinicId, businessDate], name: "cashier_clinic_business_date_idx")
+  @@index([operatorMemberId, status], name: "cashier_operator_status_idx")
+  @@map("cashier")
+}
+
+/// Fechamento do caixa por forma de pagamento: o que o sistema esperava e o que o operador declarou.
+model CashierClosingLine {
+  id            String        @id @db.Uuid
+  cashierId     String        @map("cashier_id") @db.Uuid
+  cashier       Cashier       @relation(fields: [cashierId], references: [id], onDelete: Cascade)
+  paymentMethod PaymentMethod @map("payment_method")
+  expectedCents Int           @map("expected_cents")
+  declaredCents Int           @map("declared_cents")
+
+  @@unique([cashierId, paymentMethod], name: "cashier_closing_line_method_key")
+  @@map("cashier_closing_line")
 }

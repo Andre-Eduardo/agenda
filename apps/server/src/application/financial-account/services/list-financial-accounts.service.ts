@@ -3,14 +3,14 @@ import {ApplicationService, Command} from '@application/@shared/application.serv
 import {FinancialAccountDto} from '@application/financial-account/dtos';
 import {FinancialAccountType} from '@domain/financial-account/entities';
 import {FinancialAccountRepository} from '@domain/financial-account/financial-account.repository';
-import {AppointmentLedger} from '@domain/financial-entry/services';
+import {FinancialLedger} from '@domain/financial-entry/services';
 
 /** Contas da clínica com saldo. Garante as contas padrão de caixa, banco e maquininha. */
 @Injectable()
 export class ListFinancialAccountsService implements ApplicationService<void, FinancialAccountDto[]> {
     constructor(
         private readonly financialAccountRepository: FinancialAccountRepository,
-        private readonly appointmentLedger: AppointmentLedger
+        private readonly financialLedger: FinancialLedger
     ) {}
 
     async execute({actor}: Command<void>): Promise<FinancialAccountDto[]> {
@@ -19,7 +19,7 @@ export class ListFinancialAccountsService implements ApplicationService<void, Fi
             FinancialAccountType.BANK,
             FinancialAccountType.CARD_MACHINE,
         ]) {
-            await this.appointmentLedger.defaultAccount(actor.clinicId, type);
+            await this.financialLedger.defaultAccount(actor.clinicId, type);
         }
 
         const [accounts, balances] = await Promise.all([
