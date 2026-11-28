@@ -17,6 +17,8 @@ Fonte da verdade: `apps/server/src/domain/clinic-license/models/operational-modu
 | --- | --- | --- |
 | `TEAM` | `professional-agenda-access:*`, `clinic-patient-access:*`, `document-permission:*` | `accountType = CLINIC` |
 | `RECEPTION` | `patient-call:*` | `Clinic.receptionEnabled = true` (padrão em CLINIC; opcional no SOLO, em Configurações) |
+| `CASHIER` | `cashier:*` | `Clinic.cashierEnabled = true` (Configurações → Geral) |
+| `PAYOUT` | `payout:*` | `accountType = CLINIC` |
 
 - Ao contrário dos pacotes de IA, valem para a clínica inteira: não há vaga nem liberação por membro.
 - O papel continua sendo o teto; o `ModuleAuthorizer` filtra as permissões do módulo desligado e

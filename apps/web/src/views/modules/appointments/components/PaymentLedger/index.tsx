@@ -43,6 +43,8 @@ export interface ReceiptPartDraft {
     paymentMethod: LedgerMethod;
     amount: string;
     accountId: string;
+    /** Parcelas no cartão de crédito (1 = à vista). */
+    installments: string;
 }
 
 let nextPartKey = 1;
@@ -50,7 +52,7 @@ let nextPartKey = 1;
 export function newReceiptPart(paymentMethod: LedgerMethod, amount: string): ReceiptPartDraft {
     nextPartKey += 1;
 
-    return {key: nextPartKey, paymentMethod, amount, accountId: DEFAULT_ACCOUNT};
+    return {key: nextPartKey, paymentMethod, amount, accountId: DEFAULT_ACCOUNT, installments: '1'};
 }
 
 /** Converts the drafts to API parts, or null when an amount is invalid. */
@@ -63,9 +65,17 @@ export function toReceiptParts(parts: ReceiptPartDraft[]) {
         paymentMethod: part.paymentMethod,
         amountBrl: Number(part.amount.trim().replace(',', '.')),
         accountId: part.accountId === DEFAULT_ACCOUNT ? null : part.accountId,
+        installments: part.paymentMethod === 'CREDIT_CARD' ? Number(part.installments) : null,
     }));
 
-    return converted.some((part) => part.amountBrl <= 0) ? null : converted;
+    return converted.some(
+        (part) =>
+            part.amountBrl <= 0 ||
+            (part.installments !== null &&
+                (!Number.isInteger(part.installments) || part.installments < 1 || part.installments > 24))
+    )
+        ? null
+        : converted;
 }
 
 function partsTotalCents(parts: ReceiptPartDraft[]): number {
@@ -133,6 +143,19 @@ export function ReceiptPartsEditor({
                             onChange={(event) => change(part.key, {amount: event.target.value})}
                         />
                     </div>
+                    {part.paymentMethod === 'CREDIT_CARD' && (
+                        <div className={styles.sheetKv}>
+                            <Label htmlFor={`${baseId}-installments-${part.key}`}>{t('finance.installments')}</Label>
+                            <Input
+                                id={`${baseId}-installments-${part.key}`}
+                                type="number"
+                                min={1}
+                                max={24}
+                                value={part.installments}
+                                onChange={(event) => change(part.key, {installments: event.target.value})}
+                            />
+                        </div>
+                    )}
                     {accounts.length > 0 && (
                         <div className={styles.sheetKv}>
                             <Label htmlFor={`${baseId}-account-${part.key}`}>
@@ -353,8 +376,9 @@ export function PaymentLedgerPanel({appointmentId, onChanged}: {appointmentId: s
                             size="sm"
                             variant="ghost"
                             onClick={() => {
-                                saveFile(`/api/v1/appointments/${appointmentId}/payment/receipt`).catch((error: unknown) =>
-                                    toast.error(getApiErrorDetail(error) ?? t('appointmentRevenue.saveError'))
+                                saveFile(`/api/v1/appointments/${appointmentId}/payment/receipt`).catch(
+                                    (error: unknown) =>
+                                        toast.error(getApiErrorDetail(error) ?? t('appointmentRevenue.saveError'))
                                 );
                             }}
                         >

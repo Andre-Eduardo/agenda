@@ -22,6 +22,7 @@ import { Route as professionalsPagesIndexIndexRouteImport } from './views/module
 import { Route as patientsPagesIndexIndexRouteImport } from './views/modules/patients/pages/index/index'
 import { Route as financialPagesIndexIndexRouteImport } from './views/modules/financial/pages/index/index'
 import { Route as dashboardPagesIndexIndexRouteImport } from './views/modules/dashboard/pages/index/index'
+import { Route as cashierPagesIndexIndexRouteImport } from './views/modules/cashier/pages/index/index'
 import { Route as appointmentsPagesCalendarIndexRouteImport } from './views/modules/appointments/pages/calendar/index'
 import { Route as appointmentsPagesIndexIndexRouteImport } from './views/modules/appointments/pages/index/index'
 import { Route as welcomePagesIndexIndexRouteImport } from './views/modules/welcome/pages/index/index'
@@ -109,6 +110,11 @@ const dashboardPagesIndexIndexRoute =
     path: '/dashboard',
     getParentRoute: () => DotDotLayoutsStackedLayoutIndexRoute,
   } as any)
+const cashierPagesIndexIndexRoute = cashierPagesIndexIndexRouteImport.update({
+  id: '/cashier',
+  path: '/cashier',
+  getParentRoute: () => DotDotLayoutsStackedLayoutIndexRoute,
+} as any)
 const appointmentsPagesCalendarIndexRoute =
   appointmentsPagesCalendarIndexRouteImport.update({
     id: '/calendar',
@@ -203,6 +209,7 @@ export interface FileRoutesByFullPath {
   '/patient-call': typeof patientCallPagesDisplayIndexRoute
   '/appointments': typeof appointmentsPagesIndexIndexRoute
   '/calendar': typeof appointmentsPagesCalendarIndexRoute
+  '/cashier': typeof cashierPagesIndexIndexRoute
   '/dashboard': typeof dashboardPagesIndexIndexRoute
   '/financial': typeof financialPagesIndexIndexRoute
   '/patients': typeof patientsPagesIndexIndexRoute
@@ -232,6 +239,7 @@ export interface FileRoutesByTo {
   '/patient-call': typeof patientCallPagesDisplayIndexRoute
   '/appointments': typeof appointmentsPagesIndexIndexRoute
   '/calendar': typeof appointmentsPagesCalendarIndexRoute
+  '/cashier': typeof cashierPagesIndexIndexRoute
   '/dashboard': typeof dashboardPagesIndexIndexRoute
   '/financial': typeof financialPagesIndexIndexRoute
   '/patients': typeof patientsPagesIndexIndexRoute
@@ -264,6 +272,7 @@ export interface FileRoutesById {
   '/_stackedLayout/': typeof welcomePagesIndexIndexRoute
   '/_stackedLayout/appointments': typeof appointmentsPagesIndexIndexRoute
   '/_stackedLayout/calendar': typeof appointmentsPagesCalendarIndexRoute
+  '/_stackedLayout/cashier': typeof cashierPagesIndexIndexRoute
   '/_stackedLayout/dashboard': typeof dashboardPagesIndexIndexRoute
   '/_stackedLayout/financial': typeof financialPagesIndexIndexRoute
   '/_stackedLayout/patients': typeof patientsPagesIndexIndexRoute
@@ -295,6 +304,7 @@ export interface FileRouteTypes {
     | '/patient-call'
     | '/appointments'
     | '/calendar'
+    | '/cashier'
     | '/dashboard'
     | '/financial'
     | '/patients'
@@ -324,6 +334,7 @@ export interface FileRouteTypes {
     | '/patient-call'
     | '/appointments'
     | '/calendar'
+    | '/cashier'
     | '/dashboard'
     | '/financial'
     | '/patients'
@@ -355,6 +366,7 @@ export interface FileRouteTypes {
     | '/_stackedLayout/'
     | '/_stackedLayout/appointments'
     | '/_stackedLayout/calendar'
+    | '/_stackedLayout/cashier'
     | '/_stackedLayout/dashboard'
     | '/_stackedLayout/financial'
     | '/_stackedLayout/patients'
@@ -479,6 +491,13 @@ declare module '@tanstack/react-router' {
       path: '/dashboard'
       fullPath: '/dashboard'
       preLoaderRoute: typeof dashboardPagesIndexIndexRouteImport
+      parentRoute: typeof DotDotLayoutsStackedLayoutIndexRoute
+    }
+    '/_stackedLayout/cashier': {
+      id: '/_stackedLayout/cashier'
+      path: '/cashier'
+      fullPath: '/cashier'
+      preLoaderRoute: typeof cashierPagesIndexIndexRouteImport
       parentRoute: typeof DotDotLayoutsStackedLayoutIndexRoute
     }
     '/_stackedLayout/calendar': {
@@ -620,6 +639,7 @@ interface DotDotLayoutsStackedLayoutIndexRouteChildren {
   welcomePagesIndexIndexRoute: typeof welcomePagesIndexIndexRoute
   appointmentsPagesIndexIndexRoute: typeof appointmentsPagesIndexIndexRoute
   appointmentsPagesCalendarIndexRoute: typeof appointmentsPagesCalendarIndexRoute
+  cashierPagesIndexIndexRoute: typeof cashierPagesIndexIndexRoute
   dashboardPagesIndexIndexRoute: typeof dashboardPagesIndexIndexRoute
   financialPagesIndexIndexRoute: typeof financialPagesIndexIndexRoute
   patientsPagesIndexIndexRoute: typeof patientsPagesIndexIndexRoute
@@ -644,6 +664,7 @@ const DotDotLayoutsStackedLayoutIndexRouteChildren: DotDotLayoutsStackedLayoutIn
     welcomePagesIndexIndexRoute: welcomePagesIndexIndexRoute,
     appointmentsPagesIndexIndexRoute: appointmentsPagesIndexIndexRoute,
     appointmentsPagesCalendarIndexRoute: appointmentsPagesCalendarIndexRoute,
+    cashierPagesIndexIndexRoute: cashierPagesIndexIndexRoute,
     dashboardPagesIndexIndexRoute: dashboardPagesIndexIndexRoute,
     financialPagesIndexIndexRoute: financialPagesIndexIndexRoute,
     patientsPagesIndexIndexRoute: patientsPagesIndexIndexRoute,

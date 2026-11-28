@@ -19,6 +19,7 @@ import {
     Sun,
     UserCog,
     Users,
+    Banknote,
     Wallet,
     type LucideIcon,
 } from 'lucide-react';
@@ -133,8 +134,9 @@ const NAV_GROUPS: NavGroup[] = [
                 labelKey: 'nav.financial',
                 soloLabelKey: 'nav.myFinancial',
                 path: '/financial',
-                permission: 'financial-report:view',
+                anyPermission: ['financial-report:view', 'payout:view'],
             },
+            {icon: Banknote, labelKey: 'nav.cashier', path: '/cashier', permission: 'cashier:view'},
             {icon: Settings, labelKey: 'nav.settings', soloLabelKey: 'nav.mySettings', path: '/settings'},
         ],
     },
