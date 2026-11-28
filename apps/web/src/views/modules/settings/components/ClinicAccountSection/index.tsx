@@ -40,6 +40,7 @@ export function ClinicAccountSection() {
     const canUpdateClinic = useCan({has: 'clinic:update'});
     const receptionEnabled = clinicQuery.data?.receptionEnabled ?? false;
     const triageRequired = clinicQuery.data?.triageRequired ?? false;
+    const cashierEnabled = clinicQuery.data?.cashierEnabled ?? false;
     const accountType = clinicQuery.data?.accountType;
     const isOwner = memberQuery.data?.roles.includes('OWNER') === true && !memberQuery.data.supportAccess;
     const changeAccountType = useChangeAccountType();
@@ -88,6 +89,24 @@ export function ClinicAccountSection() {
                     void queryClient.invalidateQueries({queryKey: getGetCurrentClinicMemberPermissionsQueryKey()});
                 },
                 onError: () => toast.error(t('account.reception.error')),
+            }
+        );
+    }
+
+    function handleToggleCashier(enabled: boolean) {
+        if (!clinicId) return;
+
+        updateClinic.mutate(
+            // Orval marks every field of UpdateClinicDto as required even though the API accepts a partial update.
+            {clinicId, data: {cashierEnabled: enabled} as UpdateClinicDto},
+            {
+                onSuccess: () => {
+                    toast.success(enabled ? t('account.cashier.enabled') : t('account.cashier.disabled'));
+                    void clinicQuery.refetch();
+                    void queryClient.invalidateQueries({queryKey: getGetMyModulesQueryKey()});
+                    void queryClient.invalidateQueries({queryKey: getGetCurrentClinicMemberPermissionsQueryKey()});
+                },
+                onError: () => toast.error(t('account.cashier.error')),
             }
         );
     }
@@ -174,11 +193,38 @@ export function ClinicAccountSection() {
                 </FormCard>
             )}
 
-            {isOwner && accountType && (
+            {!clinicQuery.isLoading && clinicQuery.data && (
                 <FormCard>
                     <FormSection>
                         <div className="sec-head">
                             <span className="sec-num">{receptionEnabled ? 3 : 2}</span>
+                            <div>
+                                <div className={sectionTitle}>{t('account.cashier.title')}</div>
+                                <div className={sectionSub}>{t('account.cashier.description')}</div>
+                            </div>
+                        </div>
+                        {canUpdateClinic ? (
+                            <SegmentedControl
+                                value={cashierEnabled ? 'on' : 'off'}
+                                onValueChange={(value) => {
+                                    if (!updateClinic.isPending) handleToggleCashier(value === 'on');
+                                }}
+                            >
+                                <SegmentedControlItem value="on">Ativado</SegmentedControlItem>
+                                <SegmentedControlItem value="off">Desativado</SegmentedControlItem>
+                            </SegmentedControl>
+                        ) : (
+                            <p className={sectionSub}>{cashierEnabled ? 'Ativado' : 'Desativado'}</p>
+                        )}
+                    </FormSection>
+                </FormCard>
+            )}
+
+            {isOwner && accountType && (
+                <FormCard>
+                    <FormSection>
+                        <div className="sec-head">
+                            <span className="sec-num">{receptionEnabled ? 4 : 3}</span>
                             <div>
                                 <div className={sectionTitle}>{t(`account.type.title.${accountType}`)}</div>
                                 <div className={sectionSub}>{t(`account.type.description.${accountType}`)}</div>

@@ -68,6 +68,7 @@ export class OnboardSoloService implements ApplicationService<OnboardSoloDto, So
             email: user.email,
             accountType: ClinicAccountType.SOLO,
             receptionEnabled: false,
+            cashierEnabled: false,
             roomManagementEnabled: false,
             triageRequired: false,
             clinicSpecialties: payload.specialtyNormalized ? [payload.specialtyNormalized] : [],

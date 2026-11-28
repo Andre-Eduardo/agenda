@@ -171,6 +171,34 @@ export enum AppointmentPaymentPermission {
     REGISTER = 'appointment-payment:register',
     UPDATE = 'appointment-payment:update',
     VIEW = 'appointment-payment:view',
+    /** Estornar o que foi recebido, com motivo. */
+    REFUND = 'appointment-payment:refund',
+}
+
+/** Contas da clínica (caixa, banco, maquininha) e extrato. Ver docs/financial-ledger.md. */
+export enum FinancialAccountPermission {
+    VIEW = 'financial-account:view',
+    MANAGE = 'financial-account:manage',
+}
+
+/** Turno de caixa: abrir, reforço, sangria, fechar; conferir inclui fechar o caixa de outro membro. */
+export enum CashierPermission {
+    VIEW = 'cashier:view',
+    OPERATE = 'cashier:operate',
+    RECONCILE = 'cashier:reconcile',
+}
+
+/** Contas a pagar e a receber avulsas, categorias e fluxo de caixa. Baixar = receber ou pagar. */
+export enum FinancialEntryPermission {
+    VIEW = 'financial-entry:view',
+    MANAGE = 'financial-entry:manage',
+    SETTLE = 'financial-entry:settle',
+}
+
+/** Repasse a profissionais: regras e fechamento; `view` sem `manage` mostra só o próprio. */
+export enum PayoutPermission {
+    VIEW = 'payout:view',
+    MANAGE = 'payout:manage',
 }
 
 export enum PatientInsuranceEnrollmentPermission {
@@ -319,6 +347,10 @@ const PERMISSIONS = [
     ...Object.values(BillingPermission),
     ...Object.values(PaymentPermission),
     ...Object.values(AppointmentPaymentPermission),
+    ...Object.values(FinancialAccountPermission),
+    ...Object.values(CashierPermission),
+    ...Object.values(FinancialEntryPermission),
+    ...Object.values(PayoutPermission),
     ...Object.values(PatientInsuranceEnrollmentPermission),
     ...Object.values(InsuranceClaimPermission),
     ...Object.values(PackagePlanPermission),

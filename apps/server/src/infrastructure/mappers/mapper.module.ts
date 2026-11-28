@@ -5,6 +5,8 @@ import {AppointmentPaymentMapper} from '@infrastructure/mappers/appointment-paym
 import {AppointmentReminderEventMapper} from '@infrastructure/mappers/appointment-reminder-event.mapper';
 import {AppointmentReminderMapper} from '@infrastructure/mappers/appointment-reminder.mapper';
 import {AppointmentMapper} from '@infrastructure/mappers/appointment.mapper';
+import {CardMapper} from '@infrastructure/mappers/card.mapper';
+import {CashierMapper} from '@infrastructure/mappers/cashier.mapper';
 import {ClinicLicenseMapper} from '@infrastructure/mappers/clinic-license.mapper';
 import {ClinicMemberMapper} from '@infrastructure/mappers/clinic-member.mapper';
 import {ClinicPatientAccessMapper} from '@infrastructure/mappers/clinic-patient-access.mapper';
@@ -17,6 +19,9 @@ import {ClinicalProfileMapper} from '@infrastructure/mappers/clinical-profile.ma
 import {DocumentPermissionMapper} from '@infrastructure/mappers/document-permission.mapper';
 import {DraftEvolutionMapper} from '@infrastructure/mappers/draft-evolution.mapper';
 import {EventMapper} from '@infrastructure/mappers/event.mapper';
+import {FinancialAccountMapper} from '@infrastructure/mappers/financial-account.mapper';
+import {FinancialCategoryMapper} from '@infrastructure/mappers/financial-category.mapper';
+import {FinancialEntryMapper} from '@infrastructure/mappers/financial-entry.mapper';
 import {FormFieldIndexMapper} from '@infrastructure/mappers/form-field-index.mapper';
 import {FormTemplateVersionMapper} from '@infrastructure/mappers/form-template-version.mapper';
 import {FormTemplateMapper} from '@infrastructure/mappers/form-template.mapper';
@@ -40,6 +45,7 @@ import {PatientSubscriptionPlanMapper} from '@infrastructure/mappers/patient-sub
 import {PatientSubscriptionUsageMapper} from '@infrastructure/mappers/patient-subscription-usage.mapper';
 import {PatientSubscriptionMapper} from '@infrastructure/mappers/patient-subscription.mapper';
 import {PatientMapper} from '@infrastructure/mappers/patient.mapper';
+import {PayoutMapper} from '@infrastructure/mappers/payout.mapper';
 import {PersonMapper} from '@infrastructure/mappers/person.mapper';
 import {ProfessionalAgendaAccessMapper} from '@infrastructure/mappers/professional-agenda-access.mapper';
 import {ProfessionalMapper} from '@infrastructure/mappers/professional.mapper';
@@ -71,6 +77,12 @@ const mappers = [
     // Schedule
     AppointmentMapper,
     AppointmentPaymentMapper,
+    FinancialAccountMapper,
+    FinancialEntryMapper,
+    CashierMapper,
+    PayoutMapper,
+    CardMapper,
+    FinancialCategoryMapper,
     AppointmentReminderMapper,
     AppointmentReminderEventMapper,
     PatientCommunicationPreferenceChangeMapper,

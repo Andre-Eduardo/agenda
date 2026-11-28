@@ -15,6 +15,7 @@ import {brl} from '@domain/appointment-payment/brl';
 import {AppointmentPaymentStatus, PaymentMethod} from '@domain/appointment-payment/entities';
 import {AppointmentStatus} from '@domain/appointment/entities';
 import {revenuePaymentSelect, toRevenuePayment} from '@infrastructure/mappers/appointment-revenue.mapper';
+import {decimalToNumber} from '@infrastructure/mappers/decimal';
 import {PrismaProvider} from '@infrastructure/repository/prisma/prisma.provider';
 
 export type RevenueReportFilters = {
@@ -210,7 +211,7 @@ export class FinancialReportService {
                     professionalMemberId: appointment.attendedByMemberId,
                     appointmentDate: appointment.startAt.toISOString(),
                     procedureName: appointment.procedureName,
-                    amountBrl: payment?.amountBrl ?? revenue.expectedBrl,
+                    amountBrl: payment ? decimalToNumber(payment.amountBrl) : revenue.expectedBrl,
                     insurancePlanName:
                         payment?.insurancePlan?.clinicId === clinicId ? payment.insurancePlan.name : null,
                 },

@@ -47,6 +47,8 @@ export type Clinic = {
     accountType: ClinicAccountType;
     /** Reception and patient call panel module. Always available on CLINIC; optional on SOLO */
     receptionEnabled: boolean;
+    /** Cash register module (open, close, reconcile). On by default on CLINIC; optional on SOLO */
+    cashierEnabled: boolean;
     /**
      * Use accountType. true when accountType = SOLO.
      * @deprecated

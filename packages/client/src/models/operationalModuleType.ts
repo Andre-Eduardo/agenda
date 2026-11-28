@@ -14,4 +14,6 @@ export type OperationalModuleType = (typeof OperationalModuleType)[keyof typeof 
 export const OperationalModuleType = {
     TEAM: 'TEAM',
     RECEPTION: 'RECEPTION',
+    CASHIER: 'CASHIER',
+    PAYOUT: 'PAYOUT',
 } as const;

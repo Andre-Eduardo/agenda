@@ -60,6 +60,17 @@ function resolveReference(context: Context, reference: string): string | number 
                 return `${new Date().getUTCFullYear() + 1}-${nextYear[1]}`;
             }
 
+            // Current month in the clinic time zone (YYYY-MM), for monthly closings.
+            if (referencePath === 'currentMonth') {
+                return new Intl.DateTimeFormat('en-CA', {
+                    timeZone: 'America/Sao_Paulo',
+                    year: 'numeric',
+                    month: '2-digit',
+                })
+                    .format(new Date())
+                    .slice(0, 7);
+            }
+
             // Reminders need an appointment close enough to be due for dispatch.
             const daysAhead = /^daysAhead:(\d+):(\d{2}:\d{2}:\d{2}\.\d{3}Z)$/.exec(referencePath);
 

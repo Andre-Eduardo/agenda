@@ -2,6 +2,7 @@ import {Injectable} from '@nestjs/common';
 import * as PrismaClient from '@prisma/client';
 import {ClinicId} from '@domain/clinic/entities';
 import {PatientSubscriptionPlan, PatientSubscriptionPlanId} from '@domain/patient-subscription-plan/entities';
+import {decimalToNumber, numberToDecimal} from '@infrastructure/mappers/decimal';
 import {MapperWithoutDto} from '@infrastructure/mappers/mapper';
 
 export type PatientSubscriptionPlanModel = PrismaClient.PatientSubscriptionPlan;
@@ -18,7 +19,7 @@ export class PatientSubscriptionPlanMapper extends MapperWithoutDto<
             name: model.name,
             description: model.description ?? null,
             monthlyAppointmentQuota: model.monthlyAppointmentQuota,
-            priceBrl: model.priceBrl,
+            priceBrl: decimalToNumber(model.priceBrl),
             isActive: model.isActive,
             createdAt: model.createdAt,
             updatedAt: model.updatedAt,
@@ -33,7 +34,7 @@ export class PatientSubscriptionPlanMapper extends MapperWithoutDto<
             name: entity.name,
             description: entity.description,
             monthlyAppointmentQuota: entity.monthlyAppointmentQuota,
-            priceBrl: entity.priceBrl,
+            priceBrl: numberToDecimal(entity.priceBrl),
             isActive: entity.isActive,
             createdAt: entity.createdAt,
             updatedAt: entity.updatedAt,

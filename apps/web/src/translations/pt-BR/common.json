@@ -149,13 +149,85 @@
       "INSURANCE": "Convênio",
       "COURTESY": "Cortesia",
       "PACKAGE": "Pacote de sessões",
-      "SUBSCRIPTION": "Assinatura recorrente"
+      "SUBSCRIPTION": "Assinatura recorrente",
+      "MIXED": "Pagamento dividido"
     },
     "statuses": {
       "PENDING": "Pendente",
       "PAID": "Pago",
       "EXEMPT": "Sem cobrança",
       "REFUNDED": "Reembolsado"
+    },
+    "ledger": {
+      "movements": "Movimentos",
+      "noMovements": "Nenhum valor recebido ainda.",
+      "remaining": "Falta receber",
+      "split": "Dividir em mais de uma forma",
+      "addPart": "Adicionar forma",
+      "removePart": "Remover forma",
+      "account": "Conta",
+      "defaultAccount": "Conta padrão da forma",
+      "receiveRest": "Receber restante",
+      "receive": "Confirmar recebimento",
+      "received": "Recebimento registrado.",
+      "refund": "Estornar",
+      "refundTitle": "Estornar pagamento",
+      "refundDescription": "O valor recebido sai das contas e o pagamento fica como reembolsado. Essa ação não pode ser desfeita.",
+      "refundReason": "Motivo do estorno",
+      "refundReasonRequired": "Informe o motivo do estorno.",
+      "refunded": "Estorno registrado.",
+      "partsTotal": "Total das formas: {{total}} de {{expected}}",
+      "directions": {
+        "IN": "Entrada",
+        "OUT": "Saída"
+      },
+      "categories": {
+        "PAYMENT": "Recebimento",
+        "REFUND": "Estorno",
+        "ADJUSTMENT": "Ajuste",
+        "OPENING_FLOAT": "Fundo de troco",
+        "REINFORCEMENT": "Reforço",
+        "WITHDRAWAL": "Sangria",
+        "TRANSFER": "Transferência",
+        "FEE": "Taxa de cartão"
+      },
+      "receipt": "Recibo (PDF)"
+    },
+    "accounts": {
+      "tab": "Contas",
+      "title": "Contas financeiras",
+      "subtitle": "Para onde vai o dinheiro recebido: caixa, banco, maquininha.",
+      "balance": "Saldo",
+      "default": "Padrão",
+      "inactive": "Inativa",
+      "newAccount": "Nova conta",
+      "name": "Nome",
+      "type": "Tipo",
+      "create": "Criar conta",
+      "created": "Conta criada.",
+      "save": "Salvar",
+      "saved": "Conta atualizada.",
+      "rename": "Renomear",
+      "deactivate": "Desativar",
+      "activate": "Reativar",
+      "statement": "Extrato",
+      "statementTitle": "Extrato · {{name}}",
+      "emptyStatement": "Nenhum movimento nesta conta.",
+      "loadError": "Não foi possível carregar as contas.",
+      "fromDate": "De",
+      "toDate": "Até",
+      "date": "Data",
+      "description": "Descrição",
+      "amount": "Valor",
+      "pagination": "Página {{page}} de {{totalPages}}",
+      "previous": "Anterior",
+      "next": "Próxima",
+      "types": {
+        "CASH_DRAWER": "Caixa",
+        "BANK": "Banco",
+        "CARD_MACHINE": "Maquininha",
+        "DIGITAL_WALLET": "Carteira digital"
+      }
     }
   },
   "recordLifecycle": {
@@ -224,7 +296,8 @@
     "appointment_payment": {
       "amount_required": "Informe o valor para um agendamento sem preço de procedimento.",
       "package_requires_completed_appointment": "O pacote só pode ser utilizado após a conclusão do atendimento.",
-      "subscription_requires_completed_appointment": "A assinatura só pode ser utilizada após a conclusão do atendimento."
+      "subscription_requires_completed_appointment": "A assinatura só pode ser utilizada após a conclusão do atendimento.",
+      "receipt_unavailable": "Ainda não há valor recebido para emitir recibo."
     },
     "clinic_module": {
       "not_enabled": "Sua clínica não contratou este pacote de IA.",
@@ -241,6 +314,75 @@
       "delete_failed": "Não foi possível remover o WhatsApp.",
       "fetch_failed": "WhatsApp indisponível no momento. Tente novamente em instantes.",
       "logout_failed": "Não foi possível desconectar o WhatsApp."
+    },
+    "financial_entry": {
+      "not_found": "Lançamento financeiro não encontrado.",
+      "invalid_amount": "Informe um valor maior que zero.",
+      "receipt_exceeds_remaining": "O valor informado passa do que falta receber.",
+      "already_settled": "Este pagamento já foi recebido por completo.",
+      "nothing_to_refund": "Não há valor recebido para estornar.",
+      "refund_reason_required": "Informe o motivo do estorno.",
+      "amount_below_received": "O novo valor não pode ser menor que o já recebido.",
+      "has_receipts": "Já existem valores recebidos. Estorne antes de mudar o status.",
+      "method_not_allowed": "Essa forma de pagamento não movimenta dinheiro na conta.",
+      "parts_required": "Pagamento dividido: registre o restante informando as formas.",
+      "canceled": "Este lançamento foi cancelado.",
+      "cannot_cancel": "Não é possível cancelar um lançamento com valores recebidos ou pagos.",
+      "description_required": "Informe a descrição do lançamento.",
+      "invalid_period": "Período inválido.",
+      "invalid_series": "Parcelamento ou recorrência inválidos.",
+      "not_manual": "Só lançamentos manuais podem ser editados ou cancelados."
+    },
+    "financial_account": {
+      "not_found": "Conta financeira não encontrada.",
+      "inactive": "Esta conta está inativa.",
+      "cannot_deactivate_default": "A conta padrão não pode ser desativada.",
+      "name_required": "Informe o nome da conta."
+    },
+    "cashier": {
+      "not_found": "Caixa não encontrado.",
+      "not_open": "Abra o seu caixa antes de receber no balcão.",
+      "already_open": "Você já tem um caixa aberto.",
+      "stale": "Seu caixa está aberto desde outro dia. Feche-o e abra um novo para continuar recebendo.",
+      "not_closed": "Só é possível conferir um caixa fechado.",
+      "invalid_amount": "Informe um valor válido.",
+      "reason_required": "Informe o motivo.",
+      "insufficient_cash": "Não há dinheiro suficiente no caixa para essa sangria.",
+      "not_operator": "Só quem abriu o caixa pode movimentá-lo.",
+      "cash_account_required": "Escolha uma conta do tipo caixa.",
+      "note_required": "Há diferença no fechamento: escreva uma justificativa para conferir.",
+      "module_disabled": "A clínica não usa controle de caixa.",
+      "same_account": "A sangria não pode ir para o próprio caixa."
+    },
+    "card_fee_rule": {
+      "already_exists": "Já existe uma taxa para esta conta, forma de pagamento e parcelas.",
+      "card_account_required": "A taxa de cartão precisa de uma conta do tipo maquininha.",
+      "invalid": "Taxa de cartão inválida.",
+      "not_found": "Taxa de cartão não encontrada."
+    },
+    "card_receivable": {
+      "invalid_installments": "Número de parcelas inválido.",
+      "not_found": "Recebível de cartão não encontrado.",
+      "not_pending": "Este recebível já foi liquidado ou cancelado.",
+      "same_account": "A conta de destino deve ser diferente da conta da maquininha."
+    },
+    "financial_category": {
+      "already_exists": "Já existe uma categoria com esse nome.",
+      "name_required": "Informe o nome da categoria.",
+      "not_found": "Categoria não encontrada.",
+      "system_category": "Categorias do sistema não podem ser alteradas.",
+      "wrong_kind": "A categoria não é do tipo deste lançamento."
+    },
+    "payout": {
+      "already_closed": "O repasse deste período já foi fechado.",
+      "cannot_cancel": "Não é possível cancelar um repasse já pago.",
+      "invalid_period": "Período inválido.",
+      "invalid_rule": "Regra de repasse inválida.",
+      "not_found": "Repasse não encontrado.",
+      "not_professional": "O membro informado não é um profissional.",
+      "period_not_over": "O repasse só pode ser fechado depois do fim do mês.",
+      "rule_exists": "Já existe uma regra de repasse para este escopo.",
+      "rule_not_found": "Regra de repasse não encontrada."
     }
   },
   "confirm": {
@@ -269,7 +411,8 @@
     "agenda": "Agenda",
     "calendar": "Calendário",
     "reports": "Relatórios",
-    "submenu": "Submenu {{label}}"
+    "submenu": "Submenu {{label}}",
+    "cashier": "Caixa"
   },
   "patientCall": {
     "settings": "Painel de chamada",
@@ -598,6 +741,13 @@
       "enabled": "Triagem obrigatória ativada.",
       "disabled": "Triagem obrigatória desativada.",
       "error": "Erro ao atualizar a triagem."
+    },
+    "cashier": {
+      "title": "Caixa do balcão",
+      "description": "Exige abrir e fechar o caixa do turno para registrar recebimentos na recepção, com conferência no fim do dia.",
+      "enabled": "Caixa ativado",
+      "disabled": "Caixa desativado",
+      "error": "Erro ao atualizar o caixa."
     }
   },
   "attendance": {
@@ -761,6 +911,220 @@
       "attendanceRate": "Comparecimento",
       "patients": "Pacientes",
       "day": "Dia"
+    }
+  },
+  "finance": {
+    "saveError": "Não foi possível salvar.",
+    "saved": "Salvo.",
+    "invalidAmount": "Informe um valor válido.",
+    "amount": "Valor",
+    "description": "Descrição",
+    "date": "Data",
+    "time": "Hora",
+    "status": "Situação",
+    "reason": "Motivo",
+    "notes": "Observação",
+    "method": "Forma de pagamento",
+    "account": "Conta",
+    "defaultAccount": "Conta padrão da forma",
+    "installments": "Parcelas",
+    "confirm": "Confirmar",
+    "edit": "Editar",
+    "remove": "Remover",
+    "name": "Nome",
+    "tabs": {
+      "entries": "Contas a pagar e receber",
+      "cashFlow": "Fluxo de caixa",
+      "cards": "Cartões",
+      "payouts": "Repasses"
+    },
+    "cashier": {
+      "title": "Caixa",
+      "subtitle": "Abertura, reforço, sangria e fechamento do caixa do turno.",
+      "disabled": "O caixa do balcão está desativado. Ative em Configurações para usar.",
+      "noneOpen": "Nenhum caixa aberto no seu turno.",
+      "openTitle": "Abrir caixa",
+      "openHint": "Informe o dinheiro que fica na gaveta para troco.",
+      "openingFloat": "Fundo de troco",
+      "open": "Abrir caixa",
+      "opened": "Caixa aberto.",
+      "currentTitle": "Caixa de {{date}}",
+      "stale": "De outro dia",
+      "operator": "Operador: {{name}}",
+      "operatorLabel": "Operador",
+      "reinforce": "Reforço",
+      "withdraw": "Sangria",
+      "close": "Fechar caixa",
+      "expectedCash": "Dinheiro esperado na gaveta",
+      "noMovements": "Nenhum movimento neste caixa ainda.",
+      "movementInvalid": "Informe o valor e o motivo.",
+      "destination": "Levar para a conta",
+      "noDestination": "Só retirar da gaveta",
+      "closeHint": "Conte e informe o valor de cada forma. Deixe em branco o que não for conferir.",
+      "closed": "Caixa fechado.",
+      "closedDivergent": "Caixa fechado com diferença.",
+      "history": "Caixas anteriores",
+      "noHistory": "Nenhum caixa fechado ainda.",
+      "difference": "Diferença",
+      "reconcile": "Conferir",
+      "reconciled": "Caixa conferido.",
+      "statuses": {
+        "OPEN": "Aberto",
+        "CLOSED": "Fechado",
+        "RECONCILED": "Conferido",
+        "DIVERGENT": "Com diferença"
+      }
+    },
+    "entries": {
+      "title": "Contas a pagar e receber",
+      "subtitle": "Despesas, outras receitas e o que ainda está em aberto.",
+      "new": "Novo lançamento",
+      "newPayable": "Nova conta a pagar",
+      "newReceivable": "Nova conta a receber",
+      "payables": "A pagar",
+      "receivables": "A receber",
+      "openOnly": "Em aberto",
+      "all": "Todas",
+      "empty": "Nenhum lançamento encontrado.",
+      "due": "Vencimento",
+      "remaining": "Em aberto",
+      "pay": "Pagar",
+      "receive": "Receber",
+      "cancel": "Cancelar",
+      "canceled": "Lançamento cancelado.",
+      "category": "Categoria",
+      "noCategory": "Sem categoria",
+      "supplier": "Fornecedor",
+      "payer": "Pagador",
+      "repeat": "Repetição",
+      "single": "Única",
+      "installments": "Parcelado (divide o total)",
+      "monthly": "Todo mês (mesmo valor)",
+      "count": "Quantidade",
+      "totalAmount": "Valor total",
+      "paidNow": "Já pago",
+      "receivedNow": "Já recebido",
+      "notYet": "Ainda não",
+      "create": "Lançar",
+      "created": "Lançamento criado.",
+      "invalid": "Preencha descrição, valor e vencimento.",
+      "statuses": {
+        "OPEN": "Em aberto",
+        "PARTIAL": "Parcial",
+        "SETTLED": "Quitado",
+        "OVERDUE": "Vencido",
+        "CANCELED": "Cancelado"
+      },
+      "origins": {
+        "APPOINTMENT": "Atendimento",
+        "EXPENSE": "Despesa",
+        "PACKAGE_SALE": "Venda de pacote",
+        "PATIENT_SUBSCRIPTION": "Assinatura",
+        "PAYOUT": "Repasse",
+        "INSURANCE_CLAIM": "Convênio",
+        "OTHER_INCOME": "Outra receita"
+      }
+    },
+    "categories": {
+      "title": "Categorias",
+      "subtitle": "Agrupam receitas e despesas nos relatórios.",
+      "new": "Nova categoria",
+      "system": "Do sistema",
+      "kind": "Tipo",
+      "kinds": {
+        "INCOME": "Receita",
+        "EXPENSE": "Despesa"
+      }
+    },
+    "cashFlow": {
+      "title": "Fluxo de caixa",
+      "subtitle": "O que entrou e saiu, e o que está previsto pelos vencimentos.",
+      "byMonth": "Por mês",
+      "byDay": "Por dia",
+      "opening": "Saldo inicial",
+      "realized": "Realizado",
+      "forecast": "Previsto",
+      "overdue": "Vencido",
+      "empty": "Nada no período.",
+      "period": "Período",
+      "in": "Entradas",
+      "out": "Saídas",
+      "forecastIn": "A receber",
+      "forecastOut": "A pagar",
+      "cards": "Cartão a receber",
+      "balance": "Saldo"
+    },
+    "cards": {
+      "feesTitle": "Taxas da maquininha",
+      "feesSubtitle": "Taxa e prazo de cada forma e número de parcelas.",
+      "newFee": "Nova taxa",
+      "noFees": "Nenhuma taxa cadastrada. Sem taxa, o cartão entra pelo valor cheio.",
+      "installmentsCount_one": "{{count}} parcela",
+      "installmentsCount_other": "{{count}} parcelas",
+      "feeSummary": "{{percent}}% · recebe em {{days}} dias",
+      "ruleDeleted": "Taxa removida.",
+      "machine": "Maquininha",
+      "chooseMachine": "Escolha a maquininha",
+      "noMachine": "Cadastre uma conta do tipo maquininha na aba Contas.",
+      "feePercent": "Taxa (%)",
+      "settlementDays": "Prazo de recebimento (dias)",
+      "receivablesTitle": "Cartão a receber",
+      "receivablesSubtitle": "Parcelas que a adquirente ainda vai depositar. Marque as que caíram na conta.",
+      "settleSelected": "Baixar selecionadas ({{total}})",
+      "settled": "Recebíveis baixados.",
+      "noReceivables": "Nenhum recebível pendente.",
+      "expectedAt": "Previsto para",
+      "gross": "Bruto",
+      "fee": "Taxa",
+      "net": "Líquido",
+      "select": "Selecionar"
+    },
+    "payouts": {
+      "title": "Repasses",
+      "subtitle": "Quanto cada profissional recebe pelo que a clínica recebeu no mês.",
+      "professional": "Profissional",
+      "chooseProfessional": "Escolha o profissional",
+      "month": "Mês",
+      "rulesTitle": "Regras de repasse",
+      "rulesSubtitle": "A regra mais específica vale (procedimento e convênio antes da regra geral).",
+      "newRule": "Nova regra",
+      "noRules": "Nenhuma regra. Sem regra, o profissional não tem repasse.",
+      "ruleDeleted": "Regra removida.",
+      "scopeAll": "Vale para todos os atendimentos",
+      "scopeSpecific": "Vale para um procedimento ou convênio",
+      "kind": "Tipo",
+      "kinds": {
+        "PERCENT": "Percentual",
+        "FIXED": "Valor fixo por atendimento"
+      },
+      "percent": "Percentual (%)",
+      "fixed": "Valor (R$)",
+      "basis": "Base",
+      "bases": {
+        "GROSS": "Valor recebido",
+        "NET": "Recebido menos taxas de cartão"
+      },
+      "procedure": "Procedimento",
+      "plan": "Convênio",
+      "any": "Qualquer um",
+      "previewTitle": "Prévia de {{period}}",
+      "previewHint": "Conta o que foi recebido no mês; estornos aparecem negativos.",
+      "alreadyClosed": "Fechado",
+      "close": "Fechar repasse ({{total}})",
+      "closed": "Repasse fechado e lançado em contas a pagar.",
+      "noItems": "Nada recebido neste mês para este profissional.",
+      "base": "Base",
+      "rule": "Regra",
+      "amount": "Repasse",
+      "total": "Total",
+      "history": "Repasses fechados",
+      "noHistory": "Nenhum repasse fechado ainda.",
+      "closedAt": "Fechado em {{date}}",
+      "paid": "Pago {{amount}}",
+      "statuses": {
+        "CLOSED": "Fechado",
+        "CANCELED": "Cancelado"
+      }
     }
   }
 }

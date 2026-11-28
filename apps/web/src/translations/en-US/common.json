@@ -149,13 +149,85 @@
       "INSURANCE": "Insurance",
       "COURTESY": "Courtesy",
       "PACKAGE": "Session package",
-      "SUBSCRIPTION": "Recurring subscription"
+      "SUBSCRIPTION": "Recurring subscription",
+      "MIXED": "Split payment"
     },
     "statuses": {
       "PENDING": "Pending",
       "PAID": "Paid",
       "EXEMPT": "No charge",
       "REFUNDED": "Refunded"
+    },
+    "ledger": {
+      "movements": "Movements",
+      "noMovements": "Nothing received yet.",
+      "remaining": "Left to receive",
+      "split": "Split across payment methods",
+      "addPart": "Add method",
+      "removePart": "Remove method",
+      "account": "Account",
+      "defaultAccount": "Method's default account",
+      "receiveRest": "Receive the rest",
+      "receive": "Confirm receipt",
+      "received": "Receipt recorded.",
+      "refund": "Refund",
+      "refundTitle": "Refund payment",
+      "refundDescription": "The received amount leaves the accounts and the payment is marked as refunded. This cannot be undone.",
+      "refundReason": "Refund reason",
+      "refundReasonRequired": "Enter the refund reason.",
+      "refunded": "Refund recorded.",
+      "partsTotal": "Methods total: {{total}} of {{expected}}",
+      "directions": {
+        "IN": "In",
+        "OUT": "Out"
+      },
+      "categories": {
+        "PAYMENT": "Receipt",
+        "REFUND": "Refund",
+        "ADJUSTMENT": "Adjustment",
+        "OPENING_FLOAT": "Opening float",
+        "REINFORCEMENT": "Cash in",
+        "WITHDRAWAL": "Cash out",
+        "TRANSFER": "Transfer",
+        "FEE": "Card fee"
+      },
+      "receipt": "Receipt (PDF)"
+    },
+    "accounts": {
+      "tab": "Accounts",
+      "title": "Financial accounts",
+      "subtitle": "Where received money goes: cash drawer, bank, card machine.",
+      "balance": "Balance",
+      "default": "Default",
+      "inactive": "Inactive",
+      "newAccount": "New account",
+      "name": "Name",
+      "type": "Type",
+      "create": "Create account",
+      "created": "Account created.",
+      "save": "Save",
+      "saved": "Account updated.",
+      "rename": "Rename",
+      "deactivate": "Deactivate",
+      "activate": "Reactivate",
+      "statement": "Statement",
+      "statementTitle": "Statement · {{name}}",
+      "emptyStatement": "No movements in this account.",
+      "loadError": "Could not load the accounts.",
+      "fromDate": "From",
+      "toDate": "To",
+      "date": "Date",
+      "description": "Description",
+      "amount": "Amount",
+      "pagination": "Page {{page}} of {{totalPages}}",
+      "previous": "Previous",
+      "next": "Next",
+      "types": {
+        "CASH_DRAWER": "Cash drawer",
+        "BANK": "Bank",
+        "CARD_MACHINE": "Card machine",
+        "DIGITAL_WALLET": "Digital wallet"
+      }
     }
   },
   "recordLifecycle": {
@@ -224,7 +296,8 @@
     "appointment_payment": {
       "amount_required": "Enter an amount for an appointment without a procedure price.",
       "package_requires_completed_appointment": "A package can only be used after the appointment is completed.",
-      "subscription_requires_completed_appointment": "A subscription can only be used after the appointment is completed."
+      "subscription_requires_completed_appointment": "A subscription can only be used after the appointment is completed.",
+      "receipt_unavailable": "Nothing has been received yet, so there is no receipt."
     },
     "clinic_module": {
       "not_enabled": "Your clinic has not contracted this AI module.",
@@ -241,6 +314,75 @@
       "delete_failed": "Could not remove the WhatsApp number.",
       "fetch_failed": "WhatsApp is unavailable right now. Try again shortly.",
       "logout_failed": "Could not disconnect WhatsApp."
+    },
+    "financial_entry": {
+      "not_found": "Financial entry not found.",
+      "invalid_amount": "Enter an amount greater than zero.",
+      "receipt_exceeds_remaining": "The amount is more than what is left to receive.",
+      "already_settled": "This payment has already been fully received.",
+      "nothing_to_refund": "There is no received amount to refund.",
+      "refund_reason_required": "Enter the refund reason.",
+      "amount_below_received": "The new amount cannot be lower than what was already received.",
+      "has_receipts": "Money has already been received. Refund it before changing the status.",
+      "method_not_allowed": "This payment method does not move money into an account.",
+      "parts_required": "Split payment: receive the rest by entering the methods.",
+      "canceled": "This entry was canceled.",
+      "cannot_cancel": "An entry with received or paid amounts cannot be canceled.",
+      "description_required": "Enter the entry description.",
+      "invalid_period": "Invalid period.",
+      "invalid_series": "Invalid installments or recurrence.",
+      "not_manual": "Only manual entries can be edited or canceled."
+    },
+    "financial_account": {
+      "not_found": "Financial account not found.",
+      "inactive": "This account is inactive.",
+      "cannot_deactivate_default": "The default account cannot be deactivated.",
+      "name_required": "Enter the account name."
+    },
+    "cashier": {
+      "not_found": "Cash register not found.",
+      "not_open": "Open your cash register before taking payments at the counter.",
+      "already_open": "You already have an open cash register.",
+      "stale": "Your cash register has been open since another day. Close it and open a new one to keep taking payments.",
+      "not_closed": "Only a closed cash register can be reconciled.",
+      "invalid_amount": "Enter a valid amount.",
+      "reason_required": "Enter the reason.",
+      "insufficient_cash": "There is not enough cash in the drawer for this withdrawal.",
+      "not_operator": "Only the person who opened the cash register can use it.",
+      "cash_account_required": "Choose a cash drawer account.",
+      "note_required": "The closing has a difference: write a note to reconcile it.",
+      "module_disabled": "The clinic does not use cash register control.",
+      "same_account": "A withdrawal cannot go into the drawer itself."
+    },
+    "card_fee_rule": {
+      "already_exists": "A fee already exists for this account, payment method and installments.",
+      "card_account_required": "Card fees require a card machine account.",
+      "invalid": "Invalid card fee.",
+      "not_found": "Card fee not found."
+    },
+    "card_receivable": {
+      "invalid_installments": "Invalid number of installments.",
+      "not_found": "Card receivable not found.",
+      "not_pending": "This receivable was already settled or canceled.",
+      "same_account": "The destination account must differ from the card machine account."
+    },
+    "financial_category": {
+      "already_exists": "A category with this name already exists.",
+      "name_required": "Enter the category name.",
+      "not_found": "Category not found.",
+      "system_category": "System categories cannot be changed.",
+      "wrong_kind": "The category does not match this entry's type."
+    },
+    "payout": {
+      "already_closed": "The payout for this period is already closed.",
+      "cannot_cancel": "A paid payout cannot be canceled.",
+      "invalid_period": "Invalid period.",
+      "invalid_rule": "Invalid payout rule.",
+      "not_found": "Payout not found.",
+      "not_professional": "The selected member is not a professional.",
+      "period_not_over": "A payout can only be closed after the month ends.",
+      "rule_exists": "A payout rule already exists for this scope.",
+      "rule_not_found": "Payout rule not found."
     }
   },
   "confirm": {
@@ -269,7 +411,8 @@
     "agenda": "Schedule",
     "calendar": "Calendar",
     "reports": "Reports",
-    "submenu": "{{label}} submenu"
+    "submenu": "{{label}} submenu",
+    "cashier": "Cashier"
   },
   "patientCall": {
     "settings": "Call panel",
@@ -598,6 +741,13 @@
       "enabled": "Required triage turned on.",
       "disabled": "Required triage turned off.",
       "error": "Could not update the triage setting."
+    },
+    "cashier": {
+      "title": "Front desk cashier",
+      "description": "Requires opening and closing the shift cashier to take payments at the front desk, with a check at the end of the day.",
+      "enabled": "Cashier enabled",
+      "disabled": "Cashier disabled",
+      "error": "Could not update the cashier."
     }
   },
   "attendance": {
@@ -761,6 +911,220 @@
       "attendanceRate": "Attendance",
       "patients": "Patients",
       "day": "Day"
+    }
+  },
+  "finance": {
+    "saveError": "Could not save.",
+    "saved": "Saved.",
+    "invalidAmount": "Enter a valid amount.",
+    "amount": "Amount",
+    "description": "Description",
+    "date": "Date",
+    "time": "Time",
+    "status": "Status",
+    "reason": "Reason",
+    "notes": "Note",
+    "method": "Payment method",
+    "account": "Account",
+    "defaultAccount": "Method's default account",
+    "installments": "Installments",
+    "confirm": "Confirm",
+    "edit": "Edit",
+    "remove": "Remove",
+    "name": "Name",
+    "tabs": {
+      "entries": "Payables and receivables",
+      "cashFlow": "Cash flow",
+      "cards": "Cards",
+      "payouts": "Payouts"
+    },
+    "cashier": {
+      "title": "Cashier",
+      "subtitle": "Open, cash in, cash out and close the shift cashier.",
+      "disabled": "The front desk cashier is off. Turn it on in Settings to use it.",
+      "noneOpen": "No cashier open in your shift.",
+      "openTitle": "Open cashier",
+      "openHint": "Enter the change left in the drawer.",
+      "openingFloat": "Opening float",
+      "open": "Open cashier",
+      "opened": "Cashier opened.",
+      "currentTitle": "Cashier for {{date}}",
+      "stale": "From another day",
+      "operator": "Operator: {{name}}",
+      "operatorLabel": "Operator",
+      "reinforce": "Cash in",
+      "withdraw": "Cash out",
+      "close": "Close cashier",
+      "expectedCash": "Expected cash in drawer",
+      "noMovements": "No movements in this cashier yet.",
+      "movementInvalid": "Enter the amount and the reason.",
+      "destination": "Move to account",
+      "noDestination": "Only take from the drawer",
+      "closeHint": "Count and enter each method's amount. Leave blank what you won't check.",
+      "closed": "Cashier closed.",
+      "closedDivergent": "Cashier closed with a difference.",
+      "history": "Previous cashiers",
+      "noHistory": "No closed cashier yet.",
+      "difference": "Difference",
+      "reconcile": "Check",
+      "reconciled": "Cashier checked.",
+      "statuses": {
+        "OPEN": "Open",
+        "CLOSED": "Closed",
+        "RECONCILED": "Checked",
+        "DIVERGENT": "With difference"
+      }
+    },
+    "entries": {
+      "title": "Payables and receivables",
+      "subtitle": "Expenses, other income and what is still open.",
+      "new": "New entry",
+      "newPayable": "New payable",
+      "newReceivable": "New receivable",
+      "payables": "Payables",
+      "receivables": "Receivables",
+      "openOnly": "Open",
+      "all": "All",
+      "empty": "No entries found.",
+      "due": "Due date",
+      "remaining": "Open",
+      "pay": "Pay",
+      "receive": "Receive",
+      "cancel": "Cancel",
+      "canceled": "Entry canceled.",
+      "category": "Category",
+      "noCategory": "No category",
+      "supplier": "Supplier",
+      "payer": "Payer",
+      "repeat": "Repeat",
+      "single": "Once",
+      "installments": "Installments (splits the total)",
+      "monthly": "Every month (same amount)",
+      "count": "Count",
+      "totalAmount": "Total amount",
+      "paidNow": "Already paid",
+      "receivedNow": "Already received",
+      "notYet": "Not yet",
+      "create": "Create",
+      "created": "Entry created.",
+      "invalid": "Fill in description, amount and due date.",
+      "statuses": {
+        "OPEN": "Open",
+        "PARTIAL": "Partial",
+        "SETTLED": "Settled",
+        "OVERDUE": "Overdue",
+        "CANCELED": "Canceled"
+      },
+      "origins": {
+        "APPOINTMENT": "Appointment",
+        "EXPENSE": "Expense",
+        "PACKAGE_SALE": "Package sale",
+        "PATIENT_SUBSCRIPTION": "Subscription",
+        "PAYOUT": "Payout",
+        "INSURANCE_CLAIM": "Insurance",
+        "OTHER_INCOME": "Other income"
+      }
+    },
+    "categories": {
+      "title": "Categories",
+      "subtitle": "Group income and expenses in reports.",
+      "new": "New category",
+      "system": "System",
+      "kind": "Type",
+      "kinds": {
+        "INCOME": "Income",
+        "EXPENSE": "Expense"
+      }
+    },
+    "cashFlow": {
+      "title": "Cash flow",
+      "subtitle": "What came in and went out, and what is expected by due date.",
+      "byMonth": "By month",
+      "byDay": "By day",
+      "opening": "Opening balance",
+      "realized": "Realized",
+      "forecast": "Forecast",
+      "overdue": "Overdue",
+      "empty": "Nothing in the period.",
+      "period": "Period",
+      "in": "In",
+      "out": "Out",
+      "forecastIn": "To receive",
+      "forecastOut": "To pay",
+      "cards": "Card to receive",
+      "balance": "Balance"
+    },
+    "cards": {
+      "feesTitle": "Card machine fees",
+      "feesSubtitle": "Fee and settlement time per method and number of installments.",
+      "newFee": "New fee",
+      "noFees": "No fees yet. Without a fee, card payments count at full value.",
+      "installmentsCount_one": "{{count}} installment",
+      "installmentsCount_other": "{{count}} installments",
+      "feeSummary": "{{percent}}% · paid in {{days}} days",
+      "ruleDeleted": "Fee removed.",
+      "machine": "Card machine",
+      "chooseMachine": "Choose the card machine",
+      "noMachine": "Add a card machine account in the Accounts tab.",
+      "feePercent": "Fee (%)",
+      "settlementDays": "Settlement time (days)",
+      "receivablesTitle": "Card receivables",
+      "receivablesSubtitle": "Installments the acquirer will still deposit. Check the ones that arrived.",
+      "settleSelected": "Settle selected ({{total}})",
+      "settled": "Receivables settled.",
+      "noReceivables": "No pending receivables.",
+      "expectedAt": "Expected on",
+      "gross": "Gross",
+      "fee": "Fee",
+      "net": "Net",
+      "select": "Select"
+    },
+    "payouts": {
+      "title": "Payouts",
+      "subtitle": "How much each professional gets from what the clinic received in the month.",
+      "professional": "Professional",
+      "chooseProfessional": "Choose the professional",
+      "month": "Month",
+      "rulesTitle": "Payout rules",
+      "rulesSubtitle": "The most specific rule applies (procedure and insurance before the general rule).",
+      "newRule": "New rule",
+      "noRules": "No rules. Without a rule, the professional gets no payout.",
+      "ruleDeleted": "Rule removed.",
+      "scopeAll": "Applies to all appointments",
+      "scopeSpecific": "Applies to a procedure or insurance plan",
+      "kind": "Type",
+      "kinds": {
+        "PERCENT": "Percentage",
+        "FIXED": "Fixed amount per appointment"
+      },
+      "percent": "Percentage (%)",
+      "fixed": "Amount (R$)",
+      "basis": "Basis",
+      "bases": {
+        "GROSS": "Amount received",
+        "NET": "Received minus card fees"
+      },
+      "procedure": "Procedure",
+      "plan": "Insurance plan",
+      "any": "Any",
+      "previewTitle": "Preview for {{period}}",
+      "previewHint": "Counts what was received in the month; refunds show as negative.",
+      "alreadyClosed": "Closed",
+      "close": "Close payout ({{total}})",
+      "closed": "Payout closed and added to payables.",
+      "noItems": "Nothing received this month for this professional.",
+      "base": "Basis",
+      "rule": "Rule",
+      "amount": "Payout",
+      "total": "Total",
+      "history": "Closed payouts",
+      "noHistory": "No closed payout yet.",
+      "closedAt": "Closed on {{date}}",
+      "paid": "Paid {{amount}}",
+      "statuses": {
+        "CLOSED": "Closed",
+        "CANCELED": "Canceled"
+      }
     }
   }
 }

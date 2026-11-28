@@ -40,6 +40,8 @@ export class Clinic extends AggregateRoot<ClinicId> {
     accountType: ClinicAccountType;
     /** Recepção e painel de chamada. Ligado em CLINIC; opcional no SOLO. */
     receptionEnabled: boolean;
+    /** Caixa com turno e conferência. Ligado em CLINIC; opcional no SOLO. */
+    cashierEnabled: boolean;
     /** Aceite dos termos de uso no cadastro self-service (LGPD). */
     termsAcceptedAt: Date | null;
     termsVersion: string | null;
@@ -67,6 +69,7 @@ export class Clinic extends AggregateRoot<ClinicId> {
         this.email = props.email ?? null;
         this.accountType = props.accountType;
         this.receptionEnabled = props.receptionEnabled;
+        this.cashierEnabled = props.cashierEnabled;
         this.termsAcceptedAt = props.termsAcceptedAt ?? null;
         this.termsVersion = props.termsVersion ?? null;
         this.street = props.street ?? null;
@@ -98,6 +101,7 @@ export class Clinic extends AggregateRoot<ClinicId> {
             email: props.email ?? null,
             accountType,
             receptionEnabled: props.receptionEnabled ?? accountType === ClinicAccountType.CLINIC,
+            cashierEnabled: props.cashierEnabled ?? accountType === ClinicAccountType.CLINIC,
             termsAcceptedAt: props.termsAcceptedAt ?? null,
             termsVersion: props.termsVersion ?? null,
             street: props.street ?? null,
@@ -157,6 +161,8 @@ export class Clinic extends AggregateRoot<ClinicId> {
 
         if (props.receptionEnabled !== undefined) this.receptionEnabled = props.receptionEnabled;
 
+        if (props.cashierEnabled !== undefined) this.cashierEnabled = props.cashierEnabled;
+
         if (props.triageRequired !== undefined) this.triageRequired = props.triageRequired;
 
         this.validate();
@@ -178,7 +184,10 @@ export class Clinic extends AggregateRoot<ClinicId> {
 
         this.accountType = accountType;
 
-        if (accountType === ClinicAccountType.CLINIC) this.receptionEnabled = true;
+        if (accountType === ClinicAccountType.CLINIC) {
+            this.receptionEnabled = true;
+            this.cashierEnabled = true;
+        }
 
         this.update();
         this.addEvent(new ClinicAccountTypeChangedEvent({clinic: this, from, to: accountType}));
@@ -209,6 +218,7 @@ export class Clinic extends AggregateRoot<ClinicId> {
             email: this.email?.toJSON() ?? null,
             accountType: this.accountType,
             receptionEnabled: this.receptionEnabled,
+            cashierEnabled: this.cashierEnabled,
             termsAcceptedAt: this.termsAcceptedAt?.toJSON() ?? null,
             termsVersion: this.termsVersion,
             street: this.street,

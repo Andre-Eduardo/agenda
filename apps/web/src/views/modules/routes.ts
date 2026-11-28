@@ -39,6 +39,7 @@ export const routes = rootRoute('../root.tsx', [
         route('/team', filePath('team', 'index')),
         route('/team/$memberId', filePath('team', 'detail')),
         route('/financial', filePath('financial', 'index')),
+        route('/cashier', filePath('cashier', 'index')),
         route('/admin/clinics', filePath('admin', 'index')),
         route('/admin/clinics/$clinicId', filePath('admin', 'detail')),
         route('/admin/support-users', filePath('admin', 'support-users')),

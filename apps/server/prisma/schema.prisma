@@ -103,6 +103,8 @@ model Clinic {
   accountType           ClinicAccountType  @default(CLINIC) @map("account_type")
   /// Módulo de recepção e painel de chamada. Ligado em CLINIC; opcional no SOLO.
   receptionEnabled      Boolean            @default(true) @map("reception_enabled")
+  /// Módulo de caixa (abertura, sangria, fechamento e conferência). Ligado em CLINIC; opcional no SOLO.
+  cashierEnabled        Boolean            @default(false) @map("cashier_enabled")
   /// Aceite dos termos de uso no cadastro self-service (LGPD). Null para clínicas criadas pela equipe.
   termsAcceptedAt       DateTime?          @map("terms_accepted_at")
   /// Versão dos termos aceitos (ex.: "0.2-2026-11-27", ver /legal/terms).
@@ -165,6 +167,15 @@ model Clinic {
   usageRecords              UsageRecord[]
   subscriptionAddons        SubscriptionAddon[]
   appointmentPayments       AppointmentPayment[]
+  financialAccounts         FinancialAccount[]
+  financialEntries          FinancialEntry[]
+  accountMovements          AccountMovement[]
+  cashiers                  Cashier[]
+  financialCategories       FinancialCategory[]
+  cardFeeRules              CardFeeRule[]
+  cardReceivables           CardReceivable[]
+  payoutRules               PayoutRule[]
+  professionalPayouts       ProfessionalPayout[]
   paymentEvents             PaymentEvent[]
   chatMessages              PatientChatMessage[]
   workingHoursEntries       WorkingHours[]
@@ -280,6 +291,13 @@ model ClinicMember {
   approvedDraftEvolutions  DraftEvolution[]         @relation("DraftApprovedBy")
   createdClinicalDocuments ClinicalDocument[]
   registeredPayments       AppointmentPayment[]     @relation("AppointmentPaymentRegisteredBy")
+  createdFinancialEntries  FinancialEntry[]         @relation("FinancialEntryCreatedBy")
+  accountMovements         AccountMovement[]        @relation("AccountMovementResponsible")
+  operatedCashiers         Cashier[]                @relation("CashierOperator")
+  payoutRules              PayoutRule[]
+  professionalPayouts      ProfessionalPayout[]
+  closedCashiers           Cashier[]                @relation("CashierClosedBy")
+  reconciledCashiers       Cashier[]                @relation("CashierReconciledBy")
   subscriptionAddons       SubscriptionAddon[]      @relation("AddonMember")
   grantedAddons            SubscriptionAddon[]      @relation("AddonGrantedBy")
   paymentEvents            PaymentEvent[]           @relation("PaymentEventMember")
@@ -686,6 +704,8 @@ enum PaymentMethod {
   PACKAGE
   /// Sessão coberta pela cota mensal de uma assinatura recorrente (PatientSubscription).
   SUBSCRIPTION
+  /// Pago com mais de uma forma; as partes ficam nos movimentos do livro-caixa.
+  MIXED
 
   @@map("payment_method")
 }
@@ -935,7 +955,7 @@ model AppointmentPayment {
 
   paymentMethod PaymentMethod            @map("payment_method")
   status        AppointmentPaymentStatus @default(PENDING) @map("status")
-  amountBrl     Float                    @map("amount_brl")
+  amountBrl     Decimal                  @map("amount_brl") @db.Decimal(12, 2)
   paidAt        DateTime?                @map("paid_at")
 
   insurancePlanId   String?        @map("insurance_plan_id") @db.Uuid
@@ -957,6 +977,7 @@ model AppointmentPayment {
 
   packageCreditEvent PatientPackageCredit?
   insuranceClaim     InsuranceClaim?
+  financialEntry     FinancialEntry?
 
   @@index([clinicId], name: "appointment_payment_clinic_idx")
   @@index([patientId], name: "appointment_payment_patient_idx")
@@ -2270,7 +2291,7 @@ model PackagePlan {
   name            String
   description     String?
   totalCredits    Int              @map("total_credits")
-  priceBrl        Float            @map("price_brl")
+  priceBrl        Decimal          @map("price_brl") @db.Decimal(12, 2)
   /// Dias de validade a partir da compra. Null = sem expiração.
   validityDays    Int?             @map("validity_days")
   /// Restringe o pacote a um tipo de atendimento específico. Null = qualquer tipo.
@@ -2299,7 +2320,7 @@ model PatientPackage {
 
   planNameSnapshot String               @map("plan_name_snapshot")
   totalCredits     Int                  @map("total_credits")
-  priceBrl         Float                @map("price_brl")
+  priceBrl         Decimal              @map("price_brl") @db.Decimal(12, 2)
   remainingCredits Int                  @map("remaining_credits")
   status           PatientPackageStatus @default(ACTIVE) @map("status")
 
@@ -2402,10 +2423,10 @@ model InsuranceClaim {
   authorizationStatus InsuranceAuthorizationStatus @default(NOT_REQUIRED) @map("authorization_status")
   claimStatus         InsuranceClaimStatus         @default(DRAFT) @map("claim_status")
 
-  submittedAmountBrl Float   @map("submitted_amount_brl")
-  approvedAmountBrl  Float?  @map("approved_amount_brl")
-  glosaReason        String? @map("glosa_reason")
-  glosaAmountBrl     Float?  @map("glosa_amount_brl")
+  submittedAmountBrl Decimal  @map("submitted_amount_brl") @db.Decimal(12, 2)
+  approvedAmountBrl  Decimal? @map("approved_amount_brl") @db.Decimal(12, 2)
+  glosaReason        String?  @map("glosa_reason")
+  glosaAmountBrl     Decimal? @map("glosa_amount_brl") @db.Decimal(12, 2)
 
   submittedAt DateTime? @map("submitted_at")
   resolvedAt  DateTime? @map("resolved_at")
@@ -2428,7 +2449,7 @@ model PatientSubscriptionPlan {
   name                    String
   description             String?
   monthlyAppointmentQuota Int       @map("monthly_appointment_quota")
-  priceBrl                Float     @map("price_brl")
+  priceBrl                Decimal   @map("price_brl") @db.Decimal(12, 2)
   isActive                Boolean   @default(true) @map("is_active")
   createdAt               DateTime  @map("created_at")
   updatedAt               DateTime  @map("updated_at")
@@ -2453,9 +2474,9 @@ model PatientSubscription {
   subscriptionPlanId String                  @map("subscription_plan_id") @db.Uuid
   subscriptionPlan   PatientSubscriptionPlan @relation(fields: [subscriptionPlanId], references: [id])
 
-  planNameSnapshot     String @map("plan_name_snapshot")
-  monthlyQuotaSnapshot Int    @map("monthly_quota_snapshot")
-  priceBrlSnapshot     Float  @map("price_brl_snapshot")
+  planNameSnapshot     String  @map("plan_name_snapshot")
+  monthlyQuotaSnapshot Int     @map("monthly_quota_snapshot")
+  priceBrlSnapshot     Decimal @map("price_brl_snapshot") @db.Decimal(12, 2)
 
   status             PatientSubscriptionStatus @default(ACTIVE) @map("status")
   currentPeriodStart DateTime                  @map("current_period_start")
@@ -2554,4 +2575,386 @@ model ClinicModuleAssignment {
   @@unique([clinicMemberId, moduleType], map: "clinic_module_assignment_unique")
   @@index([licenseId], map: "clinic_module_assignment_license_idx")
   @@map("clinic_module_assignment")
+}
+
+// ── Livro-caixa da clínica ──────────────────────────────────────────────────
+// Ver docs/financial-ledger.md. Valores em centavos (Int). AccountMovement é
+// append-only: correção é um movimento novo de estorno ou ajuste.
+
+enum FinancialAccountType {
+  /// Caixa físico (dinheiro) da recepção.
+  CASH_DRAWER
+  BANK
+  /// Maquininha / adquirente de cartão.
+  CARD_MACHINE
+  /// Carteira digital (ex.: Asaas).
+  DIGITAL_WALLET
+
+  @@map("financial_account_type")
+}
+
+model FinancialAccount {
+  id        String               @id @db.Uuid
+  clinicId  String               @map("clinic_id") @db.Uuid
+  clinic    Clinic               @relation(fields: [clinicId], references: [id])
+  name      String               @db.VarChar(120)
+  type      FinancialAccountType
+  active    Boolean              @default(true)
+  /// Conta padrão do tipo: recebe as baixas sem conta escolhida. Uma por tipo e clínica.
+  isDefault Boolean              @default(false) @map("is_default")
+  createdAt DateTime             @map("created_at")
+  updatedAt DateTime             @map("updated_at")
+  deletedAt DateTime?            @map("deleted_at")
+
+  movements       AccountMovement[]
+  cardFeeRules    CardFeeRule[]
+  cardReceivables CardReceivable[]
+
+  @@index([clinicId, type], name: "financial_account_clinic_type_idx")
+  @@map("financial_account")
+}
+
+enum FinancialEntryDirection {
+  RECEIVABLE
+  PAYABLE
+
+  @@map("financial_entry_direction")
+}
+
+enum FinancialEntryOriginType {
+  APPOINTMENT
+  /// Despesa lançada à mão (contas a pagar).
+  EXPENSE
+  /// Venda de pacote de sessões.
+  PACKAGE_SALE
+  /// Mensalidade de assinatura do paciente.
+  PATIENT_SUBSCRIPTION
+  /// Repasse a profissional (fechamento mensal).
+  PAYOUT
+  /// Guia de convênio paga pela operadora.
+  INSURANCE_CLAIM
+  /// Receita lançada à mão.
+  OTHER_INCOME
+
+  @@map("financial_entry_origin_type")
+}
+
+/// Obrigação a receber ou a pagar. Hoje nasce do pagamento de uma consulta.
+model FinancialEntry {
+  id                   String                   @id @db.Uuid
+  clinicId             String                   @map("clinic_id") @db.Uuid
+  clinic               Clinic                   @relation(fields: [clinicId], references: [id])
+  direction            FinancialEntryDirection
+  originType           FinancialEntryOriginType @map("origin_type")
+  appointmentPaymentId String?                  @unique @map("appointment_payment_id") @db.Uuid
+  appointmentPayment   AppointmentPayment?      @relation(fields: [appointmentPaymentId], references: [id])
+  description          String                   @db.VarChar(255)
+  amountCents          Int                      @map("amount_cents")
+  competencyDate       DateTime                 @map("competency_date")
+  createdByMemberId    String                   @map("created_by_member_id") @db.Uuid
+  createdBy            ClinicMember             @relation("FinancialEntryCreatedBy", fields: [createdByMemberId], references: [id])
+  /// Registro de origem (pacote, assinatura, repasse, guia), conforme originType.
+  originId             String?                  @map("origin_id") @db.Uuid
+  categoryId           String?                  @map("category_id") @db.Uuid
+  category             FinancialCategory?       @relation(fields: [categoryId], references: [id])
+  /// Fornecedor, paciente ou profissional, em texto livre.
+  counterparty         String?                  @db.VarChar(255)
+  dueDate              DateTime?                @map("due_date")
+  /// Parcelas ou recorrência: o mesmo grupo, numeradas de 1 a seriesCount.
+  seriesId             String?                  @map("series_id") @db.Uuid
+  seriesNumber         Int?                     @map("series_number")
+  seriesCount          Int?                     @map("series_count")
+  notes                String?                  @db.VarChar(1000)
+  canceledAt           DateTime?                @map("canceled_at")
+  createdAt            DateTime                 @map("created_at")
+  updatedAt            DateTime                 @map("updated_at")
+
+  movements AccountMovement[]
+
+  @@index([clinicId, competencyDate], name: "financial_entry_clinic_competency_idx")
+  @@index([clinicId, dueDate], name: "financial_entry_clinic_due_idx")
+  @@index([originType, originId], name: "financial_entry_origin_idx")
+  @@map("financial_entry")
+}
+
+enum AccountMovementDirection {
+  IN
+  OUT
+
+  @@map("account_movement_direction")
+}
+
+enum AccountMovementCategory {
+  PAYMENT
+  REFUND
+  ADJUSTMENT
+  /// Troco inicial colocado no caixa na abertura.
+  OPENING_FLOAT
+  /// Reforço: dinheiro colocado no caixa durante o turno.
+  REINFORCEMENT
+  /// Sangria: dinheiro retirado do caixa durante o turno ou no fechamento.
+  WITHDRAWAL
+  /// Transferência entre contas (ex.: sangria depositada no banco).
+  TRANSFER
+  /// Taxa da adquirente descontada de um recebimento em cartão.
+  FEE
+
+  @@map("account_movement_category")
+}
+
+model AccountMovement {
+  id                  String                   @id @db.Uuid
+  clinicId            String                   @map("clinic_id") @db.Uuid
+  clinic              Clinic                   @relation(fields: [clinicId], references: [id])
+  /// Lançamento liquidado por este movimento; nulo em movimentos de caixa (troco, reforço, sangria).
+  entryId             String?                  @map("entry_id") @db.Uuid
+  entry               FinancialEntry?          @relation(fields: [entryId], references: [id])
+  /// Turno de caixa em que o movimento foi feito, quando o módulo de caixa está ligado.
+  cashierId           String?                  @map("cashier_id") @db.Uuid
+  cashier             Cashier?                 @relation(fields: [cashierId], references: [id])
+  accountId           String                   @map("account_id") @db.Uuid
+  account             FinancialAccount         @relation(fields: [accountId], references: [id])
+  /// Parcelas do cartão a receber da adquirente, quando é um recebimento em cartão.
+  cardReceivables     CardReceivable[]         @relation("CardReceivablePayment")
+  direction           AccountMovementDirection
+  category            AccountMovementCategory
+  paymentMethod       PaymentMethod            @map("payment_method")
+  amountCents         Int                      @map("amount_cents")
+  movedAt             DateTime                 @map("moved_at")
+  reason              String?                  @db.VarChar(500)
+  /// Movimento que este estorno ou ajuste compensa.
+  reversesMovementId  String?                  @map("reverses_movement_id") @db.Uuid
+  responsibleMemberId String                   @map("responsible_member_id") @db.Uuid
+  responsible         ClinicMember             @relation("AccountMovementResponsible", fields: [responsibleMemberId], references: [id])
+  createdAt           DateTime                 @map("created_at")
+
+  @@index([entryId], name: "account_movement_entry_idx")
+  @@index([cashierId], name: "account_movement_cashier_idx")
+  @@index([accountId, movedAt], name: "account_movement_account_moved_at_idx")
+  @@index([clinicId, movedAt], name: "account_movement_clinic_moved_at_idx")
+  @@map("account_movement")
+}
+
+enum CashierStatus {
+  OPEN
+  /// Fechado pelo operador, aguardando conferência.
+  CLOSED
+  /// Conferido sem diferença.
+  RECONCILED
+  /// Conferido com diferença entre o declarado e o sistema.
+  DIVERGENT
+
+  @@map("cashier_status")
+}
+
+/// Turno de caixa de um membro. Ver docs/financial-ledger.md (caixa diário).
+model Cashier {
+  id                   String        @id @db.Uuid
+  clinicId             String        @map("clinic_id") @db.Uuid
+  clinic               Clinic        @relation(fields: [clinicId], references: [id])
+  operatorMemberId     String        @map("operator_member_id") @db.Uuid
+  operator             ClinicMember  @relation("CashierOperator", fields: [operatorMemberId], references: [id])
+  /// Conta de dinheiro (CASH_DRAWER) que o caixa movimenta.
+  cashAccountId        String        @map("cash_account_id") @db.Uuid
+  status               CashierStatus
+  /// Dia do caixa no fuso da clínica (YYYY-MM-DD).
+  businessDate         String        @map("business_date") @db.VarChar(10)
+  openingFloatCents    Int           @map("opening_float_cents")
+  openedAt             DateTime      @map("opened_at")
+  closedAt             DateTime?     @map("closed_at")
+  closedByMemberId     String?       @map("closed_by_member_id") @db.Uuid
+  closedBy             ClinicMember? @relation("CashierClosedBy", fields: [closedByMemberId], references: [id])
+  closingNote          String?       @map("closing_note") @db.VarChar(500)
+  reconciledAt         DateTime?     @map("reconciled_at")
+  reconciledByMemberId String?       @map("reconciled_by_member_id") @db.Uuid
+  reconciledBy         ClinicMember? @relation("CashierReconciledBy", fields: [reconciledByMemberId], references: [id])
+  reconciliationNote   String?       @map("reconciliation_note") @db.VarChar(500)
+  createdAt            DateTime      @map("created_at")
+  updatedAt            DateTime      @map("updated_at")
+
+  movements    AccountMovement[]
+  closingLines CashierClosingLine[]
+
+  @@index([clinicId, businessDate], name: "cashier_clinic_business_date_idx")
+  @@index([operatorMemberId, status], name: "cashier_operator_status_idx")
+  @@map("cashier")
+}
+
+/// Fechamento do caixa por forma de pagamento: o que o sistema esperava e o que o operador declarou.
+model CashierClosingLine {
+  id            String        @id @db.Uuid
+  cashierId     String        @map("cashier_id") @db.Uuid
+  cashier       Cashier       @relation(fields: [cashierId], references: [id], onDelete: Cascade)
+  paymentMethod PaymentMethod @map("payment_method")
+  expectedCents Int           @map("expected_cents")
+  declaredCents Int           @map("declared_cents")
+
+  @@unique([cashierId, paymentMethod], name: "cashier_closing_line_method_key")
+  @@map("cashier_closing_line")
+}
+
+enum FinancialCategoryKind {
+  INCOME
+  EXPENSE
+
+  @@map("financial_category_kind")
+}
+
+/// Plano de contas simples da clínica (receitas e despesas).
+model FinancialCategory {
+  id        String                @id @db.Uuid
+  clinicId  String                @map("clinic_id") @db.Uuid
+  clinic    Clinic                @relation(fields: [clinicId], references: [id])
+  name      String                @db.VarChar(120)
+  kind      FinancialCategoryKind
+  active    Boolean               @default(true)
+  /// Categoria criada pelo sistema; não pode ser desativada.
+  isSystem  Boolean               @default(false) @map("is_system")
+  createdAt DateTime              @map("created_at")
+  updatedAt DateTime              @map("updated_at")
+
+  entries FinancialEntry[]
+
+  @@unique([clinicId, kind, name], name: "financial_category_clinic_kind_name_key")
+  @@map("financial_category")
+}
+
+/// Taxa da adquirente por maquininha, forma e número de parcelas.
+model CardFeeRule {
+  id             String           @id @db.Uuid
+  clinicId       String           @map("clinic_id") @db.Uuid
+  clinic         Clinic           @relation(fields: [clinicId], references: [id])
+  accountId      String           @map("account_id") @db.Uuid
+  account        FinancialAccount @relation(fields: [accountId], references: [id])
+  paymentMethod  PaymentMethod    @map("payment_method")
+  installments   Int              @default(1)
+  /// Taxa em centésimos de ponto percentual (ex.: 3,49% = 349).
+  feeBps         Int              @map("fee_bps")
+  /// Dias até a adquirente depositar a primeira parcela.
+  settlementDays Int              @map("settlement_days")
+  createdAt      DateTime         @map("created_at")
+  updatedAt      DateTime         @map("updated_at")
+
+  @@unique([accountId, paymentMethod, installments], name: "card_fee_rule_account_method_installments_key")
+  @@map("card_fee_rule")
+}
+
+enum CardReceivableStatus {
+  PENDING
+  SETTLED
+  CANCELED
+
+  @@map("card_receivable_status")
+}
+
+/// Parcela de um recebimento em cartão que a adquirente ainda vai depositar.
+model CardReceivable {
+  id                   String               @id @db.Uuid
+  clinicId             String               @map("clinic_id") @db.Uuid
+  clinic               Clinic               @relation(fields: [clinicId], references: [id])
+  accountId            String               @map("account_id") @db.Uuid
+  account              FinancialAccount     @relation(fields: [accountId], references: [id])
+  paymentMovementId    String               @map("payment_movement_id") @db.Uuid
+  paymentMovement      AccountMovement      @relation("CardReceivablePayment", fields: [paymentMovementId], references: [id])
+  paymentMethod        PaymentMethod        @map("payment_method")
+  installmentNumber    Int                  @map("installment_number")
+  installmentCount     Int                  @map("installment_count")
+  grossCents           Int                  @map("gross_cents")
+  feeCents             Int                  @map("fee_cents")
+  netCents             Int                  @map("net_cents")
+  expectedAt           DateTime             @map("expected_at")
+  status               CardReceivableStatus @default(PENDING)
+  settledAt            DateTime?            @map("settled_at")
+  destinationAccountId String?              @map("destination_account_id") @db.Uuid
+  createdAt            DateTime             @map("created_at")
+  updatedAt            DateTime             @map("updated_at")
+
+  @@index([clinicId, status, expectedAt], name: "card_receivable_clinic_status_expected_idx")
+  @@index([paymentMovementId], name: "card_receivable_payment_movement_idx")
+  @@map("card_receivable")
+}
+
+enum PayoutRuleKind {
+  PERCENT
+  FIXED
+
+  @@map("payout_rule_kind")
+}
+
+enum PayoutBasis {
+  /// Sobre o valor recebido.
+  GROSS
+  /// Sobre o valor recebido menos a taxa do cartão.
+  NET
+
+  @@map("payout_basis")
+}
+
+/// Regra de repasse de um profissional; procedimento e convênio tornam a regra mais específica.
+model PayoutRule {
+  id              String         @id @db.Uuid
+  clinicId        String         @map("clinic_id") @db.Uuid
+  clinic          Clinic         @relation(fields: [clinicId], references: [id])
+  memberId        String         @map("member_id") @db.Uuid
+  member          ClinicMember   @relation(fields: [memberId], references: [id])
+  procedureId     String?        @map("procedure_id") @db.Uuid
+  insurancePlanId String?        @map("insurance_plan_id") @db.Uuid
+  kind            PayoutRuleKind
+  /// Percentual em centésimos de ponto (ex.: 40% = 4000).
+  percentBps      Int?           @map("percent_bps")
+  fixedCents      Int?           @map("fixed_cents")
+  basis           PayoutBasis    @default(GROSS)
+  createdAt       DateTime       @map("created_at")
+  updatedAt       DateTime       @map("updated_at")
+
+  @@index([clinicId, memberId], name: "payout_rule_clinic_member_idx")
+  @@map("payout_rule")
+}
+
+enum ProfessionalPayoutStatus {
+  CLOSED
+  CANCELED
+
+  @@map("professional_payout_status")
+}
+
+/// Fechamento mensal do repasse de um profissional.
+model ProfessionalPayout {
+  id               String                   @id @db.Uuid
+  clinicId         String                   @map("clinic_id") @db.Uuid
+  clinic           Clinic                   @relation(fields: [clinicId], references: [id])
+  memberId         String                   @map("member_id") @db.Uuid
+  member           ClinicMember             @relation(fields: [memberId], references: [id])
+  /// Mês de referência (YYYY-MM).
+  period           String                   @db.VarChar(7)
+  status           ProfessionalPayoutStatus @default(CLOSED)
+  totalCents       Int                      @map("total_cents")
+  entryId          String?                  @map("entry_id") @db.Uuid
+  closedByMemberId String                   @map("closed_by_member_id") @db.Uuid
+  closedAt         DateTime                 @map("closed_at")
+  canceledAt       DateTime?                @map("canceled_at")
+  createdAt        DateTime                 @map("created_at")
+  updatedAt        DateTime                 @map("updated_at")
+
+  items PayoutItem[]
+
+  @@index([clinicId, period], name: "professional_payout_clinic_period_idx")
+  @@map("professional_payout")
+}
+
+/// Linha do repasse: um atendimento e quanto dele foi recebido no mês.
+model PayoutItem {
+  id            String             @id @db.Uuid
+  payoutId      String             @map("payout_id") @db.Uuid
+  payout        ProfessionalPayout @relation(fields: [payoutId], references: [id], onDelete: Cascade)
+  appointmentId String             @map("appointment_id") @db.Uuid
+  description   String             @db.VarChar(255)
+  occurredAt    DateTime           @map("occurred_at")
+  /// Valor que serviu de base (recebido no mês, líquido ou bruto conforme a regra).
+  baseCents     Int                @map("base_cents")
+  amountCents   Int                @map("amount_cents")
+  ruleSummary   String             @map("rule_summary") @db.VarChar(120)
+
+  @@index([payoutId], name: "payout_item_payout_idx")
+  @@map("payout_item")
 }

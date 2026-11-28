@@ -20,9 +20,15 @@ import {Select, SelectContent, SelectItem, SelectTrigger, SelectValue} from '@/c
 import {Skeleton} from '@/components/ui/componentes/skeleton';
 import {Table, TableBody, TableCell, TableHead, TableHeader, TableRow} from '@/components/ui/componentes/table';
 import {useAccount} from '@/hooks/useAccount';
+import {useCan} from '@/hooks/useCan';
 import {formatBRL, formatUSD} from '@/lib/utils';
 import {REVENUE_AMOUNT_FIELDS} from '@/utils/appointment-revenue';
 import {Page} from '@/views/components/Page';
+import {AccountsTab} from '@/views/modules/financial/components/AccountsTab';
+import {CardsTab} from '@/views/modules/financial/components/CardsTab';
+import {CashFlowTab} from '@/views/modules/financial/components/CashFlowTab';
+import {EntriesTab} from '@/views/modules/financial/components/EntriesTab';
+import {PayoutsTab} from '@/views/modules/financial/components/PayoutsTab';
 import {PlansTab} from '@/views/modules/financial/components/PlansTab';
 import {
     dateInputWrap,
@@ -174,12 +180,36 @@ function LocalizedDateInput({
 
 // ─── Page ────────────────────────────────────────────────────────────────────
 
+const FINANCIAL_TABS = [
+    'receita',
+    'lancamentos',
+    'fluxo',
+    'contas',
+    'cartoes',
+    'repasses',
+    'custos',
+    'planos',
+] as const;
+
+type FinancialTab = (typeof FINANCIAL_TABS)[number];
+
+function isFinancialTab(value: string): value is FinancialTab {
+    return FINANCIAL_TABS.some((tab) => tab === value);
+}
+
 function FinancialPage() {
     const memberQuery = useGetCurrentClinicMember();
     const clinicId = memberQuery.data?.clinicId ?? '';
-    const [tab, setTab] = useState<'receita' | 'custos' | 'planos'>('receita');
+    const {t} = useTranslation();
+    const canViewReports = useCan({has: 'financial-report:view'});
+    const canViewEntries = useCan({has: 'financial-entry:view'});
+    const canViewAccounts = useCan({has: 'financial-account:view'});
+    const canViewPayouts = useCan({has: 'payout:view'});
     // A solo account is a single professional: the page is about their own money.
     const {isSolo} = useAccount();
+    const [chosenTab, setChosenTab] = useState<FinancialTab | null>(null);
+    // A professional who only sees their payouts lands on that tab.
+    const tab: FinancialTab = chosenTab ?? (canViewReports || !canViewPayouts ? 'receita' : 'repasses');
 
     return (
         <Page
@@ -190,15 +220,35 @@ function FinancialPage() {
                     : 'Receita da clínica, custo por profissional e planos do paciente.'
             }
         >
-            <SegmentedControl value={tab} onValueChange={(v) => setTab(v as 'receita' | 'custos' | 'planos')}>
-                <SegmentedControlItem value="receita">Receita</SegmentedControlItem>
-                <SegmentedControlItem value="custos">Custos</SegmentedControlItem>
-                <SegmentedControlItem value="planos">Planos e Convênios</SegmentedControlItem>
+            <SegmentedControl value={tab} onValueChange={(value) => isFinancialTab(value) && setChosenTab(value)}>
+                {canViewReports && <SegmentedControlItem value="receita">Receita</SegmentedControlItem>}
+                {canViewEntries && (
+                    <SegmentedControlItem value="lancamentos">{t('finance.tabs.entries')}</SegmentedControlItem>
+                )}
+                {canViewReports && (
+                    <SegmentedControlItem value="fluxo">{t('finance.tabs.cashFlow')}</SegmentedControlItem>
+                )}
+                {canViewAccounts && (
+                    <SegmentedControlItem value="contas">{t('appointmentRevenue.accounts.tab')}</SegmentedControlItem>
+                )}
+                {canViewAccounts && (
+                    <SegmentedControlItem value="cartoes">{t('finance.tabs.cards')}</SegmentedControlItem>
+                )}
+                {canViewPayouts && !isSolo && (
+                    <SegmentedControlItem value="repasses">{t('finance.tabs.payouts')}</SegmentedControlItem>
+                )}
+                {canViewReports && <SegmentedControlItem value="custos">Custos</SegmentedControlItem>}
+                {canViewReports && <SegmentedControlItem value="planos">Planos e Convênios</SegmentedControlItem>}
             </SegmentedControl>
 
-            {tab === 'receita' && <RevenueTab clinicId={clinicId} solo={isSolo} />}
-            {tab === 'custos' && <CostsTab clinicId={clinicId} />}
-            {tab === 'planos' && <PlansTab clinicId={clinicId} />}
+            {tab === 'receita' && canViewReports && <RevenueTab clinicId={clinicId} solo={isSolo} />}
+            {tab === 'lancamentos' && canViewEntries && <EntriesTab />}
+            {tab === 'fluxo' && canViewReports && <CashFlowTab />}
+            {tab === 'contas' && canViewAccounts && <AccountsTab />}
+            {tab === 'cartoes' && canViewAccounts && <CardsTab />}
+            {tab === 'repasses' && canViewPayouts && <PayoutsTab />}
+            {tab === 'custos' && canViewReports && <CostsTab clinicId={clinicId} />}
+            {tab === 'planos' && canViewReports && <PlansTab clinicId={clinicId} />}
         </Page>
     );
 }

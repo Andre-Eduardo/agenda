@@ -149,13 +149,85 @@
       "INSURANCE": "Seguro",
       "COURTESY": "Cortesía",
       "PACKAGE": "Paquete de sesiones",
-      "SUBSCRIPTION": "Suscripción recurrente"
+      "SUBSCRIPTION": "Suscripción recurrente",
+      "MIXED": "Pago dividido"
     },
     "statuses": {
       "PENDING": "Pendiente",
       "PAID": "Pagado",
       "EXEMPT": "Sin cargo",
       "REFUNDED": "Reembolsado"
+    },
+    "ledger": {
+      "movements": "Movimientos",
+      "noMovements": "Aún no se recibió ningún valor.",
+      "remaining": "Falta recibir",
+      "split": "Dividir en más de una forma",
+      "addPart": "Añadir forma",
+      "removePart": "Quitar forma",
+      "account": "Cuenta",
+      "defaultAccount": "Cuenta predeterminada de la forma",
+      "receiveRest": "Recibir el resto",
+      "receive": "Confirmar cobro",
+      "received": "Cobro registrado.",
+      "refund": "Reembolsar",
+      "refundTitle": "Reembolsar pago",
+      "refundDescription": "El valor recibido sale de las cuentas y el pago queda como reembolsado. Esta acción no se puede deshacer.",
+      "refundReason": "Motivo del reembolso",
+      "refundReasonRequired": "Indique el motivo del reembolso.",
+      "refunded": "Reembolso registrado.",
+      "partsTotal": "Total de las formas: {{total}} de {{expected}}",
+      "directions": {
+        "IN": "Entrada",
+        "OUT": "Salida"
+      },
+      "categories": {
+        "PAYMENT": "Cobro",
+        "REFUND": "Reembolso",
+        "ADJUSTMENT": "Ajuste",
+        "OPENING_FLOAT": "Fondo de cambio",
+        "REINFORCEMENT": "Refuerzo",
+        "WITHDRAWAL": "Retiro",
+        "TRANSFER": "Transferencia",
+        "FEE": "Comisión de tarjeta"
+      },
+      "receipt": "Recibo (PDF)"
+    },
+    "accounts": {
+      "tab": "Cuentas",
+      "title": "Cuentas financieras",
+      "subtitle": "A dónde va el dinero recibido: caja, banco, datáfono.",
+      "balance": "Saldo",
+      "default": "Predeterminada",
+      "inactive": "Inactiva",
+      "newAccount": "Nueva cuenta",
+      "name": "Nombre",
+      "type": "Tipo",
+      "create": "Crear cuenta",
+      "created": "Cuenta creada.",
+      "save": "Guardar",
+      "saved": "Cuenta actualizada.",
+      "rename": "Renombrar",
+      "deactivate": "Desactivar",
+      "activate": "Reactivar",
+      "statement": "Extracto",
+      "statementTitle": "Extracto · {{name}}",
+      "emptyStatement": "No hay movimientos en esta cuenta.",
+      "loadError": "No se pudieron cargar las cuentas.",
+      "fromDate": "Desde",
+      "toDate": "Hasta",
+      "date": "Fecha",
+      "description": "Descripción",
+      "amount": "Valor",
+      "pagination": "Página {{page}} de {{totalPages}}",
+      "previous": "Anterior",
+      "next": "Siguiente",
+      "types": {
+        "CASH_DRAWER": "Caja",
+        "BANK": "Banco",
+        "CARD_MACHINE": "Datáfono",
+        "DIGITAL_WALLET": "Billetera digital"
+      }
     }
   },
   "recordLifecycle": {
@@ -224,7 +296,8 @@
     "appointment_payment": {
       "amount_required": "Ingresa un importe para una cita sin precio de procedimiento.",
       "package_requires_completed_appointment": "El paquete solo puede usarse después de completar la atención.",
-      "subscription_requires_completed_appointment": "La suscripción solo puede usarse después de completar la atención."
+      "subscription_requires_completed_appointment": "La suscripción solo puede usarse después de completar la atención.",
+      "receipt_unavailable": "Aún no hay valor recibido para emitir el recibo."
     },
     "clinic_module": {
       "not_enabled": "Su clínica no contrató este paquete de IA.",
@@ -241,6 +314,75 @@
       "delete_failed": "No fue posible eliminar el WhatsApp.",
       "fetch_failed": "WhatsApp no está disponible en este momento. Inténtalo de nuevo en breve.",
       "logout_failed": "No fue posible desconectar WhatsApp."
+    },
+    "financial_entry": {
+      "not_found": "Asiento financiero no encontrado.",
+      "invalid_amount": "Indique un valor mayor que cero.",
+      "receipt_exceeds_remaining": "El valor supera lo que falta recibir.",
+      "already_settled": "Este pago ya se recibió por completo.",
+      "nothing_to_refund": "No hay valor recibido para reembolsar.",
+      "refund_reason_required": "Indique el motivo del reembolso.",
+      "amount_below_received": "El nuevo valor no puede ser menor que lo ya recibido.",
+      "has_receipts": "Ya hay valores recibidos. Reembólselos antes de cambiar el estado.",
+      "method_not_allowed": "Esta forma de pago no mueve dinero en una cuenta.",
+      "parts_required": "Pago dividido: registre el resto indicando las formas.",
+      "canceled": "Este asiento fue cancelado.",
+      "cannot_cancel": "No se puede cancelar un asiento con importes cobrados o pagados.",
+      "description_required": "Indique la descripción del asiento.",
+      "invalid_period": "Período inválido.",
+      "invalid_series": "Cuotas o recurrencia inválidas.",
+      "not_manual": "Solo los asientos manuales se pueden editar o cancelar."
+    },
+    "financial_account": {
+      "not_found": "Cuenta financiera no encontrada.",
+      "inactive": "Esta cuenta está inactiva.",
+      "cannot_deactivate_default": "La cuenta predeterminada no se puede desactivar.",
+      "name_required": "Indique el nombre de la cuenta."
+    },
+    "cashier": {
+      "not_found": "Caja no encontrada.",
+      "not_open": "Abre tu caja antes de cobrar en el mostrador.",
+      "already_open": "Ya tienes una caja abierta.",
+      "stale": "Tu caja está abierta desde otro día. Ciérrala y abre una nueva para seguir cobrando.",
+      "not_closed": "Solo se puede conciliar una caja cerrada.",
+      "invalid_amount": "Indica un importe válido.",
+      "reason_required": "Indica el motivo.",
+      "insufficient_cash": "No hay suficiente efectivo en la caja para este retiro.",
+      "not_operator": "Solo quien abrió la caja puede moverla.",
+      "cash_account_required": "Elige una cuenta de tipo caja.",
+      "note_required": "El cierre tiene diferencia: escribe una justificación para conciliarlo.",
+      "module_disabled": "La clínica no usa control de caja.",
+      "same_account": "El retiro no puede ir a la propia caja."
+    },
+    "card_fee_rule": {
+      "already_exists": "Ya existe una tarifa para esta cuenta, forma de pago y cuotas.",
+      "card_account_required": "La tarifa de tarjeta requiere una cuenta de datáfono.",
+      "invalid": "Tarifa de tarjeta inválida.",
+      "not_found": "Tarifa de tarjeta no encontrada."
+    },
+    "card_receivable": {
+      "invalid_installments": "Número de cuotas inválido.",
+      "not_found": "Cobro de tarjeta no encontrado.",
+      "not_pending": "Este cobro ya fue liquidado o cancelado.",
+      "same_account": "La cuenta de destino debe ser distinta de la del datáfono."
+    },
+    "financial_category": {
+      "already_exists": "Ya existe una categoría con ese nombre.",
+      "name_required": "Indique el nombre de la categoría.",
+      "not_found": "Categoría no encontrada.",
+      "system_category": "Las categorías del sistema no se pueden modificar.",
+      "wrong_kind": "La categoría no corresponde al tipo de este asiento."
+    },
+    "payout": {
+      "already_closed": "La liquidación de este período ya está cerrada.",
+      "cannot_cancel": "No se puede cancelar una liquidación ya pagada.",
+      "invalid_period": "Período inválido.",
+      "invalid_rule": "Regla de liquidación inválida.",
+      "not_found": "Liquidación no encontrada.",
+      "not_professional": "El miembro seleccionado no es un profesional.",
+      "period_not_over": "La liquidación solo se puede cerrar después de terminar el mes.",
+      "rule_exists": "Ya existe una regla de liquidación para este alcance.",
+      "rule_not_found": "Regla de liquidación no encontrada."
     }
   },
   "confirm": {
@@ -269,7 +411,8 @@
     "agenda": "Agenda",
     "calendar": "Calendario",
     "reports": "Informes",
-    "submenu": "Submenú {{label}}"
+    "submenu": "Submenú {{label}}",
+    "cashier": "Caja"
   },
   "patientCall": {
     "settings": "Panel de llamada",
@@ -598,6 +741,13 @@
       "enabled": "Triaje obligatorio activado.",
       "disabled": "Triaje obligatorio desactivado.",
       "error": "Error al actualizar el triaje."
+    },
+    "cashier": {
+      "title": "Caja de recepción",
+      "description": "Exige abrir y cerrar la caja del turno para registrar cobros en recepción, con revisión al final del día.",
+      "enabled": "Caja activada",
+      "disabled": "Caja desactivada",
+      "error": "No se pudo actualizar la caja."
     }
   },
   "attendance": {
@@ -761,6 +911,220 @@
       "attendanceRate": "Asistencia",
       "patients": "Pacientes",
       "day": "Día"
+    }
+  },
+  "finance": {
+    "saveError": "No se pudo guardar.",
+    "saved": "Guardado.",
+    "invalidAmount": "Indique un importe válido.",
+    "amount": "Importe",
+    "description": "Descripción",
+    "date": "Fecha",
+    "time": "Hora",
+    "status": "Estado",
+    "reason": "Motivo",
+    "notes": "Observación",
+    "method": "Forma de pago",
+    "account": "Cuenta",
+    "defaultAccount": "Cuenta predeterminada de la forma",
+    "installments": "Cuotas",
+    "confirm": "Confirmar",
+    "edit": "Editar",
+    "remove": "Eliminar",
+    "name": "Nombre",
+    "tabs": {
+      "entries": "Cuentas por pagar y cobrar",
+      "cashFlow": "Flujo de caja",
+      "cards": "Tarjetas",
+      "payouts": "Liquidaciones"
+    },
+    "cashier": {
+      "title": "Caja",
+      "subtitle": "Apertura, refuerzo, retiro y cierre de la caja del turno.",
+      "disabled": "La caja de recepción está desactivada. Actívela en Configuración para usarla.",
+      "noneOpen": "No hay caja abierta en su turno.",
+      "openTitle": "Abrir caja",
+      "openHint": "Indique el dinero que queda en el cajón para cambio.",
+      "openingFloat": "Fondo de cambio",
+      "open": "Abrir caja",
+      "opened": "Caja abierta.",
+      "currentTitle": "Caja del {{date}}",
+      "stale": "De otro día",
+      "operator": "Operador: {{name}}",
+      "operatorLabel": "Operador",
+      "reinforce": "Refuerzo",
+      "withdraw": "Retiro",
+      "close": "Cerrar caja",
+      "expectedCash": "Efectivo esperado en el cajón",
+      "noMovements": "Aún no hay movimientos en esta caja.",
+      "movementInvalid": "Indique el importe y el motivo.",
+      "destination": "Llevar a la cuenta",
+      "noDestination": "Solo retirar del cajón",
+      "closeHint": "Cuente e indique el importe de cada forma. Deje en blanco lo que no vaya a revisar.",
+      "closed": "Caja cerrada.",
+      "closedDivergent": "Caja cerrada con diferencia.",
+      "history": "Cajas anteriores",
+      "noHistory": "Aún no hay cajas cerradas.",
+      "difference": "Diferencia",
+      "reconcile": "Revisar",
+      "reconciled": "Caja revisada.",
+      "statuses": {
+        "OPEN": "Abierta",
+        "CLOSED": "Cerrada",
+        "RECONCILED": "Revisada",
+        "DIVERGENT": "Con diferencia"
+      }
+    },
+    "entries": {
+      "title": "Cuentas por pagar y cobrar",
+      "subtitle": "Gastos, otros ingresos y lo que sigue pendiente.",
+      "new": "Nuevo asiento",
+      "newPayable": "Nueva cuenta por pagar",
+      "newReceivable": "Nueva cuenta por cobrar",
+      "payables": "Por pagar",
+      "receivables": "Por cobrar",
+      "openOnly": "Pendientes",
+      "all": "Todas",
+      "empty": "No se encontraron asientos.",
+      "due": "Vencimiento",
+      "remaining": "Pendiente",
+      "pay": "Pagar",
+      "receive": "Cobrar",
+      "cancel": "Cancelar",
+      "canceled": "Asiento cancelado.",
+      "category": "Categoría",
+      "noCategory": "Sin categoría",
+      "supplier": "Proveedor",
+      "payer": "Pagador",
+      "repeat": "Repetición",
+      "single": "Única",
+      "installments": "En cuotas (divide el total)",
+      "monthly": "Cada mes (mismo importe)",
+      "count": "Cantidad",
+      "totalAmount": "Importe total",
+      "paidNow": "Ya pagado",
+      "receivedNow": "Ya cobrado",
+      "notYet": "Aún no",
+      "create": "Registrar",
+      "created": "Asiento creado.",
+      "invalid": "Complete descripción, importe y vencimiento.",
+      "statuses": {
+        "OPEN": "Pendiente",
+        "PARTIAL": "Parcial",
+        "SETTLED": "Saldado",
+        "OVERDUE": "Vencido",
+        "CANCELED": "Cancelado"
+      },
+      "origins": {
+        "APPOINTMENT": "Cita",
+        "EXPENSE": "Gasto",
+        "PACKAGE_SALE": "Venta de paquete",
+        "PATIENT_SUBSCRIPTION": "Suscripción",
+        "PAYOUT": "Liquidación",
+        "INSURANCE_CLAIM": "Seguro",
+        "OTHER_INCOME": "Otro ingreso"
+      }
+    },
+    "categories": {
+      "title": "Categorías",
+      "subtitle": "Agrupan ingresos y gastos en los informes.",
+      "new": "Nueva categoría",
+      "system": "Del sistema",
+      "kind": "Tipo",
+      "kinds": {
+        "INCOME": "Ingreso",
+        "EXPENSE": "Gasto"
+      }
+    },
+    "cashFlow": {
+      "title": "Flujo de caja",
+      "subtitle": "Lo que entró y salió, y lo previsto por vencimientos.",
+      "byMonth": "Por mes",
+      "byDay": "Por día",
+      "opening": "Saldo inicial",
+      "realized": "Realizado",
+      "forecast": "Previsto",
+      "overdue": "Vencido",
+      "empty": "Nada en el período.",
+      "period": "Período",
+      "in": "Entradas",
+      "out": "Salidas",
+      "forecastIn": "Por cobrar",
+      "forecastOut": "Por pagar",
+      "cards": "Tarjeta por cobrar",
+      "balance": "Saldo"
+    },
+    "cards": {
+      "feesTitle": "Comisiones del datáfono",
+      "feesSubtitle": "Comisión y plazo de cada forma y número de cuotas.",
+      "newFee": "Nueva comisión",
+      "noFees": "No hay comisiones. Sin comisión, la tarjeta entra por el valor total.",
+      "installmentsCount_one": "{{count}} cuota",
+      "installmentsCount_other": "{{count}} cuotas",
+      "feeSummary": "{{percent}}% · cobra en {{days}} días",
+      "ruleDeleted": "Comisión eliminada.",
+      "machine": "Datáfono",
+      "chooseMachine": "Elija el datáfono",
+      "noMachine": "Registre una cuenta de tipo datáfono en la pestaña Cuentas.",
+      "feePercent": "Comisión (%)",
+      "settlementDays": "Plazo de cobro (días)",
+      "receivablesTitle": "Tarjeta por cobrar",
+      "receivablesSubtitle": "Cuotas que la adquirente aún depositará. Marque las que llegaron.",
+      "settleSelected": "Saldar seleccionadas ({{total}})",
+      "settled": "Cobros saldados.",
+      "noReceivables": "No hay cobros pendientes.",
+      "expectedAt": "Previsto para",
+      "gross": "Bruto",
+      "fee": "Comisión",
+      "net": "Neto",
+      "select": "Seleccionar"
+    },
+    "payouts": {
+      "title": "Liquidaciones",
+      "subtitle": "Cuánto recibe cada profesional por lo que la clínica cobró en el mes.",
+      "professional": "Profesional",
+      "chooseProfessional": "Elija el profesional",
+      "month": "Mes",
+      "rulesTitle": "Reglas de liquidación",
+      "rulesSubtitle": "Vale la regla más específica (procedimiento y seguro antes que la general).",
+      "newRule": "Nueva regla",
+      "noRules": "No hay reglas. Sin regla, el profesional no tiene liquidación.",
+      "ruleDeleted": "Regla eliminada.",
+      "scopeAll": "Vale para todas las citas",
+      "scopeSpecific": "Vale para un procedimiento o seguro",
+      "kind": "Tipo",
+      "kinds": {
+        "PERCENT": "Porcentaje",
+        "FIXED": "Importe fijo por cita"
+      },
+      "percent": "Porcentaje (%)",
+      "fixed": "Importe (R$)",
+      "basis": "Base",
+      "bases": {
+        "GROSS": "Importe cobrado",
+        "NET": "Cobrado menos comisiones de tarjeta"
+      },
+      "procedure": "Procedimiento",
+      "plan": "Seguro",
+      "any": "Cualquiera",
+      "previewTitle": "Vista previa de {{period}}",
+      "previewHint": "Cuenta lo cobrado en el mes; los reembolsos aparecen negativos.",
+      "alreadyClosed": "Cerrada",
+      "close": "Cerrar liquidación ({{total}})",
+      "closed": "Liquidación cerrada y registrada en cuentas por pagar.",
+      "noItems": "Nada cobrado este mes para este profesional.",
+      "base": "Base",
+      "rule": "Regla",
+      "amount": "Liquidación",
+      "total": "Total",
+      "history": "Liquidaciones cerradas",
+      "noHistory": "Aún no hay liquidaciones cerradas.",
+      "closedAt": "Cerrada el {{date}}",
+      "paid": "Pagado {{amount}}",
+      "statuses": {
+        "CLOSED": "Cerrada",
+        "CANCELED": "Cancelada"
+      }
     }
   }
 }

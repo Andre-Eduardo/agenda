@@ -15,6 +15,7 @@ import {AuditHttpInterceptor} from '@application/audit/audit-http.interceptor';
 import {AuditModule} from '@application/audit/audit.module';
 import {AuthModule} from '@application/auth/auth.module';
 import {BillingModule} from '@application/billing/billing.module';
+import {CashierModule} from '@application/cashier/cashier.module';
 import {ClinicLicenseModule} from '@application/clinic-license/clinic-license.module';
 import {ClinicMemberModule} from '@application/clinic-member/clinic-member.module';
 import {ClinicPatientAccessModule} from '@application/clinic-patient-access/clinic-patient-access.module';
@@ -26,6 +27,8 @@ import {ClinicalDocumentModule} from '@application/clinical-document/clinical-do
 import {ClinicalProfileModule} from '@application/clinical-profile/clinical-profile.module';
 import {DocumentPermissionModule} from '@application/document-permission/document-permission.module';
 import {EventModule} from '@application/event/event.module';
+import {FinancialAccountModule} from '@application/financial-account/financial-account.module';
+import {FinancialEntryModule} from '@application/financial-entry/financial-entry.module';
 import {FinancialReportModule} from '@application/financial-report/financial-report.module';
 import {FormTemplateModule} from '@application/form-template/form-template.module';
 import {HealthModule} from '@application/health/health.module';
@@ -46,6 +49,7 @@ import {PatientSubscriptionPlanModule} from '@application/patient-subscription-p
 import {PatientSubscriptionModule} from '@application/patient-subscription/patient-subscription.module';
 import {PatientModule} from '@application/patient/patient.module';
 import {PaymentModule} from '@application/payment/payment.module';
+import {PayoutModule} from '@application/payout/payout.module';
 import {ProcedureModule} from '@application/procedure/procedure.module';
 import {ProfessionalAgendaAccessModule} from '@application/professional-agenda-access/professional-agenda-access.module';
 import {ProfessionalModule} from '@application/professional/professional.module';
@@ -193,6 +197,10 @@ const guards: Provider[] = [
         WorkingHoursModule,
         MemberBlockModule,
         RoomModule,
+        FinancialAccountModule,
+        CashierModule,
+        FinancialEntryModule,
+        PayoutModule,
         WhatsAppConfigModule,
     ],
     providers: [...exceptionFilters, ...pipes, ...interceptors, ...guards],

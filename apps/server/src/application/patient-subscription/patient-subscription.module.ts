@@ -1,4 +1,5 @@
 import {Module} from '@nestjs/common';
+import {LEDGER_PROVIDERS} from '@application/financial-account/ledger.providers';
 import {PatientSubscriptionController} from '@application/patient-subscription/controllers/patient-subscription.controller';
 import {RenewPatientSubscriptionsJob} from '@application/patient-subscription/jobs/renew-patient-subscriptions.job';
 import {
@@ -12,6 +13,7 @@ import {InfrastructureModule} from '@infrastructure/infrastructure.module';
     imports: [InfrastructureModule],
     controllers: [PatientSubscriptionController],
     providers: [
+        ...LEDGER_PROVIDERS,
         ListPatientSubscriptionsService,
         SubscribePatientService,
         CancelPatientSubscriptionService,

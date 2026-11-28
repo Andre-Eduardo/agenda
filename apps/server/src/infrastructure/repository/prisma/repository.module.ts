@@ -7,6 +7,7 @@ import {AppointmentReminderRepository} from '@domain/appointment-reminder/appoin
 import {AppointmentRepository} from '@domain/appointment/appointment.repository';
 import {AttendanceRepository} from '@domain/attendance/attendance.repository';
 import {AuditLogRepository} from '@domain/audit/audit-log.repository';
+import {CashierRepository} from '@domain/cashier/cashier.repository';
 import {ClinicLicenseRepository} from '@domain/clinic-license/clinic-license.repository';
 import {ClinicMemberRepository} from '@domain/clinic-member/clinic-member.repository';
 import {ClinicPatientAccessRepository} from '@domain/clinic-patient-access/clinic-patient-access.repository';
@@ -25,6 +26,10 @@ import {DocumentPermissionRepository} from '@domain/document-permission/document
 import {DraftEvolutionRepository} from '@domain/draft-evolution/draft-evolution.repository';
 import {EventRepository} from '@domain/event/event.repository';
 import {UploadFileRepository} from '@domain/file/upload-file.repository';
+import {FinancialAccountRepository} from '@domain/financial-account/financial-account.repository';
+import {CardRepository} from '@domain/financial-entry/card.repository';
+import {FinancialCategoryRepository} from '@domain/financial-entry/financial-category.repository';
+import {FinancialEntryRepository} from '@domain/financial-entry/financial-entry.repository';
 import {FormFieldIndexRepository} from '@domain/form-field-index/form-field-index.repository';
 import {FormTemplateVersionRepository} from '@domain/form-template-version/form-template-version.repository';
 import {FormTemplateRepository} from '@domain/form-template/form-template.repository';
@@ -43,6 +48,7 @@ import {PatientSubscriptionPlanRepository} from '@domain/patient-subscription-pl
 import {PatientSubscriptionUsageRepository} from '@domain/patient-subscription/patient-subscription-usage.repository';
 import {PatientSubscriptionRepository} from '@domain/patient-subscription/patient-subscription.repository';
 import {PatientRepository} from '@domain/patient/patient.repository';
+import {PayoutRepository} from '@domain/payout/payout.repository';
 import {PersonRepository} from '@domain/person/person.repository';
 import {ProcedureRepository} from '@domain/procedure/procedure.repository';
 import {ProfessionalAgendaAccessRepository} from '@domain/professional-agenda-access/professional-agenda-access.repository';
@@ -63,6 +69,8 @@ import {AppointmentReminderPrismaRepository} from '@infrastructure/repository/ap
 import {AppointmentPrismaRepository} from '@infrastructure/repository/appointment.prisma.repository';
 import {AttendancePrismaRepository} from '@infrastructure/repository/attendance.prisma.repository';
 import {AuditLogPrismaRepository} from '@infrastructure/repository/audit-log.prisma.repository';
+import {CardPrismaRepository} from '@infrastructure/repository/card.prisma.repository';
+import {CashierPrismaRepository} from '@infrastructure/repository/cashier.prisma.repository';
 import {ClinicLicensePrismaRepository} from '@infrastructure/repository/clinic-license.prisma.repository';
 import {ClinicMemberPrismaRepository} from '@infrastructure/repository/clinic-member.prisma.repository';
 import {ClinicPatientAccessPrismaRepository} from '@infrastructure/repository/clinic-patient-access.prisma.repository';
@@ -75,6 +83,9 @@ import {ClinicalProfilePrismaRepository} from '@infrastructure/repository/clinic
 import {DocumentPermissionPrismaRepository} from '@infrastructure/repository/document-permission.prisma.repository';
 import {DraftEvolutionPrismaRepository} from '@infrastructure/repository/draft-evolution.prisma.repository';
 import {EventPrismaRepository} from '@infrastructure/repository/event.prisma.repository';
+import {FinancialAccountPrismaRepository} from '@infrastructure/repository/financial-account.prisma.repository';
+import {FinancialCategoryPrismaRepository} from '@infrastructure/repository/financial-category.prisma.repository';
+import {FinancialEntryPrismaRepository} from '@infrastructure/repository/financial-entry.prisma.repository';
 import {FormFieldIndexPrismaRepository} from '@infrastructure/repository/form-field-index.prisma.repository';
 import {FormTemplateVersionPrismaRepository} from '@infrastructure/repository/form-template-version.prisma.repository';
 import {FormTemplatePrismaRepository} from '@infrastructure/repository/form-template.prisma.repository';
@@ -99,6 +110,7 @@ import {PatientSubscriptionPlanPrismaRepository} from '@infrastructure/repositor
 import {PatientSubscriptionUsagePrismaRepository} from '@infrastructure/repository/patient-subscription-usage.prisma.repository';
 import {PatientSubscriptionPrismaRepository} from '@infrastructure/repository/patient-subscription.prisma.repository';
 import {PatientPrismaRepository} from '@infrastructure/repository/patient.prisma.repository';
+import {PayoutPrismaRepository} from '@infrastructure/repository/payout.prisma.repository';
 import {PersonPrismaRepository} from '@infrastructure/repository/person.prisma.repository';
 import {PrismaProvider} from '@infrastructure/repository/prisma/prisma.provider';
 import {ProcedurePrismaRepository} from '@infrastructure/repository/procedure.prisma.repository';
@@ -142,6 +154,12 @@ const repositories: Provider[] = [
     {provide: AttendanceRepository, useClass: AttendancePrismaRepository},
     {provide: ProcedureRepository, useClass: ProcedurePrismaRepository},
     {provide: AppointmentPaymentRepository, useClass: AppointmentPaymentPrismaRepository},
+    {provide: FinancialAccountRepository, useClass: FinancialAccountPrismaRepository},
+    {provide: FinancialEntryRepository, useClass: FinancialEntryPrismaRepository},
+    {provide: CashierRepository, useClass: CashierPrismaRepository},
+    {provide: PayoutRepository, useClass: PayoutPrismaRepository},
+    {provide: CardRepository, useClass: CardPrismaRepository},
+    {provide: FinancialCategoryRepository, useClass: FinancialCategoryPrismaRepository},
     {provide: AppointmentReminderRepository, useClass: AppointmentReminderPrismaRepository},
     {provide: AppointmentReminderEventRepository, useClass: AppointmentReminderEventPrismaRepository},
     {

@@ -4,6 +4,7 @@ import {toEnumOrNull} from '@domain/@shared/utils';
 import {AppointmentType} from '@domain/appointment/entities';
 import {ClinicId} from '@domain/clinic/entities';
 import {PackagePlan, PackagePlanId} from '@domain/package-plan/entities';
+import {decimalToNumber, numberToDecimal} from '@infrastructure/mappers/decimal';
 import {MapperWithoutDto} from '@infrastructure/mappers/mapper';
 
 export type PackagePlanModel = PrismaClient.PackagePlan;
@@ -17,7 +18,7 @@ export class PackagePlanMapper extends MapperWithoutDto<PackagePlan, PackagePlan
             name: model.name,
             description: model.description ?? null,
             totalCredits: model.totalCredits,
-            priceBrl: model.priceBrl,
+            priceBrl: decimalToNumber(model.priceBrl),
             validityDays: model.validityDays ?? null,
             appointmentType: toEnumOrNull(AppointmentType, model.appointmentType),
             isActive: model.isActive,
@@ -34,7 +35,7 @@ export class PackagePlanMapper extends MapperWithoutDto<PackagePlan, PackagePlan
             name: entity.name,
             description: entity.description,
             totalCredits: entity.totalCredits,
-            priceBrl: entity.priceBrl,
+            priceBrl: numberToDecimal(entity.priceBrl),
             validityDays: entity.validityDays,
             appointmentType: entity.appointmentType,
             isActive: entity.isActive,
