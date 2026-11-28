@@ -10,7 +10,16 @@ import type {PaymentMethod} from './paymentMethod';
 
 export type AccountMovement = {
     id: string;
-    entryId: string;
+    /**
+     * Null for cash register movements
+     * @nullable
+     */
+    entryId: string | null;
+    /**
+     * Cash register shift, when used
+     * @nullable
+     */
+    cashierId: string | null;
     accountId: string;
     /**
      * Account name, when the account is known

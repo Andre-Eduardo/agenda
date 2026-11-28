@@ -8465,6 +8465,56 @@
         ]
       }
     },
+    "/api/v1/appointments/{id}/payment/receipt": {
+      "get": {
+        "operationId": "downloadPaymentReceipt",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "description": "Appointment ID",
+            "schema": {
+              "format": "uuid",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Receipt PDF",
+            "content": {
+              "application/pdf": {
+                "schema": {
+                  "type": "string",
+                  "format": "binary"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Appointment or payment not found"
+          },
+          "409": {
+            "description": "Nothing received yet"
+          },
+          "default": {
+            "description": "Request failed",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiProblem"
+                }
+              }
+            }
+          }
+        },
+        "summary": "Download the patient receipt (PDF) for what was received",
+        "tags": [
+          "Appointment Payment"
+        ]
+      }
+    },
     "/api/v1/appointments/{id}/payment/receipts": {
       "post": {
         "operationId": "receivePayment",
@@ -10725,6 +10775,1780 @@
         ]
       }
     },
+    "/api/v1/card-fee-rules": {
+      "get": {
+        "operationId": "listCardFeeRules",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "Fee rules",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/CardFeeRule"
+                  }
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Request failed",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiProblem"
+                }
+              }
+            }
+          }
+        },
+        "summary": "Lists the card acquirer fees per card machine, method and installments",
+        "tags": [
+          "Financial Account"
+        ]
+      },
+      "post": {
+        "operationId": "createCardFeeRule",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CreateCardFeeRuleDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Fee rule",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CardFeeRule"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Request failed",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiProblem"
+                }
+              }
+            }
+          }
+        },
+        "summary": "Creates a card acquirer fee",
+        "tags": [
+          "Financial Account"
+        ]
+      }
+    },
+    "/api/v1/card-fee-rules/{ruleId}": {
+      "patch": {
+        "operationId": "updateCardFeeRule",
+        "parameters": [
+          {
+            "name": "ruleId",
+            "required": true,
+            "in": "path",
+            "description": "Fee rule ID",
+            "schema": {
+              "format": "uuid",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/UpdateCardFeeRuleDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Fee rule",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CardFeeRule"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Request failed",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiProblem"
+                }
+              }
+            }
+          }
+        },
+        "summary": "Changes a card acquirer fee (future receipts only)",
+        "tags": [
+          "Financial Account"
+        ]
+      },
+      "delete": {
+        "operationId": "deleteCardFeeRule",
+        "parameters": [
+          {
+            "name": "ruleId",
+            "required": true,
+            "in": "path",
+            "description": "Fee rule ID",
+            "schema": {
+              "format": "uuid",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "Removed"
+          },
+          "default": {
+            "description": "Request failed",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiProblem"
+                }
+              }
+            }
+          }
+        },
+        "summary": "Removes a card acquirer fee",
+        "tags": [
+          "Financial Account"
+        ]
+      }
+    },
+    "/api/v1/card-receivables": {
+      "get": {
+        "operationId": "listCardReceivables",
+        "parameters": [
+          {
+            "name": "status",
+            "required": true,
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "enum": [
+                "PENDING",
+                "SETTLED",
+                "CANCELED"
+              ]
+            }
+          },
+          {
+            "name": "accountId",
+            "required": true,
+            "in": "query",
+            "schema": {
+              "format": "uuid",
+              "example": "dc5782d4-ce8e-4f95-bb0b-d1a4e130aee8",
+              "type": "string"
+            }
+          },
+          {
+            "name": "from",
+            "required": true,
+            "in": "query",
+            "description": "A datetime in ISO 8601 format.",
+            "schema": {
+              "format": "date-time",
+              "type": "string"
+            }
+          },
+          {
+            "name": "to",
+            "required": true,
+            "in": "query",
+            "description": "A datetime in ISO 8601 format.",
+            "schema": {
+              "format": "date-time",
+              "type": "string"
+            }
+          },
+          {
+            "name": "page",
+            "required": true,
+            "in": "query",
+            "schema": {
+              "minimum": 1,
+              "default": 1,
+              "type": "integer"
+            }
+          },
+          {
+            "name": "pageSize",
+            "required": true,
+            "in": "query",
+            "schema": {
+              "minimum": 1,
+              "maximum": 100,
+              "default": 50,
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Card receivables",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PaginatedCardReceivables"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Request failed",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiProblem"
+                }
+              }
+            }
+          }
+        },
+        "summary": "Lists card installments the acquirer will deposit, by expected date",
+        "tags": [
+          "Financial Account"
+        ]
+      }
+    },
+    "/api/v1/card-receivables/settle": {
+      "post": {
+        "operationId": "settleCardReceivables",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SettleCardReceivablesDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Settled receivables",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/CardReceivable"
+                  }
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Request failed",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiProblem"
+                }
+              }
+            }
+          }
+        },
+        "summary": "Marks card installments as deposited, moving the net amount into the bank account",
+        "tags": [
+          "Financial Account"
+        ]
+      }
+    },
+    "/api/v1/cashiers/current": {
+      "get": {
+        "operationId": "getCurrentCashier",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "Current shift",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CurrentCashier"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Request failed",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiProblem"
+                }
+              }
+            }
+          }
+        },
+        "summary": "Gets the open cash register shift of the current member",
+        "tags": [
+          "Cashier"
+        ]
+      }
+    },
+    "/api/v1/cashiers": {
+      "get": {
+        "operationId": "listCashiers",
+        "parameters": [
+          {
+            "name": "operatorMemberId",
+            "required": true,
+            "in": "query",
+            "schema": {
+              "format": "uuid",
+              "example": "dc5782d4-ce8e-4f95-bb0b-d1a4e130aee8",
+              "type": "string"
+            }
+          },
+          {
+            "name": "status",
+            "required": true,
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "enum": [
+                "OPEN",
+                "CLOSED",
+                "RECONCILED",
+                "DIVERGENT"
+              ]
+            }
+          },
+          {
+            "name": "from",
+            "required": true,
+            "in": "query",
+            "description": "Business day from (YYYY-MM-DD)",
+            "schema": {
+              "pattern": "^\\d{4}-\\d{2}-\\d{2}$",
+              "type": "string"
+            }
+          },
+          {
+            "name": "to",
+            "required": true,
+            "in": "query",
+            "description": "Business day up to (YYYY-MM-DD)",
+            "schema": {
+              "pattern": "^\\d{4}-\\d{2}-\\d{2}$",
+              "type": "string"
+            }
+          },
+          {
+            "name": "page",
+            "required": true,
+            "in": "query",
+            "schema": {
+              "minimum": 1,
+              "default": 1,
+              "type": "integer"
+            }
+          },
+          {
+            "name": "pageSize",
+            "required": true,
+            "in": "query",
+            "schema": {
+              "minimum": 1,
+              "maximum": 100,
+              "default": 20,
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Shifts",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PaginatedCashiers"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Request failed",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiProblem"
+                }
+              }
+            }
+          }
+        },
+        "summary": "Lists cash register shifts of the clinic (newest first)",
+        "tags": [
+          "Cashier"
+        ]
+      },
+      "post": {
+        "operationId": "openCashier",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/OpenCashierDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Shift opened",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Cashier"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "The member already has an open shift"
+          },
+          "default": {
+            "description": "Request failed",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiProblem"
+                }
+              }
+            }
+          }
+        },
+        "summary": "Opens a cash register shift for the current member",
+        "tags": [
+          "Cashier"
+        ]
+      }
+    },
+    "/api/v1/cashiers/{cashierId}": {
+      "get": {
+        "operationId": "getCashier",
+        "parameters": [
+          {
+            "name": "cashierId",
+            "required": true,
+            "in": "path",
+            "description": "Cashier ID",
+            "schema": {
+              "format": "uuid",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Shift",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Cashier"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Request failed",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiProblem"
+                }
+              }
+            }
+          }
+        },
+        "summary": "Gets a cash register shift with totals and movements",
+        "tags": [
+          "Cashier"
+        ]
+      }
+    },
+    "/api/v1/cashiers/{cashierId}/reinforcements": {
+      "post": {
+        "operationId": "reinforceCashier",
+        "parameters": [
+          {
+            "name": "cashierId",
+            "required": true,
+            "in": "path",
+            "description": "Cashier ID",
+            "schema": {
+              "format": "uuid",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ReinforceCashierDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Shift",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Cashier"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Request failed",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiProblem"
+                }
+              }
+            }
+          }
+        },
+        "summary": "Adds money to the drawer (reinforcement)",
+        "tags": [
+          "Cashier"
+        ]
+      }
+    },
+    "/api/v1/cashiers/{cashierId}/withdrawals": {
+      "post": {
+        "operationId": "withdrawCashier",
+        "parameters": [
+          {
+            "name": "cashierId",
+            "required": true,
+            "in": "path",
+            "description": "Cashier ID",
+            "schema": {
+              "format": "uuid",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/WithdrawCashierDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Shift",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Cashier"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Not enough cash in the drawer"
+          },
+          "default": {
+            "description": "Request failed",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiProblem"
+                }
+              }
+            }
+          }
+        },
+        "summary": "Takes money out of the drawer (withdrawal), optionally into another account",
+        "tags": [
+          "Cashier"
+        ]
+      }
+    },
+    "/api/v1/cashiers/{cashierId}/close": {
+      "post": {
+        "operationId": "closeCashier",
+        "parameters": [
+          {
+            "name": "cashierId",
+            "required": true,
+            "in": "path",
+            "description": "Cashier ID",
+            "schema": {
+              "format": "uuid",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CloseCashierDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Shift closed",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Cashier"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Request failed",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiProblem"
+                }
+              }
+            }
+          }
+        },
+        "summary": "Closes the shift declaring the amount counted per payment method",
+        "tags": [
+          "Cashier"
+        ]
+      }
+    },
+    "/api/v1/cashiers/{cashierId}/reconcile": {
+      "post": {
+        "operationId": "reconcileCashier",
+        "parameters": [
+          {
+            "name": "cashierId",
+            "required": true,
+            "in": "path",
+            "description": "Cashier ID",
+            "schema": {
+              "format": "uuid",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ReconcileCashierDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Shift reconciled",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Cashier"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Request failed",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiProblem"
+                }
+              }
+            }
+          }
+        },
+        "summary": "Reconciles a closed shift; a note is required when there is a difference",
+        "tags": [
+          "Cashier"
+        ]
+      }
+    },
+    "/api/v1/financial-entries": {
+      "get": {
+        "operationId": "listFinancialEntries",
+        "parameters": [
+          {
+            "name": "direction",
+            "required": true,
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "enum": [
+                "RECEIVABLE",
+                "PAYABLE"
+              ]
+            }
+          },
+          {
+            "name": "originType",
+            "required": true,
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "enum": [
+                "APPOINTMENT",
+                "EXPENSE",
+                "PACKAGE_SALE",
+                "PATIENT_SUBSCRIPTION",
+                "PAYOUT",
+                "INSURANCE_CLAIM",
+                "OTHER_INCOME"
+              ]
+            }
+          },
+          {
+            "name": "categoryId",
+            "required": true,
+            "in": "query",
+            "schema": {
+              "format": "uuid",
+              "example": "dc5782d4-ce8e-4f95-bb0b-d1a4e130aee8",
+              "type": "string"
+            }
+          },
+          {
+            "name": "from",
+            "required": true,
+            "in": "query",
+            "description": "Due (or competency) date from",
+            "schema": {
+              "format": "date-time",
+              "type": "string"
+            }
+          },
+          {
+            "name": "to",
+            "required": true,
+            "in": "query",
+            "description": "Due (or competency) date up to",
+            "schema": {
+              "format": "date-time",
+              "type": "string"
+            }
+          },
+          {
+            "name": "openOnly",
+            "required": true,
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "enum": [
+                "true",
+                "false"
+              ]
+            }
+          },
+          {
+            "name": "includeCanceled",
+            "required": true,
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "enum": [
+                "true",
+                "false"
+              ]
+            }
+          },
+          {
+            "name": "search",
+            "required": true,
+            "in": "query",
+            "schema": {
+              "maxLength": 100,
+              "type": "string"
+            }
+          },
+          {
+            "name": "page",
+            "required": true,
+            "in": "query",
+            "schema": {
+              "minimum": 1,
+              "default": 1,
+              "type": "integer"
+            }
+          },
+          {
+            "name": "pageSize",
+            "required": true,
+            "in": "query",
+            "schema": {
+              "minimum": 1,
+              "maximum": 100,
+              "default": 20,
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Entries",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PaginatedFinancialEntries"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Request failed",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiProblem"
+                }
+              }
+            }
+          }
+        },
+        "summary": "Lists payables and receivables by due date",
+        "tags": [
+          "Financial Entry"
+        ]
+      },
+      "post": {
+        "operationId": "createFinancialEntry",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CreateFinancialEntryDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Entries created (one per installment)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/FinancialEntry"
+                  }
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Request failed",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiProblem"
+                }
+              }
+            }
+          }
+        },
+        "summary": "Creates an expense or income, optionally in installments or monthly",
+        "tags": [
+          "Financial Entry"
+        ]
+      }
+    },
+    "/api/v1/financial-entries/{entryId}": {
+      "get": {
+        "operationId": "getFinancialEntry",
+        "parameters": [
+          {
+            "name": "entryId",
+            "required": true,
+            "in": "path",
+            "description": "Entry ID",
+            "schema": {
+              "format": "uuid",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Entry",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/FinancialEntry"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Request failed",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiProblem"
+                }
+              }
+            }
+          }
+        },
+        "summary": "Gets an entry with its movements",
+        "tags": [
+          "Financial Entry"
+        ]
+      },
+      "patch": {
+        "operationId": "updateFinancialEntry",
+        "parameters": [
+          {
+            "name": "entryId",
+            "required": true,
+            "in": "path",
+            "description": "Entry ID",
+            "schema": {
+              "format": "uuid",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/UpdateFinancialEntryDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Entry",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/FinancialEntry"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Request failed",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiProblem"
+                }
+              }
+            }
+          }
+        },
+        "summary": "Edits a manual entry",
+        "tags": [
+          "Financial Entry"
+        ]
+      }
+    },
+    "/api/v1/financial-entries/{entryId}/settle": {
+      "post": {
+        "operationId": "settleFinancialEntry",
+        "parameters": [
+          {
+            "name": "entryId",
+            "required": true,
+            "in": "path",
+            "description": "Entry ID",
+            "schema": {
+              "format": "uuid",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SettleFinancialEntryDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Entry",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/FinancialEntry"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Request failed",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiProblem"
+                }
+              }
+            }
+          }
+        },
+        "summary": "Receives (receivable) or pays (payable) an entry",
+        "tags": [
+          "Financial Entry"
+        ]
+      }
+    },
+    "/api/v1/financial-entries/{entryId}/refund": {
+      "post": {
+        "operationId": "refundFinancialEntry",
+        "parameters": [
+          {
+            "name": "entryId",
+            "required": true,
+            "in": "path",
+            "description": "Entry ID",
+            "schema": {
+              "format": "uuid",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/RefundFinancialEntryDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Entry",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/FinancialEntry"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Request failed",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiProblem"
+                }
+              }
+            }
+          }
+        },
+        "summary": "Refunds everything settled on a non-appointment entry",
+        "tags": [
+          "Financial Entry"
+        ]
+      }
+    },
+    "/api/v1/financial-entries/{entryId}/cancel": {
+      "post": {
+        "operationId": "cancelFinancialEntry",
+        "parameters": [
+          {
+            "name": "entryId",
+            "required": true,
+            "in": "path",
+            "description": "Entry ID",
+            "schema": {
+              "format": "uuid",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "201": {
+            "description": "Entry",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/FinancialEntry"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Request failed",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiProblem"
+                }
+              }
+            }
+          }
+        },
+        "summary": "Cancels a manual entry that has no movement",
+        "tags": [
+          "Financial Entry"
+        ]
+      }
+    },
+    "/api/v1/financial-categories": {
+      "get": {
+        "operationId": "listFinancialCategories",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "Categories",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/FinancialCategory"
+                  }
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Request failed",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiProblem"
+                }
+              }
+            }
+          }
+        },
+        "summary": "Lists income and expense categories (creates the default ones the first time)",
+        "tags": [
+          "Financial Entry"
+        ]
+      },
+      "post": {
+        "operationId": "createFinancialCategory",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CreateFinancialCategoryDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Category",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/FinancialCategory"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Request failed",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiProblem"
+                }
+              }
+            }
+          }
+        },
+        "summary": "Creates a category",
+        "tags": [
+          "Financial Entry"
+        ]
+      }
+    },
+    "/api/v1/financial-categories/{categoryId}": {
+      "patch": {
+        "operationId": "updateFinancialCategory",
+        "parameters": [
+          {
+            "name": "categoryId",
+            "required": true,
+            "in": "path",
+            "description": "Category ID",
+            "schema": {
+              "format": "uuid",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/UpdateFinancialCategoryDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Category",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/FinancialCategory"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Request failed",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiProblem"
+                }
+              }
+            }
+          }
+        },
+        "summary": "Renames or deactivates a category",
+        "tags": [
+          "Financial Entry"
+        ]
+      }
+    },
+    "/api/v1/cash-flow": {
+      "get": {
+        "operationId": "getCashFlow",
+        "parameters": [
+          {
+            "name": "from",
+            "required": true,
+            "in": "query",
+            "description": "A datetime in ISO 8601 format.",
+            "schema": {
+              "format": "date-time",
+              "type": "string"
+            }
+          },
+          {
+            "name": "to",
+            "required": true,
+            "in": "query",
+            "description": "A datetime in ISO 8601 format.",
+            "schema": {
+              "format": "date-time",
+              "type": "string"
+            }
+          },
+          {
+            "name": "groupBy",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "default": "month",
+              "type": "string",
+              "enum": [
+                "day",
+                "month"
+              ]
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Cash flow",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CashFlow"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Request failed",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiProblem"
+                }
+              }
+            }
+          }
+        },
+        "summary": "Cash flow: realized movements and forecast of open entries and card receivables",
+        "tags": [
+          "Financial Entry"
+        ]
+      }
+    },
+    "/api/v1/payout-rules": {
+      "get": {
+        "operationId": "listPayoutRules",
+        "parameters": [
+          {
+            "name": "memberId",
+            "required": true,
+            "in": "query",
+            "schema": {
+              "format": "uuid",
+              "example": "dc5782d4-ce8e-4f95-bb0b-d1a4e130aee8",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Rules",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/PayoutRule"
+                  }
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Request failed",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiProblem"
+                }
+              }
+            }
+          }
+        },
+        "summary": "Lists payout rules (default and per procedure or insurance plan)",
+        "tags": [
+          "Payout"
+        ]
+      },
+      "post": {
+        "operationId": "createPayoutRule",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CreatePayoutRuleDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Rule",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PayoutRule"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Request failed",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiProblem"
+                }
+              }
+            }
+          }
+        },
+        "summary": "Creates a payout rule for a member",
+        "tags": [
+          "Payout"
+        ]
+      }
+    },
+    "/api/v1/payout-rules/{ruleId}": {
+      "patch": {
+        "operationId": "updatePayoutRule",
+        "parameters": [
+          {
+            "name": "ruleId",
+            "required": true,
+            "in": "path",
+            "description": "Rule ID",
+            "schema": {
+              "format": "uuid",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/UpdatePayoutRuleDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Rule",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PayoutRule"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Request failed",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiProblem"
+                }
+              }
+            }
+          }
+        },
+        "summary": "Changes a payout rule (months already closed keep their values)",
+        "tags": [
+          "Payout"
+        ]
+      },
+      "delete": {
+        "operationId": "deletePayoutRule",
+        "parameters": [
+          {
+            "name": "ruleId",
+            "required": true,
+            "in": "path",
+            "description": "Rule ID",
+            "schema": {
+              "format": "uuid",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "Removed"
+          },
+          "default": {
+            "description": "Request failed",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiProblem"
+                }
+              }
+            }
+          }
+        },
+        "summary": "Removes a payout rule",
+        "tags": [
+          "Payout"
+        ]
+      }
+    },
+    "/api/v1/payouts/preview": {
+      "get": {
+        "operationId": "previewPayout",
+        "parameters": [
+          {
+            "name": "memberId",
+            "required": true,
+            "in": "query",
+            "schema": {
+              "format": "uuid",
+              "example": "dc5782d4-ce8e-4f95-bb0b-d1a4e130aee8",
+              "type": "string"
+            }
+          },
+          {
+            "name": "period",
+            "required": true,
+            "in": "query",
+            "description": "Month (YYYY-MM)",
+            "schema": {
+              "pattern": "^\\d{4}-(0[1-9]|1[0-2])$",
+              "example": "2026-11",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Preview",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PayoutPreview"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Request failed",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiProblem"
+                }
+              }
+            }
+          }
+        },
+        "summary": "Previews a member's payout for a month (a professional sees only their own)",
+        "tags": [
+          "Payout"
+        ]
+      }
+    },
+    "/api/v1/payouts": {
+      "get": {
+        "operationId": "listPayouts",
+        "parameters": [
+          {
+            "name": "memberId",
+            "required": true,
+            "in": "query",
+            "schema": {
+              "format": "uuid",
+              "example": "dc5782d4-ce8e-4f95-bb0b-d1a4e130aee8",
+              "type": "string"
+            }
+          },
+          {
+            "name": "period",
+            "required": true,
+            "in": "query",
+            "description": "Month (YYYY-MM)",
+            "schema": {
+              "pattern": "^\\d{4}-(0[1-9]|1[0-2])$",
+              "example": "2026-11",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Payouts",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/ProfessionalPayout"
+                  }
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Request failed",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiProblem"
+                }
+              }
+            }
+          }
+        },
+        "summary": "Lists closed payouts (a professional sees only their own)",
+        "tags": [
+          "Payout"
+        ]
+      },
+      "post": {
+        "operationId": "closePayout",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ClosePayoutDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Payout closed",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProfessionalPayout"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Month not over or already closed"
+          },
+          "default": {
+            "description": "Request failed",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiProblem"
+                }
+              }
+            }
+          }
+        },
+        "summary": "Closes a member's payout for a finished month and creates the payable entry",
+        "tags": [
+          "Payout"
+        ]
+      }
+    },
+    "/api/v1/payouts/{payoutId}": {
+      "get": {
+        "operationId": "getPayout",
+        "parameters": [
+          {
+            "name": "payoutId",
+            "required": true,
+            "in": "path",
+            "description": "Payout ID",
+            "schema": {
+              "format": "uuid",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Payout",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProfessionalPayout"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Request failed",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiProblem"
+                }
+              }
+            }
+          }
+        },
+        "summary": "Gets a closed payout with its items",
+        "tags": [
+          "Payout"
+        ]
+      }
+    },
+    "/api/v1/payouts/{payoutId}/cancel": {
+      "post": {
+        "operationId": "cancelPayout",
+        "parameters": [
+          {
+            "name": "payoutId",
+            "required": true,
+            "in": "path",
+            "description": "Payout ID",
+            "schema": {
+              "format": "uuid",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "201": {
+            "description": "Payout",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProfessionalPayout"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Request failed",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiProblem"
+                }
+              }
+            }
+          }
+        },
+        "summary": "Cancels a closed payout that has not been paid yet",
+        "tags": [
+          "Payout"
+        ]
+      }
+    },
     "/api/v1/whatsapp-config": {
       "get": {
         "operationId": "getWhatsAppConfig",
@@ -11172,6 +12996,10 @@
             "type": "boolean",
             "description": "Reception and patient call panel module. Always available on CLINIC; optional on SOLO"
           },
+          "cashierEnabled": {
+            "type": "boolean",
+            "description": "Cash register module (open, close, reconcile). On by default on CLINIC; optional on SOLO"
+          },
           "isPersonalClinic": {
             "type": "boolean",
             "deprecated": true,
@@ -11258,6 +13086,7 @@
           "email",
           "accountType",
           "receptionEnabled",
+          "cashierEnabled",
           "isPersonalClinic",
           "street",
           "number",
@@ -11436,6 +13265,9 @@
           "receptionEnabled": {
             "type": "boolean"
           },
+          "cashierEnabled": {
+            "type": "boolean"
+          },
           "triageRequired": {
             "type": "boolean"
           }
@@ -11456,6 +13288,7 @@
           "clinicSpecialties",
           "roomManagementEnabled",
           "receptionEnabled",
+          "cashierEnabled",
           "triageRequired"
         ]
       },
@@ -11878,7 +13711,9 @@
         "type": "string",
         "enum": [
           "TEAM",
-          "RECEPTION"
+          "RECEPTION",
+          "CASHIER",
+          "PAYOUT"
         ],
         "description": "Clinic modules (team, reception) enabled for the account"
       },
@@ -19036,6 +20871,12 @@
                   "nullable": true,
                   "format": "uuid",
                   "example": "dc5782d4-ce8e-4f95-bb0b-d1a4e130aee8"
+                },
+                "installments": {
+                  "type": "integer",
+                  "nullable": true,
+                  "minimum": 1,
+                  "maximum": 24
                 }
               },
               "required": [
@@ -19045,6 +20886,12 @@
             },
             "minItems": 1,
             "maxItems": 10
+          },
+          "installments": {
+            "type": "integer",
+            "nullable": true,
+            "minimum": 1,
+            "maximum": 24
           }
         },
         "required": [
@@ -19203,7 +21050,12 @@
         "enum": [
           "PAYMENT",
           "REFUND",
-          "ADJUSTMENT"
+          "ADJUSTMENT",
+          "OPENING_FLOAT",
+          "REINFORCEMENT",
+          "WITHDRAWAL",
+          "TRANSFER",
+          "FEE"
         ]
       },
       "PaymentMethod": {
@@ -19230,7 +21082,15 @@
           },
           "entryId": {
             "type": "string",
-            "format": "uuid"
+            "format": "uuid",
+            "nullable": true,
+            "description": "Null for cash register movements"
+          },
+          "cashierId": {
+            "type": "string",
+            "format": "uuid",
+            "nullable": true,
+            "description": "Cash register shift, when used"
           },
           "accountId": {
             "type": "string",
@@ -19287,6 +21147,7 @@
         "required": [
           "id",
           "entryId",
+          "cashierId",
           "accountId",
           "accountName",
           "direction",
@@ -19363,6 +21224,12 @@
                   "nullable": true,
                   "format": "uuid",
                   "example": "dc5782d4-ce8e-4f95-bb0b-d1a4e130aee8"
+                },
+                "installments": {
+                  "type": "integer",
+                  "nullable": true,
+                  "minimum": 1,
+                  "maximum": 24
                 }
               },
               "required": [
@@ -19978,6 +21845,22 @@
             "type": "string",
             "nullable": true,
             "maxLength": 1000
+          },
+          "accountId": {
+            "type": "string",
+            "nullable": true,
+            "format": "uuid",
+            "example": "dc5782d4-ce8e-4f95-bb0b-d1a4e130aee8"
+          },
+          "installments": {
+            "type": "integer",
+            "nullable": true,
+            "minimum": 1,
+            "maximum": 24
+          },
+          "payLater": {
+            "type": "boolean",
+            "nullable": true
           }
         },
         "required": [
@@ -21273,6 +23156,1654 @@
           "totalCount",
           "page",
           "pageSize"
+        ]
+      },
+      "CardFeeRule": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid",
+            "description": "The unique identifier of the entity"
+          },
+          "createdAt": {
+            "type": "string",
+            "format": "date-time",
+            "description": "The date and time the entity was created"
+          },
+          "updatedAt": {
+            "type": "string",
+            "format": "date-time",
+            "description": "The date and time the entity was last updated"
+          },
+          "accountId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "accountName": {
+            "type": "string",
+            "nullable": true
+          },
+          "paymentMethod": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/PaymentMethod"
+              }
+            ]
+          },
+          "installments": {
+            "type": "number"
+          },
+          "feePercent": {
+            "type": "number",
+            "example": 3.49
+          },
+          "settlementDays": {
+            "type": "number"
+          }
+        },
+        "required": [
+          "id",
+          "createdAt",
+          "updatedAt",
+          "accountId",
+          "accountName",
+          "paymentMethod",
+          "installments",
+          "feePercent",
+          "settlementDays"
+        ]
+      },
+      "CreateCardFeeRuleDto": {
+        "type": "object",
+        "properties": {
+          "accountId": {
+            "type": "string",
+            "format": "uuid",
+            "example": "dc5782d4-ce8e-4f95-bb0b-d1a4e130aee8"
+          },
+          "paymentMethod": {
+            "type": "string",
+            "enum": [
+              "CREDIT_CARD",
+              "DEBIT_CARD"
+            ]
+          },
+          "installments": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 24,
+            "default": 1
+          },
+          "feePercent": {
+            "type": "number",
+            "minimum": 0,
+            "maximum": 100,
+            "example": 3.49
+          },
+          "settlementDays": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 400,
+            "description": "Days until the first deposit"
+          }
+        },
+        "required": [
+          "accountId",
+          "paymentMethod",
+          "feePercent",
+          "settlementDays"
+        ]
+      },
+      "UpdateCardFeeRuleDto": {
+        "type": "object",
+        "properties": {
+          "feePercent": {
+            "type": "number",
+            "minimum": 0,
+            "maximum": 100
+          },
+          "settlementDays": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 400
+          }
+        },
+        "required": [
+          "feePercent",
+          "settlementDays"
+        ]
+      },
+      "CardReceivableStatus": {
+        "type": "string",
+        "enum": [
+          "PENDING",
+          "SETTLED",
+          "CANCELED"
+        ]
+      },
+      "CardReceivable": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid",
+            "description": "The unique identifier of the entity"
+          },
+          "createdAt": {
+            "type": "string",
+            "format": "date-time",
+            "description": "The date and time the entity was created"
+          },
+          "updatedAt": {
+            "type": "string",
+            "format": "date-time",
+            "description": "The date and time the entity was last updated"
+          },
+          "accountId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "accountName": {
+            "type": "string",
+            "nullable": true
+          },
+          "paymentMovementId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "paymentMethod": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/PaymentMethod"
+              }
+            ]
+          },
+          "installmentNumber": {
+            "type": "number"
+          },
+          "installmentCount": {
+            "type": "number"
+          },
+          "grossBrl": {
+            "type": "number"
+          },
+          "feeBrl": {
+            "type": "number"
+          },
+          "netBrl": {
+            "type": "number"
+          },
+          "expectedAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "status": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/CardReceivableStatus"
+              }
+            ]
+          },
+          "settledAt": {
+            "type": "string",
+            "format": "date-time",
+            "nullable": true
+          }
+        },
+        "required": [
+          "id",
+          "createdAt",
+          "updatedAt",
+          "accountId",
+          "accountName",
+          "paymentMovementId",
+          "paymentMethod",
+          "installmentNumber",
+          "installmentCount",
+          "grossBrl",
+          "feeBrl",
+          "netBrl",
+          "expectedAt",
+          "status",
+          "settledAt"
+        ]
+      },
+      "PaginatedCardReceivables": {
+        "type": "object",
+        "properties": {
+          "data": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/CardReceivable"
+            }
+          },
+          "totalCount": {
+            "type": "number"
+          },
+          "totalNetBrl": {
+            "type": "number",
+            "description": "Net sum of all matching receivables (BRL)"
+          }
+        },
+        "required": [
+          "data",
+          "totalCount",
+          "totalNetBrl"
+        ]
+      },
+      "SettleCardReceivablesDto": {
+        "type": "object",
+        "properties": {
+          "receivableIds": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "format": "uuid",
+              "example": "dc5782d4-ce8e-4f95-bb0b-d1a4e130aee8"
+            },
+            "minItems": 1,
+            "maxItems": 200
+          },
+          "destinationAccountId": {
+            "type": "string",
+            "nullable": true,
+            "format": "uuid",
+            "description": "Account that got the deposit; the default bank account when omitted",
+            "example": "dc5782d4-ce8e-4f95-bb0b-d1a4e130aee8"
+          },
+          "settledAt": {
+            "type": "string",
+            "nullable": true,
+            "format": "date-time",
+            "description": "A datetime in ISO 8601 format."
+          }
+        },
+        "required": [
+          "receivableIds"
+        ]
+      },
+      "CashierStatus": {
+        "type": "string",
+        "enum": [
+          "OPEN",
+          "CLOSED",
+          "RECONCILED",
+          "DIVERGENT"
+        ]
+      },
+      "CashierMethodTotal": {
+        "type": "object",
+        "properties": {
+          "paymentMethod": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/PaymentMethod"
+              }
+            ]
+          },
+          "expectedBrl": {
+            "type": "number",
+            "description": "What the system expects for this method (BRL)"
+          },
+          "declaredBrl": {
+            "type": "number",
+            "nullable": true,
+            "description": "What the operator declared at closing (BRL)"
+          },
+          "differenceBrl": {
+            "type": "number",
+            "nullable": true,
+            "description": "Declared minus expected; null while open"
+          }
+        },
+        "required": [
+          "paymentMethod",
+          "expectedBrl",
+          "declaredBrl",
+          "differenceBrl"
+        ]
+      },
+      "Cashier": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid",
+            "description": "The unique identifier of the entity"
+          },
+          "createdAt": {
+            "type": "string",
+            "format": "date-time",
+            "description": "The date and time the entity was created"
+          },
+          "updatedAt": {
+            "type": "string",
+            "format": "date-time",
+            "description": "The date and time the entity was last updated"
+          },
+          "clinicId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "operatorMemberId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "operatorName": {
+            "type": "string",
+            "nullable": true
+          },
+          "cashAccountId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "status": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/CashierStatus"
+              }
+            ]
+          },
+          "businessDate": {
+            "type": "string",
+            "example": "2026-11-28",
+            "description": "Business day of the shift (clinic time zone)"
+          },
+          "stale": {
+            "type": "boolean",
+            "description": "True when the shift is still open from a previous day"
+          },
+          "openingFloatBrl": {
+            "type": "number"
+          },
+          "openedAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "closedAt": {
+            "type": "string",
+            "format": "date-time",
+            "nullable": true
+          },
+          "closedByMemberId": {
+            "type": "string",
+            "format": "uuid",
+            "nullable": true
+          },
+          "closingNote": {
+            "type": "string",
+            "nullable": true
+          },
+          "reconciledAt": {
+            "type": "string",
+            "format": "date-time",
+            "nullable": true
+          },
+          "reconciledByMemberId": {
+            "type": "string",
+            "format": "uuid",
+            "nullable": true
+          },
+          "reconciliationNote": {
+            "type": "string",
+            "nullable": true
+          },
+          "expectedCashBrl": {
+            "type": "number",
+            "description": "Cash expected in the drawer now (BRL)"
+          },
+          "differenceBrl": {
+            "type": "number",
+            "nullable": true,
+            "description": "Declared minus expected, all methods; null while open"
+          },
+          "totals": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/CashierMethodTotal"
+            }
+          },
+          "movements": {
+            "description": "Movements of the shift, oldest first",
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/AccountMovement"
+            }
+          }
+        },
+        "required": [
+          "id",
+          "createdAt",
+          "updatedAt",
+          "clinicId",
+          "operatorMemberId",
+          "operatorName",
+          "cashAccountId",
+          "status",
+          "businessDate",
+          "stale",
+          "openingFloatBrl",
+          "openedAt",
+          "closedAt",
+          "closedByMemberId",
+          "closingNote",
+          "reconciledAt",
+          "reconciledByMemberId",
+          "reconciliationNote",
+          "expectedCashBrl",
+          "differenceBrl",
+          "totals",
+          "movements"
+        ]
+      },
+      "CurrentCashier": {
+        "type": "object",
+        "properties": {
+          "enabled": {
+            "type": "boolean",
+            "description": "Whether the clinic uses the cash register module"
+          },
+          "cashier": {
+            "nullable": true,
+            "description": "Open shift of the current member, if any",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/Cashier"
+              }
+            ]
+          }
+        },
+        "required": [
+          "enabled",
+          "cashier"
+        ]
+      },
+      "CashierSummary": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid",
+            "description": "The unique identifier of the entity"
+          },
+          "createdAt": {
+            "type": "string",
+            "format": "date-time",
+            "description": "The date and time the entity was created"
+          },
+          "updatedAt": {
+            "type": "string",
+            "format": "date-time",
+            "description": "The date and time the entity was last updated"
+          },
+          "operatorMemberId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "operatorName": {
+            "type": "string",
+            "nullable": true
+          },
+          "status": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/CashierStatus"
+              }
+            ]
+          },
+          "businessDate": {
+            "type": "string",
+            "example": "2026-11-28"
+          },
+          "openedAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "closedAt": {
+            "type": "string",
+            "format": "date-time",
+            "nullable": true
+          },
+          "openingFloatBrl": {
+            "type": "number"
+          },
+          "differenceBrl": {
+            "type": "number",
+            "nullable": true,
+            "description": "Declared minus expected; null while open"
+          }
+        },
+        "required": [
+          "id",
+          "createdAt",
+          "updatedAt",
+          "operatorMemberId",
+          "operatorName",
+          "status",
+          "businessDate",
+          "openedAt",
+          "closedAt",
+          "openingFloatBrl",
+          "differenceBrl"
+        ]
+      },
+      "PaginatedCashiers": {
+        "type": "object",
+        "properties": {
+          "data": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/CashierSummary"
+            }
+          },
+          "totalCount": {
+            "type": "number"
+          }
+        },
+        "required": [
+          "data",
+          "totalCount"
+        ]
+      },
+      "OpenCashierDto": {
+        "type": "object",
+        "properties": {
+          "openingFloatBrl": {
+            "type": "number",
+            "minimum": 0,
+            "maximum": 1000000,
+            "description": "Change placed in the drawer (BRL)"
+          },
+          "cashAccountId": {
+            "type": "string",
+            "nullable": true,
+            "format": "uuid",
+            "description": "Cash drawer account; the default one when omitted",
+            "example": "dc5782d4-ce8e-4f95-bb0b-d1a4e130aee8"
+          }
+        },
+        "required": [
+          "openingFloatBrl"
+        ]
+      },
+      "ReinforceCashierDto": {
+        "type": "object",
+        "properties": {
+          "amountBrl": {
+            "type": "number",
+            "minimum": 0,
+            "exclusiveMinimum": true,
+            "maximum": 1000000
+          },
+          "reason": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 500
+          }
+        },
+        "required": [
+          "amountBrl",
+          "reason"
+        ]
+      },
+      "WithdrawCashierDto": {
+        "type": "object",
+        "properties": {
+          "amountBrl": {
+            "type": "number",
+            "minimum": 0,
+            "exclusiveMinimum": true,
+            "maximum": 1000000
+          },
+          "reason": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 500
+          },
+          "destinationAccountId": {
+            "type": "string",
+            "nullable": true,
+            "format": "uuid",
+            "description": "Account that receives the money (e.g. bank); none when it goes to the safe",
+            "example": "dc5782d4-ce8e-4f95-bb0b-d1a4e130aee8"
+          }
+        },
+        "required": [
+          "amountBrl",
+          "reason"
+        ]
+      },
+      "CloseCashierDto": {
+        "type": "object",
+        "properties": {
+          "declared": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "paymentMethod": {
+                  "type": "string",
+                  "enum": [
+                    "CASH",
+                    "PIX",
+                    "CREDIT_CARD",
+                    "DEBIT_CARD",
+                    "BANK_TRANSFER",
+                    "INSURANCE",
+                    "COURTESY",
+                    "PACKAGE",
+                    "SUBSCRIPTION",
+                    "MIXED"
+                  ]
+                },
+                "amountBrl": {
+                  "type": "number",
+                  "minimum": 0,
+                  "maximum": 10000000
+                }
+              },
+              "required": [
+                "paymentMethod",
+                "amountBrl"
+              ]
+            },
+            "maxItems": 10,
+            "description": "Amount counted per payment method; missing methods count as zero"
+          },
+          "note": {
+            "type": "string",
+            "nullable": true,
+            "maxLength": 1000
+          }
+        },
+        "required": [
+          "declared"
+        ]
+      },
+      "ReconcileCashierDto": {
+        "type": "object",
+        "properties": {
+          "note": {
+            "type": "string",
+            "nullable": true,
+            "maxLength": 1000,
+            "description": "Required when there is a difference"
+          }
+        },
+        "required": [
+          "note"
+        ]
+      },
+      "FinancialEntryDirection": {
+        "type": "string",
+        "enum": [
+          "RECEIVABLE",
+          "PAYABLE"
+        ]
+      },
+      "FinancialEntryOriginType": {
+        "type": "string",
+        "enum": [
+          "APPOINTMENT",
+          "EXPENSE",
+          "PACKAGE_SALE",
+          "PATIENT_SUBSCRIPTION",
+          "PAYOUT",
+          "INSURANCE_CLAIM",
+          "OTHER_INCOME"
+        ]
+      },
+      "FinancialEntryStatus": {
+        "type": "string",
+        "enum": [
+          "OPEN",
+          "PARTIAL",
+          "SETTLED",
+          "OVERDUE",
+          "CANCELED"
+        ]
+      },
+      "FinancialEntry": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid",
+            "description": "The unique identifier of the entity"
+          },
+          "createdAt": {
+            "type": "string",
+            "format": "date-time",
+            "description": "The date and time the entity was created"
+          },
+          "updatedAt": {
+            "type": "string",
+            "format": "date-time",
+            "description": "The date and time the entity was last updated"
+          },
+          "direction": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/FinancialEntryDirection"
+              }
+            ]
+          },
+          "originType": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/FinancialEntryOriginType"
+              }
+            ]
+          },
+          "originId": {
+            "type": "string",
+            "format": "uuid",
+            "nullable": true
+          },
+          "appointmentPaymentId": {
+            "type": "string",
+            "format": "uuid",
+            "nullable": true
+          },
+          "description": {
+            "type": "string"
+          },
+          "status": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/FinancialEntryStatus"
+              }
+            ]
+          },
+          "amountBrl": {
+            "type": "number"
+          },
+          "settledBrl": {
+            "type": "number",
+            "description": "Received (receivable) or paid (payable), net of refunds"
+          },
+          "remainingBrl": {
+            "type": "number"
+          },
+          "competencyDate": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "dueDate": {
+            "type": "string",
+            "format": "date-time",
+            "nullable": true
+          },
+          "categoryId": {
+            "type": "string",
+            "format": "uuid",
+            "nullable": true
+          },
+          "categoryName": {
+            "type": "string",
+            "nullable": true
+          },
+          "counterparty": {
+            "type": "string",
+            "nullable": true,
+            "description": "Supplier, patient or professional"
+          },
+          "seriesNumber": {
+            "type": "integer",
+            "nullable": true
+          },
+          "seriesCount": {
+            "type": "integer",
+            "nullable": true
+          },
+          "notes": {
+            "type": "string",
+            "nullable": true
+          },
+          "canceledAt": {
+            "type": "string",
+            "format": "date-time",
+            "nullable": true
+          },
+          "lastSettledAt": {
+            "type": "string",
+            "format": "date-time",
+            "nullable": true
+          },
+          "movements": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/AccountMovement"
+            }
+          }
+        },
+        "required": [
+          "id",
+          "createdAt",
+          "updatedAt",
+          "direction",
+          "originType",
+          "originId",
+          "appointmentPaymentId",
+          "description",
+          "status",
+          "amountBrl",
+          "settledBrl",
+          "remainingBrl",
+          "competencyDate",
+          "dueDate",
+          "categoryId",
+          "categoryName",
+          "counterparty",
+          "seriesNumber",
+          "seriesCount",
+          "notes",
+          "canceledAt",
+          "lastSettledAt",
+          "movements"
+        ]
+      },
+      "PaginatedFinancialEntries": {
+        "type": "object",
+        "properties": {
+          "data": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/FinancialEntry"
+            }
+          },
+          "totalCount": {
+            "type": "number"
+          },
+          "totalRemainingBrl": {
+            "type": "number",
+            "description": "Sum still open of all matching entries (BRL)"
+          }
+        },
+        "required": [
+          "data",
+          "totalCount",
+          "totalRemainingBrl"
+        ]
+      },
+      "CreateFinancialEntryDto": {
+        "type": "object",
+        "properties": {
+          "direction": {
+            "type": "string",
+            "enum": [
+              "RECEIVABLE",
+              "PAYABLE"
+            ],
+            "description": "PAYABLE for an expense, RECEIVABLE for an income"
+          },
+          "description": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 255
+          },
+          "amountBrl": {
+            "type": "number",
+            "minimum": 0,
+            "exclusiveMinimum": true,
+            "maximum": 100000000,
+            "description": "Total amount; split across installments when series.kind = INSTALLMENTS"
+          },
+          "competencyDate": {
+            "type": "string",
+            "format": "date-time",
+            "description": "A datetime in ISO 8601 format."
+          },
+          "dueDate": {
+            "type": "string",
+            "nullable": true,
+            "format": "date-time",
+            "description": "A datetime in ISO 8601 format."
+          },
+          "categoryId": {
+            "type": "string",
+            "nullable": true,
+            "format": "uuid",
+            "example": "dc5782d4-ce8e-4f95-bb0b-d1a4e130aee8"
+          },
+          "counterparty": {
+            "type": "string",
+            "nullable": true,
+            "maxLength": 255
+          },
+          "notes": {
+            "type": "string",
+            "nullable": true,
+            "maxLength": 1000
+          },
+          "series": {
+            "type": "object",
+            "nullable": true,
+            "properties": {
+              "kind": {
+                "type": "string",
+                "enum": [
+                  "INSTALLMENTS",
+                  "MONTHLY"
+                ]
+              },
+              "count": {
+                "type": "integer",
+                "minimum": 1,
+                "maximum": 120
+              }
+            },
+            "description": "Installments (total split) or monthly recurrence (same amount every month)"
+          },
+          "settleNow": {
+            "type": "array",
+            "nullable": true,
+            "items": {
+              "type": "object",
+              "properties": {
+                "paymentMethod": {
+                  "type": "string",
+                  "enum": [
+                    "CASH",
+                    "PIX",
+                    "CREDIT_CARD",
+                    "DEBIT_CARD",
+                    "BANK_TRANSFER"
+                  ]
+                },
+                "amountBrl": {
+                  "type": "number",
+                  "minimum": 0,
+                  "exclusiveMinimum": true
+                },
+                "accountId": {
+                  "type": "string",
+                  "nullable": true,
+                  "format": "uuid",
+                  "example": "dc5782d4-ce8e-4f95-bb0b-d1a4e130aee8"
+                },
+                "installments": {
+                  "type": "integer",
+                  "nullable": true,
+                  "minimum": 1,
+                  "maximum": 24
+                }
+              },
+              "required": [
+                "paymentMethod",
+                "amountBrl"
+              ]
+            },
+            "minItems": 1,
+            "maxItems": 10
+          }
+        },
+        "required": [
+          "direction",
+          "description",
+          "amountBrl",
+          "competencyDate"
+        ]
+      },
+      "UpdateFinancialEntryDto": {
+        "type": "object",
+        "properties": {
+          "description": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 255
+          },
+          "amountBrl": {
+            "type": "number",
+            "minimum": 0,
+            "exclusiveMinimum": true,
+            "maximum": 100000000
+          },
+          "dueDate": {
+            "type": "string",
+            "nullable": true,
+            "format": "date-time",
+            "description": "A datetime in ISO 8601 format."
+          },
+          "categoryId": {
+            "type": "string",
+            "nullable": true,
+            "format": "uuid",
+            "example": "dc5782d4-ce8e-4f95-bb0b-d1a4e130aee8"
+          },
+          "counterparty": {
+            "type": "string",
+            "nullable": true,
+            "maxLength": 255
+          },
+          "notes": {
+            "type": "string",
+            "nullable": true,
+            "maxLength": 1000
+          }
+        },
+        "required": [
+          "description",
+          "amountBrl",
+          "dueDate",
+          "categoryId",
+          "counterparty",
+          "notes"
+        ]
+      },
+      "SettleFinancialEntryDto": {
+        "type": "object",
+        "properties": {
+          "parts": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "paymentMethod": {
+                  "type": "string",
+                  "enum": [
+                    "CASH",
+                    "PIX",
+                    "CREDIT_CARD",
+                    "DEBIT_CARD",
+                    "BANK_TRANSFER"
+                  ]
+                },
+                "amountBrl": {
+                  "type": "number",
+                  "minimum": 0,
+                  "exclusiveMinimum": true
+                },
+                "accountId": {
+                  "type": "string",
+                  "nullable": true,
+                  "format": "uuid",
+                  "example": "dc5782d4-ce8e-4f95-bb0b-d1a4e130aee8"
+                },
+                "installments": {
+                  "type": "integer",
+                  "nullable": true,
+                  "minimum": 1,
+                  "maximum": 24
+                }
+              },
+              "required": [
+                "paymentMethod",
+                "amountBrl"
+              ]
+            },
+            "minItems": 1,
+            "maxItems": 10
+          },
+          "settledAt": {
+            "type": "string",
+            "nullable": true,
+            "format": "date-time",
+            "description": "When the money moved; now when omitted"
+          }
+        },
+        "required": [
+          "parts"
+        ]
+      },
+      "RefundFinancialEntryDto": {
+        "type": "object",
+        "properties": {
+          "reason": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 500
+          }
+        },
+        "required": [
+          "reason"
+        ]
+      },
+      "FinancialCategoryKind": {
+        "type": "string",
+        "enum": [
+          "INCOME",
+          "EXPENSE"
+        ]
+      },
+      "FinancialCategory": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid",
+            "description": "The unique identifier of the entity"
+          },
+          "createdAt": {
+            "type": "string",
+            "format": "date-time",
+            "description": "The date and time the entity was created"
+          },
+          "updatedAt": {
+            "type": "string",
+            "format": "date-time",
+            "description": "The date and time the entity was last updated"
+          },
+          "name": {
+            "type": "string",
+            "example": "Aluguel"
+          },
+          "kind": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/FinancialCategoryKind"
+              }
+            ]
+          },
+          "active": {
+            "type": "boolean"
+          },
+          "isSystem": {
+            "type": "boolean",
+            "description": "Used by automatic entries; cannot be renamed or deactivated"
+          }
+        },
+        "required": [
+          "id",
+          "createdAt",
+          "updatedAt",
+          "name",
+          "kind",
+          "active",
+          "isSystem"
+        ]
+      },
+      "CreateFinancialCategoryDto": {
+        "type": "object",
+        "properties": {
+          "name": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 120
+          },
+          "kind": {
+            "type": "string",
+            "enum": [
+              "INCOME",
+              "EXPENSE"
+            ]
+          }
+        },
+        "required": [
+          "name",
+          "kind"
+        ]
+      },
+      "UpdateFinancialCategoryDto": {
+        "type": "object",
+        "properties": {
+          "name": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 120
+          },
+          "active": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "name",
+          "active"
+        ]
+      },
+      "CashFlowBucket": {
+        "type": "object",
+        "properties": {
+          "period": {
+            "type": "string",
+            "example": "2026-11",
+            "description": "Day (YYYY-MM-DD) or month (YYYY-MM)"
+          },
+          "realizedInBrl": {
+            "type": "number",
+            "description": "Money that came in (receipts minus refunds)"
+          },
+          "realizedOutBrl": {
+            "type": "number",
+            "description": "Money that went out (payments, card fees)"
+          },
+          "forecastInBrl": {
+            "type": "number",
+            "description": "Open receivables due in the period"
+          },
+          "forecastOutBrl": {
+            "type": "number",
+            "description": "Open payables due in the period"
+          },
+          "cardToReceiveBrl": {
+            "type": "number",
+            "description": "Card installments the acquirer will deposit in the period (net)"
+          },
+          "netBrl": {
+            "type": "number",
+            "description": "Realized plus forecast in minus out"
+          },
+          "balanceBrl": {
+            "type": "number",
+            "description": "Running balance from the opening balance"
+          }
+        },
+        "required": [
+          "period",
+          "realizedInBrl",
+          "realizedOutBrl",
+          "forecastInBrl",
+          "forecastOutBrl",
+          "cardToReceiveBrl",
+          "netBrl",
+          "balanceBrl"
+        ]
+      },
+      "CashFlow": {
+        "type": "object",
+        "properties": {
+          "openingBalanceBrl": {
+            "type": "number",
+            "description": "Balance of all accounts at the start of the period (BRL)"
+          },
+          "buckets": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/CashFlowBucket"
+            }
+          },
+          "totalRealizedInBrl": {
+            "type": "number"
+          },
+          "totalRealizedOutBrl": {
+            "type": "number"
+          },
+          "totalForecastInBrl": {
+            "type": "number"
+          },
+          "totalForecastOutBrl": {
+            "type": "number"
+          },
+          "overdueInBrl": {
+            "type": "number",
+            "description": "Open entries due before the period (overdue)"
+          },
+          "overdueOutBrl": {
+            "type": "number"
+          }
+        },
+        "required": [
+          "openingBalanceBrl",
+          "buckets",
+          "totalRealizedInBrl",
+          "totalRealizedOutBrl",
+          "totalForecastInBrl",
+          "totalForecastOutBrl",
+          "overdueInBrl",
+          "overdueOutBrl"
+        ]
+      },
+      "PayoutRuleKind": {
+        "type": "string",
+        "enum": [
+          "PERCENT",
+          "FIXED"
+        ]
+      },
+      "PayoutBasis": {
+        "type": "string",
+        "enum": [
+          "GROSS",
+          "NET"
+        ]
+      },
+      "PayoutRule": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid",
+            "description": "The unique identifier of the entity"
+          },
+          "createdAt": {
+            "type": "string",
+            "format": "date-time",
+            "description": "The date and time the entity was created"
+          },
+          "updatedAt": {
+            "type": "string",
+            "format": "date-time",
+            "description": "The date and time the entity was last updated"
+          },
+          "memberId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "procedureId": {
+            "type": "string",
+            "format": "uuid",
+            "nullable": true
+          },
+          "insurancePlanId": {
+            "type": "string",
+            "format": "uuid",
+            "nullable": true
+          },
+          "kind": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/PayoutRuleKind"
+              }
+            ]
+          },
+          "percent": {
+            "type": "number",
+            "nullable": true
+          },
+          "fixedBrl": {
+            "type": "number",
+            "nullable": true
+          },
+          "basis": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/PayoutBasis"
+              }
+            ]
+          },
+          "summary": {
+            "type": "string",
+            "example": "40,00%"
+          }
+        },
+        "required": [
+          "id",
+          "createdAt",
+          "updatedAt",
+          "memberId",
+          "procedureId",
+          "insurancePlanId",
+          "kind",
+          "percent",
+          "fixedBrl",
+          "basis",
+          "summary"
+        ]
+      },
+      "CreatePayoutRuleDto": {
+        "type": "object",
+        "properties": {
+          "memberId": {
+            "type": "string",
+            "format": "uuid",
+            "example": "dc5782d4-ce8e-4f95-bb0b-d1a4e130aee8"
+          },
+          "procedureId": {
+            "type": "string",
+            "nullable": true,
+            "format": "uuid",
+            "description": "Only for this procedure"
+          },
+          "insurancePlanId": {
+            "type": "string",
+            "nullable": true,
+            "format": "uuid",
+            "description": "Only for this insurance plan"
+          },
+          "kind": {
+            "type": "string",
+            "enum": [
+              "PERCENT",
+              "FIXED"
+            ]
+          },
+          "percent": {
+            "type": "number",
+            "nullable": true,
+            "minimum": 0,
+            "maximum": 100,
+            "description": "When kind = PERCENT"
+          },
+          "fixedBrl": {
+            "type": "number",
+            "nullable": true,
+            "minimum": 0,
+            "maximum": 1000000,
+            "description": "When kind = FIXED"
+          },
+          "basis": {
+            "type": "string",
+            "enum": [
+              "GROSS",
+              "NET"
+            ],
+            "default": "GROSS"
+          }
+        },
+        "required": [
+          "memberId",
+          "kind"
+        ]
+      },
+      "UpdatePayoutRuleDto": {
+        "type": "object",
+        "properties": {
+          "kind": {
+            "type": "string",
+            "enum": [
+              "PERCENT",
+              "FIXED"
+            ]
+          },
+          "percent": {
+            "type": "number",
+            "nullable": true,
+            "minimum": 0,
+            "maximum": 100,
+            "description": "When kind = PERCENT"
+          },
+          "fixedBrl": {
+            "type": "number",
+            "nullable": true,
+            "minimum": 0,
+            "maximum": 1000000,
+            "description": "When kind = FIXED"
+          },
+          "basis": {
+            "type": "string",
+            "enum": [
+              "GROSS",
+              "NET"
+            ],
+            "default": "GROSS"
+          }
+        },
+        "required": [
+          "kind"
+        ]
+      },
+      "PayoutItem": {
+        "type": "object",
+        "properties": {
+          "appointmentId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "description": {
+            "type": "string"
+          },
+          "occurredAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "baseBrl": {
+            "type": "number",
+            "description": "Received in the month (negative for a refund of an earlier month)"
+          },
+          "amountBrl": {
+            "type": "number"
+          },
+          "ruleSummary": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "appointmentId",
+          "description",
+          "occurredAt",
+          "baseBrl",
+          "amountBrl",
+          "ruleSummary"
+        ]
+      },
+      "PayoutPreview": {
+        "type": "object",
+        "properties": {
+          "memberId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "memberName": {
+            "type": "string",
+            "nullable": true
+          },
+          "period": {
+            "type": "string",
+            "example": "2026-11"
+          },
+          "totalBrl": {
+            "type": "number"
+          },
+          "items": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/PayoutItem"
+            }
+          },
+          "closedPayoutId": {
+            "type": "string",
+            "format": "uuid",
+            "nullable": true,
+            "description": "Closed payout of the month, if any"
+          }
+        },
+        "required": [
+          "memberId",
+          "memberName",
+          "period",
+          "totalBrl",
+          "items",
+          "closedPayoutId"
+        ]
+      },
+      "ProfessionalPayoutStatus": {
+        "type": "string",
+        "enum": [
+          "CLOSED",
+          "CANCELED"
+        ]
+      },
+      "ProfessionalPayout": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid",
+            "description": "The unique identifier of the entity"
+          },
+          "createdAt": {
+            "type": "string",
+            "format": "date-time",
+            "description": "The date and time the entity was created"
+          },
+          "updatedAt": {
+            "type": "string",
+            "format": "date-time",
+            "description": "The date and time the entity was last updated"
+          },
+          "memberId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "memberName": {
+            "type": "string",
+            "nullable": true
+          },
+          "period": {
+            "type": "string",
+            "example": "2026-11"
+          },
+          "status": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/ProfessionalPayoutStatus"
+              }
+            ]
+          },
+          "totalBrl": {
+            "type": "number"
+          },
+          "paidBrl": {
+            "type": "number",
+            "description": "Paid so far through the payable entry"
+          },
+          "entryId": {
+            "type": "string",
+            "format": "uuid",
+            "nullable": true,
+            "description": "Payable entry created at closing"
+          },
+          "closedAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "canceledAt": {
+            "type": "string",
+            "format": "date-time",
+            "nullable": true
+          },
+          "items": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/PayoutItem"
+            }
+          }
+        },
+        "required": [
+          "id",
+          "createdAt",
+          "updatedAt",
+          "memberId",
+          "memberName",
+          "period",
+          "status",
+          "totalBrl",
+          "paidBrl",
+          "entryId",
+          "closedAt",
+          "canceledAt",
+          "items"
+        ]
+      },
+      "ClosePayoutDto": {
+        "type": "object",
+        "properties": {
+          "memberId": {
+            "type": "string",
+            "format": "uuid",
+            "example": "dc5782d4-ce8e-4f95-bb0b-d1a4e130aee8"
+          },
+          "period": {
+            "type": "string",
+            "pattern": "^\\d{4}-(0[1-9]|1[0-2])$",
+            "description": "Month (YYYY-MM)",
+            "example": "2026-11"
+          }
+        },
+        "required": [
+          "memberId",
+          "period"
         ]
       },
       "WhatsAppConnectionStatus": {

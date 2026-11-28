@@ -12,4 +12,9 @@ export const AccountMovementCategory = {
     PAYMENT: 'PAYMENT',
     REFUND: 'REFUND',
     ADJUSTMENT: 'ADJUSTMENT',
+    OPENING_FLOAT: 'OPENING_FLOAT',
+    REINFORCEMENT: 'REINFORCEMENT',
+    WITHDRAWAL: 'WITHDRAWAL',
+    TRANSFER: 'TRANSFER',
+    FEE: 'FEE',
 } as const;

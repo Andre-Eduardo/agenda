@@ -26,9 +26,30 @@ import {HttpResponse, http} from 'msw';
 import type {RequestHandlerOptions} from 'msw';
 import {apiClient} from '../api-client';
 import type {ErrorType} from '../api-client';
-import type {CreateFinancialAccountDto, GetAccountStatementParams, UpdateFinancialAccountDto} from '../models';
-import {AccountMovementCategory, AccountMovementDirection, FinancialAccountType, PaymentMethod} from '../models';
-import type {AccountStatement, ApiProblem, FinancialAccount} from '../models';
+import type {
+    CreateCardFeeRuleDto,
+    CreateFinancialAccountDto,
+    GetAccountStatementParams,
+    ListCardReceivablesParams,
+    SettleCardReceivablesDto,
+    UpdateCardFeeRuleDto,
+    UpdateFinancialAccountDto,
+} from '../models';
+import {
+    AccountMovementCategory,
+    AccountMovementDirection,
+    CardReceivableStatus,
+    FinancialAccountType,
+    PaymentMethod,
+} from '../models';
+import type {
+    AccountStatement,
+    ApiProblem,
+    CardFeeRule,
+    CardReceivable,
+    FinancialAccount,
+    PaginatedCardReceivables,
+} from '../models';
 
 type SecondParameter<T extends (...args: never) => unknown> = Parameters<T>[1];
 
@@ -600,6 +621,687 @@ export function useGetAccountStatementSuspense<
     return query;
 }
 
+/**
+ * @summary Lists the card acquirer fees per card machine, method and installments
+ */
+export const listCardFeeRules = (options?: SecondParameter<typeof apiClient>, signal?: AbortSignal) => {
+    return apiClient<CardFeeRule[]>({url: `/api/v1/card-fee-rules`, method: 'GET', signal}, options);
+};
+
+export const getListCardFeeRulesQueryKey = () => {
+    return [`/api/v1/card-fee-rules`] as const;
+};
+
+export const getListCardFeeRulesQueryOptions = <
+    TData = Awaited<ReturnType<typeof listCardFeeRules>>,
+    TError = ErrorType<ApiProblem>,
+>(options?: {
+    query?: Partial<UseQueryOptions<Awaited<ReturnType<typeof listCardFeeRules>>, TError, TData>>;
+    request?: SecondParameter<typeof apiClient>;
+}) => {
+    const {query: queryOptions, request: requestOptions} = options ?? {};
+
+    const queryKey = queryOptions?.queryKey ?? getListCardFeeRulesQueryKey();
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof listCardFeeRules>>> = ({signal}) =>
+        listCardFeeRules(requestOptions, signal);
+
+    return {queryKey, queryFn, ...queryOptions} as UseQueryOptions<
+        Awaited<ReturnType<typeof listCardFeeRules>>,
+        TError,
+        TData
+    > & {queryKey: DataTag<QueryKey, TData, TError>};
+};
+
+export type ListCardFeeRulesQueryResult = NonNullable<Awaited<ReturnType<typeof listCardFeeRules>>>;
+export type ListCardFeeRulesQueryError = ErrorType<ApiProblem>;
+
+export function useListCardFeeRules<
+    TData = Awaited<ReturnType<typeof listCardFeeRules>>,
+    TError = ErrorType<ApiProblem>,
+>(
+    options: {
+        query: Partial<UseQueryOptions<Awaited<ReturnType<typeof listCardFeeRules>>, TError, TData>> &
+            Pick<
+                DefinedInitialDataOptions<
+                    Awaited<ReturnType<typeof listCardFeeRules>>,
+                    TError,
+                    Awaited<ReturnType<typeof listCardFeeRules>>
+                >,
+                'initialData'
+            >;
+        request?: SecondParameter<typeof apiClient>;
+    },
+    queryClient?: QueryClient
+): DefinedUseQueryResult<TData, TError> & {queryKey: DataTag<QueryKey, TData, TError>};
+export function useListCardFeeRules<
+    TData = Awaited<ReturnType<typeof listCardFeeRules>>,
+    TError = ErrorType<ApiProblem>,
+>(
+    options?: {
+        query?: Partial<UseQueryOptions<Awaited<ReturnType<typeof listCardFeeRules>>, TError, TData>> &
+            Pick<
+                UndefinedInitialDataOptions<
+                    Awaited<ReturnType<typeof listCardFeeRules>>,
+                    TError,
+                    Awaited<ReturnType<typeof listCardFeeRules>>
+                >,
+                'initialData'
+            >;
+        request?: SecondParameter<typeof apiClient>;
+    },
+    queryClient?: QueryClient
+): UseQueryResult<TData, TError> & {queryKey: DataTag<QueryKey, TData, TError>};
+export function useListCardFeeRules<
+    TData = Awaited<ReturnType<typeof listCardFeeRules>>,
+    TError = ErrorType<ApiProblem>,
+>(
+    options?: {
+        query?: Partial<UseQueryOptions<Awaited<ReturnType<typeof listCardFeeRules>>, TError, TData>>;
+        request?: SecondParameter<typeof apiClient>;
+    },
+    queryClient?: QueryClient
+): UseQueryResult<TData, TError> & {queryKey: DataTag<QueryKey, TData, TError>};
+/**
+ * @summary Lists the card acquirer fees per card machine, method and installments
+ */
+
+export function useListCardFeeRules<
+    TData = Awaited<ReturnType<typeof listCardFeeRules>>,
+    TError = ErrorType<ApiProblem>,
+>(
+    options?: {
+        query?: Partial<UseQueryOptions<Awaited<ReturnType<typeof listCardFeeRules>>, TError, TData>>;
+        request?: SecondParameter<typeof apiClient>;
+    },
+    queryClient?: QueryClient
+): UseQueryResult<TData, TError> & {queryKey: DataTag<QueryKey, TData, TError>} {
+    const queryOptions = getListCardFeeRulesQueryOptions(options);
+
+    const query = useQuery(queryOptions, queryClient) as UseQueryResult<TData, TError> & {
+        queryKey: DataTag<QueryKey, TData, TError>;
+    };
+
+    query.queryKey = queryOptions.queryKey;
+
+    return query;
+}
+
+export const getListCardFeeRulesSuspenseQueryOptions = <
+    TData = Awaited<ReturnType<typeof listCardFeeRules>>,
+    TError = ErrorType<ApiProblem>,
+>(options?: {
+    query?: Partial<UseSuspenseQueryOptions<Awaited<ReturnType<typeof listCardFeeRules>>, TError, TData>>;
+    request?: SecondParameter<typeof apiClient>;
+}) => {
+    const {query: queryOptions, request: requestOptions} = options ?? {};
+
+    const queryKey = queryOptions?.queryKey ?? getListCardFeeRulesQueryKey();
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof listCardFeeRules>>> = ({signal}) =>
+        listCardFeeRules(requestOptions, signal);
+
+    return {queryKey, queryFn, ...queryOptions} as UseSuspenseQueryOptions<
+        Awaited<ReturnType<typeof listCardFeeRules>>,
+        TError,
+        TData
+    > & {queryKey: DataTag<QueryKey, TData, TError>};
+};
+
+export type ListCardFeeRulesSuspenseQueryResult = NonNullable<Awaited<ReturnType<typeof listCardFeeRules>>>;
+export type ListCardFeeRulesSuspenseQueryError = ErrorType<ApiProblem>;
+
+export function useListCardFeeRulesSuspense<
+    TData = Awaited<ReturnType<typeof listCardFeeRules>>,
+    TError = ErrorType<ApiProblem>,
+>(
+    options: {
+        query: Partial<UseSuspenseQueryOptions<Awaited<ReturnType<typeof listCardFeeRules>>, TError, TData>>;
+        request?: SecondParameter<typeof apiClient>;
+    },
+    queryClient?: QueryClient
+): UseSuspenseQueryResult<TData, TError> & {queryKey: DataTag<QueryKey, TData, TError>};
+export function useListCardFeeRulesSuspense<
+    TData = Awaited<ReturnType<typeof listCardFeeRules>>,
+    TError = ErrorType<ApiProblem>,
+>(
+    options?: {
+        query?: Partial<UseSuspenseQueryOptions<Awaited<ReturnType<typeof listCardFeeRules>>, TError, TData>>;
+        request?: SecondParameter<typeof apiClient>;
+    },
+    queryClient?: QueryClient
+): UseSuspenseQueryResult<TData, TError> & {queryKey: DataTag<QueryKey, TData, TError>};
+export function useListCardFeeRulesSuspense<
+    TData = Awaited<ReturnType<typeof listCardFeeRules>>,
+    TError = ErrorType<ApiProblem>,
+>(
+    options?: {
+        query?: Partial<UseSuspenseQueryOptions<Awaited<ReturnType<typeof listCardFeeRules>>, TError, TData>>;
+        request?: SecondParameter<typeof apiClient>;
+    },
+    queryClient?: QueryClient
+): UseSuspenseQueryResult<TData, TError> & {queryKey: DataTag<QueryKey, TData, TError>};
+/**
+ * @summary Lists the card acquirer fees per card machine, method and installments
+ */
+
+export function useListCardFeeRulesSuspense<
+    TData = Awaited<ReturnType<typeof listCardFeeRules>>,
+    TError = ErrorType<ApiProblem>,
+>(
+    options?: {
+        query?: Partial<UseSuspenseQueryOptions<Awaited<ReturnType<typeof listCardFeeRules>>, TError, TData>>;
+        request?: SecondParameter<typeof apiClient>;
+    },
+    queryClient?: QueryClient
+): UseSuspenseQueryResult<TData, TError> & {queryKey: DataTag<QueryKey, TData, TError>} {
+    const queryOptions = getListCardFeeRulesSuspenseQueryOptions(options);
+
+    const query = useSuspenseQuery(queryOptions, queryClient) as UseSuspenseQueryResult<TData, TError> & {
+        queryKey: DataTag<QueryKey, TData, TError>;
+    };
+
+    query.queryKey = queryOptions.queryKey;
+
+    return query;
+}
+
+/**
+ * @summary Creates a card acquirer fee
+ */
+export const createCardFeeRule = (
+    createCardFeeRuleDto: CreateCardFeeRuleDto,
+    options?: SecondParameter<typeof apiClient>,
+    signal?: AbortSignal
+) => {
+    return apiClient<CardFeeRule>(
+        {
+            url: `/api/v1/card-fee-rules`,
+            method: 'POST',
+            headers: {'Content-Type': 'application/json'},
+            data: createCardFeeRuleDto,
+            signal,
+        },
+        options
+    );
+};
+
+export const getCreateCardFeeRuleMutationOptions = <TError = ErrorType<ApiProblem>, TContext = unknown>(options?: {
+    mutation?: UseMutationOptions<
+        Awaited<ReturnType<typeof createCardFeeRule>>,
+        TError,
+        {data: CreateCardFeeRuleDto},
+        TContext
+    >;
+    request?: SecondParameter<typeof apiClient>;
+}): UseMutationOptions<
+    Awaited<ReturnType<typeof createCardFeeRule>>,
+    TError,
+    {data: CreateCardFeeRuleDto},
+    TContext
+> => {
+    const mutationKey = ['createCardFeeRule'];
+    const {mutation: mutationOptions, request: requestOptions} = options
+        ? options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey
+            ? options
+            : {...options, mutation: {...options.mutation, mutationKey}}
+        : {mutation: {mutationKey}, request: undefined};
+
+    const mutationFn: MutationFunction<Awaited<ReturnType<typeof createCardFeeRule>>, {data: CreateCardFeeRuleDto}> = (
+        props
+    ) => {
+        const {data} = props ?? {};
+
+        return createCardFeeRule(data, requestOptions);
+    };
+
+    return {mutationFn, ...mutationOptions};
+};
+
+export type CreateCardFeeRuleMutationResult = NonNullable<Awaited<ReturnType<typeof createCardFeeRule>>>;
+export type CreateCardFeeRuleMutationBody = CreateCardFeeRuleDto;
+export type CreateCardFeeRuleMutationError = ErrorType<ApiProblem>;
+
+/**
+ * @summary Creates a card acquirer fee
+ */
+export const useCreateCardFeeRule = <TError = ErrorType<ApiProblem>, TContext = unknown>(
+    options?: {
+        mutation?: UseMutationOptions<
+            Awaited<ReturnType<typeof createCardFeeRule>>,
+            TError,
+            {data: CreateCardFeeRuleDto},
+            TContext
+        >;
+        request?: SecondParameter<typeof apiClient>;
+    },
+    queryClient?: QueryClient
+): UseMutationResult<Awaited<ReturnType<typeof createCardFeeRule>>, TError, {data: CreateCardFeeRuleDto}, TContext> => {
+    const mutationOptions = getCreateCardFeeRuleMutationOptions(options);
+
+    return useMutation(mutationOptions, queryClient);
+};
+
+/**
+ * @summary Changes a card acquirer fee (future receipts only)
+ */
+export const updateCardFeeRule = (
+    ruleId: string,
+    updateCardFeeRuleDto: UpdateCardFeeRuleDto,
+    options?: SecondParameter<typeof apiClient>
+) => {
+    return apiClient<CardFeeRule>(
+        {
+            url: `/api/v1/card-fee-rules/${ruleId}`,
+            method: 'PATCH',
+            headers: {'Content-Type': 'application/json'},
+            data: updateCardFeeRuleDto,
+        },
+        options
+    );
+};
+
+export const getUpdateCardFeeRuleMutationOptions = <TError = ErrorType<ApiProblem>, TContext = unknown>(options?: {
+    mutation?: UseMutationOptions<
+        Awaited<ReturnType<typeof updateCardFeeRule>>,
+        TError,
+        {ruleId: string; data: UpdateCardFeeRuleDto},
+        TContext
+    >;
+    request?: SecondParameter<typeof apiClient>;
+}): UseMutationOptions<
+    Awaited<ReturnType<typeof updateCardFeeRule>>,
+    TError,
+    {ruleId: string; data: UpdateCardFeeRuleDto},
+    TContext
+> => {
+    const mutationKey = ['updateCardFeeRule'];
+    const {mutation: mutationOptions, request: requestOptions} = options
+        ? options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey
+            ? options
+            : {...options, mutation: {...options.mutation, mutationKey}}
+        : {mutation: {mutationKey}, request: undefined};
+
+    const mutationFn: MutationFunction<
+        Awaited<ReturnType<typeof updateCardFeeRule>>,
+        {ruleId: string; data: UpdateCardFeeRuleDto}
+    > = (props) => {
+        const {ruleId, data} = props ?? {};
+
+        return updateCardFeeRule(ruleId, data, requestOptions);
+    };
+
+    return {mutationFn, ...mutationOptions};
+};
+
+export type UpdateCardFeeRuleMutationResult = NonNullable<Awaited<ReturnType<typeof updateCardFeeRule>>>;
+export type UpdateCardFeeRuleMutationBody = UpdateCardFeeRuleDto;
+export type UpdateCardFeeRuleMutationError = ErrorType<ApiProblem>;
+
+/**
+ * @summary Changes a card acquirer fee (future receipts only)
+ */
+export const useUpdateCardFeeRule = <TError = ErrorType<ApiProblem>, TContext = unknown>(
+    options?: {
+        mutation?: UseMutationOptions<
+            Awaited<ReturnType<typeof updateCardFeeRule>>,
+            TError,
+            {ruleId: string; data: UpdateCardFeeRuleDto},
+            TContext
+        >;
+        request?: SecondParameter<typeof apiClient>;
+    },
+    queryClient?: QueryClient
+): UseMutationResult<
+    Awaited<ReturnType<typeof updateCardFeeRule>>,
+    TError,
+    {ruleId: string; data: UpdateCardFeeRuleDto},
+    TContext
+> => {
+    const mutationOptions = getUpdateCardFeeRuleMutationOptions(options);
+
+    return useMutation(mutationOptions, queryClient);
+};
+
+/**
+ * @summary Removes a card acquirer fee
+ */
+export const deleteCardFeeRule = (ruleId: string, options?: SecondParameter<typeof apiClient>) => {
+    return apiClient<void>({url: `/api/v1/card-fee-rules/${ruleId}`, method: 'DELETE'}, options);
+};
+
+export const getDeleteCardFeeRuleMutationOptions = <TError = ErrorType<ApiProblem>, TContext = unknown>(options?: {
+    mutation?: UseMutationOptions<Awaited<ReturnType<typeof deleteCardFeeRule>>, TError, {ruleId: string}, TContext>;
+    request?: SecondParameter<typeof apiClient>;
+}): UseMutationOptions<Awaited<ReturnType<typeof deleteCardFeeRule>>, TError, {ruleId: string}, TContext> => {
+    const mutationKey = ['deleteCardFeeRule'];
+    const {mutation: mutationOptions, request: requestOptions} = options
+        ? options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey
+            ? options
+            : {...options, mutation: {...options.mutation, mutationKey}}
+        : {mutation: {mutationKey}, request: undefined};
+
+    const mutationFn: MutationFunction<Awaited<ReturnType<typeof deleteCardFeeRule>>, {ruleId: string}> = (props) => {
+        const {ruleId} = props ?? {};
+
+        return deleteCardFeeRule(ruleId, requestOptions);
+    };
+
+    return {mutationFn, ...mutationOptions};
+};
+
+export type DeleteCardFeeRuleMutationResult = NonNullable<Awaited<ReturnType<typeof deleteCardFeeRule>>>;
+
+export type DeleteCardFeeRuleMutationError = ErrorType<ApiProblem>;
+
+/**
+ * @summary Removes a card acquirer fee
+ */
+export const useDeleteCardFeeRule = <TError = ErrorType<ApiProblem>, TContext = unknown>(
+    options?: {
+        mutation?: UseMutationOptions<
+            Awaited<ReturnType<typeof deleteCardFeeRule>>,
+            TError,
+            {ruleId: string},
+            TContext
+        >;
+        request?: SecondParameter<typeof apiClient>;
+    },
+    queryClient?: QueryClient
+): UseMutationResult<Awaited<ReturnType<typeof deleteCardFeeRule>>, TError, {ruleId: string}, TContext> => {
+    const mutationOptions = getDeleteCardFeeRuleMutationOptions(options);
+
+    return useMutation(mutationOptions, queryClient);
+};
+
+/**
+ * @summary Lists card installments the acquirer will deposit, by expected date
+ */
+export const listCardReceivables = (
+    params: ListCardReceivablesParams,
+    options?: SecondParameter<typeof apiClient>,
+    signal?: AbortSignal
+) => {
+    return apiClient<PaginatedCardReceivables>(
+        {url: `/api/v1/card-receivables`, method: 'GET', params, signal},
+        options
+    );
+};
+
+export const getListCardReceivablesQueryKey = (params?: ListCardReceivablesParams) => {
+    return [`/api/v1/card-receivables`, ...(params ? [params] : [])] as const;
+};
+
+export const getListCardReceivablesQueryOptions = <
+    TData = Awaited<ReturnType<typeof listCardReceivables>>,
+    TError = ErrorType<ApiProblem>,
+>(
+    params: ListCardReceivablesParams,
+    options?: {
+        query?: Partial<UseQueryOptions<Awaited<ReturnType<typeof listCardReceivables>>, TError, TData>>;
+        request?: SecondParameter<typeof apiClient>;
+    }
+) => {
+    const {query: queryOptions, request: requestOptions} = options ?? {};
+
+    const queryKey = queryOptions?.queryKey ?? getListCardReceivablesQueryKey(params);
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof listCardReceivables>>> = ({signal}) =>
+        listCardReceivables(params, requestOptions, signal);
+
+    return {queryKey, queryFn, ...queryOptions} as UseQueryOptions<
+        Awaited<ReturnType<typeof listCardReceivables>>,
+        TError,
+        TData
+    > & {queryKey: DataTag<QueryKey, TData, TError>};
+};
+
+export type ListCardReceivablesQueryResult = NonNullable<Awaited<ReturnType<typeof listCardReceivables>>>;
+export type ListCardReceivablesQueryError = ErrorType<ApiProblem>;
+
+export function useListCardReceivables<
+    TData = Awaited<ReturnType<typeof listCardReceivables>>,
+    TError = ErrorType<ApiProblem>,
+>(
+    params: ListCardReceivablesParams,
+    options: {
+        query: Partial<UseQueryOptions<Awaited<ReturnType<typeof listCardReceivables>>, TError, TData>> &
+            Pick<
+                DefinedInitialDataOptions<
+                    Awaited<ReturnType<typeof listCardReceivables>>,
+                    TError,
+                    Awaited<ReturnType<typeof listCardReceivables>>
+                >,
+                'initialData'
+            >;
+        request?: SecondParameter<typeof apiClient>;
+    },
+    queryClient?: QueryClient
+): DefinedUseQueryResult<TData, TError> & {queryKey: DataTag<QueryKey, TData, TError>};
+export function useListCardReceivables<
+    TData = Awaited<ReturnType<typeof listCardReceivables>>,
+    TError = ErrorType<ApiProblem>,
+>(
+    params: ListCardReceivablesParams,
+    options?: {
+        query?: Partial<UseQueryOptions<Awaited<ReturnType<typeof listCardReceivables>>, TError, TData>> &
+            Pick<
+                UndefinedInitialDataOptions<
+                    Awaited<ReturnType<typeof listCardReceivables>>,
+                    TError,
+                    Awaited<ReturnType<typeof listCardReceivables>>
+                >,
+                'initialData'
+            >;
+        request?: SecondParameter<typeof apiClient>;
+    },
+    queryClient?: QueryClient
+): UseQueryResult<TData, TError> & {queryKey: DataTag<QueryKey, TData, TError>};
+export function useListCardReceivables<
+    TData = Awaited<ReturnType<typeof listCardReceivables>>,
+    TError = ErrorType<ApiProblem>,
+>(
+    params: ListCardReceivablesParams,
+    options?: {
+        query?: Partial<UseQueryOptions<Awaited<ReturnType<typeof listCardReceivables>>, TError, TData>>;
+        request?: SecondParameter<typeof apiClient>;
+    },
+    queryClient?: QueryClient
+): UseQueryResult<TData, TError> & {queryKey: DataTag<QueryKey, TData, TError>};
+/**
+ * @summary Lists card installments the acquirer will deposit, by expected date
+ */
+
+export function useListCardReceivables<
+    TData = Awaited<ReturnType<typeof listCardReceivables>>,
+    TError = ErrorType<ApiProblem>,
+>(
+    params: ListCardReceivablesParams,
+    options?: {
+        query?: Partial<UseQueryOptions<Awaited<ReturnType<typeof listCardReceivables>>, TError, TData>>;
+        request?: SecondParameter<typeof apiClient>;
+    },
+    queryClient?: QueryClient
+): UseQueryResult<TData, TError> & {queryKey: DataTag<QueryKey, TData, TError>} {
+    const queryOptions = getListCardReceivablesQueryOptions(params, options);
+
+    const query = useQuery(queryOptions, queryClient) as UseQueryResult<TData, TError> & {
+        queryKey: DataTag<QueryKey, TData, TError>;
+    };
+
+    query.queryKey = queryOptions.queryKey;
+
+    return query;
+}
+
+export const getListCardReceivablesSuspenseQueryOptions = <
+    TData = Awaited<ReturnType<typeof listCardReceivables>>,
+    TError = ErrorType<ApiProblem>,
+>(
+    params: ListCardReceivablesParams,
+    options?: {
+        query?: Partial<UseSuspenseQueryOptions<Awaited<ReturnType<typeof listCardReceivables>>, TError, TData>>;
+        request?: SecondParameter<typeof apiClient>;
+    }
+) => {
+    const {query: queryOptions, request: requestOptions} = options ?? {};
+
+    const queryKey = queryOptions?.queryKey ?? getListCardReceivablesQueryKey(params);
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof listCardReceivables>>> = ({signal}) =>
+        listCardReceivables(params, requestOptions, signal);
+
+    return {queryKey, queryFn, ...queryOptions} as UseSuspenseQueryOptions<
+        Awaited<ReturnType<typeof listCardReceivables>>,
+        TError,
+        TData
+    > & {queryKey: DataTag<QueryKey, TData, TError>};
+};
+
+export type ListCardReceivablesSuspenseQueryResult = NonNullable<Awaited<ReturnType<typeof listCardReceivables>>>;
+export type ListCardReceivablesSuspenseQueryError = ErrorType<ApiProblem>;
+
+export function useListCardReceivablesSuspense<
+    TData = Awaited<ReturnType<typeof listCardReceivables>>,
+    TError = ErrorType<ApiProblem>,
+>(
+    params: ListCardReceivablesParams,
+    options: {
+        query: Partial<UseSuspenseQueryOptions<Awaited<ReturnType<typeof listCardReceivables>>, TError, TData>>;
+        request?: SecondParameter<typeof apiClient>;
+    },
+    queryClient?: QueryClient
+): UseSuspenseQueryResult<TData, TError> & {queryKey: DataTag<QueryKey, TData, TError>};
+export function useListCardReceivablesSuspense<
+    TData = Awaited<ReturnType<typeof listCardReceivables>>,
+    TError = ErrorType<ApiProblem>,
+>(
+    params: ListCardReceivablesParams,
+    options?: {
+        query?: Partial<UseSuspenseQueryOptions<Awaited<ReturnType<typeof listCardReceivables>>, TError, TData>>;
+        request?: SecondParameter<typeof apiClient>;
+    },
+    queryClient?: QueryClient
+): UseSuspenseQueryResult<TData, TError> & {queryKey: DataTag<QueryKey, TData, TError>};
+export function useListCardReceivablesSuspense<
+    TData = Awaited<ReturnType<typeof listCardReceivables>>,
+    TError = ErrorType<ApiProblem>,
+>(
+    params: ListCardReceivablesParams,
+    options?: {
+        query?: Partial<UseSuspenseQueryOptions<Awaited<ReturnType<typeof listCardReceivables>>, TError, TData>>;
+        request?: SecondParameter<typeof apiClient>;
+    },
+    queryClient?: QueryClient
+): UseSuspenseQueryResult<TData, TError> & {queryKey: DataTag<QueryKey, TData, TError>};
+/**
+ * @summary Lists card installments the acquirer will deposit, by expected date
+ */
+
+export function useListCardReceivablesSuspense<
+    TData = Awaited<ReturnType<typeof listCardReceivables>>,
+    TError = ErrorType<ApiProblem>,
+>(
+    params: ListCardReceivablesParams,
+    options?: {
+        query?: Partial<UseSuspenseQueryOptions<Awaited<ReturnType<typeof listCardReceivables>>, TError, TData>>;
+        request?: SecondParameter<typeof apiClient>;
+    },
+    queryClient?: QueryClient
+): UseSuspenseQueryResult<TData, TError> & {queryKey: DataTag<QueryKey, TData, TError>} {
+    const queryOptions = getListCardReceivablesSuspenseQueryOptions(params, options);
+
+    const query = useSuspenseQuery(queryOptions, queryClient) as UseSuspenseQueryResult<TData, TError> & {
+        queryKey: DataTag<QueryKey, TData, TError>;
+    };
+
+    query.queryKey = queryOptions.queryKey;
+
+    return query;
+}
+
+/**
+ * @summary Marks card installments as deposited, moving the net amount into the bank account
+ */
+export const settleCardReceivables = (
+    settleCardReceivablesDto: SettleCardReceivablesDto,
+    options?: SecondParameter<typeof apiClient>,
+    signal?: AbortSignal
+) => {
+    return apiClient<CardReceivable[]>(
+        {
+            url: `/api/v1/card-receivables/settle`,
+            method: 'POST',
+            headers: {'Content-Type': 'application/json'},
+            data: settleCardReceivablesDto,
+            signal,
+        },
+        options
+    );
+};
+
+export const getSettleCardReceivablesMutationOptions = <TError = ErrorType<ApiProblem>, TContext = unknown>(options?: {
+    mutation?: UseMutationOptions<
+        Awaited<ReturnType<typeof settleCardReceivables>>,
+        TError,
+        {data: SettleCardReceivablesDto},
+        TContext
+    >;
+    request?: SecondParameter<typeof apiClient>;
+}): UseMutationOptions<
+    Awaited<ReturnType<typeof settleCardReceivables>>,
+    TError,
+    {data: SettleCardReceivablesDto},
+    TContext
+> => {
+    const mutationKey = ['settleCardReceivables'];
+    const {mutation: mutationOptions, request: requestOptions} = options
+        ? options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey
+            ? options
+            : {...options, mutation: {...options.mutation, mutationKey}}
+        : {mutation: {mutationKey}, request: undefined};
+
+    const mutationFn: MutationFunction<
+        Awaited<ReturnType<typeof settleCardReceivables>>,
+        {data: SettleCardReceivablesDto}
+    > = (props) => {
+        const {data} = props ?? {};
+
+        return settleCardReceivables(data, requestOptions);
+    };
+
+    return {mutationFn, ...mutationOptions};
+};
+
+export type SettleCardReceivablesMutationResult = NonNullable<Awaited<ReturnType<typeof settleCardReceivables>>>;
+export type SettleCardReceivablesMutationBody = SettleCardReceivablesDto;
+export type SettleCardReceivablesMutationError = ErrorType<ApiProblem>;
+
+/**
+ * @summary Marks card installments as deposited, moving the net amount into the bank account
+ */
+export const useSettleCardReceivables = <TError = ErrorType<ApiProblem>, TContext = unknown>(
+    options?: {
+        mutation?: UseMutationOptions<
+            Awaited<ReturnType<typeof settleCardReceivables>>,
+            TError,
+            {data: SettleCardReceivablesDto},
+            TContext
+        >;
+        request?: SecondParameter<typeof apiClient>;
+    },
+    queryClient?: QueryClient
+): UseMutationResult<
+    Awaited<ReturnType<typeof settleCardReceivables>>,
+    TError,
+    {data: SettleCardReceivablesDto},
+    TContext
+> => {
+    const mutationOptions = getSettleCardReceivablesMutationOptions(options);
+
+    return useMutation(mutationOptions, queryClient);
+};
+
 export const getListFinancialAccountsResponseMock = (): FinancialAccount[] =>
     Array.from({length: faker.number.int({min: 1, max: 10})}, (_, i) => i + 1).map(() => ({
         id: faker.string.uuid(),
@@ -744,7 +1446,8 @@ export const getGetAccountStatementResponseMock = (
     },
     data: Array.from({length: faker.number.int({min: 1, max: 10})}, (_, i) => i + 1).map(() => ({
         id: faker.string.uuid(),
-        entryId: faker.string.uuid(),
+        entryId: faker.helpers.arrayElement([faker.string.uuid(), null]),
+        cashierId: faker.helpers.arrayElement([faker.string.uuid(), null]),
         accountId: faker.string.uuid(),
         accountName: faker.helpers.arrayElement([faker.string.alpha({length: {min: 10, max: 20}}), null]),
         direction: faker.helpers.arrayElement(Object.values(AccountMovementDirection)),
@@ -778,7 +1481,8 @@ export const getGetAccountStatementResponseMock200 = (
     },
     data: Array.from({length: faker.number.int({min: 1, max: 10})}, (_, i) => i + 1).map(() => ({
         id: faker.string.uuid(),
-        entryId: faker.string.uuid(),
+        entryId: faker.helpers.arrayElement([faker.string.uuid(), null]),
+        cashierId: faker.helpers.arrayElement([faker.string.uuid(), null]),
         accountId: faker.string.uuid(),
         accountName: faker.helpers.arrayElement([faker.string.alpha({length: {min: 10, max: 20}}), null]),
         direction: faker.helpers.arrayElement(Object.values(AccountMovementDirection)),
@@ -797,6 +1501,246 @@ export const getGetAccountStatementResponseMock200 = (
 });
 
 export const getGetAccountStatementResponseMockDefault = (overrideResponse: Partial<ApiProblem> = {}): ApiProblem => ({
+    title: faker.string.alpha({length: {min: 10, max: 20}}),
+    type: faker.internet.url(),
+    detail: faker.string.alpha({length: {min: 10, max: 20}}),
+    status: faker.helpers.arrayElement([
+        400, 401, 402, 403, 404, 405, 406, 407, 408, 409, 410, 411, 412, 413, 414, 415, 416, 417, 418, 421, 422, 423,
+        424, 428, 429, 456, 500, 501, 502, 503, 504, 505, 507, 508,
+    ] as const),
+    instance: faker.string.alpha({length: {min: 10, max: 20}}),
+    ...overrideResponse,
+});
+
+export const getListCardFeeRulesResponseMock = (): CardFeeRule[] =>
+    Array.from({length: faker.number.int({min: 1, max: 10})}, (_, i) => i + 1).map(() => ({
+        id: faker.string.uuid(),
+        createdAt: `${faker.date.past().toISOString().split('.')[0]}Z`,
+        updatedAt: `${faker.date.past().toISOString().split('.')[0]}Z`,
+        accountId: faker.string.uuid(),
+        accountName: faker.helpers.arrayElement([faker.string.alpha({length: {min: 10, max: 20}}), null]),
+        paymentMethod: faker.helpers.arrayElement(Object.values(PaymentMethod)),
+        installments: faker.number.float({min: undefined, max: undefined, fractionDigits: 2}),
+        feePercent: faker.number.float({min: undefined, max: undefined, fractionDigits: 2}),
+        settlementDays: faker.number.float({min: undefined, max: undefined, fractionDigits: 2}),
+    }));
+
+export const getListCardFeeRulesResponseMock200 = (): CardFeeRule[] =>
+    Array.from({length: faker.number.int({min: 1, max: 10})}, (_, i) => i + 1).map(() => ({
+        id: faker.string.uuid(),
+        createdAt: `${faker.date.past().toISOString().split('.')[0]}Z`,
+        updatedAt: `${faker.date.past().toISOString().split('.')[0]}Z`,
+        accountId: faker.string.uuid(),
+        accountName: faker.helpers.arrayElement([faker.string.alpha({length: {min: 10, max: 20}}), null]),
+        paymentMethod: faker.helpers.arrayElement(Object.values(PaymentMethod)),
+        installments: faker.number.float({min: undefined, max: undefined, fractionDigits: 2}),
+        feePercent: faker.number.float({min: undefined, max: undefined, fractionDigits: 2}),
+        settlementDays: faker.number.float({min: undefined, max: undefined, fractionDigits: 2}),
+    }));
+
+export const getListCardFeeRulesResponseMockDefault = (overrideResponse: Partial<ApiProblem> = {}): ApiProblem => ({
+    title: faker.string.alpha({length: {min: 10, max: 20}}),
+    type: faker.internet.url(),
+    detail: faker.string.alpha({length: {min: 10, max: 20}}),
+    status: faker.helpers.arrayElement([
+        400, 401, 402, 403, 404, 405, 406, 407, 408, 409, 410, 411, 412, 413, 414, 415, 416, 417, 418, 421, 422, 423,
+        424, 428, 429, 456, 500, 501, 502, 503, 504, 505, 507, 508,
+    ] as const),
+    instance: faker.string.alpha({length: {min: 10, max: 20}}),
+    ...overrideResponse,
+});
+
+export const getCreateCardFeeRuleResponseMock = (overrideResponse: Partial<CardFeeRule> = {}): CardFeeRule => ({
+    id: faker.string.uuid(),
+    createdAt: `${faker.date.past().toISOString().split('.')[0]}Z`,
+    updatedAt: `${faker.date.past().toISOString().split('.')[0]}Z`,
+    accountId: faker.string.uuid(),
+    accountName: faker.helpers.arrayElement([faker.string.alpha({length: {min: 10, max: 20}}), null]),
+    paymentMethod: faker.helpers.arrayElement(Object.values(PaymentMethod)),
+    installments: faker.number.float({min: undefined, max: undefined, fractionDigits: 2}),
+    feePercent: faker.number.float({min: undefined, max: undefined, fractionDigits: 2}),
+    settlementDays: faker.number.float({min: undefined, max: undefined, fractionDigits: 2}),
+    ...overrideResponse,
+});
+
+export const getCreateCardFeeRuleResponseMock201 = (overrideResponse: Partial<CardFeeRule> = {}): CardFeeRule => ({
+    id: faker.string.uuid(),
+    createdAt: `${faker.date.past().toISOString().split('.')[0]}Z`,
+    updatedAt: `${faker.date.past().toISOString().split('.')[0]}Z`,
+    accountId: faker.string.uuid(),
+    accountName: faker.helpers.arrayElement([faker.string.alpha({length: {min: 10, max: 20}}), null]),
+    paymentMethod: faker.helpers.arrayElement(Object.values(PaymentMethod)),
+    installments: faker.number.float({min: undefined, max: undefined, fractionDigits: 2}),
+    feePercent: faker.number.float({min: undefined, max: undefined, fractionDigits: 2}),
+    settlementDays: faker.number.float({min: undefined, max: undefined, fractionDigits: 2}),
+    ...overrideResponse,
+});
+
+export const getCreateCardFeeRuleResponseMockDefault = (overrideResponse: Partial<ApiProblem> = {}): ApiProblem => ({
+    title: faker.string.alpha({length: {min: 10, max: 20}}),
+    type: faker.internet.url(),
+    detail: faker.string.alpha({length: {min: 10, max: 20}}),
+    status: faker.helpers.arrayElement([
+        400, 401, 402, 403, 404, 405, 406, 407, 408, 409, 410, 411, 412, 413, 414, 415, 416, 417, 418, 421, 422, 423,
+        424, 428, 429, 456, 500, 501, 502, 503, 504, 505, 507, 508,
+    ] as const),
+    instance: faker.string.alpha({length: {min: 10, max: 20}}),
+    ...overrideResponse,
+});
+
+export const getUpdateCardFeeRuleResponseMock = (overrideResponse: Partial<CardFeeRule> = {}): CardFeeRule => ({
+    id: faker.string.uuid(),
+    createdAt: `${faker.date.past().toISOString().split('.')[0]}Z`,
+    updatedAt: `${faker.date.past().toISOString().split('.')[0]}Z`,
+    accountId: faker.string.uuid(),
+    accountName: faker.helpers.arrayElement([faker.string.alpha({length: {min: 10, max: 20}}), null]),
+    paymentMethod: faker.helpers.arrayElement(Object.values(PaymentMethod)),
+    installments: faker.number.float({min: undefined, max: undefined, fractionDigits: 2}),
+    feePercent: faker.number.float({min: undefined, max: undefined, fractionDigits: 2}),
+    settlementDays: faker.number.float({min: undefined, max: undefined, fractionDigits: 2}),
+    ...overrideResponse,
+});
+
+export const getUpdateCardFeeRuleResponseMock200 = (overrideResponse: Partial<CardFeeRule> = {}): CardFeeRule => ({
+    id: faker.string.uuid(),
+    createdAt: `${faker.date.past().toISOString().split('.')[0]}Z`,
+    updatedAt: `${faker.date.past().toISOString().split('.')[0]}Z`,
+    accountId: faker.string.uuid(),
+    accountName: faker.helpers.arrayElement([faker.string.alpha({length: {min: 10, max: 20}}), null]),
+    paymentMethod: faker.helpers.arrayElement(Object.values(PaymentMethod)),
+    installments: faker.number.float({min: undefined, max: undefined, fractionDigits: 2}),
+    feePercent: faker.number.float({min: undefined, max: undefined, fractionDigits: 2}),
+    settlementDays: faker.number.float({min: undefined, max: undefined, fractionDigits: 2}),
+    ...overrideResponse,
+});
+
+export const getUpdateCardFeeRuleResponseMockDefault = (overrideResponse: Partial<ApiProblem> = {}): ApiProblem => ({
+    title: faker.string.alpha({length: {min: 10, max: 20}}),
+    type: faker.internet.url(),
+    detail: faker.string.alpha({length: {min: 10, max: 20}}),
+    status: faker.helpers.arrayElement([
+        400, 401, 402, 403, 404, 405, 406, 407, 408, 409, 410, 411, 412, 413, 414, 415, 416, 417, 418, 421, 422, 423,
+        424, 428, 429, 456, 500, 501, 502, 503, 504, 505, 507, 508,
+    ] as const),
+    instance: faker.string.alpha({length: {min: 10, max: 20}}),
+    ...overrideResponse,
+});
+
+export const getDeleteCardFeeRuleResponseMockDefault = (overrideResponse: Partial<ApiProblem> = {}): ApiProblem => ({
+    title: faker.string.alpha({length: {min: 10, max: 20}}),
+    type: faker.internet.url(),
+    detail: faker.string.alpha({length: {min: 10, max: 20}}),
+    status: faker.helpers.arrayElement([
+        400, 401, 402, 403, 404, 405, 406, 407, 408, 409, 410, 411, 412, 413, 414, 415, 416, 417, 418, 421, 422, 423,
+        424, 428, 429, 456, 500, 501, 502, 503, 504, 505, 507, 508,
+    ] as const),
+    instance: faker.string.alpha({length: {min: 10, max: 20}}),
+    ...overrideResponse,
+});
+
+export const getListCardReceivablesResponseMock = (
+    overrideResponse: Partial<PaginatedCardReceivables> = {}
+): PaginatedCardReceivables => ({
+    data: Array.from({length: faker.number.int({min: 1, max: 10})}, (_, i) => i + 1).map(() => ({
+        id: faker.string.uuid(),
+        createdAt: `${faker.date.past().toISOString().split('.')[0]}Z`,
+        updatedAt: `${faker.date.past().toISOString().split('.')[0]}Z`,
+        accountId: faker.string.uuid(),
+        accountName: faker.helpers.arrayElement([faker.string.alpha({length: {min: 10, max: 20}}), null]),
+        paymentMovementId: faker.string.uuid(),
+        paymentMethod: faker.helpers.arrayElement(Object.values(PaymentMethod)),
+        installmentNumber: faker.number.float({min: undefined, max: undefined, fractionDigits: 2}),
+        installmentCount: faker.number.float({min: undefined, max: undefined, fractionDigits: 2}),
+        grossBrl: faker.number.float({min: undefined, max: undefined, fractionDigits: 2}),
+        feeBrl: faker.number.float({min: undefined, max: undefined, fractionDigits: 2}),
+        netBrl: faker.number.float({min: undefined, max: undefined, fractionDigits: 2}),
+        expectedAt: `${faker.date.past().toISOString().split('.')[0]}Z`,
+        status: faker.helpers.arrayElement(Object.values(CardReceivableStatus)),
+        settledAt: faker.helpers.arrayElement([`${faker.date.past().toISOString().split('.')[0]}Z`, null]),
+    })),
+    totalCount: faker.number.float({min: undefined, max: undefined, fractionDigits: 2}),
+    totalNetBrl: faker.number.float({min: undefined, max: undefined, fractionDigits: 2}),
+    ...overrideResponse,
+});
+
+export const getListCardReceivablesResponseMock200 = (
+    overrideResponse: Partial<PaginatedCardReceivables> = {}
+): PaginatedCardReceivables => ({
+    data: Array.from({length: faker.number.int({min: 1, max: 10})}, (_, i) => i + 1).map(() => ({
+        id: faker.string.uuid(),
+        createdAt: `${faker.date.past().toISOString().split('.')[0]}Z`,
+        updatedAt: `${faker.date.past().toISOString().split('.')[0]}Z`,
+        accountId: faker.string.uuid(),
+        accountName: faker.helpers.arrayElement([faker.string.alpha({length: {min: 10, max: 20}}), null]),
+        paymentMovementId: faker.string.uuid(),
+        paymentMethod: faker.helpers.arrayElement(Object.values(PaymentMethod)),
+        installmentNumber: faker.number.float({min: undefined, max: undefined, fractionDigits: 2}),
+        installmentCount: faker.number.float({min: undefined, max: undefined, fractionDigits: 2}),
+        grossBrl: faker.number.float({min: undefined, max: undefined, fractionDigits: 2}),
+        feeBrl: faker.number.float({min: undefined, max: undefined, fractionDigits: 2}),
+        netBrl: faker.number.float({min: undefined, max: undefined, fractionDigits: 2}),
+        expectedAt: `${faker.date.past().toISOString().split('.')[0]}Z`,
+        status: faker.helpers.arrayElement(Object.values(CardReceivableStatus)),
+        settledAt: faker.helpers.arrayElement([`${faker.date.past().toISOString().split('.')[0]}Z`, null]),
+    })),
+    totalCount: faker.number.float({min: undefined, max: undefined, fractionDigits: 2}),
+    totalNetBrl: faker.number.float({min: undefined, max: undefined, fractionDigits: 2}),
+    ...overrideResponse,
+});
+
+export const getListCardReceivablesResponseMockDefault = (overrideResponse: Partial<ApiProblem> = {}): ApiProblem => ({
+    title: faker.string.alpha({length: {min: 10, max: 20}}),
+    type: faker.internet.url(),
+    detail: faker.string.alpha({length: {min: 10, max: 20}}),
+    status: faker.helpers.arrayElement([
+        400, 401, 402, 403, 404, 405, 406, 407, 408, 409, 410, 411, 412, 413, 414, 415, 416, 417, 418, 421, 422, 423,
+        424, 428, 429, 456, 500, 501, 502, 503, 504, 505, 507, 508,
+    ] as const),
+    instance: faker.string.alpha({length: {min: 10, max: 20}}),
+    ...overrideResponse,
+});
+
+export const getSettleCardReceivablesResponseMock = (): CardReceivable[] =>
+    Array.from({length: faker.number.int({min: 1, max: 10})}, (_, i) => i + 1).map(() => ({
+        id: faker.string.uuid(),
+        createdAt: `${faker.date.past().toISOString().split('.')[0]}Z`,
+        updatedAt: `${faker.date.past().toISOString().split('.')[0]}Z`,
+        accountId: faker.string.uuid(),
+        accountName: faker.helpers.arrayElement([faker.string.alpha({length: {min: 10, max: 20}}), null]),
+        paymentMovementId: faker.string.uuid(),
+        paymentMethod: faker.helpers.arrayElement(Object.values(PaymentMethod)),
+        installmentNumber: faker.number.float({min: undefined, max: undefined, fractionDigits: 2}),
+        installmentCount: faker.number.float({min: undefined, max: undefined, fractionDigits: 2}),
+        grossBrl: faker.number.float({min: undefined, max: undefined, fractionDigits: 2}),
+        feeBrl: faker.number.float({min: undefined, max: undefined, fractionDigits: 2}),
+        netBrl: faker.number.float({min: undefined, max: undefined, fractionDigits: 2}),
+        expectedAt: `${faker.date.past().toISOString().split('.')[0]}Z`,
+        status: faker.helpers.arrayElement(Object.values(CardReceivableStatus)),
+        settledAt: faker.helpers.arrayElement([`${faker.date.past().toISOString().split('.')[0]}Z`, null]),
+    }));
+
+export const getSettleCardReceivablesResponseMock201 = (): CardReceivable[] =>
+    Array.from({length: faker.number.int({min: 1, max: 10})}, (_, i) => i + 1).map(() => ({
+        id: faker.string.uuid(),
+        createdAt: `${faker.date.past().toISOString().split('.')[0]}Z`,
+        updatedAt: `${faker.date.past().toISOString().split('.')[0]}Z`,
+        accountId: faker.string.uuid(),
+        accountName: faker.helpers.arrayElement([faker.string.alpha({length: {min: 10, max: 20}}), null]),
+        paymentMovementId: faker.string.uuid(),
+        paymentMethod: faker.helpers.arrayElement(Object.values(PaymentMethod)),
+        installmentNumber: faker.number.float({min: undefined, max: undefined, fractionDigits: 2}),
+        installmentCount: faker.number.float({min: undefined, max: undefined, fractionDigits: 2}),
+        grossBrl: faker.number.float({min: undefined, max: undefined, fractionDigits: 2}),
+        feeBrl: faker.number.float({min: undefined, max: undefined, fractionDigits: 2}),
+        netBrl: faker.number.float({min: undefined, max: undefined, fractionDigits: 2}),
+        expectedAt: `${faker.date.past().toISOString().split('.')[0]}Z`,
+        status: faker.helpers.arrayElement(Object.values(CardReceivableStatus)),
+        settledAt: faker.helpers.arrayElement([`${faker.date.past().toISOString().split('.')[0]}Z`, null]),
+    }));
+
+export const getSettleCardReceivablesResponseMockDefault = (
+    overrideResponse: Partial<ApiProblem> = {}
+): ApiProblem => ({
     title: faker.string.alpha({length: {min: 10, max: 20}}),
     type: faker.internet.url(),
     detail: faker.string.alpha({length: {min: 10, max: 20}}),
@@ -1113,9 +2057,437 @@ export const getGetAccountStatementMockHandlerDefault = (
     );
 };
 
+export const getListCardFeeRulesMockHandler = (
+    overrideResponse?:
+        | CardFeeRule[]
+        | ((info: Parameters<Parameters<typeof http.get>[1]>[0]) => Promise<CardFeeRule[]> | CardFeeRule[]),
+    options?: RequestHandlerOptions
+) => {
+    return http.get(
+        '*/api/v1/card-fee-rules',
+        async (info) => {
+            return new HttpResponse(
+                JSON.stringify(
+                    overrideResponse !== undefined
+                        ? typeof overrideResponse === 'function'
+                            ? await overrideResponse(info)
+                            : overrideResponse
+                        : getListCardFeeRulesResponseMock()
+                ),
+                {status: 200, headers: {'Content-Type': 'application/json'}}
+            );
+        },
+        options
+    );
+};
+
+export const getListCardFeeRulesMockHandler200 = (
+    overrideResponse?:
+        | CardFeeRule[]
+        | ((info: Parameters<Parameters<typeof http.get>[1]>[0]) => Promise<CardFeeRule[]> | CardFeeRule[]),
+    options?: RequestHandlerOptions
+) => {
+    return http.get(
+        '*/api/v1/card-fee-rules',
+        async (info) => {
+            return new HttpResponse(
+                JSON.stringify(
+                    overrideResponse !== undefined
+                        ? typeof overrideResponse === 'function'
+                            ? await overrideResponse(info)
+                            : overrideResponse
+                        : getListCardFeeRulesResponseMock200()
+                ),
+                {status: 200, headers: {'Content-Type': 'application/json'}}
+            );
+        },
+        options
+    );
+};
+
+export const getListCardFeeRulesMockHandlerDefault = (
+    overrideResponse?:
+        | ApiProblem
+        | ((info: Parameters<Parameters<typeof http.get>[1]>[0]) => Promise<ApiProblem> | ApiProblem),
+    options?: RequestHandlerOptions
+) => {
+    return http.get(
+        '*/api/v1/card-fee-rules',
+        async (info) => {
+            return new HttpResponse(
+                JSON.stringify(
+                    overrideResponse !== undefined
+                        ? typeof overrideResponse === 'function'
+                            ? await overrideResponse(info)
+                            : overrideResponse
+                        : getListCardFeeRulesResponseMockDefault()
+                ),
+                {status: 200, headers: {'Content-Type': 'application/json'}}
+            );
+        },
+        options
+    );
+};
+
+export const getCreateCardFeeRuleMockHandler = (
+    overrideResponse?:
+        | CardFeeRule
+        | ((info: Parameters<Parameters<typeof http.post>[1]>[0]) => Promise<CardFeeRule> | CardFeeRule),
+    options?: RequestHandlerOptions
+) => {
+    return http.post(
+        '*/api/v1/card-fee-rules',
+        async (info) => {
+            return new HttpResponse(
+                JSON.stringify(
+                    overrideResponse !== undefined
+                        ? typeof overrideResponse === 'function'
+                            ? await overrideResponse(info)
+                            : overrideResponse
+                        : getCreateCardFeeRuleResponseMock()
+                ),
+                {status: 201, headers: {'Content-Type': 'application/json'}}
+            );
+        },
+        options
+    );
+};
+
+export const getCreateCardFeeRuleMockHandler201 = (
+    overrideResponse?:
+        | CardFeeRule
+        | ((info: Parameters<Parameters<typeof http.post>[1]>[0]) => Promise<CardFeeRule> | CardFeeRule),
+    options?: RequestHandlerOptions
+) => {
+    return http.post(
+        '*/api/v1/card-fee-rules',
+        async (info) => {
+            return new HttpResponse(
+                JSON.stringify(
+                    overrideResponse !== undefined
+                        ? typeof overrideResponse === 'function'
+                            ? await overrideResponse(info)
+                            : overrideResponse
+                        : getCreateCardFeeRuleResponseMock201()
+                ),
+                {status: 201, headers: {'Content-Type': 'application/json'}}
+            );
+        },
+        options
+    );
+};
+
+export const getCreateCardFeeRuleMockHandlerDefault = (
+    overrideResponse?:
+        | ApiProblem
+        | ((info: Parameters<Parameters<typeof http.post>[1]>[0]) => Promise<ApiProblem> | ApiProblem),
+    options?: RequestHandlerOptions
+) => {
+    return http.post(
+        '*/api/v1/card-fee-rules',
+        async (info) => {
+            return new HttpResponse(
+                JSON.stringify(
+                    overrideResponse !== undefined
+                        ? typeof overrideResponse === 'function'
+                            ? await overrideResponse(info)
+                            : overrideResponse
+                        : getCreateCardFeeRuleResponseMockDefault()
+                ),
+                {status: 200, headers: {'Content-Type': 'application/json'}}
+            );
+        },
+        options
+    );
+};
+
+export const getUpdateCardFeeRuleMockHandler = (
+    overrideResponse?:
+        | CardFeeRule
+        | ((info: Parameters<Parameters<typeof http.patch>[1]>[0]) => Promise<CardFeeRule> | CardFeeRule),
+    options?: RequestHandlerOptions
+) => {
+    return http.patch(
+        '*/api/v1/card-fee-rules/:ruleId',
+        async (info) => {
+            return new HttpResponse(
+                JSON.stringify(
+                    overrideResponse !== undefined
+                        ? typeof overrideResponse === 'function'
+                            ? await overrideResponse(info)
+                            : overrideResponse
+                        : getUpdateCardFeeRuleResponseMock()
+                ),
+                {status: 200, headers: {'Content-Type': 'application/json'}}
+            );
+        },
+        options
+    );
+};
+
+export const getUpdateCardFeeRuleMockHandler200 = (
+    overrideResponse?:
+        | CardFeeRule
+        | ((info: Parameters<Parameters<typeof http.patch>[1]>[0]) => Promise<CardFeeRule> | CardFeeRule),
+    options?: RequestHandlerOptions
+) => {
+    return http.patch(
+        '*/api/v1/card-fee-rules/:ruleId',
+        async (info) => {
+            return new HttpResponse(
+                JSON.stringify(
+                    overrideResponse !== undefined
+                        ? typeof overrideResponse === 'function'
+                            ? await overrideResponse(info)
+                            : overrideResponse
+                        : getUpdateCardFeeRuleResponseMock200()
+                ),
+                {status: 200, headers: {'Content-Type': 'application/json'}}
+            );
+        },
+        options
+    );
+};
+
+export const getUpdateCardFeeRuleMockHandlerDefault = (
+    overrideResponse?:
+        | ApiProblem
+        | ((info: Parameters<Parameters<typeof http.patch>[1]>[0]) => Promise<ApiProblem> | ApiProblem),
+    options?: RequestHandlerOptions
+) => {
+    return http.patch(
+        '*/api/v1/card-fee-rules/:ruleId',
+        async (info) => {
+            return new HttpResponse(
+                JSON.stringify(
+                    overrideResponse !== undefined
+                        ? typeof overrideResponse === 'function'
+                            ? await overrideResponse(info)
+                            : overrideResponse
+                        : getUpdateCardFeeRuleResponseMockDefault()
+                ),
+                {status: 200, headers: {'Content-Type': 'application/json'}}
+            );
+        },
+        options
+    );
+};
+
+export const getDeleteCardFeeRuleMockHandler = (
+    overrideResponse?: void | ((info: Parameters<Parameters<typeof http.delete>[1]>[0]) => Promise<void> | void),
+    options?: RequestHandlerOptions
+) => {
+    return http.delete(
+        '*/api/v1/card-fee-rules/:ruleId',
+        async (info) => {
+            if (typeof overrideResponse === 'function') {
+                await overrideResponse(info);
+            }
+
+            return new HttpResponse(null, {status: 204});
+        },
+        options
+    );
+};
+
+export const getDeleteCardFeeRuleMockHandler204 = (
+    overrideResponse?: void | ((info: Parameters<Parameters<typeof http.delete>[1]>[0]) => Promise<void> | void),
+    options?: RequestHandlerOptions
+) => {
+    return http.delete(
+        '*/api/v1/card-fee-rules/:ruleId',
+        async (info) => {
+            if (typeof overrideResponse === 'function') {
+                await overrideResponse(info);
+            }
+
+            return new HttpResponse(null, {status: 204});
+        },
+        options
+    );
+};
+
+export const getDeleteCardFeeRuleMockHandlerDefault = (
+    overrideResponse?:
+        | ApiProblem
+        | ((info: Parameters<Parameters<typeof http.delete>[1]>[0]) => Promise<ApiProblem> | ApiProblem),
+    options?: RequestHandlerOptions
+) => {
+    return http.delete(
+        '*/api/v1/card-fee-rules/:ruleId',
+        async (info) => {
+            return new HttpResponse(
+                JSON.stringify(
+                    overrideResponse !== undefined
+                        ? typeof overrideResponse === 'function'
+                            ? await overrideResponse(info)
+                            : overrideResponse
+                        : getDeleteCardFeeRuleResponseMockDefault()
+                ),
+                {status: 200, headers: {'Content-Type': 'application/json'}}
+            );
+        },
+        options
+    );
+};
+
+export const getListCardReceivablesMockHandler = (
+    overrideResponse?:
+        | PaginatedCardReceivables
+        | ((
+              info: Parameters<Parameters<typeof http.get>[1]>[0]
+          ) => Promise<PaginatedCardReceivables> | PaginatedCardReceivables),
+    options?: RequestHandlerOptions
+) => {
+    return http.get(
+        '*/api/v1/card-receivables',
+        async (info) => {
+            return new HttpResponse(
+                JSON.stringify(
+                    overrideResponse !== undefined
+                        ? typeof overrideResponse === 'function'
+                            ? await overrideResponse(info)
+                            : overrideResponse
+                        : getListCardReceivablesResponseMock()
+                ),
+                {status: 200, headers: {'Content-Type': 'application/json'}}
+            );
+        },
+        options
+    );
+};
+
+export const getListCardReceivablesMockHandler200 = (
+    overrideResponse?:
+        | PaginatedCardReceivables
+        | ((
+              info: Parameters<Parameters<typeof http.get>[1]>[0]
+          ) => Promise<PaginatedCardReceivables> | PaginatedCardReceivables),
+    options?: RequestHandlerOptions
+) => {
+    return http.get(
+        '*/api/v1/card-receivables',
+        async (info) => {
+            return new HttpResponse(
+                JSON.stringify(
+                    overrideResponse !== undefined
+                        ? typeof overrideResponse === 'function'
+                            ? await overrideResponse(info)
+                            : overrideResponse
+                        : getListCardReceivablesResponseMock200()
+                ),
+                {status: 200, headers: {'Content-Type': 'application/json'}}
+            );
+        },
+        options
+    );
+};
+
+export const getListCardReceivablesMockHandlerDefault = (
+    overrideResponse?:
+        | ApiProblem
+        | ((info: Parameters<Parameters<typeof http.get>[1]>[0]) => Promise<ApiProblem> | ApiProblem),
+    options?: RequestHandlerOptions
+) => {
+    return http.get(
+        '*/api/v1/card-receivables',
+        async (info) => {
+            return new HttpResponse(
+                JSON.stringify(
+                    overrideResponse !== undefined
+                        ? typeof overrideResponse === 'function'
+                            ? await overrideResponse(info)
+                            : overrideResponse
+                        : getListCardReceivablesResponseMockDefault()
+                ),
+                {status: 200, headers: {'Content-Type': 'application/json'}}
+            );
+        },
+        options
+    );
+};
+
+export const getSettleCardReceivablesMockHandler = (
+    overrideResponse?:
+        | CardReceivable[]
+        | ((info: Parameters<Parameters<typeof http.post>[1]>[0]) => Promise<CardReceivable[]> | CardReceivable[]),
+    options?: RequestHandlerOptions
+) => {
+    return http.post(
+        '*/api/v1/card-receivables/settle',
+        async (info) => {
+            return new HttpResponse(
+                JSON.stringify(
+                    overrideResponse !== undefined
+                        ? typeof overrideResponse === 'function'
+                            ? await overrideResponse(info)
+                            : overrideResponse
+                        : getSettleCardReceivablesResponseMock()
+                ),
+                {status: 201, headers: {'Content-Type': 'application/json'}}
+            );
+        },
+        options
+    );
+};
+
+export const getSettleCardReceivablesMockHandler201 = (
+    overrideResponse?:
+        | CardReceivable[]
+        | ((info: Parameters<Parameters<typeof http.post>[1]>[0]) => Promise<CardReceivable[]> | CardReceivable[]),
+    options?: RequestHandlerOptions
+) => {
+    return http.post(
+        '*/api/v1/card-receivables/settle',
+        async (info) => {
+            return new HttpResponse(
+                JSON.stringify(
+                    overrideResponse !== undefined
+                        ? typeof overrideResponse === 'function'
+                            ? await overrideResponse(info)
+                            : overrideResponse
+                        : getSettleCardReceivablesResponseMock201()
+                ),
+                {status: 201, headers: {'Content-Type': 'application/json'}}
+            );
+        },
+        options
+    );
+};
+
+export const getSettleCardReceivablesMockHandlerDefault = (
+    overrideResponse?:
+        | ApiProblem
+        | ((info: Parameters<Parameters<typeof http.post>[1]>[0]) => Promise<ApiProblem> | ApiProblem),
+    options?: RequestHandlerOptions
+) => {
+    return http.post(
+        '*/api/v1/card-receivables/settle',
+        async (info) => {
+            return new HttpResponse(
+                JSON.stringify(
+                    overrideResponse !== undefined
+                        ? typeof overrideResponse === 'function'
+                            ? await overrideResponse(info)
+                            : overrideResponse
+                        : getSettleCardReceivablesResponseMockDefault()
+                ),
+                {status: 200, headers: {'Content-Type': 'application/json'}}
+            );
+        },
+        options
+    );
+};
+
 export const getFinancialAccountMock = () => [
     getListFinancialAccountsMockHandler(),
     getCreateFinancialAccountMockHandler(),
     getUpdateFinancialAccountMockHandler(),
     getGetAccountStatementMockHandler(),
+    getListCardFeeRulesMockHandler(),
+    getCreateCardFeeRuleMockHandler(),
+    getUpdateCardFeeRuleMockHandler(),
+    getDeleteCardFeeRuleMockHandler(),
+    getListCardReceivablesMockHandler(),
+    getSettleCardReceivablesMockHandler(),
 ];

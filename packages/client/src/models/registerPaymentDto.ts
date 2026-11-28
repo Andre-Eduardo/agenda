@@ -37,4 +37,10 @@ export type RegisterPaymentDto = {
      * @maxItems 10
      */
     parts?: RegisterPaymentDtoPartsItem[];
+    /**
+     * @minimum 1
+     * @maximum 24
+     * @nullable
+     */
+    installments?: number | null;
 };

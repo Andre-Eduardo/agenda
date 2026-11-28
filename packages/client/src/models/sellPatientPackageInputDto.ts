@@ -19,4 +19,14 @@ export type SellPatientPackageInputDto = {
      * @nullable
      */
     notes?: string | null;
+    /** @nullable */
+    accountId?: string | null;
+    /**
+     * @minimum 1
+     * @maximum 24
+     * @nullable
+     */
+    installments?: number | null;
+    /** @nullable */
+    payLater?: boolean | null;
 };

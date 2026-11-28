@@ -607,6 +607,212 @@ export function useGetPaymentLedgerSuspense<
 }
 
 /**
+ * @summary Download the patient receipt (PDF) for what was received
+ */
+export const downloadPaymentReceipt = (
+    id: string,
+    options?: SecondParameter<typeof apiClient>,
+    signal?: AbortSignal
+) => {
+    return apiClient<Blob>(
+        {url: `/api/v1/appointments/${id}/payment/receipt`, method: 'GET', responseType: 'blob', signal},
+        options
+    );
+};
+
+export const getDownloadPaymentReceiptQueryKey = (id?: string) => {
+    return [`/api/v1/appointments/${id}/payment/receipt`] as const;
+};
+
+export const getDownloadPaymentReceiptQueryOptions = <
+    TData = Awaited<ReturnType<typeof downloadPaymentReceipt>>,
+    TError = ErrorType<void | ApiProblem>,
+>(
+    id: string,
+    options?: {
+        query?: Partial<UseQueryOptions<Awaited<ReturnType<typeof downloadPaymentReceipt>>, TError, TData>>;
+        request?: SecondParameter<typeof apiClient>;
+    }
+) => {
+    const {query: queryOptions, request: requestOptions} = options ?? {};
+
+    const queryKey = queryOptions?.queryKey ?? getDownloadPaymentReceiptQueryKey(id);
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof downloadPaymentReceipt>>> = ({signal}) =>
+        downloadPaymentReceipt(id, requestOptions, signal);
+
+    return {queryKey, queryFn, enabled: !!id, ...queryOptions} as UseQueryOptions<
+        Awaited<ReturnType<typeof downloadPaymentReceipt>>,
+        TError,
+        TData
+    > & {queryKey: DataTag<QueryKey, TData, TError>};
+};
+
+export type DownloadPaymentReceiptQueryResult = NonNullable<Awaited<ReturnType<typeof downloadPaymentReceipt>>>;
+export type DownloadPaymentReceiptQueryError = ErrorType<void | ApiProblem>;
+
+export function useDownloadPaymentReceipt<
+    TData = Awaited<ReturnType<typeof downloadPaymentReceipt>>,
+    TError = ErrorType<void | ApiProblem>,
+>(
+    id: string,
+    options: {
+        query: Partial<UseQueryOptions<Awaited<ReturnType<typeof downloadPaymentReceipt>>, TError, TData>> &
+            Pick<
+                DefinedInitialDataOptions<
+                    Awaited<ReturnType<typeof downloadPaymentReceipt>>,
+                    TError,
+                    Awaited<ReturnType<typeof downloadPaymentReceipt>>
+                >,
+                'initialData'
+            >;
+        request?: SecondParameter<typeof apiClient>;
+    },
+    queryClient?: QueryClient
+): DefinedUseQueryResult<TData, TError> & {queryKey: DataTag<QueryKey, TData, TError>};
+export function useDownloadPaymentReceipt<
+    TData = Awaited<ReturnType<typeof downloadPaymentReceipt>>,
+    TError = ErrorType<void | ApiProblem>,
+>(
+    id: string,
+    options?: {
+        query?: Partial<UseQueryOptions<Awaited<ReturnType<typeof downloadPaymentReceipt>>, TError, TData>> &
+            Pick<
+                UndefinedInitialDataOptions<
+                    Awaited<ReturnType<typeof downloadPaymentReceipt>>,
+                    TError,
+                    Awaited<ReturnType<typeof downloadPaymentReceipt>>
+                >,
+                'initialData'
+            >;
+        request?: SecondParameter<typeof apiClient>;
+    },
+    queryClient?: QueryClient
+): UseQueryResult<TData, TError> & {queryKey: DataTag<QueryKey, TData, TError>};
+export function useDownloadPaymentReceipt<
+    TData = Awaited<ReturnType<typeof downloadPaymentReceipt>>,
+    TError = ErrorType<void | ApiProblem>,
+>(
+    id: string,
+    options?: {
+        query?: Partial<UseQueryOptions<Awaited<ReturnType<typeof downloadPaymentReceipt>>, TError, TData>>;
+        request?: SecondParameter<typeof apiClient>;
+    },
+    queryClient?: QueryClient
+): UseQueryResult<TData, TError> & {queryKey: DataTag<QueryKey, TData, TError>};
+/**
+ * @summary Download the patient receipt (PDF) for what was received
+ */
+
+export function useDownloadPaymentReceipt<
+    TData = Awaited<ReturnType<typeof downloadPaymentReceipt>>,
+    TError = ErrorType<void | ApiProblem>,
+>(
+    id: string,
+    options?: {
+        query?: Partial<UseQueryOptions<Awaited<ReturnType<typeof downloadPaymentReceipt>>, TError, TData>>;
+        request?: SecondParameter<typeof apiClient>;
+    },
+    queryClient?: QueryClient
+): UseQueryResult<TData, TError> & {queryKey: DataTag<QueryKey, TData, TError>} {
+    const queryOptions = getDownloadPaymentReceiptQueryOptions(id, options);
+
+    const query = useQuery(queryOptions, queryClient) as UseQueryResult<TData, TError> & {
+        queryKey: DataTag<QueryKey, TData, TError>;
+    };
+
+    query.queryKey = queryOptions.queryKey;
+
+    return query;
+}
+
+export const getDownloadPaymentReceiptSuspenseQueryOptions = <
+    TData = Awaited<ReturnType<typeof downloadPaymentReceipt>>,
+    TError = ErrorType<void | ApiProblem>,
+>(
+    id: string,
+    options?: {
+        query?: Partial<UseSuspenseQueryOptions<Awaited<ReturnType<typeof downloadPaymentReceipt>>, TError, TData>>;
+        request?: SecondParameter<typeof apiClient>;
+    }
+) => {
+    const {query: queryOptions, request: requestOptions} = options ?? {};
+
+    const queryKey = queryOptions?.queryKey ?? getDownloadPaymentReceiptQueryKey(id);
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof downloadPaymentReceipt>>> = ({signal}) =>
+        downloadPaymentReceipt(id, requestOptions, signal);
+
+    return {queryKey, queryFn, ...queryOptions} as UseSuspenseQueryOptions<
+        Awaited<ReturnType<typeof downloadPaymentReceipt>>,
+        TError,
+        TData
+    > & {queryKey: DataTag<QueryKey, TData, TError>};
+};
+
+export type DownloadPaymentReceiptSuspenseQueryResult = NonNullable<Awaited<ReturnType<typeof downloadPaymentReceipt>>>;
+export type DownloadPaymentReceiptSuspenseQueryError = ErrorType<void | ApiProblem>;
+
+export function useDownloadPaymentReceiptSuspense<
+    TData = Awaited<ReturnType<typeof downloadPaymentReceipt>>,
+    TError = ErrorType<void | ApiProblem>,
+>(
+    id: string,
+    options: {
+        query: Partial<UseSuspenseQueryOptions<Awaited<ReturnType<typeof downloadPaymentReceipt>>, TError, TData>>;
+        request?: SecondParameter<typeof apiClient>;
+    },
+    queryClient?: QueryClient
+): UseSuspenseQueryResult<TData, TError> & {queryKey: DataTag<QueryKey, TData, TError>};
+export function useDownloadPaymentReceiptSuspense<
+    TData = Awaited<ReturnType<typeof downloadPaymentReceipt>>,
+    TError = ErrorType<void | ApiProblem>,
+>(
+    id: string,
+    options?: {
+        query?: Partial<UseSuspenseQueryOptions<Awaited<ReturnType<typeof downloadPaymentReceipt>>, TError, TData>>;
+        request?: SecondParameter<typeof apiClient>;
+    },
+    queryClient?: QueryClient
+): UseSuspenseQueryResult<TData, TError> & {queryKey: DataTag<QueryKey, TData, TError>};
+export function useDownloadPaymentReceiptSuspense<
+    TData = Awaited<ReturnType<typeof downloadPaymentReceipt>>,
+    TError = ErrorType<void | ApiProblem>,
+>(
+    id: string,
+    options?: {
+        query?: Partial<UseSuspenseQueryOptions<Awaited<ReturnType<typeof downloadPaymentReceipt>>, TError, TData>>;
+        request?: SecondParameter<typeof apiClient>;
+    },
+    queryClient?: QueryClient
+): UseSuspenseQueryResult<TData, TError> & {queryKey: DataTag<QueryKey, TData, TError>};
+/**
+ * @summary Download the patient receipt (PDF) for what was received
+ */
+
+export function useDownloadPaymentReceiptSuspense<
+    TData = Awaited<ReturnType<typeof downloadPaymentReceipt>>,
+    TError = ErrorType<void | ApiProblem>,
+>(
+    id: string,
+    options?: {
+        query?: Partial<UseSuspenseQueryOptions<Awaited<ReturnType<typeof downloadPaymentReceipt>>, TError, TData>>;
+        request?: SecondParameter<typeof apiClient>;
+    },
+    queryClient?: QueryClient
+): UseSuspenseQueryResult<TData, TError> & {queryKey: DataTag<QueryKey, TData, TError>} {
+    const queryOptions = getDownloadPaymentReceiptSuspenseQueryOptions(id, options);
+
+    const query = useSuspenseQuery(queryOptions, queryClient) as UseSuspenseQueryResult<TData, TError> & {
+        queryKey: DataTag<QueryKey, TData, TError>;
+    };
+
+    query.queryKey = queryOptions.queryKey;
+
+    return query;
+}
+
+/**
  * @summary Receive one or more parts of an open appointment payment
  */
 export const receivePayment = (
@@ -1046,7 +1252,8 @@ export const getGetPaymentLedgerResponseMock = (
     remainingBrl: faker.number.float({min: undefined, max: undefined, fractionDigits: 2}),
     movements: Array.from({length: faker.number.int({min: 1, max: 10})}, (_, i) => i + 1).map(() => ({
         id: faker.string.uuid(),
-        entryId: faker.string.uuid(),
+        entryId: faker.helpers.arrayElement([faker.string.uuid(), null]),
+        cashierId: faker.helpers.arrayElement([faker.string.uuid(), null]),
         accountId: faker.string.uuid(),
         accountName: faker.helpers.arrayElement([faker.string.alpha({length: {min: 10, max: 20}}), null]),
         direction: faker.helpers.arrayElement(Object.values(AccountMovementDirection)),
@@ -1099,7 +1306,8 @@ export const getGetPaymentLedgerResponseMock200 = (
     remainingBrl: faker.number.float({min: undefined, max: undefined, fractionDigits: 2}),
     movements: Array.from({length: faker.number.int({min: 1, max: 10})}, (_, i) => i + 1).map(() => ({
         id: faker.string.uuid(),
-        entryId: faker.string.uuid(),
+        entryId: faker.helpers.arrayElement([faker.string.uuid(), null]),
+        cashierId: faker.helpers.arrayElement([faker.string.uuid(), null]),
         accountId: faker.string.uuid(),
         accountName: faker.helpers.arrayElement([faker.string.alpha({length: {min: 10, max: 20}}), null]),
         direction: faker.helpers.arrayElement(Object.values(AccountMovementDirection)),
@@ -1115,6 +1323,26 @@ export const getGetPaymentLedgerResponseMock200 = (
 });
 
 export const getGetPaymentLedgerResponseMockDefault = (overrideResponse: Partial<ApiProblem> = {}): ApiProblem => ({
+    title: faker.string.alpha({length: {min: 10, max: 20}}),
+    type: faker.internet.url(),
+    detail: faker.string.alpha({length: {min: 10, max: 20}}),
+    status: faker.helpers.arrayElement([
+        400, 401, 402, 403, 404, 405, 406, 407, 408, 409, 410, 411, 412, 413, 414, 415, 416, 417, 418, 421, 422, 423,
+        424, 428, 429, 456, 500, 501, 502, 503, 504, 505, 507, 508,
+    ] as const),
+    instance: faker.string.alpha({length: {min: 10, max: 20}}),
+    ...overrideResponse,
+});
+
+export const getDownloadPaymentReceiptResponseMock = (): Blob =>
+    new Blob(faker.helpers.arrayElements(faker.word.words(10).split(' ')));
+
+export const getDownloadPaymentReceiptResponseMock200 = (): Blob =>
+    new Blob(faker.helpers.arrayElements(faker.word.words(10).split(' ')));
+
+export const getDownloadPaymentReceiptResponseMockDefault = (
+    overrideResponse: Partial<ApiProblem> = {}
+): ApiProblem => ({
     title: faker.string.alpha({length: {min: 10, max: 20}}),
     type: faker.internet.url(),
     detail: faker.string.alpha({length: {min: 10, max: 20}}),
@@ -1164,7 +1392,8 @@ export const getReceivePaymentResponseMock = (
     remainingBrl: faker.number.float({min: undefined, max: undefined, fractionDigits: 2}),
     movements: Array.from({length: faker.number.int({min: 1, max: 10})}, (_, i) => i + 1).map(() => ({
         id: faker.string.uuid(),
-        entryId: faker.string.uuid(),
+        entryId: faker.helpers.arrayElement([faker.string.uuid(), null]),
+        cashierId: faker.helpers.arrayElement([faker.string.uuid(), null]),
         accountId: faker.string.uuid(),
         accountName: faker.helpers.arrayElement([faker.string.alpha({length: {min: 10, max: 20}}), null]),
         direction: faker.helpers.arrayElement(Object.values(AccountMovementDirection)),
@@ -1217,7 +1446,8 @@ export const getReceivePaymentResponseMock201 = (
     remainingBrl: faker.number.float({min: undefined, max: undefined, fractionDigits: 2}),
     movements: Array.from({length: faker.number.int({min: 1, max: 10})}, (_, i) => i + 1).map(() => ({
         id: faker.string.uuid(),
-        entryId: faker.string.uuid(),
+        entryId: faker.helpers.arrayElement([faker.string.uuid(), null]),
+        cashierId: faker.helpers.arrayElement([faker.string.uuid(), null]),
         accountId: faker.string.uuid(),
         accountName: faker.helpers.arrayElement([faker.string.alpha({length: {min: 10, max: 20}}), null]),
         direction: faker.helpers.arrayElement(Object.values(AccountMovementDirection)),
@@ -1282,7 +1512,8 @@ export const getRefundPaymentResponseMock = (
     remainingBrl: faker.number.float({min: undefined, max: undefined, fractionDigits: 2}),
     movements: Array.from({length: faker.number.int({min: 1, max: 10})}, (_, i) => i + 1).map(() => ({
         id: faker.string.uuid(),
-        entryId: faker.string.uuid(),
+        entryId: faker.helpers.arrayElement([faker.string.uuid(), null]),
+        cashierId: faker.helpers.arrayElement([faker.string.uuid(), null]),
         accountId: faker.string.uuid(),
         accountName: faker.helpers.arrayElement([faker.string.alpha({length: {min: 10, max: 20}}), null]),
         direction: faker.helpers.arrayElement(Object.values(AccountMovementDirection)),
@@ -1335,7 +1566,8 @@ export const getRefundPaymentResponseMock201 = (
     remainingBrl: faker.number.float({min: undefined, max: undefined, fractionDigits: 2}),
     movements: Array.from({length: faker.number.int({min: 1, max: 10})}, (_, i) => i + 1).map(() => ({
         id: faker.string.uuid(),
-        entryId: faker.string.uuid(),
+        entryId: faker.helpers.arrayElement([faker.string.uuid(), null]),
+        cashierId: faker.helpers.arrayElement([faker.string.uuid(), null]),
         accountId: faker.string.uuid(),
         accountName: faker.helpers.arrayElement([faker.string.alpha({length: {min: 10, max: 20}}), null]),
         direction: faker.helpers.arrayElement(Object.values(AccountMovementDirection)),
@@ -1739,6 +1971,108 @@ export const getGetPaymentLedgerMockHandlerDefault = (
     );
 };
 
+export const getDownloadPaymentReceiptMockHandler = (
+    overrideResponse?: Blob | ((info: Parameters<Parameters<typeof http.get>[1]>[0]) => Promise<Blob> | Blob),
+    options?: RequestHandlerOptions
+) => {
+    return http.get(
+        '*/api/v1/appointments/:id/payment/receipt',
+        async (info) => {
+            return new HttpResponse(
+                JSON.stringify(
+                    overrideResponse !== undefined
+                        ? typeof overrideResponse === 'function'
+                            ? await overrideResponse(info)
+                            : overrideResponse
+                        : getDownloadPaymentReceiptResponseMock()
+                ),
+                {status: 200, headers: {'Content-Type': 'application/json'}}
+            );
+        },
+        options
+    );
+};
+
+export const getDownloadPaymentReceiptMockHandler200 = (
+    overrideResponse?: Blob | ((info: Parameters<Parameters<typeof http.get>[1]>[0]) => Promise<Blob> | Blob),
+    options?: RequestHandlerOptions
+) => {
+    return http.get(
+        '*/api/v1/appointments/:id/payment/receipt',
+        async (info) => {
+            return new HttpResponse(
+                JSON.stringify(
+                    overrideResponse !== undefined
+                        ? typeof overrideResponse === 'function'
+                            ? await overrideResponse(info)
+                            : overrideResponse
+                        : getDownloadPaymentReceiptResponseMock200()
+                ),
+                {status: 200, headers: {'Content-Type': 'application/json'}}
+            );
+        },
+        options
+    );
+};
+
+export const getDownloadPaymentReceiptMockHandler404 = (
+    overrideResponse?: void | ((info: Parameters<Parameters<typeof http.get>[1]>[0]) => Promise<void> | void),
+    options?: RequestHandlerOptions
+) => {
+    return http.get(
+        '*/api/v1/appointments/:id/payment/receipt',
+        async (info) => {
+            if (typeof overrideResponse === 'function') {
+                await overrideResponse(info);
+            }
+
+            return new HttpResponse(null, {status: 404});
+        },
+        options
+    );
+};
+
+export const getDownloadPaymentReceiptMockHandler409 = (
+    overrideResponse?: void | ((info: Parameters<Parameters<typeof http.get>[1]>[0]) => Promise<void> | void),
+    options?: RequestHandlerOptions
+) => {
+    return http.get(
+        '*/api/v1/appointments/:id/payment/receipt',
+        async (info) => {
+            if (typeof overrideResponse === 'function') {
+                await overrideResponse(info);
+            }
+
+            return new HttpResponse(null, {status: 409});
+        },
+        options
+    );
+};
+
+export const getDownloadPaymentReceiptMockHandlerDefault = (
+    overrideResponse?:
+        | ApiProblem
+        | ((info: Parameters<Parameters<typeof http.get>[1]>[0]) => Promise<ApiProblem> | ApiProblem),
+    options?: RequestHandlerOptions
+) => {
+    return http.get(
+        '*/api/v1/appointments/:id/payment/receipt',
+        async (info) => {
+            return new HttpResponse(
+                JSON.stringify(
+                    overrideResponse !== undefined
+                        ? typeof overrideResponse === 'function'
+                            ? await overrideResponse(info)
+                            : overrideResponse
+                        : getDownloadPaymentReceiptResponseMockDefault()
+                ),
+                {status: 200, headers: {'Content-Type': 'application/json'}}
+            );
+        },
+        options
+    );
+};
+
 export const getReceivePaymentMockHandler = (
     overrideResponse?:
         | AppointmentPaymentLedger
@@ -1930,6 +2264,7 @@ export const getAppointmentPaymentMock = () => [
     getUpdatePaymentStatusMockHandler(),
     getGetPaymentByAppointmentMockHandler(),
     getGetPaymentLedgerMockHandler(),
+    getDownloadPaymentReceiptMockHandler(),
     getReceivePaymentMockHandler(),
     getRefundPaymentMockHandler(),
 ];

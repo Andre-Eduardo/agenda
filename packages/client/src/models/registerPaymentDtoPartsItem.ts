@@ -15,4 +15,10 @@ export type RegisterPaymentDtoPartsItem = {
     amountBrl: number;
     /** @nullable */
     accountId?: string | null;
+    /**
+     * @minimum 1
+     * @maximum 24
+     * @nullable
+     */
+    installments?: number | null;
 };
