@@ -3,6 +3,8 @@ import {CreateClinicMemberService} from '@application/clinic-member/services/cre
 import type {Actor} from '@domain/@shared/actor';
 import {AccessDeniedException, PreconditionException} from '@domain/@shared/exceptions';
 import type {AtomicExecutor} from '@domain/@shared/repository';
+import {Email} from '@domain/@shared/value-objects';
+import {GlobalRole} from '@domain/auth';
 import type {ClinicLicenseRepository} from '@domain/clinic-license/clinic-license.repository';
 import {ClinicLicense} from '@domain/clinic-license/entities';
 import {ClinicMemberRepository} from '@domain/clinic-member/clinic-member.repository';
@@ -11,6 +13,8 @@ import {ClinicRepository} from '@domain/clinic/clinic.repository';
 import {Clinic, ClinicAccountType} from '@domain/clinic/entities';
 import {EventDispatcher} from '@domain/event';
 import {UserId} from '@domain/user/entities';
+import {fakeUser} from '@domain/user/entities/__tests__/fake-user';
+import type {UserRepository} from '@domain/user/user.repository';
 
 function setup(accountType = ClinicAccountType.CLINIC) {
     const creatorId = UserId.generate();
@@ -31,11 +35,21 @@ function setup(accountType = ClinicAccountType.CLINIC) {
     clinicRepository.findById.mockResolvedValue(clinic);
     memberRepository.findByClinicId.mockResolvedValue([]);
     licenseRepository.findByClinicId.mockResolvedValue(null);
-    const service = new CreateClinicMemberService(memberRepository, clinicRepository, licenseRepository, dispatcher);
+    const userRepository = mock<UserRepository>();
+
+    userRepository.findById.mockImplementation((id) => Promise.resolve(fakeUser({id})));
+
+    const service = new CreateClinicMemberService(
+        memberRepository,
+        clinicRepository,
+        licenseRepository,
+        userRepository,
+        dispatcher
+    );
 
     Object.assign(service, {atomicExecutor});
 
-    return {actor, clinic, memberRepository, clinicRepository, licenseRepository, dispatcher, service};
+    return {actor, clinic, memberRepository, clinicRepository, licenseRepository, userRepository, dispatcher, service};
 }
 
 function managerOf(clinic: Clinic, actor: Actor, others: ClinicMember[] = []) {
@@ -106,6 +120,69 @@ describe('clinic member creation authorization', () => {
         };
 
         await expect(service.execute({actor, payload})).rejects.toThrow(AccessDeniedException);
+        expect(memberRepository.save).not.toHaveBeenCalled();
+    });
+
+    it('links a matching account by email without modifying the global user', async () => {
+        const {actor, clinic, memberRepository, service, userRepository} = setup();
+        const {manager, members} = managerOf(clinic, actor);
+        const user = fakeUser({globalRole: GlobalRole.OWNER});
+        const email = Email.create('john_doe@example.com');
+
+        memberRepository.findByClinicId.mockResolvedValue(members);
+        memberRepository.findById.mockResolvedValue(manager);
+        userRepository.findByEmail.mockResolvedValue(user);
+
+        const payload = {
+            clinicId: clinic.id.toString(),
+            email,
+            roles: [ClinicMemberRole.SECRETARY],
+            acceptExtraCharge: false,
+        };
+
+        await expect(service.execute({actor, payload})).resolves.toMatchObject({
+            userId: user.id.toString(),
+            displayName: user.name,
+        });
+        expect(userRepository.save).not.toHaveBeenCalled();
+    });
+
+    it('rejects linking an account already in the clinic', async () => {
+        const {actor, clinic, memberRepository, service, userRepository} = setup();
+        const {manager, members} = managerOf(clinic, actor);
+
+        memberRepository.findByClinicId.mockResolvedValue(members);
+        memberRepository.findById.mockResolvedValue(manager);
+        userRepository.findByEmail.mockResolvedValue(fakeUser({id: actor.userId}));
+
+        const payload = {
+            clinicId: clinic.id.toString(),
+            email: Email.create('john_doe@example.com'),
+            roles: [ClinicMemberRole.SECRETARY],
+            acceptExtraCharge: false,
+        };
+
+        await expect(service.execute({actor, payload})).rejects.toThrow('clinic_team.already_member');
+        expect(memberRepository.save).not.toHaveBeenCalled();
+    });
+
+    it('rejects an admin trying to grant the owner role', async () => {
+        const {actor, clinic, memberRepository, service, userRepository} = setup();
+        const manager = ClinicMember.create({
+            clinicId: clinic.id,
+            userId: actor.userId,
+            roles: [ClinicMemberRole.ADMIN],
+            isActive: true,
+        });
+
+        actor.clinicMemberId = manager.id;
+        memberRepository.findByClinicId.mockResolvedValue([manager]);
+        memberRepository.findById.mockResolvedValue(manager);
+
+        const payload = {...professionalPayload(clinic), roles: [ClinicMemberRole.OWNER]};
+
+        await expect(service.execute({actor, payload})).rejects.toThrow('clinic_team.owner_role_forbidden');
+        expect(userRepository.findById).not.toHaveBeenCalled();
         expect(memberRepository.save).not.toHaveBeenCalled();
     });
 

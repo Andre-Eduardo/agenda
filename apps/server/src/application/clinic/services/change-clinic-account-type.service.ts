@@ -1,4 +1,4 @@
-import {Injectable} from '@nestjs/common';
+import {Inject, Injectable} from '@nestjs/common';
 import {ApplicationService, Command} from '@application/@shared/application.service';
 import {ChangeClinicAccountTypeDto, ClinicDto} from '@application/clinic/dtos';
 import {
@@ -29,12 +29,14 @@ export class ChangeClinicAccountTypeService implements ApplicationService<Change
     constructor(
         private readonly clinicRepository: ClinicRepository,
         private readonly clinicMemberRepository: ClinicMemberRepository,
-        private readonly auditLogRepository: AuditLogRepository,
+        @Inject(AuditLogRepository) private readonly auditLogRepository: AuditLogRepository,
         private readonly eventDispatcher: EventDispatcher
     ) {}
 
     @Transactional()
     async execute({actor, payload}: Command<ChangeClinicAccountTypeDto>): Promise<ClinicDto> {
+        await this.clinicMemberRepository.lockForClinicChange(actor.clinicId);
+
         const clinic = await this.clinicRepository.findById(actor.clinicId);
 
         if (clinic === null) throw new ResourceNotFoundException('clinic.not_found', actor.clinicId.toString());

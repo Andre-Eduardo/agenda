@@ -3,12 +3,16 @@ import {BasePage} from '@pages/base-page';
 
 export class TeamListPage extends BasePage {
     readonly title: Locator;
-    readonly addMemberButton: Locator;
+    readonly createUserButton: Locator;
+    readonly linkUserButton: Locator;
+    readonly memberDialog: Locator;
 
     constructor(page: Page) {
         super(page);
         this.title = page.getByRole('heading', {name: /^equipe$/i});
-        this.addMemberButton = page.getByRole('button', {name: /adicionar membro/i});
+        this.createUserButton = page.getByRole('button', {name: 'Criar usuário', exact: true});
+        this.linkUserButton = page.getByRole('button', {name: 'Vincular usuário', exact: true});
+        this.memberDialog = page.getByRole('dialog');
     }
 
     async navigate() {

@@ -57,6 +57,10 @@ export class UserPrismaRepository extends PrismaRepository implements UserReposi
         };
     }
 
+    async lockForPasswordReset(id: UserId): Promise<void> {
+        await this.prisma.$queryRaw`SELECT id FROM "user" WHERE id = ${id.toString()}::uuid FOR UPDATE`;
+    }
+
     async findById(id: UserId): Promise<User | null> {
         const user = await this.prisma.user.findUnique({
             where: {id: id.toString(), deletedAt: null},

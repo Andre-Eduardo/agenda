@@ -4,6 +4,7 @@ import {ClinicLicenseDto, type ConfigureClinicLicenseDto} from '@application/cli
 import {licenseOrDefault} from '@application/clinic-license/services/license-or-default';
 import type {MaybeAuthenticatedActor} from '@domain/@shared/actor';
 import {ResourceNotFoundException} from '@domain/@shared/exceptions';
+import {Transactional} from '@domain/@shared/repository';
 import {ClinicLicenseRepository} from '@domain/clinic-license/clinic-license.repository';
 import {countProfessionalSeats} from '@domain/clinic-license/services';
 import {ClinicMemberRepository} from '@domain/clinic-member/clinic-member.repository';
@@ -24,10 +25,13 @@ export class ConfigureClinicLicenseService implements ApplicationService<
         private readonly eventDispatcher: EventDispatcher
     ) {}
 
+    @Transactional()
     async execute({
         actor,
         payload,
     }: Command<ConfigureClinicLicenseDto, MaybeAuthenticatedActor>): Promise<ClinicLicenseDto> {
+        await this.clinicMemberRepository.lockForClinicChange(payload.clinicId);
+
         const clinic = await this.clinicRepository.findById(payload.clinicId);
 
         if (clinic === null) throw new ResourceNotFoundException('clinic.not_found', payload.clinicId.toString());

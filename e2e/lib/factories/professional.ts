@@ -43,7 +43,7 @@ export async function createTestProfessional(
         data: {
             id: uuidv7(),
             name: `Clínica ${suffix}`,
-            isPersonalClinic: true,
+            accountType: 'CLINIC',
             createdAt: now,
             updatedAt: now,
         },

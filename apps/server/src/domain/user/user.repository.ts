@@ -13,6 +13,8 @@ export type UserSearchFilter = {
 export type UserSortOptions = ['createdAt', 'updatedAt'];
 
 export interface UserRepository {
+    lockForPasswordReset(id: UserId): Promise<void>;
+
     findById(id: UserId): Promise<User | null>;
 
     findByUsername(username: Username): Promise<User | null>;

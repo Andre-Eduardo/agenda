@@ -7,6 +7,7 @@ import {
 } from '@application/clinic-license/services';
 import type {Actor} from '@domain/@shared/actor';
 import {AccessDeniedException, InvalidInputException, ResourceNotFoundException} from '@domain/@shared/exceptions';
+import {mockTransactional} from '@domain/@shared/repository/__tests__/mock-transactional';
 import type {ClinicLicenseRepository} from '@domain/clinic-license/clinic-license.repository';
 import {ClinicLicense} from '@domain/clinic-license/entities';
 import {ModuleType, OperationalModuleType} from '@domain/clinic-license/models';
@@ -44,7 +45,20 @@ function setup(license: ClinicLicense | null = null) {
     memberRepository.findByClinicId.mockResolvedValue([professional, colleague, secretary]);
     clinicRepository.findById.mockResolvedValue(clinic);
 
+    const configure = new ConfigureClinicLicenseService(
+        clinicRepository,
+        licenseRepository,
+        memberRepository,
+        dispatcher
+    );
+    const setMembers = new SetModuleMembersService(licenseRepository, memberRepository, dispatcher);
+
+    mockTransactional(configure);
+    mockTransactional(setMembers);
+
     return {
+        configure,
+        setMembers,
         clinic,
         actor,
         professional,
@@ -81,13 +95,7 @@ describe('Clinic license services', () => {
     });
 
     it('lets the platform admin configure plan limits and modules', async () => {
-        const {clinic, actor, licenseRepository, memberRepository, clinicRepository, dispatcher} = setup();
-        const service = new ConfigureClinicLicenseService(
-            clinicRepository,
-            licenseRepository,
-            memberRepository,
-            dispatcher
-        );
+        const {clinic, actor, licenseRepository, dispatcher, configure: service} = setup();
 
         const result = await service.execute({
             actor,
@@ -111,13 +119,7 @@ describe('Clinic license services', () => {
     });
 
     it('refuses to configure an unknown clinic', async () => {
-        const {actor, licenseRepository, memberRepository, clinicRepository, dispatcher} = setup();
-        const service = new ConfigureClinicLicenseService(
-            clinicRepository,
-            licenseRepository,
-            memberRepository,
-            dispatcher
-        );
+        const {actor, clinicRepository, configure: service} = setup();
 
         clinicRepository.findById.mockResolvedValue(null);
 
@@ -131,13 +133,13 @@ describe('Clinic license services', () => {
 
     describe('assigning members to a module', () => {
         it('replaces the member list of the module', async () => {
-            const {clinic, actor, professional, colleague, licenseRepository, memberRepository, dispatcher} = setup();
+            const {clinic, actor, professional, colleague, licenseRepository, dispatcher, setMembers} = setup();
             const license = chatLicense(clinic.id, 2, 2);
 
             license.assign(ModuleType.AI_CHAT, colleague.id, {acceptExtraCharge: false});
             licenseRepository.findByClinicId.mockResolvedValue(license);
 
-            const result = await new SetModuleMembersService(licenseRepository, memberRepository, dispatcher).execute({
+            const result = await setMembers.execute({
                 actor,
                 payload: {
                     moduleType: ModuleType.AI_CHAT,
@@ -152,8 +154,7 @@ describe('Clinic license services', () => {
         });
 
         it('only assigns active professionals of the clinic', async () => {
-            const {clinic, actor, secretary, licenseRepository, memberRepository, dispatcher} = setup();
-            const service = new SetModuleMembersService(licenseRepository, memberRepository, dispatcher);
+            const {clinic, actor, secretary, licenseRepository, setMembers: service} = setup();
 
             licenseRepository.findByClinicId.mockResolvedValue(chatLicense(clinic.id, 5, 5));
 
@@ -174,8 +175,7 @@ describe('Clinic license services', () => {
         });
 
         it('asks for the extra charge above the contracted seats', async () => {
-            const {clinic, actor, professional, colleague, licenseRepository, memberRepository, dispatcher} = setup();
-            const service = new SetModuleMembersService(licenseRepository, memberRepository, dispatcher);
+            const {clinic, actor, professional, colleague, licenseRepository, setMembers: service} = setup();
             const payload = {
                 moduleType: ModuleType.AI_CHAT,
                 clinicMemberIds: [professional.id.toString(), colleague.id.toString()],
@@ -193,10 +193,10 @@ describe('Clinic license services', () => {
         });
 
         it('refuses a module the clinic did not contract', async () => {
-            const {actor, professional, licenseRepository, memberRepository, dispatcher} = setup();
+            const {actor, professional, setMembers} = setup();
 
             await expect(
-                new SetModuleMembersService(licenseRepository, memberRepository, dispatcher).execute({
+                setMembers.execute({
                     actor,
                     payload: {
                         moduleType: ModuleType.AI_AGENT,

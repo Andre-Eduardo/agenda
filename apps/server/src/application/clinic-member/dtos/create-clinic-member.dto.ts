@@ -1,5 +1,6 @@
 import {z} from 'zod';
 import {createZodDto} from '@application/@shared/validation/dto';
+import {email} from '@application/@shared/validation/schemas';
 import {ClinicMemberRole} from '@domain/clinic-member/entities';
 
 const createClinicMemberInputSchema = z.object({
@@ -16,6 +17,10 @@ const createClinicMemberInputSchema = z.object({
 });
 
 export class CreateClinicMemberInputDto extends createZodDto(createClinicMemberInputSchema) {}
+
+const inviteClinicMemberByEmailSchema = createClinicMemberInputSchema.omit({userId: true}).extend({email});
+
+export class InviteClinicMemberByEmailDto extends createZodDto(inviteClinicMemberByEmailSchema) {}
 
 export const createClinicMemberSchema = createClinicMemberInputSchema.extend({
     clinicId: z.string().uuid(),

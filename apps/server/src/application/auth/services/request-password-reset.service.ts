@@ -1,14 +1,12 @@
 import {Injectable, Logger} from '@nestjs/common';
 import {ApplicationService, Command} from '@application/@shared/application.service';
 import {RequestPasswordResetDto} from '@application/auth/dtos';
+import {issuePasswordResetUrl} from '@application/auth/services/issue-password-reset-url';
 import {UnauthenticatedActor} from '@domain/@shared/actor';
 import {PasswordResetMailer} from '@domain/user/password-reset-mailer';
-import {TokenProvider, TokenScope} from '@domain/user/token';
+import {TokenProvider} from '@domain/user/token';
 import {UserRepository} from '@domain/user/user.repository';
 import {EnvConfigService} from '@infrastructure/config';
-
-/** Token metadata key holding the password fingerprint that makes the link single-use. */
-export const PASSWORD_FINGERPRINT_CLAIM = 'pwd';
 
 /**
  * Starts the "forgot my password" flow: e-mails a short-lived link with a RECOVERY token.
@@ -40,23 +38,14 @@ export class RequestPasswordResetService implements ApplicationService<
             return;
         }
 
-        const {tokenExpiration, webAppUrl} = this.config.passwordReset;
-
-        const token = await this.tokenProvider.issue(user.id, {
-            scope: [TokenScope.RECOVERY],
-            expiration: tokenExpiration,
-            metadata: {[PASSWORD_FINGERPRINT_CLAIM]: user.password.fingerprint()},
-        });
-
-        const resetUrl = new URL('/auth/reset-password', webAppUrl);
-
-        resetUrl.searchParams.set('token', token.toString());
+        const config = this.config.passwordReset;
+        const resetUrl = await issuePasswordResetUrl(user, this.tokenProvider, config);
 
         await this.mailer.send({
             to: user.email.toString(),
             name: user.name,
-            resetUrl: resetUrl.toString(),
-            expiresInMinutes: Math.round(tokenExpiration / 60),
+            resetUrl,
+            expiresInMinutes: Math.round(config.tokenExpiration / 60),
         });
     }
 }

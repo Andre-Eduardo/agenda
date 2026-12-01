@@ -2,6 +2,7 @@ import {Injectable} from '@nestjs/common';
 import {ApplicationService, Command} from '@application/@shared/application.service';
 import {ClinicLicenseDto, type SetModuleMembersDto} from '@application/clinic-license/dtos';
 import {InvalidInputException} from '@domain/@shared/exceptions';
+import {Transactional} from '@domain/@shared/repository';
 import {ClinicLicenseRepository} from '@domain/clinic-license/clinic-license.repository';
 import {ClinicLicense} from '@domain/clinic-license/entities';
 import {countProfessionalSeats, occupiesProfessionalSeat} from '@domain/clinic-license/services';
@@ -22,7 +23,10 @@ export class SetModuleMembersService implements ApplicationService<SetModuleMemb
         private readonly eventDispatcher: EventDispatcher
     ) {}
 
+    @Transactional()
     async execute({actor, payload}: Command<SetModuleMembersDto>): Promise<ClinicLicenseDto> {
+        await this.clinicMemberRepository.lockForClinicChange(actor.clinicId);
+
         const license =
             (await this.clinicLicenseRepository.findByClinicId(actor.clinicId)) ??
             ClinicLicense.create({clinicId: actor.clinicId});

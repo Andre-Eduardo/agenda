@@ -1,4 +1,4 @@
-import {Body, Controller, Get, Post, Query} from '@nestjs/common';
+import {Body, Controller, Get, Header, Post, Query} from '@nestjs/common';
 import {ApiTags} from '@nestjs/swagger';
 import {Authorize} from '@application/@shared/auth';
 import {BypassClinicMember} from '@application/@shared/auth/bypass-clinic-member.decorator';
@@ -10,6 +10,8 @@ import {
     CreateClinicMemberAccountDto,
     CreateClinicMemberDto,
     CreateClinicMemberInputDto,
+    CreatedClinicMemberAccountDto,
+    InviteClinicMemberByEmailDto,
 } from '@application/clinic-member/dtos';
 import {
     CreateClinicMemberAccountService,
@@ -60,15 +62,32 @@ export class ClinicMemberController {
     }
 
     @ApiOperation({
-        summary: "Creates a login for a new team member and adds it to the current actor's clinic",
+        summary: 'Grants an existing account access to the current clinic by email',
         responses: [{status: 201, description: 'Member created', type: ClinicMemberDto}],
     })
     @Authorize(ClinicMemberPermission.CREATE)
+    @Post('invite-by-email')
+    inviteClinicMemberByEmail(
+        @RequestActor() actor: Actor,
+        @Body() payload: InviteClinicMemberByEmailDto
+    ): Promise<ClinicMemberDto> {
+        return this.createClinicMemberService.execute({
+            actor,
+            payload: {...payload, clinicId: actor.clinicId.toString()},
+        });
+    }
+
+    @ApiOperation({
+        summary: "Creates a login for a new team member and adds it to the current actor's clinic",
+        responses: [{status: 201, description: 'Member created', type: CreatedClinicMemberAccountDto}],
+    })
+    @Authorize(ClinicMemberPermission.CREATE)
+    @Header('Cache-Control', 'no-store')
     @Post('accounts')
     createClinicMemberAccount(
         @RequestActor() actor: Actor,
         @Body() payload: CreateClinicMemberAccountDto
-    ): Promise<ClinicMemberDto> {
+    ): Promise<CreatedClinicMemberAccountDto> {
         return this.createClinicMemberAccountService.execute({actor, payload});
     }
 

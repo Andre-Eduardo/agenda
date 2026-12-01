@@ -389,6 +389,73 @@
     "deleteTitle": "Confirmar eliminación",
     "deleteMessage": "Esta acción no se puede deshacer. ¿Continuar?"
   },
+  "team": {
+    "title": "Equipo",
+    "subtitle": "Gestiona los usuarios y los roles de tu clínica.",
+    "createAccount": "Crear usuario",
+    "linkAccount": "Vincular usuario",
+    "createDescription": "Crea una cuenta y genera un enlace temporal para el primer acceso.",
+    "linkDescription": "Introduce el correo registrado en Agenda. El usuario conserva su contraseña y podrá acceder a la clínica la próxima vez que inicie sesión.",
+    "generateAccess": "Generar acceso",
+    "name": "Nombre completo",
+    "username": "Nombre de usuario",
+    "email": "Correo electrónico",
+    "role": "Roles en la clínica",
+    "member": "Miembro",
+    "status": "Estado",
+    "you": "Tú",
+    "active": "Activo",
+    "inactive": "Inactivo",
+    "unnamed": "Sin nombre definido",
+    "viewMember": "Ver detalles del miembro",
+    "emptyTitle": "No se encontraron miembros",
+    "emptyDescription": "Crea o vincula un usuario para añadirlo al equipo.",
+    "cancel": "Cancelar",
+    "back": "Volver",
+    "done": "Finalizar",
+    "saving": "Guardando…",
+    "accountCreated": "Usuario creado.",
+    "accountLinked": "Usuario vinculado a la clínica.",
+    "roles": {
+      "OWNER": "Propietario",
+      "ADMIN": "Administrador",
+      "PROFESSIONAL": "Profesional",
+      "SECRETARY": "Recepción",
+      "VIEWER": "Visualizador"
+    },
+    "seats": {
+      "limited": "{{active}} de {{max}} plazas profesionales en uso. El plan incluye {{included}}.",
+      "unlimited": "{{active}} plazas profesionales en uso. El plan incluye {{included}} y permite plazas adicionales ilimitadas."
+    },
+    "activation": {
+      "title": "Enlace de primer acceso generado",
+      "description": "Comparte el enlace temporal y el nombre de usuario {{username}} con el nuevo miembro. Podrá usar el enlace para definir su propia contraseña.",
+      "link": "Enlace de primer acceso",
+      "copy": "Copiar enlace",
+      "copied": "Enlace copiado.",
+      "copyFailed": "Selecciona el enlace para copiarlo manualmente."
+    },
+    "extraSeat": {
+      "title": "Añadir una plaza adicional",
+      "confirm": "Confirmar cargo adicional"
+    },
+    "validation": {
+      "name": "Introduce el nombre completo.",
+      "username": "Usa hasta 30 letras, números, guiones, puntos o guiones bajos.",
+      "email": "Introduce un correo electrónico válido.",
+      "roles": "Selecciona al menos un rol."
+    },
+    "errors": {
+      "accountNotFound": "No se encontró una cuenta que se pueda vincular con ese correo.",
+      "alreadyMember": "Este usuario ya pertenece a la clínica.",
+      "emailInUse": "Ya existe una cuenta con ese correo. Vincula al usuario existente.",
+      "ownerRoleForbidden": "Solo un propietario puede asignar el rol de propietario.",
+      "usernameInUse": "Este nombre de usuario ya está en uso.",
+      "saveFailed": "No se pudo añadir el usuario a la clínica. Inténtalo de nuevo.",
+      "loadFailed": "No se pudo cargar el equipo.",
+      "forbidden": "No tienes permiso para gestionar el equipo."
+    }
+  },
   "nav": {
     "dashboard": "Panel",
     "reception": "Recepción",

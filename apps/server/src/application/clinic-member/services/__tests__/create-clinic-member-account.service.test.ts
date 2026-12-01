@@ -11,9 +11,12 @@ import {ClinicMember, ClinicMemberId, ClinicMemberRole} from '@domain/clinic-mem
 import {ClinicId} from '@domain/clinic/entities';
 import type {EventDispatcher} from '@domain/event';
 import {User, UserId} from '@domain/user/entities';
+import {TokenScope} from '@domain/user/token';
 import {DuplicateEmailException, DuplicateUsernameException} from '@domain/user/user.exceptions';
 import type {UserRepository} from '@domain/user/user.repository';
 import {Username} from '@domain/user/value-objects';
+import {JsonWebTokenProvider} from '@infrastructure/auth/jwt';
+import type {EnvConfigService} from '@infrastructure/config';
 
 function setup() {
     const actor: Actor = {
@@ -29,7 +32,19 @@ function setup() {
 
     atomicExecutor.runAtomically.mockImplementation((callback) => callback());
 
-    const service = new CreateClinicMemberAccountService(userRepository, createMember, dispatcher);
+    const tokenProvider = new JsonWebTokenProvider(3600, 'test-secret');
+    const config = mock<EnvConfigService>();
+
+    Object.defineProperty(config, 'passwordReset', {
+        value: {tokenExpiration: 1800, webAppUrl: 'https://app.example.com'},
+    });
+    const service = new CreateClinicMemberAccountService(
+        userRepository,
+        createMember,
+        tokenProvider,
+        config,
+        dispatcher
+    );
 
     Object.assign(service, {atomicExecutor});
 
@@ -44,7 +59,7 @@ function setup() {
         acceptExtraCharge: false,
     };
 
-    return {actor, userRepository, createMember, dispatcher, service, payload};
+    return {actor, userRepository, createMember, dispatcher, service, payload, tokenProvider};
 }
 
 describe('CreateClinicMemberAccountService', () => {
@@ -63,7 +78,7 @@ describe('CreateClinicMemberAccountService', () => {
 
         createMember.execute.mockResolvedValue(dto);
 
-        await expect(service.execute({actor, payload})).resolves.toBe(dto);
+        await expect(service.execute({actor, payload})).resolves.toEqual({...dto, activationUrl: null});
 
         const saved = userRepository.save.mock.calls[0]?.[0];
 
@@ -83,6 +98,32 @@ describe('CreateClinicMemberAccountService', () => {
         expect(dispatcher.dispatch).toHaveBeenCalledWith(actor, saved);
     });
 
+    it('returns a scoped link to set the password for a new account', async () => {
+        const {actor, payload, userRepository, createMember, service, tokenProvider} = setup();
+
+        createMember.execute.mockResolvedValue(
+            new ClinicMemberDto(
+                ClinicMember.create({
+                    clinicId: actor.clinicId,
+                    userId: UserId.generate(),
+                    roles: payload.roles,
+                    isActive: true,
+                })
+            )
+        );
+
+        const {activationUrl} = await service.execute({actor, payload: {...payload, password: undefined}});
+        const saved = userRepository.save.mock.calls[0]?.[0];
+        const url = new URL(activationUrl ?? '');
+        const token = tokenProvider.parse(url.searchParams.get('token') ?? '');
+
+        expect(url.origin).toBe('https://app.example.com');
+        expect(url.pathname).toBe('/auth/reset-password');
+        expect(token.scope).toEqual([TokenScope.RECOVERY]);
+        expect(token.userId).toEqual(saved?.id);
+        expect(token.metadata?.pwd).toBe(saved?.password.fingerprint());
+    });
+
     it('requires a clinic context', async () => {
         const {actor, service, payload, userRepository} = setup();
 
@@ -93,8 +134,8 @@ describe('CreateClinicMemberAccountService', () => {
     });
 
     it.each([
-        [new DuplicateUsernameException(), 'Cannot create a user with a username already in use.'],
-        [new DuplicateEmailException(), 'Cannot create a user with an email already in use.'],
+        [new DuplicateUsernameException(), 'clinic_team.username_in_use'],
+        [new DuplicateEmailException(), 'clinic_team.email_in_use'],
     ])('maps duplicates to a precondition error', async (error, message) => {
         const {actor, service, payload, userRepository, createMember} = setup();
 

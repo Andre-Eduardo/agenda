@@ -1,13 +1,17 @@
+import {randomBytes} from 'node:crypto';
 import {Injectable} from '@nestjs/common';
 import {ApplicationService, Command} from '@application/@shared/application.service';
-import {ClinicMemberDto, CreateClinicMemberAccountDto} from '@application/clinic-member/dtos';
+import {issuePasswordResetUrl} from '@application/auth/services/issue-password-reset-url';
+import {CreateClinicMemberAccountDto, CreatedClinicMemberAccountDto} from '@application/clinic-member/dtos';
 import {CreateClinicMemberService} from '@application/clinic-member/services/create-clinic-member.service';
 import {AccessDeniedException, AccessDeniedReason, PreconditionException} from '@domain/@shared/exceptions';
 import {Transactional} from '@domain/@shared/repository';
 import {EventDispatcher} from '@domain/event';
 import {User} from '@domain/user/entities';
+import {TokenProvider} from '@domain/user/token';
 import {DuplicateEmailException, DuplicateUsernameException} from '@domain/user/user.exceptions';
 import {UserRepository} from '@domain/user/user.repository';
+import {EnvConfigService} from '@infrastructure/config';
 
 /**
  * Creates a login for a new team member and adds it to the actor's clinic in one step.
@@ -21,16 +25,18 @@ import {UserRepository} from '@domain/user/user.repository';
 @Injectable()
 export class CreateClinicMemberAccountService implements ApplicationService<
     CreateClinicMemberAccountDto,
-    ClinicMemberDto
+    CreatedClinicMemberAccountDto
 > {
     constructor(
         private readonly userRepository: UserRepository,
         private readonly createClinicMemberService: CreateClinicMemberService,
+        private readonly tokenProvider: TokenProvider,
+        private readonly config: EnvConfigService,
         private readonly eventDispatcher: EventDispatcher
     ) {}
 
     @Transactional()
-    async execute({actor, payload}: Command<CreateClinicMemberAccountDto>): Promise<ClinicMemberDto> {
+    async execute({actor, payload}: Command<CreateClinicMemberAccountDto>): Promise<CreatedClinicMemberAccountDto> {
         if (actor.clinicId === null) {
             throw new AccessDeniedException('Clinic manager required.', AccessDeniedReason.NOT_ALLOWED);
         }
@@ -39,7 +45,7 @@ export class CreateClinicMemberAccountService implements ApplicationService<
             name: payload.name,
             username: payload.username,
             email: payload.email,
-            password: payload.password,
+            password: payload.password ?? `Aa1!${randomBytes(24).toString('base64url')}`,
             clinicMembers: [],
         });
 
@@ -47,11 +53,11 @@ export class CreateClinicMemberAccountService implements ApplicationService<
             await this.userRepository.save(user);
         } catch (error) {
             if (error instanceof DuplicateUsernameException) {
-                throw new PreconditionException('Cannot create a user with a username already in use.');
+                throw new PreconditionException('clinic_team.username_in_use');
             }
 
             if (error instanceof DuplicateEmailException) {
-                throw new PreconditionException('Cannot create a user with an email already in use.');
+                throw new PreconditionException('clinic_team.email_in_use');
             }
 
             throw error;
@@ -69,8 +75,13 @@ export class CreateClinicMemberAccountService implements ApplicationService<
             },
         });
 
+        const activationUrl =
+            payload.password === undefined
+                ? await issuePasswordResetUrl(user, this.tokenProvider, this.config.passwordReset)
+                : null;
+
         this.eventDispatcher.dispatch(actor, user);
 
-        return member;
+        return {...member, activationUrl};
     }
 }

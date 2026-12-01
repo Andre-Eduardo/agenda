@@ -16,6 +16,10 @@ export class ClinicMemberPrismaRepository extends PrismaRepository implements Cl
         super(prismaProvider);
     }
 
+    async lockForClinicChange(clinicId: ClinicId): Promise<void> {
+        await this.prisma.$executeRaw`SELECT pg_advisory_xact_lock(hashtext(${`clinic-team:${clinicId.toString()}`}))`;
+    }
+
     async findById(id: ClinicMemberId): Promise<ClinicMember | null> {
         const member = await this.prisma.clinicMember.findFirst({
             where: {id: id.toString(), deletedAt: null},

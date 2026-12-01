@@ -10,6 +10,8 @@ export type ClinicMemberSearchFilter = {
 };
 
 export interface ClinicMemberRepository {
+    /** Serializes team and license changes for this clinic inside a transaction. */
+    lockForClinicChange(clinicId: ClinicId): Promise<void>;
     findById(id: ClinicMemberId): Promise<ClinicMember | null>;
     findByClinicAndUser(clinicId: ClinicId, userId: UserId): Promise<ClinicMember | null>;
     findByUserId(userId: UserId): Promise<ClinicMember[]>;

@@ -601,6 +601,48 @@
         ]
       }
     },
+    "/api/v1/clinic-members/invite-by-email": {
+      "post": {
+        "operationId": "inviteClinicMemberByEmail",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/InviteClinicMemberByEmailDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Member created",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ClinicMember"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Request failed",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiProblem"
+                }
+              }
+            }
+          }
+        },
+        "summary": "Grants an existing account access to the current clinic by email",
+        "tags": [
+          "ClinicMember"
+        ]
+      }
+    },
     "/api/v1/clinic-members/accounts": {
       "post": {
         "operationId": "createClinicMemberAccount",
@@ -621,7 +663,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/ClinicMember"
+                  "$ref": "#/components/schemas/CreatedClinicMemberAccount"
                 }
               }
             }
@@ -13519,6 +13561,45 @@
           "roles"
         ]
       },
+      "InviteClinicMemberByEmailDto": {
+        "type": "object",
+        "properties": {
+          "roles": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "enum": [
+                "OWNER",
+                "ADMIN",
+                "PROFESSIONAL",
+                "SECRETARY",
+                "VIEWER"
+              ]
+            },
+            "minItems": 1
+          },
+          "displayName": {
+            "type": "string",
+            "nullable": true
+          },
+          "color": {
+            "type": "string",
+            "nullable": true
+          },
+          "acceptExtraCharge": {
+            "type": "boolean",
+            "default": false
+          },
+          "email": {
+            "type": "string",
+            "example": "john.doe@example.com"
+          }
+        },
+        "required": [
+          "roles",
+          "email"
+        ]
+      },
       "CreateClinicMemberAccountDto": {
         "type": "object",
         "properties": {
@@ -13570,8 +13651,95 @@
           "name",
           "username",
           "email",
-          "password",
           "roles"
+        ]
+      },
+      "CreatedClinicMemberAccount": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid",
+            "description": "The unique identifier of the entity"
+          },
+          "createdAt": {
+            "type": "string",
+            "format": "date-time",
+            "description": "The date and time the entity was created"
+          },
+          "updatedAt": {
+            "type": "string",
+            "format": "date-time",
+            "description": "The date and time the entity was last updated"
+          },
+          "clinicId": {
+            "type": "string",
+            "format": "uuid",
+            "description": "Clinic id"
+          },
+          "userId": {
+            "type": "string",
+            "format": "uuid",
+            "description": "User id"
+          },
+          "roles": {
+            "type": "array",
+            "description": "Roles held inside the clinic",
+            "items": {
+              "type": "string",
+              "enum": [
+                "OWNER",
+                "ADMIN",
+                "PROFESSIONAL",
+                "SECRETARY",
+                "VIEWER"
+              ]
+            }
+          },
+          "displayName": {
+            "type": "string",
+            "nullable": true,
+            "description": "Display name (UI label)"
+          },
+          "color": {
+            "type": "string",
+            "nullable": true,
+            "description": "Calendar color"
+          },
+          "isActive": {
+            "type": "boolean",
+            "description": "Is the membership active"
+          },
+          "supportAccess": {
+            "type": "boolean",
+            "description": "True when this is a global support user inside the clinic, not an employee (read-only)"
+          },
+          "invitedByMemberId": {
+            "type": "string",
+            "format": "uuid",
+            "nullable": true,
+            "description": "Inviter member id"
+          },
+          "activationUrl": {
+            "type": "string",
+            "format": "uri",
+            "nullable": true,
+            "description": "Single-use first-access link"
+          }
+        },
+        "required": [
+          "id",
+          "createdAt",
+          "updatedAt",
+          "clinicId",
+          "userId",
+          "roles",
+          "displayName",
+          "color",
+          "isActive",
+          "supportAccess",
+          "invitedByMemberId",
+          "activationUrl"
         ]
       },
       "ClinicMemberPermissions": {

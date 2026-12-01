@@ -1,9 +1,10 @@
+import {SELF_DECLARED_DEPS_METADATA} from '@nestjs/common/constants';
 import {mock} from 'jest-mock-extended';
 import {ChangeClinicAccountTypeService} from '@application/clinic/services';
 import type {Actor} from '@domain/@shared/actor';
 import {AccessDeniedException, PreconditionException} from '@domain/@shared/exceptions';
 import type {AtomicExecutor} from '@domain/@shared/repository';
-import type {AuditLogRepository} from '@domain/audit/audit-log.repository';
+import {AuditLogRepository} from '@domain/audit/audit-log.repository';
 import type {ClinicMemberRepository} from '@domain/clinic-member/clinic-member.repository';
 import {ClinicMember, ClinicMemberRole} from '@domain/clinic-member/entities';
 import type {ClinicRepository} from '@domain/clinic/clinic.repository';
@@ -39,6 +40,13 @@ function setup(accountType: ClinicAccountType, roles = [ClinicMemberRole.OWNER, 
 }
 
 describe('Changing the account type', () => {
+    it('registers the audit repository token for NestJS dependency injection', () => {
+        expect(Reflect.getMetadata(SELF_DECLARED_DEPS_METADATA, ChangeClinicAccountTypeService)).toContainEqual({
+            index: 2,
+            param: AuditLogRepository,
+        });
+    });
+
     it('turns a solo account into a clinic once the owner confirms team access, and audits it', async () => {
         const {actor, service, clinicRepository, auditLogRepository} = setup(ClinicAccountType.SOLO);
 
