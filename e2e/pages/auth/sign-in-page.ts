@@ -13,7 +13,7 @@ export class SignInPage extends BasePage {
 
     constructor(page: Page) {
         super(page);
-        this.pageTitle = page.getByRole('heading', {name: /bem-vindo de volta/i});
+        this.pageTitle = page.getByRole('heading', {name: 'Acesse a Agenda Saúde'});
         this.usernameInput = page.locator('input[name="username"]');
         this.passwordInput = page.locator('input[name="password"]');
         this.submitButton = page.getByRole('button', {name: /^entrar$/i});
@@ -30,6 +30,7 @@ export class SignInPage extends BasePage {
     async verifyPageLoaded() {
         await expect(this.page).toHaveURL(/\/auth\/login(\?|$)/);
         await expect(this.pageTitle).toBeVisible();
+        await expect(this.pageTitle).toHaveCSS('font-size', '24px');
         await expect(this.usernameInput).toBeVisible();
         await expect(this.passwordInput).toBeVisible();
         await expect(this.submitButton).toBeVisible();

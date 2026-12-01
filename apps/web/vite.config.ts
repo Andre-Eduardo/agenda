@@ -15,7 +15,8 @@ const dirname = typeof __dirname !== 'undefined' ? __dirname : path.dirname(file
 export default defineConfig({
     plugins: [
         tsconfigPaths(),
-        tailwindcss(),
+        // Panda's PostCSS plugin needs the full @layer declaration before Vite minifies the CSS.
+        tailwindcss({optimize: false}),
         tanstackRouter({
             virtualRouteConfig: routes,
             routesDirectory: 'src/views/modules',
