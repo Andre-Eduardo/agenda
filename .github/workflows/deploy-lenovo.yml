@@ -1,0 +1,55 @@
+name: Deploy Lenovo
+
+on:
+  push:
+    branches: [master]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  id-token: write
+
+concurrency:
+  group: deploy-lenovo
+  cancel-in-progress: false
+
+jobs:
+  deploy:
+    if: github.repository == 'Andre-Eduardo/agenda' && github.ref == 'refs/heads/master' && vars.AGENDA_LENOVO_DEPLOY == 'true'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 45
+    steps:
+      - name: Checkout
+        uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          persist-credentials: false
+
+      - name: Conectar ao Tailscale
+        uses: tailscale/github-action@064b10558093f38325e838ddea35486bdc6b1d5c # v4
+        with:
+          oauth-client-id: ${{ vars.TS_CLIENT_ID }}
+          audience: ${{ vars.TS_AUDIENCE }}
+          tags: tag:agenda-deploy
+          ping: ${{ vars.AGENDA_DEPLOY_HOST }}
+
+      - name: Compilar e publicar
+        shell: bash
+        env:
+          AGENDA_DEPLOY_HOST: ${{ vars.AGENDA_DEPLOY_HOST }}
+          AGENDA_DEPLOY_USER: ${{ vars.AGENDA_DEPLOY_USER }}
+          DEPLOY_PRIVATE_KEY: ${{ secrets.AGENDA_DEPLOY_SSH_KEY }}
+          DEPLOY_KNOWN_HOSTS: ${{ vars.AGENDA_DEPLOY_KNOWN_HOSTS }}
+        run: |
+          if [[ -z "$AGENDA_DEPLOY_HOST" || -z "$DEPLOY_PRIVATE_KEY" || -z "$DEPLOY_KNOWN_HOSTS" ]]; then
+            printf 'Falta configurar o host, a chave SSH ou o known_hosts do Lenovo.\n' >&2
+            exit 1
+          fi
+          umask 077
+          ssh_dir=$(mktemp -d "$RUNNER_TEMP/agenda-ssh.XXXXXXXX")
+          trap 'rm -rf -- "$ssh_dir"' EXIT
+          printf '%s\n' "$DEPLOY_PRIVATE_KEY" > "$ssh_dir/key"
+          printf '%s\n' "$DEPLOY_KNOWN_HOSTS" > "$ssh_dir/known_hosts"
+          unset DEPLOY_PRIVATE_KEY DEPLOY_KNOWN_HOSTS
+          export AGENDA_DEPLOY_KEY="$ssh_dir/key"
+          export AGENDA_DEPLOY_KNOWN_HOSTS="$ssh_dir/known_hosts"
+          bash deploy/deploy-lenovo.sh "$GITHUB_SHA"

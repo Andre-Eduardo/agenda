@@ -15,6 +15,7 @@
   "scripts": {
     "typecheck": "pnpm -r typecheck",
     "build": "pnpm -r build",
+    "deploy:lenovo": "bash deploy/deploy-lenovo.sh",
     "lint": "pnpm -r lint",
     "lint:fix": "pnpm -r lint:fix",
     "code-check": "pnpm -r code-check",
