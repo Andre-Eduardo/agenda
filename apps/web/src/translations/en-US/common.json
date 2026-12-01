@@ -389,6 +389,73 @@
     "deleteTitle": "Confirm deletion",
     "deleteMessage": "This action cannot be undone. Continue?"
   },
+  "team": {
+    "title": "Team",
+    "subtitle": "Manage users and roles in your clinic.",
+    "createAccount": "Create user",
+    "linkAccount": "Link user",
+    "createDescription": "Create an account and generate a temporary setup link.",
+    "linkDescription": "Enter the email registered with Agenda. The user keeps their password and can access the clinic the next time they sign in.",
+    "generateAccess": "Generate access",
+    "name": "Full name",
+    "username": "Username",
+    "email": "Email",
+    "role": "Clinic roles",
+    "member": "Member",
+    "status": "Status",
+    "you": "You",
+    "active": "Active",
+    "inactive": "Inactive",
+    "unnamed": "No display name",
+    "viewMember": "View member details",
+    "emptyTitle": "No members found",
+    "emptyDescription": "Create or link a user to add them to the team.",
+    "cancel": "Cancel",
+    "back": "Back",
+    "done": "Done",
+    "saving": "Saving…",
+    "accountCreated": "User created.",
+    "accountLinked": "User linked to the clinic.",
+    "roles": {
+      "OWNER": "Owner",
+      "ADMIN": "Administrator",
+      "PROFESSIONAL": "Professional",
+      "SECRETARY": "Reception staff",
+      "VIEWER": "Viewer"
+    },
+    "seats": {
+      "limited": "{{active}} of {{max}} professional seats in use. The plan includes {{included}}.",
+      "unlimited": "{{active}} professional seats in use. The plan includes {{included}} and allows unlimited extra seats."
+    },
+    "activation": {
+      "title": "Account setup link generated",
+      "description": "Share the temporary link and the username {{username}} with the new member. They can use the link to set their own password.",
+      "link": "Account setup link",
+      "copy": "Copy link",
+      "copied": "Link copied.",
+      "copyFailed": "Select the link to copy it manually."
+    },
+    "extraSeat": {
+      "title": "Add an extra seat",
+      "confirm": "Confirm extra charge"
+    },
+    "validation": {
+      "name": "Enter a full name.",
+      "username": "Use up to 30 letters, numbers, hyphens, periods or underscores.",
+      "email": "Enter a valid email address.",
+      "roles": "Select at least one role."
+    },
+    "errors": {
+      "accountNotFound": "No account eligible for linking was found with that email address.",
+      "alreadyMember": "This user is already a member of the clinic.",
+      "emailInUse": "An account already uses this email. Link the existing user.",
+      "ownerRoleForbidden": "Only an owner can assign the owner role.",
+      "usernameInUse": "This username is already in use.",
+      "saveFailed": "Could not add the user to the clinic. Try again.",
+      "loadFailed": "Could not load the team.",
+      "forbidden": "You do not have permission to manage the team."
+    }
+  },
   "nav": {
     "dashboard": "Dashboard",
     "reception": "Reception",

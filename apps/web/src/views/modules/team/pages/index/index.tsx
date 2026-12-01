@@ -1,17 +1,23 @@
 import {useState} from 'react';
-import {useGetCurrentClinicMember, useListClinicMembers, type ClinicMemberRolesItem} from '@agenda-app/client';
+import {
+    useGetCurrentClinicMember,
+    useGetCurrentLicense,
+    useListClinicMembers,
+    type ClinicMemberRolesItem,
+} from '@agenda-app/client';
 import {createFileRoute, Link} from '@tanstack/react-router';
-import {ChevronRight, Plus, UserCog} from 'lucide-react';
+import {ChevronRight, Link2, Plus, UserCog} from 'lucide-react';
+import {useTranslation} from 'react-i18next';
 import {AvatarInitials} from '@/components/ui/componentes/avatar';
 import {Badge, type badgeVariants} from '@/components/ui/componentes/badge';
 import {Button} from '@/components/ui/componentes/button';
 import {EmptyStateCard} from '@/components/ui/componentes/empty-state';
 import {Skeleton} from '@/components/ui/componentes/skeleton';
 import {Table, TableBody, TableCell, TableHead, TableHeader, TableRow} from '@/components/ui/componentes/table';
-import {useCan} from '@/hooks/useCan';
+import {useCanState} from '@/hooks/useCan';
 import {ClinicModuleGate} from '@/views/components/ClinicModuleGate';
 import {Page} from '@/views/components/Page';
-import {AddMemberDialog} from '../../components/AddMemberDialog';
+import {AddMemberDialog, type AddMemberMode} from '../../components/AddMemberDialog';
 import {linkCell, memberCell, memberName, roleBadges, skeletonRow} from './styles';
 
 function GatedTeamPage() {
@@ -26,14 +32,6 @@ export const Route = createFileRoute('/_stackedLayout/team')({
     component: GatedTeamPage,
 });
 
-const ROLE_LABELS: Record<ClinicMemberRolesItem, string> = {
-    OWNER: 'Proprietário(a)',
-    ADMIN: 'Administrador(a)',
-    PROFESSIONAL: 'Profissional',
-    SECRETARY: 'Secretária(o)',
-    VIEWER: 'Visualizador(a)',
-};
-
 type BadgeVariant = NonNullable<Parameters<typeof badgeVariants>[0]>['variant'];
 
 const ROLE_BADGE_VARIANT: Record<ClinicMemberRolesItem, BadgeVariant> = {
@@ -45,34 +43,53 @@ const ROLE_BADGE_VARIANT: Record<ClinicMemberRolesItem, BadgeVariant> = {
 };
 
 function TeamPage() {
+    const {t} = useTranslation();
+    const permission = useCanState({has: 'clinic-member:create'});
     const meQuery = useGetCurrentClinicMember();
     const clinicId = meQuery.data?.clinicId;
-    const canAddMember = useCan({has: 'clinic-member:create'});
+    const canManageTeam = permission.allowed && !!clinicId;
+    const membersQuery = useListClinicMembers({clinicId: clinicId ?? ''}, {query: {enabled: canManageTeam}});
+    const licenseQuery = useGetCurrentLicense({query: {enabled: canManageTeam}});
+    const [memberMode, setMemberMode] = useState<AddMemberMode | null>(null);
 
-    const membersQuery = useListClinicMembers({clinicId: clinicId ?? ''}, {query: {enabled: !!clinicId}});
-    const [showAddMember, setShowAddMember] = useState(false);
-
-    const isLoading = meQuery.isLoading || membersQuery.isLoading;
+    const isLoading = permission.isLoading || meQuery.isLoading || membersQuery.isLoading;
+    const loadFailed = permission.isError || meQuery.isError || membersQuery.isError;
     const members = membersQuery.data ?? [];
+    const seats = licenseQuery.data?.professionals;
 
     return (
         <Page
-            title="Equipe"
-            subtitle="Membros da clínica e gestão de acesso à agenda de cada profissional."
+            responsiveActions
+            title={t('team.title')}
+            subtitle={t('team.subtitle')}
             actions={
-                canAddMember && (
-                    <Button size="sm" onClick={() => setShowAddMember(true)}>
-                        <Plus size={16} />
-                        Adicionar membro
-                    </Button>
+                canManageTeam && (
+                    <>
+                        <Button size="sm" variant="outline" onClick={() => setMemberMode('link')}>
+                            <Link2 size={16} />
+                            {t('team.linkAccount')}
+                        </Button>
+                        <Button size="sm" onClick={() => setMemberMode('create')}>
+                            <Plus size={16} />
+                            {t('team.createAccount')}
+                        </Button>
+                    </>
                 )
             }
         >
-            {showAddMember && (
+            {canManageTeam && memberMode && (
                 <AddMemberDialog
-                    onClose={() => setShowAddMember(false)}
-                    onCreated={() => void membersQuery.refetch()}
+                    mode={memberMode}
+                    canAssignOwner={meQuery.data?.roles.includes('OWNER') ?? false}
+                    onClose={() => setMemberMode(null)}
+                    onCreated={() => {
+                        void membersQuery.refetch();
+                        void licenseQuery.refetch();
+                    }}
                 />
+            )}
+            {seats && canManageTeam && (
+                <p>{t(seats.max === null ? 'team.seats.unlimited' : 'team.seats.limited', seats)}</p>
             )}
             {isLoading && (
                 <div>
@@ -81,20 +98,22 @@ function TeamPage() {
                     <Skeleton className={skeletonRow} />
                 </div>
             )}
-            {!isLoading && members.length === 0 && (
+            {!isLoading && loadFailed && <p role="alert">{t('team.errors.loadFailed')}</p>}
+            {!isLoading && !loadFailed && !canManageTeam && <p role="alert">{t('team.errors.forbidden')}</p>}
+            {!isLoading && !loadFailed && canManageTeam && members.length === 0 && (
                 <EmptyStateCard
                     icon={<UserCog size={24} />}
-                    title="Nenhum membro encontrado"
-                    description="Convide membros para a clínica para vê-los aqui."
+                    title={t('team.emptyTitle')}
+                    description={t('team.emptyDescription')}
                 />
             )}
-            {!isLoading && members.length > 0 && (
+            {!isLoading && canManageTeam && members.length > 0 && (
                 <Table>
                     <TableHeader>
                         <TableRow>
-                            <TableHead>Membro</TableHead>
-                            <TableHead>Papel</TableHead>
-                            <TableHead>Status</TableHead>
+                            <TableHead>{t('team.member')}</TableHead>
+                            <TableHead>{t('team.role')}</TableHead>
+                            <TableHead>{t('team.status')}</TableHead>
                             <TableHead />
                         </TableRow>
                     </TableHeader>
@@ -104,22 +123,24 @@ function TeamPage() {
                                 <TableCell>
                                     <div className={memberCell}>
                                         <AvatarInitials name={member.displayName ?? '—'} size="sm" />
-                                        <span className={memberName}>{member.displayName ?? 'Sem nome definido'}</span>
-                                        {member.id === meQuery.data?.id && <Badge variant="outline">Você</Badge>}
+                                        <span className={memberName}>{member.displayName ?? t('team.unnamed')}</span>
+                                        {member.id === meQuery.data?.id && (
+                                            <Badge variant="outline">{t('team.you')}</Badge>
+                                        )}
                                     </div>
                                 </TableCell>
                                 <TableCell>
                                     <div className={roleBadges}>
                                         {member.roles.map((role) => (
                                             <Badge key={role} variant={ROLE_BADGE_VARIANT[role]}>
-                                                {ROLE_LABELS[role]}
+                                                {t(`team.roles.${role}`)}
                                             </Badge>
                                         ))}
                                     </div>
                                 </TableCell>
                                 <TableCell>
                                     <Badge variant={member.isActive ? 'success' : 'destructive'}>
-                                        {member.isActive ? 'Ativo' : 'Inativo'}
+                                        {t(member.isActive ? 'team.active' : 'team.inactive')}
                                     </Badge>
                                 </TableCell>
                                 <TableCell>
@@ -127,7 +148,7 @@ function TeamPage() {
                                         to="/team/$memberId"
                                         params={{memberId: member.id}}
                                         className={linkCell}
-                                        aria-label="Ver detalhes do membro"
+                                        aria-label={t('team.viewMember')}
                                     >
                                         <ChevronRight size={16} />
                                     </Link>

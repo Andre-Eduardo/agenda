@@ -11,7 +11,7 @@ export type CreateClinicMemberAccountDto = {
     name: string;
     username: string;
     email: string;
-    password: string;
+    password?: string;
     /** @minItems 1 */
     roles: CreateClinicMemberAccountDtoRolesItem[];
     /** @nullable */

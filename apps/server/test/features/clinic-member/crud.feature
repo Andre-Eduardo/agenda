@@ -43,3 +43,113 @@ Feature: Clinic member CRUD (POST / GET)
             | userId   | ${ref:id:user:dr_wilson}  |
             | roles    | ["SECRETARY"]             |
         Then the request should fail with a 401 status code
+
+    Scenario: Create an account and use the first-access link once
+        When I send a "POST" request to "/api/v1/clinic-members/accounts" with:
+            | name     | Maria Silva                             |
+            | username | maria_${ref:var:contextId}              |
+            | email    | maria_${ref:var:contextId}@example.com  |
+            | roles    | ["SECRETARY"]                           |
+        Then the request should succeed with a 201 status code
+        And the response should contain:
+            | displayName | Maria Silva                   |
+            | clinicId    | ${ref:id:clinic:dr_house}     |
+            | roles       | ["SECRETARY"]                 |
+        And I save the response field "id" as "clinicMember" id for "maria"
+        And I save the first-access token from the response for "maria"
+        Given I sign out
+        When I send a "POST" request to "/api/v1/auth/password-reset/confirm" with:
+            | token       | ${ref:id:accessToken:maria} |
+            | newPassword | M4ria.F1rst!                |
+        Then the request should succeed with a 204 status code
+        When I send a "POST" request to "/api/v1/auth/password-reset/confirm" with:
+            | token       | ${ref:id:accessToken:maria} |
+            | newPassword | M4ria.2econd!               |
+        Then the request should fail with a 409 status code
+        When I send a "POST" request to "/api/v1/auth/sign-in" with:
+            | username | maria_${ref:var:contextId} |
+            | password | M4ria.F1rst!               |
+        Then the request should succeed with a 200 status code
+        When I send a "GET" request to "/api/v1/clinic-members/me"
+        Then the response should contain:
+            | id    | ${ref:id:clinicMember:maria} |
+            | roles | ["SECRETARY"]                |
+
+    Scenario: Link an existing account by email and keep its login
+        When I send a "POST" request to "/api/v1/clinic-members/invite-by-email" with:
+            | email | wilson_${ref:var:contextId}@example.com |
+            | roles | ["SECRETARY"]                            |
+        Then the request should succeed with a 201 status code
+        And the response should contain:
+            | userId      | ${ref:id:user:dr_wilson} |
+            | displayName | Dr. Wilson               |
+        When I send a "POST" request to "/api/v1/clinic-members/invite-by-email" with:
+            | email | wilson_${ref:var:contextId}@example.com |
+            | roles | ["VIEWER"]                               |
+        Then the request should fail with a 409 status code
+        Given I am signed in as "dr_wilson"
+        When I send a "GET" request to "/api/v1/clinic-members/me"
+        Then the response should contain:
+            | roles | ["SECRETARY"] |
+
+    Scenario: Reject both paths when the clinic has reached the professional limit
+        When I send a "POST" request to "/api/v1/clinic-members/invite-by-email" with:
+            | email             | wilson_${ref:var:contextId}@example.com |
+            | roles             | ["PROFESSIONAL"]                         |
+            | acceptExtraCharge | true                                     |
+        Then the request should fail with a 409 status code
+        And the response should contain:
+            | detail | clinic_license.seat_limit_reached |
+        When I send a "POST" request to "/api/v1/clinic-members/accounts" with:
+            | name              | Maria Silva                            |
+            | username          | maria_${ref:var:contextId}             |
+            | email             | maria_${ref:var:contextId}@example.com |
+            | roles             | ["PROFESSIONAL"]                       |
+            | acceptExtraCharge | true                                   |
+        Then the request should fail with a 409 status code
+        And the response should contain:
+            | detail | clinic_license.seat_limit_reached |
+        When I send a "POST" request to "/api/v1/clinic-members/accounts" with:
+            | name     | Maria Silva                            |
+            | username | maria_${ref:var:contextId}             |
+            | email    | maria_${ref:var:contextId}@example.com |
+            | roles    | ["SECRETARY"]                          |
+        Then the request should succeed with a 201 status code
+
+    Scenario: Deny account management to a member without permission
+        When I send a "POST" request to "/api/v1/clinic-members/invite-by-email" with:
+            | email | wilson_${ref:var:contextId}@example.com |
+            | roles | ["SECRETARY"]                            |
+        Then the request should succeed with a 201 status code
+        Given I am signed in as "dr_wilson"
+        When I send a "POST" request to "/api/v1/clinic-members/invite-by-email" with:
+            | email | other_${ref:var:contextId}@example.com |
+            | roles | ["VIEWER"]                             |
+        Then the request should fail with a 403 status code
+        When I send a "POST" request to "/api/v1/clinic-members/accounts" with:
+            | name     | Maria Silva                            |
+            | username | maria_${ref:var:contextId}             |
+            | email    | maria_${ref:var:contextId}@example.com |
+            | roles    | ["SECRETARY"]                          |
+        Then the request should fail with a 403 status code
+
+    Scenario: Only one request can take the last professional seat
+        Given the clinic "dr_house" has a plan for 2 professionals
+        When I create and link a professional at the same time
+        Then only one professional should get the last seat
+        When I send a "GET" request to "/api/v1/clinics/me/license"
+        Then the response should contain:
+            | professionals | {"included":2,"extra":0,"max":2,"active":2} |
+
+    Scenario: An administrator cannot grant clinic ownership
+        When I send a "POST" request to "/api/v1/clinic-members/invite-by-email" with:
+            | email | wilson_${ref:var:contextId}@example.com |
+            | roles | ["ADMIN"]                                |
+        Then the request should succeed with a 201 status code
+        Given I am signed in as "dr_wilson"
+        When I send a "POST" request to "/api/v1/clinic-members/invite-by-email" with:
+            | email | house_${ref:var:contextId}@example.com |
+            | roles | ["OWNER"]                               |
+        Then the request should fail with a 403 status code
+        And the response should contain:
+            | detail | clinic_team.owner_role_forbidden |

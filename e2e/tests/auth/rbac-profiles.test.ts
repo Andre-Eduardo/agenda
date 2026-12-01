@@ -48,7 +48,8 @@ for (const profile of profiles) {
 
         await teamListPage.navigate();
         await expect(teamListPage.title).toBeVisible();
-        await expect(teamListPage.addMemberButton).toHaveCount(Number(profile.canManageTeam));
+        await expect(teamListPage.createUserButton).toHaveCount(Number(profile.canManageTeam));
+        await expect(teamListPage.linkUserButton).toHaveCount(Number(profile.canManageTeam));
     });
 }
 

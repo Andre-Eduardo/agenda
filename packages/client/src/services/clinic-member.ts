@@ -30,9 +30,10 @@ import type {
     CreateClinicMemberAccountDto,
     CreateClinicMemberDto,
     CreateClinicMemberInputDto,
+    InviteClinicMemberByEmailDto,
     ListClinicMembersParams,
 } from '../models';
-import type {ApiProblem, ClinicMember, ClinicMemberPermissions} from '../models';
+import type {ApiProblem, ClinicMember, ClinicMemberPermissions, CreatedClinicMemberAccount} from '../models';
 
 type SecondParameter<T extends (...args: never) => unknown> = Parameters<T>[1];
 
@@ -404,6 +405,93 @@ export const useInviteClinicMember = <TError = ErrorType<ApiProblem>, TContext =
 };
 
 /**
+ * @summary Grants an existing account access to the current clinic by email
+ */
+export const inviteClinicMemberByEmail = (
+    inviteClinicMemberByEmailDto: InviteClinicMemberByEmailDto,
+    options?: SecondParameter<typeof apiClient>,
+    signal?: AbortSignal
+) => {
+    return apiClient<ClinicMember>(
+        {
+            url: `/api/v1/clinic-members/invite-by-email`,
+            method: 'POST',
+            headers: {'Content-Type': 'application/json'},
+            data: inviteClinicMemberByEmailDto,
+            signal,
+        },
+        options
+    );
+};
+
+export const getInviteClinicMemberByEmailMutationOptions = <
+    TError = ErrorType<ApiProblem>,
+    TContext = unknown,
+>(options?: {
+    mutation?: UseMutationOptions<
+        Awaited<ReturnType<typeof inviteClinicMemberByEmail>>,
+        TError,
+        {data: InviteClinicMemberByEmailDto},
+        TContext
+    >;
+    request?: SecondParameter<typeof apiClient>;
+}): UseMutationOptions<
+    Awaited<ReturnType<typeof inviteClinicMemberByEmail>>,
+    TError,
+    {data: InviteClinicMemberByEmailDto},
+    TContext
+> => {
+    const mutationKey = ['inviteClinicMemberByEmail'];
+    const {mutation: mutationOptions, request: requestOptions} = options
+        ? options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey
+            ? options
+            : {...options, mutation: {...options.mutation, mutationKey}}
+        : {mutation: {mutationKey}, request: undefined};
+
+    const mutationFn: MutationFunction<
+        Awaited<ReturnType<typeof inviteClinicMemberByEmail>>,
+        {data: InviteClinicMemberByEmailDto}
+    > = (props) => {
+        const {data} = props ?? {};
+
+        return inviteClinicMemberByEmail(data, requestOptions);
+    };
+
+    return {mutationFn, ...mutationOptions};
+};
+
+export type InviteClinicMemberByEmailMutationResult = NonNullable<
+    Awaited<ReturnType<typeof inviteClinicMemberByEmail>>
+>;
+export type InviteClinicMemberByEmailMutationBody = InviteClinicMemberByEmailDto;
+export type InviteClinicMemberByEmailMutationError = ErrorType<ApiProblem>;
+
+/**
+ * @summary Grants an existing account access to the current clinic by email
+ */
+export const useInviteClinicMemberByEmail = <TError = ErrorType<ApiProblem>, TContext = unknown>(
+    options?: {
+        mutation?: UseMutationOptions<
+            Awaited<ReturnType<typeof inviteClinicMemberByEmail>>,
+            TError,
+            {data: InviteClinicMemberByEmailDto},
+            TContext
+        >;
+        request?: SecondParameter<typeof apiClient>;
+    },
+    queryClient?: QueryClient
+): UseMutationResult<
+    Awaited<ReturnType<typeof inviteClinicMemberByEmail>>,
+    TError,
+    {data: InviteClinicMemberByEmailDto},
+    TContext
+> => {
+    const mutationOptions = getInviteClinicMemberByEmailMutationOptions(options);
+
+    return useMutation(mutationOptions, queryClient);
+};
+
+/**
  * @summary Creates a login for a new team member and adds it to the current actor's clinic
  */
 export const createClinicMemberAccount = (
@@ -411,7 +499,7 @@ export const createClinicMemberAccount = (
     options?: SecondParameter<typeof apiClient>,
     signal?: AbortSignal
 ) => {
-    return apiClient<ClinicMember>(
+    return apiClient<CreatedClinicMemberAccount>(
         {
             url: `/api/v1/clinic-members/accounts`,
             method: 'POST',
@@ -1006,7 +1094,7 @@ export const getInviteClinicMemberResponseMockDefault = (overrideResponse: Parti
     ...overrideResponse,
 });
 
-export const getCreateClinicMemberAccountResponseMock = (
+export const getInviteClinicMemberByEmailResponseMock = (
     overrideResponse: Partial<ClinicMember> = {}
 ): ClinicMember => ({
     id: faker.string.uuid(),
@@ -1023,7 +1111,7 @@ export const getCreateClinicMemberAccountResponseMock = (
     ...overrideResponse,
 });
 
-export const getCreateClinicMemberAccountResponseMock201 = (
+export const getInviteClinicMemberByEmailResponseMock201 = (
     overrideResponse: Partial<ClinicMember> = {}
 ): ClinicMember => ({
     id: faker.string.uuid(),
@@ -1037,6 +1125,56 @@ export const getCreateClinicMemberAccountResponseMock201 = (
     isActive: faker.datatype.boolean(),
     supportAccess: faker.datatype.boolean(),
     invitedByMemberId: faker.helpers.arrayElement([faker.string.uuid(), null]),
+    ...overrideResponse,
+});
+
+export const getInviteClinicMemberByEmailResponseMockDefault = (
+    overrideResponse: Partial<ApiProblem> = {}
+): ApiProblem => ({
+    title: faker.string.alpha({length: {min: 10, max: 20}}),
+    type: faker.internet.url(),
+    detail: faker.string.alpha({length: {min: 10, max: 20}}),
+    status: faker.helpers.arrayElement([
+        400, 401, 402, 403, 404, 405, 406, 407, 408, 409, 410, 411, 412, 413, 414, 415, 416, 417, 418, 421, 422, 423,
+        424, 428, 429, 456, 500, 501, 502, 503, 504, 505, 507, 508,
+    ] as const),
+    instance: faker.string.alpha({length: {min: 10, max: 20}}),
+    ...overrideResponse,
+});
+
+export const getCreateClinicMemberAccountResponseMock = (
+    overrideResponse: Partial<CreatedClinicMemberAccount> = {}
+): CreatedClinicMemberAccount => ({
+    id: faker.string.uuid(),
+    createdAt: `${faker.date.past().toISOString().split('.')[0]}Z`,
+    updatedAt: `${faker.date.past().toISOString().split('.')[0]}Z`,
+    clinicId: faker.string.uuid(),
+    userId: faker.string.uuid(),
+    roles: faker.helpers.arrayElements(['OWNER', 'ADMIN', 'PROFESSIONAL', 'SECRETARY', 'VIEWER'] as const),
+    displayName: faker.helpers.arrayElement([faker.string.alpha({length: {min: 10, max: 20}}), null]),
+    color: faker.helpers.arrayElement([faker.string.alpha({length: {min: 10, max: 20}}), null]),
+    isActive: faker.datatype.boolean(),
+    supportAccess: faker.datatype.boolean(),
+    invitedByMemberId: faker.helpers.arrayElement([faker.string.uuid(), null]),
+    activationUrl: faker.helpers.arrayElement([faker.internet.url(), null]),
+    ...overrideResponse,
+});
+
+export const getCreateClinicMemberAccountResponseMock201 = (
+    overrideResponse: Partial<CreatedClinicMemberAccount> = {}
+): CreatedClinicMemberAccount => ({
+    id: faker.string.uuid(),
+    createdAt: `${faker.date.past().toISOString().split('.')[0]}Z`,
+    updatedAt: `${faker.date.past().toISOString().split('.')[0]}Z`,
+    clinicId: faker.string.uuid(),
+    userId: faker.string.uuid(),
+    roles: faker.helpers.arrayElements(['OWNER', 'ADMIN', 'PROFESSIONAL', 'SECRETARY', 'VIEWER'] as const),
+    displayName: faker.helpers.arrayElement([faker.string.alpha({length: {min: 10, max: 20}}), null]),
+    color: faker.helpers.arrayElement([faker.string.alpha({length: {min: 10, max: 20}}), null]),
+    isActive: faker.datatype.boolean(),
+    supportAccess: faker.datatype.boolean(),
+    invitedByMemberId: faker.helpers.arrayElement([faker.string.uuid(), null]),
+    activationUrl: faker.helpers.arrayElement([faker.internet.url(), null]),
     ...overrideResponse,
 });
 
@@ -1348,10 +1486,84 @@ export const getInviteClinicMemberMockHandlerDefault = (
     );
 };
 
-export const getCreateClinicMemberAccountMockHandler = (
+export const getInviteClinicMemberByEmailMockHandler = (
     overrideResponse?:
         | ClinicMember
         | ((info: Parameters<Parameters<typeof http.post>[1]>[0]) => Promise<ClinicMember> | ClinicMember),
+    options?: RequestHandlerOptions
+) => {
+    return http.post(
+        '*/api/v1/clinic-members/invite-by-email',
+        async (info) => {
+            return new HttpResponse(
+                JSON.stringify(
+                    overrideResponse !== undefined
+                        ? typeof overrideResponse === 'function'
+                            ? await overrideResponse(info)
+                            : overrideResponse
+                        : getInviteClinicMemberByEmailResponseMock()
+                ),
+                {status: 201, headers: {'Content-Type': 'application/json'}}
+            );
+        },
+        options
+    );
+};
+
+export const getInviteClinicMemberByEmailMockHandler201 = (
+    overrideResponse?:
+        | ClinicMember
+        | ((info: Parameters<Parameters<typeof http.post>[1]>[0]) => Promise<ClinicMember> | ClinicMember),
+    options?: RequestHandlerOptions
+) => {
+    return http.post(
+        '*/api/v1/clinic-members/invite-by-email',
+        async (info) => {
+            return new HttpResponse(
+                JSON.stringify(
+                    overrideResponse !== undefined
+                        ? typeof overrideResponse === 'function'
+                            ? await overrideResponse(info)
+                            : overrideResponse
+                        : getInviteClinicMemberByEmailResponseMock201()
+                ),
+                {status: 201, headers: {'Content-Type': 'application/json'}}
+            );
+        },
+        options
+    );
+};
+
+export const getInviteClinicMemberByEmailMockHandlerDefault = (
+    overrideResponse?:
+        | ApiProblem
+        | ((info: Parameters<Parameters<typeof http.post>[1]>[0]) => Promise<ApiProblem> | ApiProblem),
+    options?: RequestHandlerOptions
+) => {
+    return http.post(
+        '*/api/v1/clinic-members/invite-by-email',
+        async (info) => {
+            return new HttpResponse(
+                JSON.stringify(
+                    overrideResponse !== undefined
+                        ? typeof overrideResponse === 'function'
+                            ? await overrideResponse(info)
+                            : overrideResponse
+                        : getInviteClinicMemberByEmailResponseMockDefault()
+                ),
+                {status: 200, headers: {'Content-Type': 'application/json'}}
+            );
+        },
+        options
+    );
+};
+
+export const getCreateClinicMemberAccountMockHandler = (
+    overrideResponse?:
+        | CreatedClinicMemberAccount
+        | ((
+              info: Parameters<Parameters<typeof http.post>[1]>[0]
+          ) => Promise<CreatedClinicMemberAccount> | CreatedClinicMemberAccount),
     options?: RequestHandlerOptions
 ) => {
     return http.post(
@@ -1374,8 +1586,10 @@ export const getCreateClinicMemberAccountMockHandler = (
 
 export const getCreateClinicMemberAccountMockHandler201 = (
     overrideResponse?:
-        | ClinicMember
-        | ((info: Parameters<Parameters<typeof http.post>[1]>[0]) => Promise<ClinicMember> | ClinicMember),
+        | CreatedClinicMemberAccount
+        | ((
+              info: Parameters<Parameters<typeof http.post>[1]>[0]
+          ) => Promise<CreatedClinicMemberAccount> | CreatedClinicMemberAccount),
     options?: RequestHandlerOptions
 ) => {
     return http.post(
@@ -1572,6 +1786,7 @@ export const getClinicMemberMock = () => [
     getCreateClinicMemberMockHandler(),
     getListClinicMembersMockHandler(),
     getInviteClinicMemberMockHandler(),
+    getInviteClinicMemberByEmailMockHandler(),
     getCreateClinicMemberAccountMockHandler(),
     getGetCurrentClinicMemberMockHandler(),
     getGetCurrentClinicMemberPermissionsMockHandler(),

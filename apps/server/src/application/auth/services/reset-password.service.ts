@@ -1,9 +1,10 @@
 import {Injectable} from '@nestjs/common';
 import {ApplicationService, Command} from '@application/@shared/application.service';
 import {ResetPasswordDto} from '@application/auth/dtos';
-import {PASSWORD_FINGERPRINT_CLAIM} from '@application/auth/services/request-password-reset.service';
+import {PASSWORD_FINGERPRINT_CLAIM} from '@application/auth/services/issue-password-reset-url';
 import {UnauthenticatedActor} from '@domain/@shared/actor';
 import {PreconditionException} from '@domain/@shared/exceptions';
+import {Transactional} from '@domain/@shared/repository';
 import {EventDispatcher} from '@domain/event';
 import {Token, TokenProvider, TokenScope} from '@domain/user/token';
 import {UserRepository} from '@domain/user/user.repository';
@@ -23,6 +24,7 @@ export class ResetPasswordService implements ApplicationService<ResetPasswordDto
         private readonly eventDispatcher: EventDispatcher
     ) {}
 
+    @Transactional()
     async execute({actor, payload}: Command<ResetPasswordDto, UnauthenticatedActor>): Promise<void> {
         const token = this.parseToken(payload.token);
 
@@ -33,6 +35,8 @@ export class ResetPasswordService implements ApplicationService<ResetPasswordDto
         ) {
             throw new PreconditionException(INVALID_RESET_LINK);
         }
+
+        await this.userRepository.lockForPasswordReset(token.userId);
 
         const user = await this.userRepository.findById(token.userId);
 

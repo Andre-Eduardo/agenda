@@ -389,6 +389,73 @@
     "deleteTitle": "Confirmar exclusão",
     "deleteMessage": "Esta ação não pode ser desfeita. Deseja continuar?"
   },
+  "team": {
+    "title": "Equipe",
+    "subtitle": "Gerencie os usuários e os papéis da sua clínica.",
+    "createAccount": "Criar usuário",
+    "linkAccount": "Vincular usuário",
+    "createDescription": "Crie uma conta e gere um link temporário para o primeiro acesso.",
+    "linkDescription": "Informe o e-mail cadastrado no Agenda. O usuário mantém sua senha e pode acessar a clínica no próximo login.",
+    "generateAccess": "Gerar acesso",
+    "name": "Nome completo",
+    "username": "Nome de usuário",
+    "email": "E-mail",
+    "role": "Papéis na clínica",
+    "member": "Membro",
+    "status": "Status",
+    "you": "Você",
+    "active": "Ativo",
+    "inactive": "Inativo",
+    "unnamed": "Sem nome definido",
+    "viewMember": "Ver detalhes do membro",
+    "emptyTitle": "Nenhum membro encontrado",
+    "emptyDescription": "Crie ou vincule um usuário para adicioná-lo à equipe.",
+    "cancel": "Cancelar",
+    "back": "Voltar",
+    "done": "Concluir",
+    "saving": "Salvando…",
+    "accountCreated": "Usuário criado.",
+    "accountLinked": "Usuário vinculado à clínica.",
+    "roles": {
+      "OWNER": "Proprietário(a)",
+      "ADMIN": "Administrador(a)",
+      "PROFESSIONAL": "Profissional",
+      "SECRETARY": "Secretaria",
+      "VIEWER": "Visualizador(a)"
+    },
+    "seats": {
+      "limited": "Profissionais ativos {{active}} de {{max}}. O plano inclui {{included}}.",
+      "unlimited": "Profissionais ativos {{active}}. O plano inclui {{included}} e permite vagas extras sem limite."
+    },
+    "activation": {
+      "title": "Primeiro acesso gerado",
+      "description": "Compartilhe o link temporário e o nome de usuário {{username}} com o novo membro. O link permite que ele defina a própria senha.",
+      "link": "Link de primeiro acesso",
+      "copy": "Copiar link",
+      "copied": "Link copiado.",
+      "copyFailed": "Selecione o link para copiá-lo manualmente."
+    },
+    "extraSeat": {
+      "title": "Adicionar vaga extra",
+      "confirm": "Confirmar cobrança extra"
+    },
+    "validation": {
+      "name": "Informe o nome completo.",
+      "username": "Use até 30 letras, números, hífens, pontos ou sublinhados.",
+      "email": "Informe um e-mail válido.",
+      "roles": "Selecione pelo menos um papel."
+    },
+    "errors": {
+      "accountNotFound": "Nenhuma conta disponível para vínculo foi encontrada com esse e-mail.",
+      "alreadyMember": "Esse usuário já faz parte da clínica.",
+      "emailInUse": "Já existe uma conta com esse e-mail. Vincule o usuário existente.",
+      "ownerRoleForbidden": "Apenas um proprietário pode atribuir o papel de proprietário.",
+      "usernameInUse": "Esse nome de usuário já está em uso.",
+      "saveFailed": "Não foi possível adicionar o usuário à clínica. Tente novamente.",
+      "loadFailed": "Não foi possível carregar a equipe.",
+      "forbidden": "Você não tem permissão para gerenciar a equipe."
+    }
+  },
   "nav": {
     "dashboard": "Dashboard",
     "reception": "Recepção",

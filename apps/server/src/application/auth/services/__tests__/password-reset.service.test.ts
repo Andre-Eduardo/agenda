@@ -1,6 +1,7 @@
 import {mock} from 'jest-mock-extended';
 import type {UnauthenticatedActor} from '../../../../domain/@shared/actor';
 import {PreconditionException} from '../../../../domain/@shared/exceptions';
+import {mockTransactional} from '../../../../domain/@shared/repository/__tests__/mock-transactional';
 import {Email} from '../../../../domain/@shared/value-objects';
 import type {EventDispatcher} from '../../../../domain/event';
 import {UserId} from '../../../../domain/user/entities';
@@ -10,7 +11,8 @@ import {TokenScope} from '../../../../domain/user/token';
 import type {UserRepository} from '../../../../domain/user/user.repository';
 import {JsonWebTokenProvider} from '../../../../infrastructure/auth/jwt';
 import type {EnvConfigService} from '../../../../infrastructure/config';
-import {PASSWORD_FINGERPRINT_CLAIM, RequestPasswordResetService} from '../request-password-reset.service';
+import {PASSWORD_FINGERPRINT_CLAIM} from '../issue-password-reset-url';
+import {RequestPasswordResetService} from '../request-password-reset.service';
 import {INVALID_RESET_LINK, ResetPasswordService} from '../reset-password.service';
 
 describe('The password reset flow', () => {
@@ -22,6 +24,8 @@ describe('The password reset flow', () => {
 
     const requestService = new RequestPasswordResetService(userRepository, tokenProvider, mailer, config);
     const resetService = new ResetPasswordService(userRepository, tokenProvider, eventDispatcher);
+
+    mockTransactional(resetService);
 
     const actor: UnauthenticatedActor = {userId: null, clinicId: null, clinicMemberId: null, ip: '127.0.0.1'};
 

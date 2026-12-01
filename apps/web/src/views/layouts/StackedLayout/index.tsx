@@ -95,7 +95,13 @@ const NAV_GROUPS: NavGroup[] = [
             },
             {icon: Users, labelKey: 'nav.patients', path: '/patients'},
             {icon: Stethoscope, labelKey: 'nav.professionals', path: '/professionals', clinicModule: 'TEAM'},
-            {icon: UserCog, labelKey: 'nav.team', path: '/team', clinicModule: 'TEAM'},
+            {
+                icon: UserCog,
+                labelKey: 'nav.team',
+                path: '/team',
+                clinicModule: 'TEAM',
+                permission: 'clinic-member:create',
+            },
             {
                 icon: BarChart3,
                 labelKey: 'nav.reports',
