@@ -1931,7 +1931,7 @@ function ProfileForm() {
                                             label="Nova senha"
                                             required
                                             span={4}
-                                            hint="Mín. 8 caracteres com número e símbolo."
+                                            hint="Use pelo menos 8 caracteres, com uma letra maiúscula, uma minúscula, um número e um símbolo."
                                         >
                                             <Input
                                                 type={showPwd ? 'text' : 'password'}
