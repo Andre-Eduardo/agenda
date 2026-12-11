@@ -51,7 +51,8 @@ export class AttendanceItemDto {
     @ApiProperty({format: 'date-time'}) startAt: string;
     @ApiProperty({type: String, format: 'date-time', nullable: true}) arrivedAt: string | null;
     @ApiProperty({type: String, format: 'date-time', nullable: true}) calledAt: string | null;
-    @ApiProperty({enum: ['ARRIVED', 'IN_PROGRESS'], enumName: 'AttendanceStatus'}) status: 'ARRIVED' | 'IN_PROGRESS';
+    @ApiProperty({enum: ['ARRIVED', 'CALLED', 'IN_PROGRESS'], enumName: 'AttendanceStatus'})
+    status: 'ARRIVED' | 'CALLED' | 'IN_PROGRESS';
     @ApiProperty({type: String, nullable: true, description: 'Last destination announced'}) destination: string | null;
     @ApiProperty({type: Number}) callCount: number;
     @ApiProperty({type: Boolean, description: 'Triage data was saved at least once'}) triageStarted: boolean;
@@ -82,6 +83,17 @@ export class AttendanceItemDto {
     }
 }
 
+export class MarkAttendanceLeftDto extends createZodDto(
+    z.object({
+        reason: z
+            .string()
+            .trim()
+            .max(500)
+            .nullish()
+            .openapi({description: 'Why the patient left without care (optional)'}),
+    })
+) {}
+
 @ApiSchema({name: 'AttendanceQueue'})
 export class AttendanceQueueDto {
     @ApiProperty({type: Boolean, description: 'Clinic setting: triage must release the patient before the call'})
@@ -103,13 +115,14 @@ export class AttendanceQueueDto {
 @ApiSchema({name: 'AttendanceCallResult'})
 export class AttendanceCallResultDto {
     @ApiProperty({format: 'uuid'}) appointmentId: string;
-    @ApiProperty({enum: ['ARRIVED', 'IN_PROGRESS'], enumName: 'AttendanceStatus'}) status: 'IN_PROGRESS';
+    @ApiProperty({enum: ['ARRIVED', 'CALLED', 'IN_PROGRESS'], enumName: 'AttendanceStatus'})
+    status: 'CALLED' | 'IN_PROGRESS';
     @ApiProperty() destination: string;
     @ApiProperty({type: Boolean, description: 'The call was shown on the public TV panel'}) announced: boolean;
 
-    constructor(appointmentId: string, destination: string, announced: boolean) {
+    constructor(appointmentId: string, status: 'CALLED' | 'IN_PROGRESS', destination: string, announced: boolean) {
         this.appointmentId = appointmentId;
-        this.status = 'IN_PROGRESS';
+        this.status = status;
         this.destination = destination;
         this.announced = announced;
     }

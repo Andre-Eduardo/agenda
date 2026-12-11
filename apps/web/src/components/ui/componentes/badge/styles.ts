@@ -76,9 +76,17 @@ export const badgeVariants = cva({
                 bg: 'warning/10',
                 color: 'warning',
             },
+            LEFT: {
+                bg: 'warning/10',
+                color: 'warning',
+            },
             ARRIVED: {
                 bg: 'primary/15',
                 color: 'primary',
+            },
+            CALLED: {
+                bg: 'warning/10',
+                color: 'warning',
             },
             IN_PROGRESS: {
                 bg: 'primary/15',

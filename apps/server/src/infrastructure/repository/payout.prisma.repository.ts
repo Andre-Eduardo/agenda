@@ -227,7 +227,7 @@ export class PayoutPrismaRepository extends PrismaRepository implements PayoutRe
                 appointment: {
                     attendedByMemberId: member,
                     startAt: {gte: from, lt: to},
-                    status: {notIn: ['CANCELLED', 'NO_SHOW']},
+                    status: {notIn: ['CANCELLED', 'NO_SHOW', 'LEFT']},
                 },
             },
             include: {

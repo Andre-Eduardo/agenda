@@ -245,6 +245,7 @@ export const getGetAppointmentReportResponseMock = (
         completed: faker.number.float({min: undefined, max: undefined, fractionDigits: 2}),
         cancelled: faker.number.float({min: undefined, max: undefined, fractionDigits: 2}),
         noShow: faker.number.float({min: undefined, max: undefined, fractionDigits: 2}),
+        left: faker.number.float({min: undefined, max: undefined, fractionDigits: 2}),
         pending: faker.number.float({min: undefined, max: undefined, fractionDigits: 2}),
         attendanceRate: faker.helpers.arrayElement([
             faker.number.float({min: undefined, max: undefined, fractionDigits: 2}),
@@ -274,7 +275,9 @@ export const getGetAppointmentReportResponseMock = (
             'COMPLETED',
             'NO_SHOW',
             'ARRIVED',
+            'CALLED',
             'IN_PROGRESS',
+            'LEFT',
         ] as const),
         count: faker.number.float({min: undefined, max: undefined, fractionDigits: 2}),
     })),
@@ -289,6 +292,7 @@ export const getGetAppointmentReportResponseMock = (
         completed: faker.number.float({min: undefined, max: undefined, fractionDigits: 2}),
         cancelled: faker.number.float({min: undefined, max: undefined, fractionDigits: 2}),
         noShow: faker.number.float({min: undefined, max: undefined, fractionDigits: 2}),
+        left: faker.number.float({min: undefined, max: undefined, fractionDigits: 2}),
         pending: faker.number.float({min: undefined, max: undefined, fractionDigits: 2}),
         attendanceRate: faker.helpers.arrayElement([
             faker.number.float({min: undefined, max: undefined, fractionDigits: 2}),
@@ -307,6 +311,7 @@ export const getGetAppointmentReportResponseMock = (
         completed: faker.number.float({min: undefined, max: undefined, fractionDigits: 2}),
         cancelled: faker.number.float({min: undefined, max: undefined, fractionDigits: 2}),
         noShow: faker.number.float({min: undefined, max: undefined, fractionDigits: 2}),
+        left: faker.number.float({min: undefined, max: undefined, fractionDigits: 2}),
         pending: faker.number.float({min: undefined, max: undefined, fractionDigits: 2}),
     })),
     byWeekday: Array.from({length: faker.number.int({min: 1, max: 10})}, (_, i) => i + 1).map(() => ({
@@ -334,6 +339,7 @@ export const getGetAppointmentReportResponseMock200 = (
         completed: faker.number.float({min: undefined, max: undefined, fractionDigits: 2}),
         cancelled: faker.number.float({min: undefined, max: undefined, fractionDigits: 2}),
         noShow: faker.number.float({min: undefined, max: undefined, fractionDigits: 2}),
+        left: faker.number.float({min: undefined, max: undefined, fractionDigits: 2}),
         pending: faker.number.float({min: undefined, max: undefined, fractionDigits: 2}),
         attendanceRate: faker.helpers.arrayElement([
             faker.number.float({min: undefined, max: undefined, fractionDigits: 2}),
@@ -363,7 +369,9 @@ export const getGetAppointmentReportResponseMock200 = (
             'COMPLETED',
             'NO_SHOW',
             'ARRIVED',
+            'CALLED',
             'IN_PROGRESS',
+            'LEFT',
         ] as const),
         count: faker.number.float({min: undefined, max: undefined, fractionDigits: 2}),
     })),
@@ -378,6 +386,7 @@ export const getGetAppointmentReportResponseMock200 = (
         completed: faker.number.float({min: undefined, max: undefined, fractionDigits: 2}),
         cancelled: faker.number.float({min: undefined, max: undefined, fractionDigits: 2}),
         noShow: faker.number.float({min: undefined, max: undefined, fractionDigits: 2}),
+        left: faker.number.float({min: undefined, max: undefined, fractionDigits: 2}),
         pending: faker.number.float({min: undefined, max: undefined, fractionDigits: 2}),
         attendanceRate: faker.helpers.arrayElement([
             faker.number.float({min: undefined, max: undefined, fractionDigits: 2}),
@@ -396,6 +405,7 @@ export const getGetAppointmentReportResponseMock200 = (
         completed: faker.number.float({min: undefined, max: undefined, fractionDigits: 2}),
         cancelled: faker.number.float({min: undefined, max: undefined, fractionDigits: 2}),
         noShow: faker.number.float({min: undefined, max: undefined, fractionDigits: 2}),
+        left: faker.number.float({min: undefined, max: undefined, fractionDigits: 2}),
         pending: faker.number.float({min: undefined, max: undefined, fractionDigits: 2}),
     })),
     byWeekday: Array.from({length: faker.number.int({min: 1, max: 10})}, (_, i) => i + 1).map(() => ({

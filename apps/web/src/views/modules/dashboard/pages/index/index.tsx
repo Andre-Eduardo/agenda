@@ -230,7 +230,9 @@ const statusBadge = cva({
             COMPLETED: {bg: 'success/10', color: 'success'},
             CANCELLED: {bg: 'danger/10', color: 'danger'},
             NO_SHOW: {bg: 'warning/10', color: 'warning'},
+            LEFT: {bg: 'warning/10', color: 'warning'},
             ARRIVED: {bg: 'primary/15', color: 'primary'},
+            CALLED: {bg: 'primary/15', color: 'primary'},
             IN_PROGRESS: {bg: 'primary/15', color: 'primary'},
         },
     },
@@ -575,7 +577,9 @@ const STATUS_LABELS: Record<string, string> = {
     [AppointmentStatus.CANCELLED]: 'Cancelado',
     [AppointmentStatus.NO_SHOW]: 'Não compareceu',
     [AppointmentStatus.ARRIVED]: 'Chegou',
+    [AppointmentStatus.CALLED]: 'Chamado',
     [AppointmentStatus.IN_PROGRESS]: 'Em atendimento',
+    [AppointmentStatus.LEFT]: 'Não aguardou',
 };
 
 const TYPE_LABELS: Record<string, string> = {
@@ -599,6 +603,7 @@ const ACTIVE_STATUSES = new Set<AppointmentStatus>([
     AppointmentStatus.SCHEDULED,
     AppointmentStatus.CONFIRMED,
     AppointmentStatus.ARRIVED,
+    AppointmentStatus.CALLED,
     AppointmentStatus.IN_PROGRESS,
 ]);
 

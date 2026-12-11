@@ -559,9 +559,11 @@
       "SCHEDULED": "Agendado",
       "CONFIRMED": "Confirmado",
       "ARRIVED": "Chegou",
+      "CALLED": "Chamado",
       "IN_PROGRESS": "Em atendimento",
       "COMPLETED": "Concluído",
       "NO_SHOW": "Faltou",
+      "LEFT": "Não aguardou",
       "CANCELLED": "Cancelado"
     },
     "accessDenied": "Acesso à agenda indisponível",
@@ -832,7 +834,9 @@
       "waitingTriage": "Aguardando triagem",
       "released": "Triagem concluída",
       "waiting": "Aguardando chamada",
-      "inProgress": "Em atendimento"
+      "inProgress": "Em atendimento",
+      "calledFor_one": "Chamado há {{count}} min",
+      "calledFor_other": "Chamado há {{count}} min"
     },
     "call": "Chamar",
     "recall": "Chamar novamente",
@@ -869,7 +873,18 @@
     "alreadyReleased": "Paciente já liberado para chamada.",
     "invalidFields": "Confira os valores informados.",
     "close": "Fechar",
-    "viewTriage": "Ver triagem"
+    "viewTriage": "Ver triagem",
+    "start": "Iniciar",
+    "requeue": "Voltar para a fila",
+    "left": "Não aguardou",
+    "started": "Atendimento iniciado.",
+    "requeued": "Paciente voltou para a fila.",
+    "leftDone": "Registrado: o paciente não aguardou.",
+    "leftTitle": "Paciente não aguardou",
+    "leftDescription": "Registre que {{name}} foi embora sem ser atendido. Isso não conta como falta.",
+    "leftReason": "Motivo (opcional)",
+    "leftHint": "Ex.: não quis esperar, passou mal, precisou sair.",
+    "leftConfirm": "Registrar"
   },
   "agenda": {
     "openCalendar": "Ver calendário",
@@ -941,6 +956,7 @@
       "newPatients": "Pacientes novos",
       "avgWait": "Espera média",
       "noShow": "Faltas",
+      "left": "Não aguardaram",
       "cancelled": "Cancelamentos",
       "bookedHours": "Horas agendadas",
       "pending": "Em aberto",
@@ -966,6 +982,7 @@
       "completed": "Concluídas",
       "pending": "Em aberto",
       "noShow": "Faltas",
+      "left": "Não aguardaram",
       "cancelled": "Canceladas"
     },
     "columns": {
@@ -973,6 +990,7 @@
       "total": "Total",
       "completed": "Concluídas",
       "noShow": "Faltas",
+      "left": "Não aguardaram",
       "cancelled": "Canceladas",
       "pending": "Em aberto",
       "attendanceRate": "Comparecimento",

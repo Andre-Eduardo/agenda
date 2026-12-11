@@ -687,7 +687,9 @@ enum AppointmentStatus {
   COMPLETED
   NO_SHOW
   ARRIVED
+  CALLED
   IN_PROGRESS
+  LEFT
 
   @@map("appointment_status")
 }
@@ -823,6 +825,11 @@ model Appointment {
   arrivedAt             DateTime?             @map("arrived_at")
   /// Momento em que o paciente foi chamado para a sala (status IN_PROGRESS)
   calledAt              DateTime?             @map("called_at")
+  /// Início do atendimento pelo profissional (F06).
+  startedAt             DateTime?             @map("started_at")
+  /// Paciente foi embora sem ser atendido (status LEFT).
+  leftAt                DateTime?             @map("left_at")
+  leftReason            String?               @map("left_reason")
   createdAt             DateTime              @map("created_at")
   updatedAt             DateTime              @map("updated_at")
   deletedAt             DateTime?             @map("deleted_at")

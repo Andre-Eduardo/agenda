@@ -160,7 +160,13 @@ export class FinancialReportService {
                         ? [
                               {
                                   procedurePriceInCents: {not: null},
-                                  status: {notIn: [AppointmentStatus.CANCELLED, AppointmentStatus.NO_SHOW]},
+                                  status: {
+                                      notIn: [
+                                          AppointmentStatus.CANCELLED,
+                                          AppointmentStatus.NO_SHOW,
+                                          AppointmentStatus.LEFT,
+                                      ],
+                                  },
                                   deletedAt: null,
                                   patient: {deletedAt: null},
                               },

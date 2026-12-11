@@ -7,10 +7,13 @@ import {
     useCallAttendance,
     useFinishAttendance,
     useListAttendance,
+    useMarkAttendanceLeft,
+    useRequeueAttendance,
+    useStartAttendance,
 } from '@agenda-app/client';
 import {useQueryClient} from '@tanstack/react-query';
 import {Link} from '@tanstack/react-router';
-import {ArrowRight, CheckCheck, ClipboardList, PhoneCall, RefreshCw} from 'lucide-react';
+import {ArrowRight, CheckCheck, ClipboardList, PhoneCall, Play, RefreshCw, Undo2, UserX} from 'lucide-react';
 import {useTranslation} from 'react-i18next';
 import {toast} from 'sonner';
 import {Badge} from '@/components/ui/componentes/badge';
@@ -24,6 +27,7 @@ import {
     DialogTitle,
 } from '@/components/ui/componentes/dialog';
 import {Input} from '@/components/ui/componentes/input';
+import {Textarea} from '@/components/ui/componentes/textarea';
 import {useCan} from '@/hooks/useCan';
 import {invalidateAppointmentRevenue} from '@/utils/appointment-revenue';
 import {ConfirmDialog} from '@/views/components/ConfirmDialog';
@@ -64,9 +68,23 @@ function useLocalDay(): string {
     return day;
 }
 
+/** Hora atual, atualizada a cada 30 s, para o selo "Chamado há X min". */
+function useNow(): number {
+    const [now, setNow] = useState(() => Date.now());
+
+    useEffect(() => {
+        const timer = window.setInterval(() => setNow(Date.now()), 30_000);
+
+        return () => window.clearInterval(timer);
+    }, []);
+
+    return now;
+}
+
 type Action =
     | {kind: 'call'; item: AttendanceItem}
     | {kind: 'finish'; item: AttendanceItem}
+    | {kind: 'left'; item: AttendanceItem}
     | {kind: 'triage'; item: AttendanceItem};
 
 /**
@@ -81,6 +99,9 @@ export function AttendanceQueue({scope}: {scope: ListAttendanceScope}) {
     const [action, setAction] = useState<Action | null>(null);
     const canCall = useCan({has: 'appointment:call'});
     const canFinish = useCan({has: 'appointment:update'});
+    const canStart = useCan({has: 'appointment:start'});
+    const canMarkLeft = useCan({has: 'appointment:checkin'});
+    const now = useNow();
     const canTriage = useCan({has: 'appointment:triage'});
     const canOpenPatient = useCan({has: 'patient:view'});
     const params = {
@@ -92,7 +113,10 @@ export function AttendanceQueue({scope}: {scope: ListAttendanceScope}) {
     const options = {mutation: {retry: false, onError: () => undefined}};
     const call = useCallAttendance(options);
     const finish = useFinishAttendance(options);
-    const busy = call.isPending || finish.isPending;
+    const start = useStartAttendance(options);
+    const requeue = useRequeueAttendance(options);
+    const markLeft = useMarkAttendanceLeft(options);
+    const busy = call.isPending || finish.isPending || start.isPending || requeue.isPending || markLeft.isPending;
     const time = new Intl.DateTimeFormat(i18n.language, {hour: '2-digit', minute: '2-digit'});
     const triageRequired = queue.data?.triageRequired === true;
     const items = queue.data?.items ?? [];
@@ -134,6 +158,33 @@ export function AttendanceQueue({scope}: {scope: ListAttendanceScope}) {
         }
     }
 
+    async function run(operation: () => Promise<unknown>, success: string) {
+        try {
+            await operation();
+            toast.success(success);
+        } catch {
+            toast.error(t('attendance.actionError'));
+        } finally {
+            setAction(null);
+            await refresh();
+        }
+    }
+
+    function submitStart(item: AttendanceItem) {
+        return run(() => start.mutateAsync({id: item.appointmentId}), t('attendance.started'));
+    }
+
+    function submitRequeue(item: AttendanceItem) {
+        return run(() => requeue.mutateAsync({id: item.appointmentId}), t('attendance.requeued'));
+    }
+
+    function submitLeft(item: AttendanceItem, reason: string) {
+        return run(
+            () => markLeft.mutateAsync({id: item.appointmentId, data: {reason: reason.length > 0 ? reason : null}}),
+            t('attendance.leftDone')
+        );
+    }
+
     function triageEditable(item: AttendanceItem): boolean {
         return canTriage && item.status === 'ARRIVED';
     }
@@ -143,6 +194,15 @@ export function AttendanceQueue({scope}: {scope: ListAttendanceScope}) {
             return item.destination
                 ? `${t('attendance.status.inProgress')} · ${item.destination}`
                 : t('attendance.status.inProgress');
+        }
+
+        if (item.status === 'CALLED') {
+            const minutes = item.calledAt
+                ? Math.max(0, Math.floor((now - new Date(item.calledAt).getTime()) / 60_000))
+                : 0;
+            const label = t('attendance.status.calledFor', {count: minutes});
+
+            return item.destination ? `${label} · ${item.destination}` : label;
         }
 
         if (triageRequired && !item.triageReleased) return t('attendance.status.waitingTriage');
@@ -202,7 +262,7 @@ export function AttendanceQueue({scope}: {scope: ListAttendanceScope}) {
                                         .join(' · ')}
                                 </span>
                             </div>
-                            <Badge variant={item.status === 'IN_PROGRESS' ? 'default' : 'secondary'}>
+                            <Badge variant={item.status === 'ARRIVED' ? 'secondary' : 'default'}>
                                 {statusLabel(item)}
                             </Badge>
                             <div className={styles.actions}>
@@ -237,7 +297,30 @@ export function AttendanceQueue({scope}: {scope: ListAttendanceScope}) {
                                         {t('attendance.call')}
                                     </Button>
                                 )}
-                                {item.status === 'IN_PROGRESS' && canCall && (
+                                {item.status === 'CALLED' && canStart && (
+                                    <Button
+                                        type="button"
+                                        size="sm"
+                                        disabled={busy}
+                                        onClick={() => void submitStart(item)}
+                                    >
+                                        <Play size={14} aria-hidden />
+                                        {t('attendance.start')}
+                                    </Button>
+                                )}
+                                {item.status === 'CALLED' && canCall && (
+                                    <Button
+                                        type="button"
+                                        size="sm"
+                                        variant="outline"
+                                        disabled={busy}
+                                        onClick={() => void submitRequeue(item)}
+                                    >
+                                        <Undo2 size={14} aria-hidden />
+                                        {t('attendance.requeue')}
+                                    </Button>
+                                )}
+                                {(item.status === 'IN_PROGRESS' || item.status === 'CALLED') && canCall && (
                                     <Button
                                         type="button"
                                         size="sm"
@@ -247,6 +330,18 @@ export function AttendanceQueue({scope}: {scope: ListAttendanceScope}) {
                                     >
                                         <PhoneCall size={14} aria-hidden />
                                         {t('attendance.recall')}
+                                    </Button>
+                                )}
+                                {(item.status === 'ARRIVED' || item.status === 'CALLED') && canMarkLeft && (
+                                    <Button
+                                        type="button"
+                                        size="sm"
+                                        variant="outline"
+                                        disabled={busy}
+                                        onClick={() => setAction({kind: 'left', item})}
+                                    >
+                                        <UserX size={14} aria-hidden />
+                                        {t('attendance.left')}
                                     </Button>
                                 )}
                                 {item.status === 'IN_PROGRESS' && canFinish && (
@@ -286,6 +381,15 @@ export function AttendanceQueue({scope}: {scope: ListAttendanceScope}) {
                 }}
                 onCancel={() => setAction(null)}
             />
+            {action?.kind === 'left' && (
+                <LeftDialog
+                    key={action.item.appointmentId}
+                    item={action.item}
+                    busy={busy}
+                    onCancel={() => setAction(null)}
+                    onConfirm={(reason) => void submitLeft(action.item, reason)}
+                />
+            )}
             {action?.kind === 'triage' && (
                 <TriageDialog
                     key={action.item.appointmentId}
@@ -326,7 +430,7 @@ function CallDialog({
             <DialogContent>
                 <DialogHeader>
                     <DialogTitle>
-                        {item.status === 'IN_PROGRESS' ? t('attendance.recallTitle') : t('attendance.callTitle')}
+                        {item.status === 'ARRIVED' ? t('attendance.callTitle') : t('attendance.recallTitle')}
                     </DialogTitle>
                     <DialogDescription>{t('attendance.callDescription', {name: item.patientName})}</DialogDescription>
                 </DialogHeader>
@@ -361,7 +465,60 @@ function CallDialog({
                         </Button>
                         <Button type="submit" disabled={busy}>
                             <PhoneCall size={14} aria-hidden />
-                            {item.status === 'IN_PROGRESS' ? t('attendance.recall') : t('attendance.call')}
+                            {item.status === 'ARRIVED' ? t('attendance.call') : t('attendance.recall')}
+                        </Button>
+                    </DialogFooter>
+                </form>
+            </DialogContent>
+        </Dialog>
+    );
+}
+
+function LeftDialog({
+    item,
+    busy,
+    onCancel,
+    onConfirm,
+}: {
+    item: AttendanceItem;
+    busy: boolean;
+    onCancel: () => void;
+    onConfirm: (reason: string) => void;
+}) {
+    const {t} = useTranslation();
+    const [reason, setReason] = useState('');
+
+    return (
+        <Dialog open onOpenChange={(open) => !open && !busy && onCancel()}>
+            <DialogContent>
+                <DialogHeader>
+                    <DialogTitle>{t('attendance.leftTitle')}</DialogTitle>
+                    <DialogDescription>{t('attendance.leftDescription', {name: item.patientName})}</DialogDescription>
+                </DialogHeader>
+                <form
+                    className={styles.form}
+                    onSubmit={(event) => {
+                        event.preventDefault();
+                        onConfirm(reason.trim());
+                    }}
+                >
+                    <label className={styles.field}>
+                        {t('attendance.leftReason')}
+                        <Textarea
+                            value={reason}
+                            maxLength={500}
+                            rows={3}
+                            onChange={(event) => setReason(event.target.value)}
+                        />
+                        <span className={styles.hint}>{t('attendance.leftHint')}</span>
+                    </label>
+                    <DialogFooter>
+                        <Button type="button" variant="outline" disabled={busy} onClick={onCancel}>
+                            {t('actions.cancel')}
+                        </Button>
+                        <Button type="submit" disabled={busy}>
+                            <UserX size={14} aria-hidden />
+                            {t('attendance.leftConfirm')}
                         </Button>
                     </DialogFooter>
                 </form>

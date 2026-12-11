@@ -53,8 +53,9 @@ class AppointmentReportSummaryDto {
     @ApiProperty() completed: number;
     @ApiProperty() cancelled: number;
     @ApiProperty() noShow: number;
-    @ApiProperty({description: 'Scheduled, confirmed, arrived or in progress'}) pending: number;
-    @ApiProperty({type: Number, nullable: true, description: 'completed / (completed + no-show)'})
+    @ApiProperty({description: 'Arrived and left without care (counts as an absence)'}) left: number;
+    @ApiProperty({description: 'Scheduled, confirmed, arrived, called or in progress'}) pending: number;
+    @ApiProperty({type: Number, nullable: true, description: 'completed / (completed + no-show + left)'})
     attendanceRate: number | null;
     @ApiProperty({type: Number, nullable: true, description: 'no-show / (completed + no-show)'})
     noShowRate: number | null;
@@ -72,6 +73,7 @@ class AppointmentReportSummaryDto {
         this.completed = summary.completed;
         this.cancelled = summary.cancelled;
         this.noShow = summary.noShow;
+        this.left = summary.left;
         this.pending = summary.pending;
         this.attendanceRate = summary.attendanceRate;
         this.noShowRate = summary.noShowRate;
@@ -111,6 +113,7 @@ class AppointmentReportByProfessionalDto {
     @ApiProperty() completed: number;
     @ApiProperty() cancelled: number;
     @ApiProperty() noShow: number;
+    @ApiProperty({description: 'Arrived and left without care (counts as an absence)'}) left: number;
     @ApiProperty() pending: number;
     @ApiProperty({type: Number, nullable: true}) attendanceRate: number | null;
     @ApiProperty() uniquePatients: number;
@@ -122,6 +125,7 @@ class AppointmentReportByProfessionalDto {
         this.completed = entry.completed;
         this.cancelled = entry.cancelled;
         this.noShow = entry.noShow;
+        this.left = entry.left;
         this.pending = entry.pending;
         this.attendanceRate = entry.attendanceRate;
         this.uniquePatients = entry.uniquePatients;
@@ -148,6 +152,7 @@ class AppointmentReportByDayDto {
     @ApiProperty() completed: number;
     @ApiProperty() cancelled: number;
     @ApiProperty() noShow: number;
+    @ApiProperty({description: 'Arrived and left without care (counts as an absence)'}) left: number;
     @ApiProperty() pending: number;
 
     constructor(entry: AppointmentReportByDay) {
@@ -156,6 +161,7 @@ class AppointmentReportByDayDto {
         this.completed = entry.completed;
         this.cancelled = entry.cancelled;
         this.noShow = entry.noShow;
+        this.left = entry.left;
         this.pending = entry.pending;
     }
 }

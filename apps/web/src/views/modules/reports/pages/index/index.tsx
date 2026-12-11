@@ -92,9 +92,11 @@ const STATUS_TONE: Record<AppointmentStatus, Tone> = {
     SCHEDULED: 'primary',
     CONFIRMED: 'primary',
     ARRIVED: 'primary',
+    CALLED: 'primary',
     IN_PROGRESS: 'primary',
     COMPLETED: 'success',
     NO_SHOW: 'warning',
+    LEFT: 'warning',
     CANCELLED: 'danger',
 };
 
@@ -345,10 +347,11 @@ function DailyChart({report}: {report: AppointmentReport}) {
     const {t, i18n} = useTranslation();
     const max = Math.max(...report.byDay.map((day) => day.total), 1);
     const dayLabel = new Intl.DateTimeFormat(i18n.language, {day: '2-digit', month: '2-digit'});
-    const series: Array<{key: 'completed' | 'noShow' | 'cancelled' | 'pending'; tone: Tone}> = [
+    const series: Array<{key: 'completed' | 'noShow' | 'left' | 'cancelled' | 'pending'; tone: Tone}> = [
         {key: 'completed', tone: 'success'},
         {key: 'pending', tone: 'primary'},
         {key: 'noShow', tone: 'warning'},
+        {key: 'left', tone: 'muted'},
         {key: 'cancelled', tone: 'danger'},
     ];
 
@@ -403,6 +406,7 @@ function ProfessionalsReport({report, formatRate}: TabProps) {
                         <TableHead className={styles.right}>{t('reports.columns.total')}</TableHead>
                         <TableHead className={styles.right}>{t('reports.columns.completed')}</TableHead>
                         <TableHead className={styles.right}>{t('reports.columns.noShow')}</TableHead>
+                        <TableHead className={styles.right}>{t('reports.columns.left')}</TableHead>
                         <TableHead className={styles.right}>{t('reports.columns.cancelled')}</TableHead>
                         <TableHead className={styles.right}>{t('reports.columns.pending')}</TableHead>
                         <TableHead className={styles.right}>{t('reports.columns.attendanceRate')}</TableHead>
@@ -416,6 +420,7 @@ function ProfessionalsReport({report, formatRate}: TabProps) {
                             <NumberCell value={row.total} />
                             <NumberCell value={row.completed} />
                             <NumberCell value={row.noShow} />
+                            <NumberCell value={row.left} />
                             <NumberCell value={row.cancelled} />
                             <NumberCell value={row.pending} />
                             <TableCell className={styles.cx(styles.mono, styles.right)}>
@@ -435,14 +440,15 @@ function AbsencesReport({report, formatRate}: TabProps) {
     const {t, i18n} = useTranslation();
     const {summary} = report;
     const dayLabel = new Intl.DateTimeFormat(i18n.language, {weekday: 'short', day: '2-digit', month: '2-digit'});
-    const days = report.byDay.filter((day) => day.noShow > 0 || day.cancelled > 0);
-    const professionals = report.byProfessional.filter((row) => row.noShow > 0 || row.cancelled > 0);
+    const days = report.byDay.filter((day) => day.noShow > 0 || day.left > 0 || day.cancelled > 0);
+    const professionals = report.byProfessional.filter((row) => row.noShow > 0 || row.left > 0 || row.cancelled > 0);
 
     return (
         <>
             <div className={styles.tiles}>
                 <StatTile label={t('reports.kpi.noShow')} value={summary.noShow} />
                 <StatTile label={t('reports.kpi.noShowRate')} value={formatRate(summary.noShowRate)} />
+                <StatTile label={t('reports.kpi.left')} value={summary.left} />
                 <StatTile label={t('reports.kpi.cancelled')} value={summary.cancelled} />
                 <StatTile label={t('reports.kpi.cancellationRate')} value={formatRate(summary.cancellationRate)} />
             </div>
@@ -457,6 +463,7 @@ function AbsencesReport({report, formatRate}: TabProps) {
                                 <TableRow>
                                     <TableHead>{t('reports.columns.day')}</TableHead>
                                     <TableHead className={styles.right}>{t('reports.columns.noShow')}</TableHead>
+                                    <TableHead className={styles.right}>{t('reports.columns.left')}</TableHead>
                                     <TableHead className={styles.right}>{t('reports.columns.cancelled')}</TableHead>
                                     <TableHead className={styles.right}>{t('reports.columns.total')}</TableHead>
                                 </TableRow>
@@ -466,6 +473,7 @@ function AbsencesReport({report, formatRate}: TabProps) {
                                     <TableRow key={day.date}>
                                         <TableCell>{dayLabel.format(parseDate(day.date))}</TableCell>
                                         <NumberCell value={day.noShow} />
+                                        <NumberCell value={day.left} />
                                         <NumberCell value={day.cancelled} />
                                         <NumberCell value={day.total} />
                                     </TableRow>
@@ -482,6 +490,7 @@ function AbsencesReport({report, formatRate}: TabProps) {
                                 <TableRow>
                                     <TableHead>{t('reports.columns.professional')}</TableHead>
                                     <TableHead className={styles.right}>{t('reports.columns.noShow')}</TableHead>
+                                    <TableHead className={styles.right}>{t('reports.columns.left')}</TableHead>
                                     <TableHead className={styles.right}>{t('reports.columns.cancelled')}</TableHead>
                                     <TableHead className={styles.right}>
                                         {t('reports.columns.attendanceRate')}
@@ -493,6 +502,7 @@ function AbsencesReport({report, formatRate}: TabProps) {
                                     <TableRow key={row.memberId}>
                                         <TableCell>{row.displayName}</TableCell>
                                         <NumberCell value={row.noShow} />
+                                        <NumberCell value={row.left} />
                                         <NumberCell value={row.cancelled} />
                                         <TableCell className={styles.cx(styles.mono, styles.right)}>
                                             {formatRate(row.attendanceRate)}

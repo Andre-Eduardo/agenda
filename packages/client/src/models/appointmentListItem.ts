@@ -65,6 +65,21 @@ export type AppointmentListItem = {
      */
     calledAt: string | null;
     /**
+     * When the professional started care
+     * @nullable
+     */
+    startedAt: string | null;
+    /**
+     * When the patient left without care
+     * @nullable
+     */
+    leftAt: string | null;
+    /**
+     * Why the patient left without care
+     * @nullable
+     */
+    leftReason: string | null;
+    /**
      * Financial status of the appointment payment, null if no payment registered
      * @nullable
      */

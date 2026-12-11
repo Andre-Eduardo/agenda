@@ -10,5 +10,6 @@ export type AttendanceStatus = (typeof AttendanceStatus)[keyof typeof Attendance
 // eslint-disable-next-line @typescript-eslint/no-redeclare
 export const AttendanceStatus = {
     ARRIVED: 'ARRIVED',
+    CALLED: 'CALLED',
     IN_PROGRESS: 'IN_PROGRESS',
 } as const;

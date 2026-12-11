@@ -98,6 +98,15 @@ export class AppointmentDto extends EntityDto {
     })
     calledAt: string | null;
 
+    @ApiProperty({type: String, format: 'date-time', nullable: true, description: 'When the professional started care'})
+    startedAt: string | null;
+
+    @ApiProperty({type: String, format: 'date-time', nullable: true, description: 'When the patient left without care'})
+    leftAt: string | null;
+
+    @ApiProperty({type: String, nullable: true, description: 'Why the patient left without care'})
+    leftReason: string | null;
+
     @ApiProperty({
         enum: AppointmentPaymentStatus,
         enumName: 'AppointmentPaymentStatus',
@@ -134,6 +143,9 @@ export class AppointmentDto extends EntityDto {
         this.note = appointment.note;
         this.arrivedAt = appointment.arrivedAt?.toISOString() ?? null;
         this.calledAt = appointment.calledAt?.toISOString() ?? null;
+        this.startedAt = appointment.startedAt?.toISOString() ?? null;
+        this.leftAt = appointment.leftAt?.toISOString() ?? null;
+        this.leftReason = appointment.leftReason;
         this.paymentStatus = revenue?.status ?? null;
         this.revenue = revenue === null ? null : new AppointmentRevenueDto(revenue);
         this.roomId = appointment.roomId?.toString() ?? null;

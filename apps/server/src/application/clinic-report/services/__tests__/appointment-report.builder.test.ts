@@ -37,6 +37,7 @@ describe('buildAppointmentReport', () => {
             completed: 0,
             cancelled: 0,
             noShow: 0,
+            left: 0,
             pending: 0,
             attendanceRate: null,
             noShowRate: null,
