@@ -66,6 +66,11 @@ export type FormFieldDefinition = {
     scoring?: {
         weight?: number;
         reverseScore?: boolean;
+        /**
+         * Sinaliza o formulário quando a pontuação deste campo atinge `min` (ex.: item 9 do PHQ-9,
+         * ideação suicida, com qualquer resposta acima de zero).
+         */
+        flagIfAtLeast?: {min: number; flag: string};
     };
     ui?: {
         width?: 'full' | 'half' | 'third';

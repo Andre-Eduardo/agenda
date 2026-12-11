@@ -35,10 +35,12 @@ import { Route as authPagesSignUpIndexRouteImport } from './views/modules/auth/p
 import { Route as authPagesResetPasswordIndexRouteImport } from './views/modules/auth/pages/reset-password/index'
 import { Route as authPagesLoginIndexRouteImport } from './views/modules/auth/pages/login/index'
 import { Route as authPagesForgotPasswordIndexRouteImport } from './views/modules/auth/pages/forgot-password/index'
+import { Route as patientsPagesFormsListIndexRouteImport } from './views/modules/patients/pages/forms/list/index'
 import { Route as patientsPagesEditIndexRouteImport } from './views/modules/patients/pages/edit/index'
 import { Route as adminPagesDetailIndexRouteImport } from './views/modules/admin/pages/detail/index'
 import { Route as patientsPagesRecordsNewIndexRouteImport } from './views/modules/patients/pages/records/new/index'
 import { Route as patientsPagesRecordsDetailIndexRouteImport } from './views/modules/patients/pages/records/detail/index'
+import { Route as patientsPagesFormsDetailIndexRouteImport } from './views/modules/patients/pages/forms/detail/index'
 
 const patientCallPagesDisplayIndexRoute =
   patientCallPagesDisplayIndexRouteImport.update({
@@ -181,6 +183,12 @@ const authPagesForgotPasswordIndexRoute =
     path: '/auth/forgot-password',
     getParentRoute: () => DotDotLayoutsAuthLayoutIndexRoute,
   } as any)
+const patientsPagesFormsListIndexRoute =
+  patientsPagesFormsListIndexRouteImport.update({
+    id: '/patients/$patientId/forms',
+    path: '/patients/$patientId/forms',
+    getParentRoute: () => DotDotLayoutsStackedLayoutIndexRoute,
+  } as any)
 const patientsPagesEditIndexRoute = patientsPagesEditIndexRouteImport.update({
   id: '/patients/$patientId/edit',
   path: '/patients/$patientId/edit',
@@ -201,6 +209,12 @@ const patientsPagesRecordsDetailIndexRoute =
   patientsPagesRecordsDetailIndexRouteImport.update({
     id: '/patients/$patientId/records/$recordId',
     path: '/patients/$patientId/records/$recordId',
+    getParentRoute: () => DotDotLayoutsStackedLayoutIndexRoute,
+  } as any)
+const patientsPagesFormsDetailIndexRoute =
+  patientsPagesFormsDetailIndexRouteImport.update({
+    id: '/patients/$patientId/forms/$formId',
+    path: '/patients/$patientId/forms/$formId',
     getParentRoute: () => DotDotLayoutsStackedLayoutIndexRoute,
   } as any)
 
@@ -231,6 +245,8 @@ export interface FileRoutesByFullPath {
   '/team/$memberId': typeof teamPagesDetailIndexRoute
   '/admin/clinics/$clinicId': typeof adminPagesDetailIndexRoute
   '/patients/$patientId/edit': typeof patientsPagesEditIndexRoute
+  '/patients/$patientId/forms': typeof patientsPagesFormsListIndexRoute
+  '/patients/$patientId/forms/$formId': typeof patientsPagesFormsDetailIndexRoute
   '/patients/$patientId/records/$recordId': typeof patientsPagesRecordsDetailIndexRoute
   '/patients/$patientId/records/new': typeof patientsPagesRecordsNewIndexRoute
 }
@@ -261,6 +277,8 @@ export interface FileRoutesByTo {
   '/team/$memberId': typeof teamPagesDetailIndexRoute
   '/admin/clinics/$clinicId': typeof adminPagesDetailIndexRoute
   '/patients/$patientId/edit': typeof patientsPagesEditIndexRoute
+  '/patients/$patientId/forms': typeof patientsPagesFormsListIndexRoute
+  '/patients/$patientId/forms/$formId': typeof patientsPagesFormsDetailIndexRoute
   '/patients/$patientId/records/$recordId': typeof patientsPagesRecordsDetailIndexRoute
   '/patients/$patientId/records/new': typeof patientsPagesRecordsNewIndexRoute
 }
@@ -294,6 +312,8 @@ export interface FileRoutesById {
   '/_stackedLayout/team/$memberId': typeof teamPagesDetailIndexRoute
   '/_stackedLayout/admin/clinics/$clinicId': typeof adminPagesDetailIndexRoute
   '/_stackedLayout/patients/$patientId/edit': typeof patientsPagesEditIndexRoute
+  '/_stackedLayout/patients/$patientId/forms': typeof patientsPagesFormsListIndexRoute
+  '/_stackedLayout/patients/$patientId/forms/$formId': typeof patientsPagesFormsDetailIndexRoute
   '/_stackedLayout/patients/$patientId/records/$recordId': typeof patientsPagesRecordsDetailIndexRoute
   '/_stackedLayout/patients/$patientId/records/new': typeof patientsPagesRecordsNewIndexRoute
 }
@@ -326,6 +346,8 @@ export interface FileRouteTypes {
     | '/team/$memberId'
     | '/admin/clinics/$clinicId'
     | '/patients/$patientId/edit'
+    | '/patients/$patientId/forms'
+    | '/patients/$patientId/forms/$formId'
     | '/patients/$patientId/records/$recordId'
     | '/patients/$patientId/records/new'
   fileRoutesByTo: FileRoutesByTo
@@ -356,6 +378,8 @@ export interface FileRouteTypes {
     | '/team/$memberId'
     | '/admin/clinics/$clinicId'
     | '/patients/$patientId/edit'
+    | '/patients/$patientId/forms'
+    | '/patients/$patientId/forms/$formId'
     | '/patients/$patientId/records/$recordId'
     | '/patients/$patientId/records/new'
   id:
@@ -388,6 +412,8 @@ export interface FileRouteTypes {
     | '/_stackedLayout/team/$memberId'
     | '/_stackedLayout/admin/clinics/$clinicId'
     | '/_stackedLayout/patients/$patientId/edit'
+    | '/_stackedLayout/patients/$patientId/forms'
+    | '/_stackedLayout/patients/$patientId/forms/$formId'
     | '/_stackedLayout/patients/$patientId/records/$recordId'
     | '/_stackedLayout/patients/$patientId/records/new'
   fileRoutesById: FileRoutesById
@@ -584,6 +610,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof authPagesForgotPasswordIndexRouteImport
       parentRoute: typeof DotDotLayoutsAuthLayoutIndexRoute
     }
+    '/_stackedLayout/patients/$patientId/forms': {
+      id: '/_stackedLayout/patients/$patientId/forms'
+      path: '/patients/$patientId/forms'
+      fullPath: '/patients/$patientId/forms'
+      preLoaderRoute: typeof patientsPagesFormsListIndexRouteImport
+      parentRoute: typeof DotDotLayoutsStackedLayoutIndexRoute
+    }
     '/_stackedLayout/patients/$patientId/edit': {
       id: '/_stackedLayout/patients/$patientId/edit'
       path: '/patients/$patientId/edit'
@@ -610,6 +643,13 @@ declare module '@tanstack/react-router' {
       path: '/patients/$patientId/records/$recordId'
       fullPath: '/patients/$patientId/records/$recordId'
       preLoaderRoute: typeof patientsPagesRecordsDetailIndexRouteImport
+      parentRoute: typeof DotDotLayoutsStackedLayoutIndexRoute
+    }
+    '/_stackedLayout/patients/$patientId/forms/$formId': {
+      id: '/_stackedLayout/patients/$patientId/forms/$formId'
+      path: '/patients/$patientId/forms/$formId'
+      fullPath: '/patients/$patientId/forms/$formId'
+      preLoaderRoute: typeof patientsPagesFormsDetailIndexRouteImport
       parentRoute: typeof DotDotLayoutsStackedLayoutIndexRoute
     }
   }
@@ -655,6 +695,8 @@ interface DotDotLayoutsStackedLayoutIndexRouteChildren {
   teamPagesDetailIndexRoute: typeof teamPagesDetailIndexRoute
   adminPagesDetailIndexRoute: typeof adminPagesDetailIndexRoute
   patientsPagesEditIndexRoute: typeof patientsPagesEditIndexRoute
+  patientsPagesFormsListIndexRoute: typeof patientsPagesFormsListIndexRoute
+  patientsPagesFormsDetailIndexRoute: typeof patientsPagesFormsDetailIndexRoute
   patientsPagesRecordsDetailIndexRoute: typeof patientsPagesRecordsDetailIndexRoute
   patientsPagesRecordsNewIndexRoute: typeof patientsPagesRecordsNewIndexRoute
 }
@@ -680,6 +722,8 @@ const DotDotLayoutsStackedLayoutIndexRouteChildren: DotDotLayoutsStackedLayoutIn
     teamPagesDetailIndexRoute: teamPagesDetailIndexRoute,
     adminPagesDetailIndexRoute: adminPagesDetailIndexRoute,
     patientsPagesEditIndexRoute: patientsPagesEditIndexRoute,
+    patientsPagesFormsListIndexRoute: patientsPagesFormsListIndexRoute,
+    patientsPagesFormsDetailIndexRoute: patientsPagesFormsDetailIndexRoute,
     patientsPagesRecordsDetailIndexRoute: patientsPagesRecordsDetailIndexRoute,
     patientsPagesRecordsNewIndexRoute: patientsPagesRecordsNewIndexRoute,
   }

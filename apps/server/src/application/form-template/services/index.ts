@@ -7,3 +7,4 @@ export * from '@application/form-template/services/get-form-template.service';
 export * from '@application/form-template/services/list-form-template-versions.service';
 export * from '@application/form-template/services/publish-form-template-version.service';
 export * from '@application/form-template/services/search-form-templates.service';
+export * from '@application/form-template/services/standard-form-templates.installer';

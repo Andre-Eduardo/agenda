@@ -1125,7 +1125,7 @@ function NewEvolutionForm({
                                 <FileText className={icon14} />
                             </span>
                             <div className="right">
-                                <h2 className="title">{profile?.recordTitle ?? 'Evolução clínica · SOAP'}</h2>
+                                <h2 className="title">{profile?.recordTitle ?? 'Evolução clínica (SOAP)'}</h2>
                                 <div className="sub">
                                     {recordSections.map((section) => section.title).join(', ')}. Os campos crescem
                                     conforme você escreve.

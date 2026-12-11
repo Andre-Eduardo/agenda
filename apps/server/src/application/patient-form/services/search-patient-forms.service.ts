@@ -17,11 +17,13 @@ export class SearchPatientFormsService implements ApplicationService<
 > {
     constructor(private readonly patientFormRepository: PatientFormRepository) {}
 
-    async execute({actor: _actor, payload}: Command<SearchPatientFormsPayload>): Promise<PaginatedDto<PatientFormDto>> {
+    async execute({actor, payload}: Command<SearchPatientFormsPayload>): Promise<PaginatedDto<PatientFormDto>> {
         const result = await this.patientFormRepository.search(
             {limit: payload.limit, sort: payload.sort},
             {
+                clinicId: actor.clinicId ?? undefined,
                 patientId: payload.patientId,
+                templateId: payload.templateId,
                 status: payload.status,
                 specialty: payload.specialty,
             }

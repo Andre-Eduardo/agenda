@@ -11,10 +11,10 @@ export type GetPatientFormDto = {patientFormId: PatientFormId};
 export class GetPatientFormService implements ApplicationService<GetPatientFormDto, PatientFormDto> {
     constructor(private readonly patientFormRepository: PatientFormRepository) {}
 
-    async execute({payload}: Command<GetPatientFormDto>): Promise<PatientFormDto> {
+    async execute({actor, payload}: Command<GetPatientFormDto>): Promise<PatientFormDto> {
         const form = await this.patientFormRepository.findById(payload.patientFormId);
 
-        if (!form) {
+        if (!form || !form.clinicId.equals(actor.clinicId)) {
             throw new ResourceNotFoundException('Patient form not found.', 'PatientForm');
         }
 
