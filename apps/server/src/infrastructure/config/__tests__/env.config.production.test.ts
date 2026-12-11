@@ -132,11 +132,13 @@ describe('Environment configuration outside production', () => {
     it('loads both session lifetimes in seconds', () => {
         setEnv({AUTH_ACCESS_TTL: undefined, AUTH_REFRESH_TTL: undefined});
         const defaults = EnvConfigService.load();
+
         expect(defaults.auth.token.expiration).toBe(900);
         expect(defaults.auth.refreshTtl).toBe(1209600);
 
         setEnv({AUTH_ACCESS_TTL: '120', AUTH_REFRESH_TTL: '3600'});
         const configured = EnvConfigService.load();
+
         expect(configured.auth.token.expiration).toBe(120);
         expect(configured.auth.refreshTtl).toBe(3600);
     });

@@ -85,7 +85,7 @@ export class AppointmentScheduleService {
     async assertRooms(
         clinicId: ClinicId,
         {startAt, endAt}: Slot,
-        roomIds: readonly (RoomId | null)[],
+        roomIds: ReadonlyArray<RoomId | null>,
         exclude?: AppointmentId | AppointmentId[]
     ): Promise<void> {
         const occupancy = new Map<string, {id: RoomId; patients: number}>();
@@ -99,7 +99,7 @@ export class AppointmentScheduleService {
             occupancy.set(key, {id, patients});
         }
 
-        const rooms = [...occupancy.values()].sort((a, b) => a.id.toString().localeCompare(b.id.toString()));
+        const rooms = [...occupancy.values()].toSorted((a, b) => a.id.toString().localeCompare(b.id.toString()));
 
         for (const {id, patients} of rooms) {
             await this.appointments.lockRoomSchedule(id);

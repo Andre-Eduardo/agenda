@@ -27,13 +27,9 @@ export const patientFormScoresQuerySchema = z.object({
 export class PatientFormScoresQueryDto extends createZodDto(patientFormScoresQuerySchema) {}
 
 export const patientFormMeasurementsQuerySchema = z.object({
-    fieldIds: z
-        .string()
-        .max(5000)
-        .nullish()
-        .openapi({
-            description: 'Comma-separated indexed field ids (ex.: eva,adm.ombro_flexao_d). Empty returns every series.',
-        }),
+    fieldIds: z.string().max(5000).nullish().openapi({
+        description: 'Comma-separated indexed field ids (ex.: eva,adm.ombro_flexao_d). Empty returns every series.',
+    }),
 });
 
 export class PatientFormMeasurementsQueryDto extends createZodDto(patientFormMeasurementsQuerySchema) {}

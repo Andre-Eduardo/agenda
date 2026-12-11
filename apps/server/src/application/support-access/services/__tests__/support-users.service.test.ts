@@ -79,6 +79,7 @@ describe('The support user services', () => {
 
     it('should revoke the support role', async () => {
         const service = new RevokeSupportUserService(userRepository, sessions, eventDispatcher);
+
         mockTransactional(service);
         const support = fakeUser({globalRole: GlobalRole.SUPPORT});
 
@@ -95,6 +96,7 @@ describe('The support user services', () => {
         'should not touch a %s user when revoking support',
         async (globalRole) => {
             const service = new RevokeSupportUserService(userRepository, sessions, eventDispatcher);
+
             mockTransactional(service);
             const user = fakeUser({globalRole});
 

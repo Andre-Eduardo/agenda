@@ -170,11 +170,13 @@ describe('A sign-in service', () => {
 
     it('persists the reset requirement after 100 failures from different IPs', async () => {
         const user = await existingUserWith([], GlobalRole.OWNER);
-        const username = user.username;
+        const {username} = user;
         const version = user.password.fingerprint();
+
         for (let n = 1; n < 100; n++) {
             attempts.recordFailure(username, `192.0.2.${n}`, version);
         }
+
         userRepository.findByUsername.mockResolvedValue(user);
         userRepository.findById.mockResolvedValue(user);
 

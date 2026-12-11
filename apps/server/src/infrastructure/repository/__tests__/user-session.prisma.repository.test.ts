@@ -42,6 +42,7 @@ describe('UserSessionPrismaRepository session status', () => {
 
     it('invalidates a cached session immediately after revocation', async () => {
         const {repository, prisma, id, userId} = setup();
+
         prisma.userSession.updateManyAndReturn.mockResolvedValueOnce([mock({id: id.toString()})]);
 
         await expect(repository.isActive(userId, id)).resolves.toBe(true);

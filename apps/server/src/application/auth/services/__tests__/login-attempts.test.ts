@@ -5,16 +5,16 @@ import {Username} from '@domain/user/value-objects';
 import {EnvConfigService} from '@infrastructure/config';
 import {LoginAttempts} from '../login-attempts';
 
+function setup(): LoginAttempts {
+    const config = new EnvConfigService(new ConfigService({http: {rateLimitEnabled: true}}));
+
+    return new LoginAttempts(new InMemoryRateLimitStore(), config);
+}
+
 describe('LoginAttempts', () => {
     const username = Username.create('johndoe');
     const ip = '127.0.0.1';
     const credentialVersion = 'current-password';
-
-    function setup() {
-        const config = new EnvConfigService(new ConfigService({http: {rateLimitEnabled: true}}));
-
-        return new LoginAttempts(new InMemoryRateLimitStore(), config);
-    }
 
     beforeEach(() => jest.useFakeTimers({now: new Date('2026-12-10T10:00:00Z')}));
     afterEach(() => jest.useRealTimers());

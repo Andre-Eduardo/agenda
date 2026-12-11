@@ -59,7 +59,10 @@ export class SearchAppointmentsService implements ApplicationService<SearchAppoi
                 ...new Map(result.data.map(({patientId}) => [patientId.toString(), patientId])).values(),
             ]),
             procedureIds.length > 0
-                ? this.procedures.findCapacities(actor.clinicId, procedureIds.map(ProcedureId.from))
+                ? this.procedures.findCapacities(
+                      actor.clinicId,
+                      procedureIds.map((procedureId) => ProcedureId.from(procedureId))
+                  )
                 : new Map<string, number>(),
         ]);
 

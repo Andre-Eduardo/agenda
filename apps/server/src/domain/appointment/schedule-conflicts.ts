@@ -16,7 +16,7 @@ export function matchesGroup(booking: Booking, other: Booking): boolean {
 
 export function findMemberConflict(
     booking: GroupBooking,
-    overlaps: readonly Pick<Appointment, 'startAt' | 'endAt' | 'procedure' | 'patientId'>[],
+    overlaps: ReadonlyArray<Pick<Appointment, 'startAt' | 'endAt' | 'procedure' | 'patientId'>>,
     capacity: number
 ): 'appointment.member_conflict' | 'appointment.patient_conflict' | 'appointment.group_full' | null {
     const occupancy = booking.patientIds.length + overlaps.length;
@@ -46,19 +46,21 @@ export function exceedsRoomCapacity(
     overlaps: readonly Interval[],
     capacity: number
 ): boolean {
+    let occupancy = patientsToAdd;
+
     return (
-        patientsToAdd > capacity ||
+        occupancy > capacity ||
         overlaps
             .flatMap((other) => [
                 {time: Math.max(other.startAt.getTime(), interval.startAt.getTime()), change: 1},
                 {time: Math.min(other.endAt.getTime(), interval.endAt.getTime()), change: -1},
             ])
             // End times free a place before a new appointment starts at the same instant.
-            .sort((a, b) => a.time - b.time || a.change - b.change)
+            .toSorted((a, b) => a.time - b.time || a.change - b.change)
             .some(({change}) => {
-                patientsToAdd += change;
+                occupancy += change;
 
-                return patientsToAdd > capacity;
+                return occupancy > capacity;
             })
     );
 }

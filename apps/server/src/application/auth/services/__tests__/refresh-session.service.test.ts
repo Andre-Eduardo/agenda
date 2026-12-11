@@ -62,12 +62,15 @@ describe('RefreshSessionService', () => {
 
     it('revokes the entire family and records the reuse before returning unauthorized', async () => {
         const {service, user, session, sessions, audit, atomics, original} = setup();
+
         sessions.findByRefreshHash
             .mockResolvedValueOnce({session, used: false})
             .mockResolvedValueOnce({session, used: true});
         const committed = jest.fn();
+
         atomics.runAtomically.mockImplementation(async (operation) => {
             const result = await operation();
+
             committed();
 
             return result;
@@ -95,6 +98,7 @@ describe('RefreshSessionService', () => {
 
     it('rejects an expired session without rotating or extending it', async () => {
         const {service, session, sessions, audit, original} = setup();
+
         jest.setSystemTime(session.props.expiresAt);
 
         await expect(service.execute({actor, payload: {value: original.value, clinicMemberId: null}})).rejects.toThrow(

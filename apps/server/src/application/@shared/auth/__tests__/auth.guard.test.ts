@@ -129,6 +129,7 @@ describe('An auth guard', () => {
         const sessionId = UserSessionId.generate();
         const token = tokenProvider.issue(userId, {scope: [TokenScope.AUTH], sessionId});
         const {context} = setup({[authCookie]: token.toString()});
+
         sessions.isActive.mockResolvedValueOnce(false);
 
         await expect(guard.canActivate(context)).rejects.toThrow(UnauthenticatedException);

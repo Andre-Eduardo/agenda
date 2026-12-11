@@ -231,7 +231,7 @@ export class UpdateAppointmentService implements ApplicationService<UpdateAppoin
         // Always lock members before patients and rooms, and in stable order when changing members.
         const members = source.equals(target)
             ? [source]
-            : [source, target].sort((a, b) => a.toString().localeCompare(b.toString()));
+            : [source, target].toSorted((a, b) => a.toString().localeCompare(b.toString()));
 
         for (const member of members) {
             await this.appointmentRepository.lockMemberSchedule(member);
