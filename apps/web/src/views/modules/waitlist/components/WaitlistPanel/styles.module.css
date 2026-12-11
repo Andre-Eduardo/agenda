@@ -1,0 +1,61 @@
+@reference "../../../../../app/globals.css";
+
+.panel {
+    @apply overflow-hidden rounded-(--radius-card) border border-(--color-border) bg-(--color-bg-card);
+}
+
+.header {
+    @apply flex flex-wrap items-center justify-between gap-3 border-b border-(--color-border) px-4 py-3;
+}
+
+.heading {
+    @apply text-base font-medium text-(--color-text-primary);
+}
+
+.sub {
+    @apply text-xs text-(--color-text-secondary);
+}
+
+.channel {
+    @apply flex items-center gap-2 text-sm;
+}
+
+.subheading {
+    @apply flex items-center gap-2 border-b border-(--color-border) px-4 pt-4 pb-2 text-sm font-medium text-(--color-text-primary);
+}
+
+.opening {
+    @apply border-b border-(--color-border);
+}
+
+.slot {
+    @apply flex flex-wrap items-center gap-2 px-4 pt-3;
+}
+
+.time {
+    @apply font-mono text-sm tabular-nums text-(--color-text-primary);
+}
+
+.rows {
+    @apply divide-y divide-(--color-border);
+}
+
+.row {
+    @apply flex flex-wrap items-center gap-3 px-4 py-3;
+}
+
+.identity {
+    @apply flex grow basis-40 flex-col gap-0.5 text-sm text-(--color-text-primary);
+}
+
+.meta {
+    @apply text-xs text-(--color-text-secondary);
+}
+
+.actions {
+    @apply flex flex-wrap gap-2;
+}
+
+.empty {
+    @apply px-4 py-4 text-sm text-(--color-text-secondary);
+}

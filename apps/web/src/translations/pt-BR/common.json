@@ -404,6 +404,15 @@
       "no_contact": "O paciente não tem contato cadastrado para este canal.",
       "channel_unavailable": "Este canal não está disponível.",
       "send_failed": "O envio falhou. Tente de novo ou use outro canal."
+    },
+    "waitlist": {
+      "not_waiting": "O paciente não está mais aguardando na lista de espera.",
+      "slot_unavailable": "Este horário não está mais livre.",
+      "not_found": "Entrada da lista de espera não encontrada."
+    },
+    "waitlist_offer": {
+      "not_pending": "Esta oferta já foi respondida.",
+      "not_found": "Oferta não encontrada."
     }
   },
   "confirm": {
@@ -1444,5 +1453,74 @@
       "DECLINED": "Não quer voltar",
       "NO_ANSWER": "Não atendeu"
     }
+  },
+  "waitlist": {
+    "title": "Lista de espera",
+    "subtitle": "Horários liberados por cancelamento e os pacientes que aguardam uma vaga.",
+    "addButton": "Lista de espera",
+    "addTitle": "Colocar {{patient}} na lista de espera",
+    "addHint": "Quando um horário compatível for liberado, a recepção vê o paciente como candidato e pode oferecer a vaga.",
+    "professional": "Profissional",
+    "anyProfessional": "Qualquer profissional",
+    "weekdays": "Dias da semana",
+    "periods": "Períodos",
+    "emptyMeansAny": "Sem marcação, vale qualquer dia ou período.",
+    "earliestDate": "Não oferecer antes de",
+    "note": "Observação",
+    "add": "Adicionar",
+    "added": "Paciente adicionado à lista de espera.",
+    "addError": "Não foi possível adicionar à lista de espera.",
+    "period": {
+      "MORNING": "Manhã",
+      "AFTERNOON": "Tarde",
+      "EVENING": "Noite"
+    },
+    "channel": "Canal",
+    "channels": {
+      "WHATSAPP": "WhatsApp",
+      "SMS": "SMS",
+      "EMAIL": "E-mail"
+    },
+    "openings": "Horários liberados",
+    "noOpenings": "Nenhum horário liberado com candidatos.",
+    "openingLabel": "Horário liberado {{when}}",
+    "offersToday": "{{count}} oferta(s) hoje",
+    "limitReached": "Limite diário de ofertas atingido",
+    "outcome": {
+      "PENDING": "Oferta enviada, aguardando resposta",
+      "ACCEPTED": "Aceitou",
+      "DECLINED": "Recusou",
+      "EXPIRED": "Oferta expirada"
+    },
+    "status": {
+      "ACTIVE": "Aguardando",
+      "OFFERED": "Com oferta em aberto",
+      "BOOKED": "Agendado",
+      "REMOVED": "Removido"
+    },
+    "skipped": {
+      "NOT_WAITING": "O paciente não está mais aguardando.",
+      "NOT_MATCHING": "O horário não combina com as preferências do paciente.",
+      "ALREADY_OFFERED": "Este horário já foi oferecido ao paciente.",
+      "DAILY_LIMIT": "O paciente já recebeu o máximo de ofertas hoje.",
+      "OPTED_OUT": "O paciente não aceita mensagens por este canal.",
+      "NO_CONTACT": "O paciente não tem contato para este canal.",
+      "SEND_FAILED": "O envio da mensagem falhou."
+    },
+    "offer": "Oferecer",
+    "offerTo": "Oferecer horário a {{patient}}",
+    "offerSent": "Oferta enviada.",
+    "book": "Agendar",
+    "bookFor": "Agendar {{patient}} no horário",
+    "booked": "Consulta agendada pela lista de espera.",
+    "decline": "Recusou",
+    "declined": "Recusa registrada.",
+    "waiting": "Aguardando vaga",
+    "noEntries": "Ninguém na lista de espera.",
+    "any": "qualquer",
+    "remove": "Remover",
+    "removeFor": "Remover {{patient}} da lista de espera",
+    "removed": "Paciente removido da lista de espera.",
+    "actionError": "Não foi possível concluir a ação."
   }
 }

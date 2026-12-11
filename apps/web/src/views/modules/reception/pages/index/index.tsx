@@ -25,6 +25,7 @@ import {ConfirmDialog} from '@/views/components/ConfirmDialog';
 import {Page} from '@/views/components/Page';
 import {AttendanceQueue} from '@/views/modules/attendance/components/AttendanceQueue';
 import {ReceptionTasks} from '@/views/modules/reception/components/ReceptionTasks';
+import {WaitlistPanel} from '@/views/modules/waitlist/components/WaitlistPanel';
 import styles from './styles.module.css';
 
 function GatedReceptionPage() {
@@ -72,6 +73,7 @@ function ReceptionPage() {
     const canUpdateAppointment = useCan({has: 'appointment:update'});
     const canOpenPatient = useCan({has: 'patient:view'});
     const canViewTasks = useCan({has: 'reception-task:view'});
+    const canViewWaitlist = useCan({has: 'waitlist:view'});
 
     useEffect(() => {
         const timer = window.setInterval(() => setDay(localDayKey(new Date())), 60_000);
@@ -179,6 +181,8 @@ function ReceptionPage() {
                 {appointmentAccess.allowed && <AttendanceQueue scope="all" />}
 
                 {canViewTasks && <ReceptionTasks />}
+
+                {canViewWaitlist && <WaitlistPanel />}
 
                 {appointmentAccess.allowed && appointmentsQuery.isLoading && <ReceptionSkeleton />}
 

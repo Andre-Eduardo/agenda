@@ -46,6 +46,12 @@ export enum RecoveryPermission {
     MANAGE = 'recovery:manage',
 }
 
+/** Lista de espera e ofertas de horário liberado (F09). */
+export enum WaitlistPermission {
+    VIEW = 'waitlist:view',
+    MANAGE = 'waitlist:manage',
+}
+
 export enum PatientCallPermission {
     OPERATE = 'patient-call:operate',
     CONFIGURE = 'patient-call:configure',
@@ -338,6 +344,7 @@ const PERMISSIONS = [
     ...Object.values(PatientCallPermission),
     ...Object.values(ReceptionTaskPermission),
     ...Object.values(RecoveryPermission),
+    ...Object.values(WaitlistPermission),
     ...Object.values(ProcedurePermission),
     ...Object.values(RecordPermission),
     ...Object.values(ImportedDocumentPermission),

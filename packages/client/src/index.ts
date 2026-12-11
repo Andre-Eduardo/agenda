@@ -61,3 +61,4 @@ export * from './services/holidays';
 export * from './services/appointment-series';
 export * from './services/dashboard';
 export * from './services/recovery';
+export * from './services/waitlist';

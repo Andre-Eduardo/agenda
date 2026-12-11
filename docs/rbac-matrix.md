@@ -91,6 +91,7 @@ verificações de clínica e paciente às ações críticas.
 | support-user | — | — | — | — | — |
 | upload | prepare, upload | prepare, upload | prepare, upload | prepare, upload | — |
 | user | change-password, create, delete, update, view, view-profile | change-password, create, delete, update, view, view-profile | — | — | — |
+| waitlist | manage, view | manage, view | view | manage, view | — |
 | working-hours | manage | manage | manage | manage | — |
 | whatsapp | connect, create, delete, logout, view | connect, create, delete, logout, view | — | — | — |
 
