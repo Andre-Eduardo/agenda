@@ -20,6 +20,10 @@ export class PatientFormsPage extends BasePage {
 
     async navigate(patientId: string) {
         await this.page.goto(`/patients/${patientId}/forms`);
+        await this.verifyPageLoaded();
+    }
+
+    async verifyPageLoaded() {
         await expect(this.title).toBeVisible();
     }
 
