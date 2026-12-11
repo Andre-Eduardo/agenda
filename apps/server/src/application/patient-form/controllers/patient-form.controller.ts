@@ -17,6 +17,8 @@ import {
     patientFormParamSchema,
     PatientFormScoreSeriesDto,
     PatientFormScoresQueryDto,
+    PatientFormMeasurementsQueryDto,
+    PatientFormMeasurementSeriesDto,
 } from '@application/patient-form/dtos';
 import {
     StartPatientFormService,
@@ -25,6 +27,7 @@ import {
     GetPatientFormService,
     SearchPatientFormsService,
     GetPatientFormScoresService,
+    GetPatientFormMeasurementsService,
 } from '@application/patient-form/services';
 import {Actor} from '@domain/@shared/actor';
 import {PatientFormPermission} from '@domain/auth';
@@ -40,7 +43,8 @@ export class PatientFormController {
         private readonly completeService: CompletePatientFormService,
         private readonly getService: GetPatientFormService,
         private readonly searchService: SearchPatientFormsService,
-        private readonly scoresService: GetPatientFormScoresService
+        private readonly scoresService: GetPatientFormScoresService,
+        private readonly measurementsService: GetPatientFormMeasurementsService
     ) {}
 
     @ApiOperation({
@@ -89,6 +93,23 @@ export class PatientFormController {
         @Query() query: PatientFormScoresQueryDto
     ): Promise<PatientFormScoreSeriesDto> {
         return this.scoresService.execute({actor, payload: {patientId, templateId: query.templateId}});
+    }
+
+    @ApiOperation({
+        summary: 'Numeric series of the completed forms of a patient (EVA, goniometry degrees, MRC grades...)',
+        operationId: 'getPatientFormMeasurements',
+        parameters: [entityIdParam('Patient ID', 'patientId')],
+        responses: [{status: 200, description: 'Measurement series', type: [PatientFormMeasurementSeriesDto]}],
+    })
+    @Authorize(PatientFormPermission.VIEW)
+    @Get('measurements')
+    getPatientFormMeasurements(
+        @RequestActor() actor: Actor,
+        @ValidatedParam('patientId', patientFormPatientParamSchema.shape.patientId)
+        patientId: PatientId,
+        @Query() query: PatientFormMeasurementsQueryDto
+    ): Promise<PatientFormMeasurementSeriesDto[]> {
+        return this.measurementsService.execute({actor, payload: {patientId, fieldIds: query.fieldIds}});
     }
 
     @ApiOperation({

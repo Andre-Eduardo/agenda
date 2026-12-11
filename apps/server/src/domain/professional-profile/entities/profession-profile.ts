@@ -164,7 +164,15 @@ const DAP_SECTIONS: RecordSectionDefinition[] = [
     },
 ];
 
-const ALL_CONDUCT_TAGS = Object.values(ConductTag);
+/** Condutas gerais (as da fisioterapia ficam só no perfil dela). */
+const ALL_CONDUCT_TAGS = [
+    ConductTag.GUIDANCE,
+    ConductTag.PRESCRIPTION,
+    ConductTag.EXAM_REQUESTED,
+    ConductTag.REFERRAL,
+    ConductTag.FOLLOW_UP_SCHEDULED,
+    ConductTag.THERAPY_ADJUSTMENT,
+];
 const MEDICAL_DOCUMENT_TYPES: ClinicalDocumentType[] = [
     ClinicalDocumentType.PRESCRIPTION,
     ClinicalDocumentType.PRESCRIPTION_SPECIAL,
@@ -209,7 +217,7 @@ export const PROFESSION_PROFILES: Readonly<Record<ProfessionKind, ProfessionProf
     },
     [ProfessionKind.PHYSIOTHERAPY]: {
         kind: ProfessionKind.PHYSIOTHERAPY,
-        version: 2,
+        version: 3,
         label: 'Fisioterapia',
         council: CouncilKind.CREFITO,
         registrationFormat: {pattern: '^\\d{4,7}-?[A-Z]{1,2}$', example: '123456-F'},
@@ -218,6 +226,19 @@ export const PROFESSION_PROFILES: Readonly<Record<ProfessionKind, ProfessionProf
         recordSections: PHYSIOTHERAPY_SECTIONS,
         recordKinds: [],
         conductTags: [
+            ConductTag.KINESIOTHERAPY,
+            ConductTag.MANUAL_THERAPY,
+            ConductTag.MYOFASCIAL_RELEASE,
+            ConductTag.ELECTROTHERAPY,
+            ConductTag.THERAPEUTIC_ULTRASOUND,
+            ConductTag.LASER_THERAPY,
+            ConductTag.CRYOTHERAPY,
+            ConductTag.THERMOTHERAPY,
+            ConductTag.TAPING,
+            ConductTag.CLINICAL_PILATES,
+            ConductTag.PROPRIOCEPTIVE_TRAINING,
+            ConductTag.NEURAL_MOBILIZATION,
+            ConductTag.HOME_EXERCISES,
             ConductTag.GUIDANCE,
             ConductTag.THERAPY_ADJUSTMENT,
             ConductTag.REFERRAL,
@@ -225,6 +246,7 @@ export const PROFESSION_PROFILES: Readonly<Record<ProfessionKind, ProfessionProf
         ],
         suggestedForms: [
             'avaliacao_fisioterapeutica_inicial',
+            'evolucao_sessao_fisioterapia',
             'reavaliacao_fisioterapeutica',
             'escala_eva',
             'escala_mrc',

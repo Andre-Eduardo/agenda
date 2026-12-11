@@ -28,6 +28,10 @@ const fieldSchema = z.object({
         'file',
         'score',
         'computed',
+        'goniometry',
+        'muscle_strength',
+        'special_tests',
+        'body_map',
     ]),
     label: z.string(),
     order: z.number(),
@@ -124,6 +128,14 @@ export function answersToPayload(answers: FormAnswers): FormAnswer[] {
             (answer.valueDate != null && answer.valueDate !== '') ||
             (Array.isArray(answer.valueJson) && answer.valueJson.length > 0)
     );
+}
+
+/** Tipos da fisioterapia estruturada (F20): a resposta é uma lista de linhas em `valueJson`. */
+export const STRUCTURED_FIELD_TYPES = ['goniometry', 'muscle_strength', 'special_tests', 'body_map'] as const;
+export type StructuredFieldType = (typeof STRUCTURED_FIELD_TYPES)[number];
+
+export function isStructuredFieldType(type: FormFieldDefinition['type']): type is StructuredFieldType {
+    return STRUCTURED_FIELD_TYPES.some((structured) => structured === type);
 }
 
 function answerValue(answer: FormAnswer | undefined): unknown {

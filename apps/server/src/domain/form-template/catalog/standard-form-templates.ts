@@ -14,6 +14,11 @@ export type StandardFormTemplate = {
     description: string;
     specialtyGroup: AiSpecialtyGroup;
     specialtyLabel: string;
+    /**
+     * Revisão do modelo no catálogo. Quando a versão publicada tem revisão menor
+     * (`definition.metadata.revision`, ausente = 1), o instalador publica uma nova versão.
+     */
+    revision: number;
     definition: FormDefinitionJson;
 };
 
@@ -57,6 +62,58 @@ const EVA_FIELD: FormFieldDefinition = {
     ui: {hint: 'Escala visual analógica (EVA)'},
 };
 
+const MAPA_DOR_FIELD = (order: number): FormFieldDefinition => ({
+    id: 'mapa_dor',
+    type: 'body_map',
+    label: 'Mapa da dor',
+    order,
+    ui: {hint: 'Toque nas regiões com dor e marque a intensidade (0 a 10) e o tipo.'},
+});
+
+const ADM_FIELD = (order: number): FormFieldDefinition => ({
+    id: 'adm',
+    type: 'goniometry',
+    label: 'Amplitude de movimento (goniometria)',
+    order,
+    unit: 'graus',
+});
+
+const FORCA_FIELD = (order: number): FormFieldDefinition => ({
+    id: 'forca',
+    type: 'muscle_strength',
+    label: 'Força muscular por grupo (MRC 0 a 5)',
+    order,
+});
+
+const TESTES_ESPECIAIS_FIELD = (order: number): FormFieldDefinition => ({
+    id: 'testes_especiais',
+    type: 'special_tests',
+    label: 'Testes especiais',
+    order,
+});
+
+const SESSION_FREQUENCY_OPTIONS: FormFieldOption[] = [
+    {value: '1x_semana', label: '1x por semana'},
+    {value: '2x_semana', label: '2x por semana'},
+    {value: '3x_semana', label: '3x por semana'},
+    {value: '5x_semana', label: '5x por semana'},
+];
+
+const PHYSIO_CONDUCT_OPTIONS: FormFieldOption[] = [
+    {value: 'KINESIOTHERAPY', label: 'Cinesioterapia'},
+    {value: 'MANUAL_THERAPY', label: 'Terapia manual'},
+    {value: 'MYOFASCIAL_RELEASE', label: 'Liberação miofascial'},
+    {value: 'ELECTROTHERAPY', label: 'Eletroterapia/TENS'},
+    {value: 'THERAPEUTIC_ULTRASOUND', label: 'Ultrassom terapêutico'},
+    {value: 'LASER_THERAPY', label: 'Laserterapia'},
+    {value: 'CRYOTHERAPY', label: 'Crioterapia'},
+    {value: 'THERMOTHERAPY', label: 'Termoterapia'},
+    {value: 'TAPING', label: 'Bandagem'},
+    {value: 'CLINICAL_PILATES', label: 'Pilates clínico'},
+    {value: 'PROPRIOCEPTIVE_TRAINING', label: 'Treino proprioceptivo'},
+    {value: 'NEURAL_MOBILIZATION', label: 'Mobilização neural'},
+];
+
 const EVA_RANGES = [
     {min: 0, max: 0, classification: 'Sem dor'},
     {min: 1, max: 3, classification: 'Dor leve'},
@@ -73,6 +130,7 @@ export const STANDARD_FORM_TEMPLATES: readonly StandardFormTemplate[] = [
         description: 'Intensidade da dor de 0 a 10, para acompanhar a evolução entre as sessões.',
         specialtyGroup: AiSpecialtyGroup.REABILITACAO,
         specialtyLabel: 'Fisioterapia',
+        revision: 1,
         definition: {
             id: 'escala_eva',
             name: 'EVA — Escala Visual Analógica de dor',
@@ -101,6 +159,7 @@ export const STANDARD_FORM_TEMPLATES: readonly StandardFormTemplate[] = [
         description: 'Força de 6 grupos musculares de cada lado, de 0 a 5 (total de 0 a 60).',
         specialtyGroup: AiSpecialtyGroup.REABILITACAO,
         specialtyLabel: 'Fisioterapia',
+        revision: 1,
         definition: {
             id: 'escala_mrc',
             name: 'MRC — Força muscular (escore soma)',
@@ -160,6 +219,7 @@ export const STANDARD_FORM_TEMPLATES: readonly StandardFormTemplate[] = [
         description: 'Rastreio e acompanhamento de sintomas depressivos nas últimas 2 semanas.',
         specialtyGroup: AiSpecialtyGroup.SAUDE_MENTAL,
         specialtyLabel: 'Psicologia',
+        revision: 1,
         definition: {
             id: 'escala_phq9',
             name: 'PHQ-9 — Questionário de saúde do paciente',
@@ -230,6 +290,7 @@ export const STANDARD_FORM_TEMPLATES: readonly StandardFormTemplate[] = [
         description: 'Rastreio e acompanhamento de sintomas ansiosos nas últimas 2 semanas.',
         specialtyGroup: AiSpecialtyGroup.SAUDE_MENTAL,
         specialtyLabel: 'Psicologia',
+        revision: 1,
         definition: {
             id: 'escala_gad7',
             name: 'GAD-7 — Transtorno de ansiedade generalizada',
@@ -274,17 +335,23 @@ export const STANDARD_FORM_TEMPLATES: readonly StandardFormTemplate[] = [
         description: 'Reavaliação periódica: dor, função e objetivos comparados à avaliação inicial.',
         specialtyGroup: AiSpecialtyGroup.REABILITACAO,
         specialtyLabel: 'Fisioterapia',
+        revision: 2,
         definition: {
             id: 'reavaliacao_fisioterapeutica',
             name: 'Reavaliação Fisioterapêutica',
             specialty: 'FISIOTERAPIA',
             category: 'AVALIACAO',
+            metadata: {revision: 2},
             sections: [
                 {
                     id: 'sec_dor',
                     label: 'Dor',
                     order: 1,
-                    fields: [EVA_FIELD, {id: 'local_dor', type: 'text', label: 'Local da dor', order: 2}],
+                    fields: [
+                        EVA_FIELD,
+                        {id: 'local_dor', type: 'text', label: 'Local da dor', order: 2},
+                        MAPA_DOR_FIELD(3),
+                    ],
                 },
                 {
                     id: 'sec_funcao',
@@ -292,7 +359,6 @@ export const STANDARD_FORM_TEMPLATES: readonly StandardFormTemplate[] = [
                     order: 2,
                     fields: [
                         {id: 'limitacao_funcional', type: 'textarea', label: 'Limitações funcionais atuais', order: 1},
-                        {id: 'amplitude_movimento', type: 'text', label: 'Amplitude de movimento', order: 2},
                         {
                             id: 'forca_muscular',
                             type: 'select',
@@ -300,6 +366,9 @@ export const STANDARD_FORM_TEMPLATES: readonly StandardFormTemplate[] = [
                             order: 3,
                             options: MRC_OPTIONS.map(({value, label}) => ({value, label})),
                         },
+                        ADM_FIELD(4),
+                        FORCA_FIELD(5),
+                        TESTES_ESPECIAIS_FIELD(6),
                     ],
                 },
                 {
@@ -319,6 +388,141 @@ export const STANDARD_FORM_TEMPLATES: readonly StandardFormTemplate[] = [
                             ],
                         },
                         {id: 'conduta', type: 'textarea', label: 'Conduta a partir de agora', order: 2},
+                    ],
+                },
+            ],
+            scoring: {
+                enabled: true,
+                rules: [{id: 'eva_total', label: 'Intensidade da dor', ranges: EVA_RANGES}],
+            },
+        },
+    },
+    {
+        code: 'avaliacao_fisioterapeutica_inicial',
+        name: 'Avaliação Fisioterapêutica Inicial',
+        description:
+            'Primeira avaliação: dor no mapa corporal, goniometria, força por grupo, testes especiais, diagnóstico e objetivos.',
+        specialtyGroup: AiSpecialtyGroup.REABILITACAO,
+        specialtyLabel: 'Fisioterapia',
+        revision: 2,
+        definition: {
+            id: 'avaliacao_fisioterapeutica_inicial',
+            name: 'Avaliação Fisioterapêutica Inicial',
+            specialty: 'FISIOTERAPIA',
+            category: 'AVALIACAO',
+            metadata: {revision: 2},
+            sections: [
+                {
+                    id: 'sec_queixa',
+                    label: 'Queixa e história',
+                    order: 1,
+                    fields: [
+                        {id: 'queixa_principal', type: 'textarea', label: 'Queixa principal', order: 1, required: true},
+                        {id: 'diagnostico_medico', type: 'text', label: 'Diagnóstico médico (CID)', order: 2},
+                        {id: 'historia', type: 'textarea', label: 'História da condição atual', order: 3},
+                    ],
+                },
+                {
+                    id: 'sec_dor',
+                    label: 'Dor',
+                    order: 2,
+                    fields: [EVA_FIELD, MAPA_DOR_FIELD(2)],
+                },
+                {id: 'sec_adm', label: 'Amplitude de movimento', order: 3, fields: [ADM_FIELD(1)]},
+                {id: 'sec_forca', label: 'Força muscular', order: 4, fields: [FORCA_FIELD(1)]},
+                {id: 'sec_testes', label: 'Testes especiais', order: 5, fields: [TESTES_ESPECIAIS_FIELD(1)]},
+                {
+                    id: 'sec_funcao',
+                    label: 'Função',
+                    order: 6,
+                    fields: [
+                        {id: 'limitacao_funcional', type: 'textarea', label: 'Limitações funcionais', order: 1},
+                        {
+                            id: 'testes_funcionais',
+                            type: 'textarea',
+                            label: 'Testes funcionais',
+                            order: 2,
+                            placeholder: 'Ex.: TUG, sentar e levantar em 30 s, marcha',
+                        },
+                    ],
+                },
+                {
+                    id: 'sec_objetivos',
+                    label: 'Diagnóstico fisioterapêutico e objetivos',
+                    order: 7,
+                    fields: [
+                        {
+                            id: 'diagnostico_fisioterapeutico',
+                            type: 'textarea',
+                            label: 'Diagnóstico fisioterapêutico',
+                            order: 1,
+                            required: true,
+                        },
+                        {id: 'objetivos_tratamento', type: 'textarea', label: 'Objetivos do tratamento', order: 2},
+                        {
+                            id: 'frequencia_sessoes',
+                            type: 'select',
+                            label: 'Frequência de sessões sugerida',
+                            order: 3,
+                            options: SESSION_FREQUENCY_OPTIONS,
+                        },
+                        {
+                            id: 'total_sessoes',
+                            type: 'number',
+                            label: 'Número de sessões previsto',
+                            order: 4,
+                            validation: {min: 1, max: 100},
+                        },
+                    ],
+                },
+            ],
+            scoring: {
+                enabled: true,
+                rules: [{id: 'eva_total', label: 'Intensidade da dor', ranges: EVA_RANGES}],
+            },
+        },
+    },
+    {
+        code: 'evolucao_sessao_fisioterapia',
+        name: 'Evolução de Sessão — Fisioterapia',
+        description: 'Registro rápido da sessão: EVA do dia, condutas, resposta e exercícios domiciliares.',
+        specialtyGroup: AiSpecialtyGroup.REABILITACAO,
+        specialtyLabel: 'Fisioterapia',
+        revision: 1,
+        definition: {
+            id: 'evolucao_sessao_fisioterapia',
+            name: 'Evolução de Sessão — Fisioterapia',
+            specialty: 'FISIOTERAPIA',
+            category: 'EVOLUCAO',
+            metadata: {revision: 1},
+            sections: [
+                {
+                    id: 'sec_sessao',
+                    label: 'Sessão',
+                    order: 1,
+                    fields: [
+                        {...EVA_FIELD, label: 'EVA do dia (0 = sem dor, 10 = pior dor imaginável)'},
+                        {
+                            id: 'condutas',
+                            type: 'multiselect',
+                            label: 'Condutas realizadas',
+                            order: 2,
+                            required: true,
+                            options: PHYSIO_CONDUCT_OPTIONS,
+                        },
+                        {
+                            id: 'resposta',
+                            type: 'radio',
+                            label: 'Resposta ao tratamento',
+                            order: 3,
+                            options: [
+                                {value: 'melhora', label: 'Melhora'},
+                                {value: 'igual', label: 'Sem mudança'},
+                                {value: 'piora', label: 'Piora'},
+                            ],
+                        },
+                        {id: 'observacoes', type: 'textarea', label: 'Observações da sessão', order: 4},
+                        {id: 'exercicios_domiciliares', type: 'textarea', label: 'Exercícios domiciliares', order: 5},
                     ],
                 },
             ],

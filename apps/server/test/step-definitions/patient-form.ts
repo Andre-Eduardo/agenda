@@ -51,3 +51,30 @@ When(
         this.variables.lastResponse = completed.body;
     }
 );
+
+/**
+ * Applies a form to a patient and completes it with the answers of the doc string (JSON array).
+ *
+ * Example:
+ *   When I complete the form "evolucao" for patient "joao" with the answers:
+ *       """JSON
+ *       [{"fieldId": "eva", "valueNumber": 6}]
+ *       """
+ */
+When(
+    'I complete the form {string} for patient {string} with the answers:',
+    async function (this: Context, templateKey: string, patientKey: string, answersJson: string) {
+        const templateId = this.getVariableId('form-template', templateKey);
+        const patientId = this.getVariableId('patient', patientKey);
+        const started = await this.agent.post(`/api/v1/patients/${patientId}/forms`).send({templateId});
+
+        chai.expect(started.status, JSON.stringify(started.body)).to.equal(201);
+
+        const completed = await this.agent
+            .post(`/api/v1/patients/${patientId}/forms/${started.body.id}/complete`)
+            .send({answers: JSON.parse(answersJson)});
+
+        chai.expect(completed.status, JSON.stringify(completed.body)).to.equal(201);
+        this.variables.lastResponse = completed.body;
+    }
+);

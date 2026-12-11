@@ -45,7 +45,7 @@ describe('StandardFormTemplatesInstaller', () => {
                 templateId: template.id,
                 versionNumber: 1,
                 status: FormStatus.PUBLISHED,
-                definitionJson: STANDARD_FORM_TEMPLATES[0]!.definition,
+                definitionJson: {...STANDARD_FORM_TEMPLATES[0]!.definition, metadata: {revision: 99}},
                 schemaJson: null,
                 publishedAt: null,
             })
@@ -55,6 +55,42 @@ describe('StandardFormTemplatesInstaller', () => {
 
         expect(formTemplateRepository.save).not.toHaveBeenCalled();
         expect(formTemplateVersionRepository.save).not.toHaveBeenCalled();
+    });
+
+    it('publishes a new version when the catalog revision is newer than the published one', async () => {
+        const {formTemplateRepository, formTemplateVersionRepository, installer} = setup();
+        const standard = STANDARD_FORM_TEMPLATES.find((t) => t.code === 'avaliacao_fisioterapeutica_inicial')!;
+        const template = FormTemplate.create({code: standard.code, name: standard.name});
+
+        formTemplateRepository.findByCode.mockImplementation((code) =>
+            Promise.resolve(code === standard.code ? template : null)
+        );
+        formTemplateVersionRepository.findNextVersionNumber.mockResolvedValue(2);
+        formTemplateVersionRepository.findLatestPublished.mockImplementation((templateId) =>
+            Promise.resolve(
+                templateId.equals(template.id)
+                    ? FormTemplateVersion.create({
+                          templateId: template.id,
+                          versionNumber: 1,
+                          status: FormStatus.PUBLISHED,
+                          // Versão antiga do seed, sem metadado de revisão.
+                          definitionJson: {...standard.definition, metadata: undefined},
+                          schemaJson: null,
+                          publishedAt: null,
+                      })
+                    : null
+            )
+        );
+
+        await installer.install();
+
+        const published = formTemplateVersionRepository.save.mock.calls
+            .map(([version]) => version)
+            .find((version) => version.templateId.equals(template.id));
+
+        expect(standard.revision).toBeGreaterThan(1);
+        expect(published).toMatchObject({versionNumber: 2, status: FormStatus.PUBLISHED});
+        expect(published?.definitionJson.metadata).toEqual({revision: standard.revision});
     });
 
     it('does not stop the server when the database is unavailable', async () => {

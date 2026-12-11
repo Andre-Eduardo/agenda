@@ -28,12 +28,13 @@ import {apiClient} from '../api-client';
 import type {ErrorType} from '../api-client';
 import type {
     CompletePatientFormInputDto,
+    GetPatientFormMeasurementsParams,
     GetPatientFormScoresParams,
     SavePatientFormDraftInputDto,
     SearchPatientFormsParams,
     StartPatientFormInputDto,
 } from '../models';
-import type {ApiProblem, PatientForm, PatientFormScoreSeries} from '../models';
+import type {ApiProblem, PatientForm, PatientFormMeasurementSeries, PatientFormScoreSeries} from '../models';
 
 type SecondParameter<T extends (...args: never) => unknown> = Parameters<T>[1];
 
@@ -742,6 +743,228 @@ export function useGetPatientFormScoresSuspense<
 }
 
 /**
+ * @summary Numeric series of the completed forms of a patient (EVA, goniometry degrees, MRC grades...)
+ */
+export const getPatientFormMeasurements = (
+    patientId: string,
+    params: GetPatientFormMeasurementsParams,
+    options?: SecondParameter<typeof apiClient>,
+    signal?: AbortSignal
+) => {
+    return apiClient<PatientFormMeasurementSeries[]>(
+        {url: `/api/v1/patients/${patientId}/forms/measurements`, method: 'GET', params, signal},
+        options
+    );
+};
+
+export const getGetPatientFormMeasurementsQueryKey = (
+    patientId?: string,
+    params?: GetPatientFormMeasurementsParams
+) => {
+    return [`/api/v1/patients/${patientId}/forms/measurements`, ...(params ? [params] : [])] as const;
+};
+
+export const getGetPatientFormMeasurementsQueryOptions = <
+    TData = Awaited<ReturnType<typeof getPatientFormMeasurements>>,
+    TError = ErrorType<ApiProblem>,
+>(
+    patientId: string,
+    params: GetPatientFormMeasurementsParams,
+    options?: {
+        query?: Partial<UseQueryOptions<Awaited<ReturnType<typeof getPatientFormMeasurements>>, TError, TData>>;
+        request?: SecondParameter<typeof apiClient>;
+    }
+) => {
+    const {query: queryOptions, request: requestOptions} = options ?? {};
+
+    const queryKey = queryOptions?.queryKey ?? getGetPatientFormMeasurementsQueryKey(patientId, params);
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof getPatientFormMeasurements>>> = ({signal}) =>
+        getPatientFormMeasurements(patientId, params, requestOptions, signal);
+
+    return {queryKey, queryFn, enabled: !!patientId, ...queryOptions} as UseQueryOptions<
+        Awaited<ReturnType<typeof getPatientFormMeasurements>>,
+        TError,
+        TData
+    > & {queryKey: DataTag<QueryKey, TData, TError>};
+};
+
+export type GetPatientFormMeasurementsQueryResult = NonNullable<Awaited<ReturnType<typeof getPatientFormMeasurements>>>;
+export type GetPatientFormMeasurementsQueryError = ErrorType<ApiProblem>;
+
+export function useGetPatientFormMeasurements<
+    TData = Awaited<ReturnType<typeof getPatientFormMeasurements>>,
+    TError = ErrorType<ApiProblem>,
+>(
+    patientId: string,
+    params: GetPatientFormMeasurementsParams,
+    options: {
+        query: Partial<UseQueryOptions<Awaited<ReturnType<typeof getPatientFormMeasurements>>, TError, TData>> &
+            Pick<
+                DefinedInitialDataOptions<
+                    Awaited<ReturnType<typeof getPatientFormMeasurements>>,
+                    TError,
+                    Awaited<ReturnType<typeof getPatientFormMeasurements>>
+                >,
+                'initialData'
+            >;
+        request?: SecondParameter<typeof apiClient>;
+    },
+    queryClient?: QueryClient
+): DefinedUseQueryResult<TData, TError> & {queryKey: DataTag<QueryKey, TData, TError>};
+export function useGetPatientFormMeasurements<
+    TData = Awaited<ReturnType<typeof getPatientFormMeasurements>>,
+    TError = ErrorType<ApiProblem>,
+>(
+    patientId: string,
+    params: GetPatientFormMeasurementsParams,
+    options?: {
+        query?: Partial<UseQueryOptions<Awaited<ReturnType<typeof getPatientFormMeasurements>>, TError, TData>> &
+            Pick<
+                UndefinedInitialDataOptions<
+                    Awaited<ReturnType<typeof getPatientFormMeasurements>>,
+                    TError,
+                    Awaited<ReturnType<typeof getPatientFormMeasurements>>
+                >,
+                'initialData'
+            >;
+        request?: SecondParameter<typeof apiClient>;
+    },
+    queryClient?: QueryClient
+): UseQueryResult<TData, TError> & {queryKey: DataTag<QueryKey, TData, TError>};
+export function useGetPatientFormMeasurements<
+    TData = Awaited<ReturnType<typeof getPatientFormMeasurements>>,
+    TError = ErrorType<ApiProblem>,
+>(
+    patientId: string,
+    params: GetPatientFormMeasurementsParams,
+    options?: {
+        query?: Partial<UseQueryOptions<Awaited<ReturnType<typeof getPatientFormMeasurements>>, TError, TData>>;
+        request?: SecondParameter<typeof apiClient>;
+    },
+    queryClient?: QueryClient
+): UseQueryResult<TData, TError> & {queryKey: DataTag<QueryKey, TData, TError>};
+/**
+ * @summary Numeric series of the completed forms of a patient (EVA, goniometry degrees, MRC grades...)
+ */
+
+export function useGetPatientFormMeasurements<
+    TData = Awaited<ReturnType<typeof getPatientFormMeasurements>>,
+    TError = ErrorType<ApiProblem>,
+>(
+    patientId: string,
+    params: GetPatientFormMeasurementsParams,
+    options?: {
+        query?: Partial<UseQueryOptions<Awaited<ReturnType<typeof getPatientFormMeasurements>>, TError, TData>>;
+        request?: SecondParameter<typeof apiClient>;
+    },
+    queryClient?: QueryClient
+): UseQueryResult<TData, TError> & {queryKey: DataTag<QueryKey, TData, TError>} {
+    const queryOptions = getGetPatientFormMeasurementsQueryOptions(patientId, params, options);
+
+    const query = useQuery(queryOptions, queryClient) as UseQueryResult<TData, TError> & {
+        queryKey: DataTag<QueryKey, TData, TError>;
+    };
+
+    query.queryKey = queryOptions.queryKey;
+
+    return query;
+}
+
+export const getGetPatientFormMeasurementsSuspenseQueryOptions = <
+    TData = Awaited<ReturnType<typeof getPatientFormMeasurements>>,
+    TError = ErrorType<ApiProblem>,
+>(
+    patientId: string,
+    params: GetPatientFormMeasurementsParams,
+    options?: {
+        query?: Partial<UseSuspenseQueryOptions<Awaited<ReturnType<typeof getPatientFormMeasurements>>, TError, TData>>;
+        request?: SecondParameter<typeof apiClient>;
+    }
+) => {
+    const {query: queryOptions, request: requestOptions} = options ?? {};
+
+    const queryKey = queryOptions?.queryKey ?? getGetPatientFormMeasurementsQueryKey(patientId, params);
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof getPatientFormMeasurements>>> = ({signal}) =>
+        getPatientFormMeasurements(patientId, params, requestOptions, signal);
+
+    return {queryKey, queryFn, ...queryOptions} as UseSuspenseQueryOptions<
+        Awaited<ReturnType<typeof getPatientFormMeasurements>>,
+        TError,
+        TData
+    > & {queryKey: DataTag<QueryKey, TData, TError>};
+};
+
+export type GetPatientFormMeasurementsSuspenseQueryResult = NonNullable<
+    Awaited<ReturnType<typeof getPatientFormMeasurements>>
+>;
+export type GetPatientFormMeasurementsSuspenseQueryError = ErrorType<ApiProblem>;
+
+export function useGetPatientFormMeasurementsSuspense<
+    TData = Awaited<ReturnType<typeof getPatientFormMeasurements>>,
+    TError = ErrorType<ApiProblem>,
+>(
+    patientId: string,
+    params: GetPatientFormMeasurementsParams,
+    options: {
+        query: Partial<UseSuspenseQueryOptions<Awaited<ReturnType<typeof getPatientFormMeasurements>>, TError, TData>>;
+        request?: SecondParameter<typeof apiClient>;
+    },
+    queryClient?: QueryClient
+): UseSuspenseQueryResult<TData, TError> & {queryKey: DataTag<QueryKey, TData, TError>};
+export function useGetPatientFormMeasurementsSuspense<
+    TData = Awaited<ReturnType<typeof getPatientFormMeasurements>>,
+    TError = ErrorType<ApiProblem>,
+>(
+    patientId: string,
+    params: GetPatientFormMeasurementsParams,
+    options?: {
+        query?: Partial<UseSuspenseQueryOptions<Awaited<ReturnType<typeof getPatientFormMeasurements>>, TError, TData>>;
+        request?: SecondParameter<typeof apiClient>;
+    },
+    queryClient?: QueryClient
+): UseSuspenseQueryResult<TData, TError> & {queryKey: DataTag<QueryKey, TData, TError>};
+export function useGetPatientFormMeasurementsSuspense<
+    TData = Awaited<ReturnType<typeof getPatientFormMeasurements>>,
+    TError = ErrorType<ApiProblem>,
+>(
+    patientId: string,
+    params: GetPatientFormMeasurementsParams,
+    options?: {
+        query?: Partial<UseSuspenseQueryOptions<Awaited<ReturnType<typeof getPatientFormMeasurements>>, TError, TData>>;
+        request?: SecondParameter<typeof apiClient>;
+    },
+    queryClient?: QueryClient
+): UseSuspenseQueryResult<TData, TError> & {queryKey: DataTag<QueryKey, TData, TError>};
+/**
+ * @summary Numeric series of the completed forms of a patient (EVA, goniometry degrees, MRC grades...)
+ */
+
+export function useGetPatientFormMeasurementsSuspense<
+    TData = Awaited<ReturnType<typeof getPatientFormMeasurements>>,
+    TError = ErrorType<ApiProblem>,
+>(
+    patientId: string,
+    params: GetPatientFormMeasurementsParams,
+    options?: {
+        query?: Partial<UseSuspenseQueryOptions<Awaited<ReturnType<typeof getPatientFormMeasurements>>, TError, TData>>;
+        request?: SecondParameter<typeof apiClient>;
+    },
+    queryClient?: QueryClient
+): UseSuspenseQueryResult<TData, TError> & {queryKey: DataTag<QueryKey, TData, TError>} {
+    const queryOptions = getGetPatientFormMeasurementsSuspenseQueryOptions(patientId, params, options);
+
+    const query = useSuspenseQuery(queryOptions, queryClient) as UseSuspenseQueryResult<TData, TError> & {
+        queryKey: DataTag<QueryKey, TData, TError>;
+    };
+
+    query.queryKey = queryOptions.queryKey;
+
+    return query;
+}
+
+/**
  * @summary Save a draft of the form (partial save, no validation of required fields)
  */
 export const saveDraft = (
@@ -1062,6 +1285,46 @@ export const getGetPatientFormScoresResponseMock200 = (
 });
 
 export const getGetPatientFormScoresResponseMockDefault = (overrideResponse: Partial<ApiProblem> = {}): ApiProblem => ({
+    title: faker.string.alpha({length: {min: 10, max: 20}}),
+    type: faker.internet.url(),
+    detail: faker.string.alpha({length: {min: 10, max: 20}}),
+    status: faker.helpers.arrayElement([
+        400, 401, 402, 403, 404, 405, 406, 407, 408, 409, 410, 411, 412, 413, 414, 415, 416, 417, 418, 421, 422, 423,
+        424, 428, 429, 456, 500, 501, 502, 503, 504, 505, 507, 508,
+    ] as const),
+    instance: faker.string.alpha({length: {min: 10, max: 20}}),
+    ...overrideResponse,
+});
+
+export const getGetPatientFormMeasurementsResponseMock = (): PatientFormMeasurementSeries[] =>
+    Array.from({length: faker.number.int({min: 1, max: 10})}, (_, i) => i + 1).map(() => ({
+        fieldId: faker.string.alpha({length: {min: 10, max: 20}}),
+        label: faker.string.alpha({length: {min: 10, max: 20}}),
+        points: Array.from({length: faker.number.int({min: 1, max: 10})}, (_, i) => i + 1).map(() => ({
+            patientFormId: faker.string.uuid(),
+            templateId: faker.string.uuid(),
+            templateName: faker.string.alpha({length: {min: 10, max: 20}}),
+            completedAt: `${faker.date.past().toISOString().split('.')[0]}Z`,
+            value: faker.number.float({min: undefined, max: undefined, fractionDigits: 2}),
+        })),
+    }));
+
+export const getGetPatientFormMeasurementsResponseMock200 = (): PatientFormMeasurementSeries[] =>
+    Array.from({length: faker.number.int({min: 1, max: 10})}, (_, i) => i + 1).map(() => ({
+        fieldId: faker.string.alpha({length: {min: 10, max: 20}}),
+        label: faker.string.alpha({length: {min: 10, max: 20}}),
+        points: Array.from({length: faker.number.int({min: 1, max: 10})}, (_, i) => i + 1).map(() => ({
+            patientFormId: faker.string.uuid(),
+            templateId: faker.string.uuid(),
+            templateName: faker.string.alpha({length: {min: 10, max: 20}}),
+            completedAt: `${faker.date.past().toISOString().split('.')[0]}Z`,
+            value: faker.number.float({min: undefined, max: undefined, fractionDigits: 2}),
+        })),
+    }));
+
+export const getGetPatientFormMeasurementsResponseMockDefault = (
+    overrideResponse: Partial<ApiProblem> = {}
+): ApiProblem => ({
     title: faker.string.alpha({length: {min: 10, max: 20}}),
     type: faker.internet.url(),
     detail: faker.string.alpha({length: {min: 10, max: 20}}),
@@ -1447,6 +1710,82 @@ export const getGetPatientFormScoresMockHandlerDefault = (
     );
 };
 
+export const getGetPatientFormMeasurementsMockHandler = (
+    overrideResponse?:
+        | PatientFormMeasurementSeries[]
+        | ((
+              info: Parameters<Parameters<typeof http.get>[1]>[0]
+          ) => Promise<PatientFormMeasurementSeries[]> | PatientFormMeasurementSeries[]),
+    options?: RequestHandlerOptions
+) => {
+    return http.get(
+        '*/api/v1/patients/:patientId/forms/measurements',
+        async (info) => {
+            return new HttpResponse(
+                JSON.stringify(
+                    overrideResponse !== undefined
+                        ? typeof overrideResponse === 'function'
+                            ? await overrideResponse(info)
+                            : overrideResponse
+                        : getGetPatientFormMeasurementsResponseMock()
+                ),
+                {status: 200, headers: {'Content-Type': 'application/json'}}
+            );
+        },
+        options
+    );
+};
+
+export const getGetPatientFormMeasurementsMockHandler200 = (
+    overrideResponse?:
+        | PatientFormMeasurementSeries[]
+        | ((
+              info: Parameters<Parameters<typeof http.get>[1]>[0]
+          ) => Promise<PatientFormMeasurementSeries[]> | PatientFormMeasurementSeries[]),
+    options?: RequestHandlerOptions
+) => {
+    return http.get(
+        '*/api/v1/patients/:patientId/forms/measurements',
+        async (info) => {
+            return new HttpResponse(
+                JSON.stringify(
+                    overrideResponse !== undefined
+                        ? typeof overrideResponse === 'function'
+                            ? await overrideResponse(info)
+                            : overrideResponse
+                        : getGetPatientFormMeasurementsResponseMock200()
+                ),
+                {status: 200, headers: {'Content-Type': 'application/json'}}
+            );
+        },
+        options
+    );
+};
+
+export const getGetPatientFormMeasurementsMockHandlerDefault = (
+    overrideResponse?:
+        | ApiProblem
+        | ((info: Parameters<Parameters<typeof http.get>[1]>[0]) => Promise<ApiProblem> | ApiProblem),
+    options?: RequestHandlerOptions
+) => {
+    return http.get(
+        '*/api/v1/patients/:patientId/forms/measurements',
+        async (info) => {
+            return new HttpResponse(
+                JSON.stringify(
+                    overrideResponse !== undefined
+                        ? typeof overrideResponse === 'function'
+                            ? await overrideResponse(info)
+                            : overrideResponse
+                        : getGetPatientFormMeasurementsResponseMockDefault()
+                ),
+                {status: 200, headers: {'Content-Type': 'application/json'}}
+            );
+        },
+        options
+    );
+};
+
 export const getSaveDraftMockHandler = (
     overrideResponse?:
         | PatientForm
@@ -1596,6 +1935,7 @@ export const getPatientFormMock = () => [
     getSearchPatientFormsMockHandler(),
     getStartMockHandler(),
     getGetPatientFormScoresMockHandler(),
+    getGetPatientFormMeasurementsMockHandler(),
     getSaveDraftMockHandler(),
     getCompleteMockHandler(),
 ];

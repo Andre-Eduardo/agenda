@@ -5943,6 +5943,38 @@
         ]
       }
     },
+    "/api/v1/form-templates/physiotherapy-presets": {
+      "get": {
+        "operationId": "getPhysiotherapyPresets",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "Physiotherapy presets",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PhysiotherapyPresets"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Request failed",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiProblem"
+                }
+              }
+            }
+          }
+        },
+        "summary": "Presets of the structured physiotherapy fields (goniometry, MRC, special tests, body map)",
+        "tags": [
+          "FormTemplate"
+        ]
+      }
+    },
     "/api/v1/form-templates/{templateId}": {
       "get": {
         "operationId": "getById",
@@ -6487,6 +6519,63 @@
           }
         },
         "summary": "Score over time of a scored form (EVA, PHQ-9...) for a patient, with classification bands",
+        "tags": [
+          "PatientForm"
+        ]
+      }
+    },
+    "/api/v1/patients/{patientId}/forms/measurements": {
+      "get": {
+        "operationId": "getPatientFormMeasurements",
+        "parameters": [
+          {
+            "name": "patientId",
+            "required": true,
+            "in": "path",
+            "description": "Patient ID",
+            "schema": {
+              "format": "uuid",
+              "type": "string"
+            }
+          },
+          {
+            "name": "fieldIds",
+            "required": true,
+            "in": "query",
+            "description": "Comma-separated indexed field ids (ex.: eva,adm.ombro_flexao_d). Empty returns every series.",
+            "schema": {
+              "maxLength": 5000,
+              "nullable": true,
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Measurement series",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/PatientFormMeasurementSeries"
+                  }
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Request failed",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiProblem"
+                }
+              }
+            }
+          }
+        },
+        "summary": "Numeric series of the completed forms of a patient (EVA, goniometry degrees, MRC grades...)",
         "tags": [
           "PatientForm"
         ]
@@ -15542,7 +15631,20 @@
           "EXAM_REQUESTED",
           "REFERRAL",
           "FOLLOW_UP_SCHEDULED",
-          "THERAPY_ADJUSTMENT"
+          "THERAPY_ADJUSTMENT",
+          "KINESIOTHERAPY",
+          "MANUAL_THERAPY",
+          "MYOFASCIAL_RELEASE",
+          "ELECTROTHERAPY",
+          "THERAPEUTIC_ULTRASOUND",
+          "LASER_THERAPY",
+          "CRYOTHERAPY",
+          "THERMOTHERAPY",
+          "TAPING",
+          "CLINICAL_PILATES",
+          "PROPRIOCEPTIVE_TRAINING",
+          "NEURAL_MOBILIZATION",
+          "HOME_EXERCISES"
         ]
       },
       "ProfessionSeriesDefaults": {
@@ -18740,7 +18842,20 @@
                 "EXAM_REQUESTED",
                 "REFERRAL",
                 "FOLLOW_UP_SCHEDULED",
-                "THERAPY_ADJUSTMENT"
+                "THERAPY_ADJUSTMENT",
+                "KINESIOTHERAPY",
+                "MANUAL_THERAPY",
+                "MYOFASCIAL_RELEASE",
+                "ELECTROTHERAPY",
+                "THERAPEUTIC_ULTRASOUND",
+                "LASER_THERAPY",
+                "CRYOTHERAPY",
+                "THERMOTHERAPY",
+                "TAPING",
+                "CLINICAL_PILATES",
+                "PROPRIOCEPTIVE_TRAINING",
+                "NEURAL_MOBILIZATION",
+                "HOME_EXERCISES"
               ]
             },
             "default": []
@@ -18940,7 +19055,20 @@
                 "EXAM_REQUESTED",
                 "REFERRAL",
                 "FOLLOW_UP_SCHEDULED",
-                "THERAPY_ADJUSTMENT"
+                "THERAPY_ADJUSTMENT",
+                "KINESIOTHERAPY",
+                "MANUAL_THERAPY",
+                "MYOFASCIAL_RELEASE",
+                "ELECTROTHERAPY",
+                "THERAPEUTIC_ULTRASOUND",
+                "LASER_THERAPY",
+                "CRYOTHERAPY",
+                "THERMOTHERAPY",
+                "TAPING",
+                "CLINICAL_PILATES",
+                "PROPRIOCEPTIVE_TRAINING",
+                "NEURAL_MOBILIZATION",
+                "HOME_EXERCISES"
               ]
             }
           },
@@ -19217,7 +19345,20 @@
                 "EXAM_REQUESTED",
                 "REFERRAL",
                 "FOLLOW_UP_SCHEDULED",
-                "THERAPY_ADJUSTMENT"
+                "THERAPY_ADJUSTMENT",
+                "KINESIOTHERAPY",
+                "MANUAL_THERAPY",
+                "MYOFASCIAL_RELEASE",
+                "ELECTROTHERAPY",
+                "THERAPEUTIC_ULTRASOUND",
+                "LASER_THERAPY",
+                "CRYOTHERAPY",
+                "THERMOTHERAPY",
+                "TAPING",
+                "CLINICAL_PILATES",
+                "PROPRIOCEPTIVE_TRAINING",
+                "NEURAL_MOBILIZATION",
+                "HOME_EXERCISES"
               ]
             }
           },
@@ -19647,6 +19788,175 @@
           "tempPath"
         ]
       },
+      "GoniometryMovementPreset": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "example": "flexao"
+          },
+          "label": {
+            "type": "string",
+            "example": "Flexão"
+          },
+          "reference": {
+            "type": "number",
+            "example": 180,
+            "description": "Normal active range in degrees"
+          }
+        },
+        "required": [
+          "id",
+          "label",
+          "reference"
+        ]
+      },
+      "GoniometryJointPreset": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "example": "ombro"
+          },
+          "label": {
+            "type": "string",
+            "example": "Ombro"
+          },
+          "bilateral": {
+            "type": "boolean",
+            "description": "Whether the joint is measured on each side"
+          },
+          "movements": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/GoniometryMovementPreset"
+            }
+          }
+        },
+        "required": [
+          "id",
+          "label",
+          "bilateral",
+          "movements"
+        ]
+      },
+      "PhysiotherapyOption": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "label": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "label"
+        ]
+      },
+      "SpecialTestRegionPreset": {
+        "type": "object",
+        "properties": {
+          "region": {
+            "type": "string",
+            "example": "joelho"
+          },
+          "label": {
+            "type": "string",
+            "example": "Joelho"
+          },
+          "tests": {
+            "example": [
+              "Lachman",
+              "McMurray"
+            ],
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          }
+        },
+        "required": [
+          "region",
+          "label",
+          "tests"
+        ]
+      },
+      "BodyView": {
+        "type": "string",
+        "enum": [
+          "front",
+          "back"
+        ]
+      },
+      "BodyRegion": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "example": "joelho_d"
+          },
+          "label": {
+            "type": "string",
+            "example": "Joelho direito"
+          },
+          "view": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/BodyView"
+              }
+            ]
+          }
+        },
+        "required": [
+          "id",
+          "label",
+          "view"
+        ]
+      },
+      "PhysiotherapyPresets": {
+        "type": "object",
+        "properties": {
+          "goniometry": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/GoniometryJointPreset"
+            }
+          },
+          "muscleGroups": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/PhysiotherapyOption"
+            }
+          },
+          "specialTests": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/SpecialTestRegionPreset"
+            }
+          },
+          "bodyRegions": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/BodyRegion"
+            }
+          },
+          "painTypes": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/PhysiotherapyOption"
+            }
+          }
+        },
+        "required": [
+          "goniometry",
+          "muscleGroups",
+          "specialTests",
+          "bodyRegions",
+          "painTypes"
+        ]
+      },
       "CreateFormTemplateInputDto": {
         "type": "object",
         "properties": {
@@ -19884,7 +20194,11 @@
                               "boolean",
                               "file",
                               "score",
-                              "computed"
+                              "computed",
+                              "goniometry",
+                              "muscle_strength",
+                              "special_tests",
+                              "body_map"
                             ]
                           },
                           "label": {
@@ -20238,6 +20552,63 @@
           "templateName",
           "scoreLabel",
           "ranges",
+          "points"
+        ]
+      },
+      "PatientFormMeasurementPoint": {
+        "type": "object",
+        "properties": {
+          "patientFormId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "templateId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "templateName": {
+            "type": "string",
+            "example": "Avaliação Fisioterapêutica Inicial"
+          },
+          "completedAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "value": {
+            "type": "number"
+          }
+        },
+        "required": [
+          "patientFormId",
+          "templateId",
+          "templateName",
+          "completedAt",
+          "value"
+        ]
+      },
+      "PatientFormMeasurementSeries": {
+        "type": "object",
+        "properties": {
+          "fieldId": {
+            "type": "string",
+            "example": "adm.ombro_flexao_d",
+            "description": "Indexed field id. Structured fields use \"<field>.<key>\" (ex.: adm.joelho_flexao_d)."
+          },
+          "label": {
+            "type": "string",
+            "example": "Ombro — Flexão D"
+          },
+          "points": {
+            "description": "Oldest first",
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/PatientFormMeasurementPoint"
+            }
+          }
+        },
+        "required": [
+          "fieldId",
+          "label",
           "points"
         ]
       },
@@ -21105,7 +21476,20 @@
                 "EXAM_REQUESTED",
                 "REFERRAL",
                 "FOLLOW_UP_SCHEDULED",
-                "THERAPY_ADJUSTMENT"
+                "THERAPY_ADJUSTMENT",
+                "KINESIOTHERAPY",
+                "MANUAL_THERAPY",
+                "MYOFASCIAL_RELEASE",
+                "ELECTROTHERAPY",
+                "THERAPEUTIC_ULTRASOUND",
+                "LASER_THERAPY",
+                "CRYOTHERAPY",
+                "THERMOTHERAPY",
+                "TAPING",
+                "CLINICAL_PILATES",
+                "PROPRIOCEPTIVE_TRAINING",
+                "NEURAL_MOBILIZATION",
+                "HOME_EXERCISES"
               ]
             }
           },
@@ -21248,7 +21632,20 @@
                 "EXAM_REQUESTED",
                 "REFERRAL",
                 "FOLLOW_UP_SCHEDULED",
-                "THERAPY_ADJUSTMENT"
+                "THERAPY_ADJUSTMENT",
+                "KINESIOTHERAPY",
+                "MANUAL_THERAPY",
+                "MYOFASCIAL_RELEASE",
+                "ELECTROTHERAPY",
+                "THERAPEUTIC_ULTRASOUND",
+                "LASER_THERAPY",
+                "CRYOTHERAPY",
+                "THERMOTHERAPY",
+                "TAPING",
+                "CLINICAL_PILATES",
+                "PROPRIOCEPTIVE_TRAINING",
+                "NEURAL_MOBILIZATION",
+                "HOME_EXERCISES"
               ]
             }
           },

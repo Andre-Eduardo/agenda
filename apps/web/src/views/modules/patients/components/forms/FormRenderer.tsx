@@ -6,11 +6,13 @@ import {Textarea} from '@/components/ui/componentes/textarea';
 import {css, cx} from '@/styled-system/css';
 import {
     isFieldVisible,
+    isStructuredFieldType,
     type FormAnswer,
     type FormAnswers,
     type FormDefinition,
     type FormFieldDefinition,
 } from './formDefinition';
+import {StructuredField} from './PhysioFields';
 
 const sectionRoot = css({display: 'flex', flexDirection: 'column', gap: '4', py: '4'});
 const sectionTitle = css({fontSize: 'sm', fontWeight: 'medium', color: 'text.primary'});
@@ -74,6 +76,10 @@ function displayValue(field: FormFieldDefinition, answer: FormAnswer | undefined
         case 'textarea':
         case 'file':
         case 'computed':
+        case 'goniometry':
+        case 'muscle_strength':
+        case 'special_tests':
+        case 'body_map':
         default:
             return answer.valueText ?? null;
     }
@@ -87,6 +93,10 @@ interface FieldInputProps {
 
 function FieldInput({field, answer, onChange}: FieldInputProps): ReactNode {
     const id = `field-${field.id}`;
+
+    if (isStructuredFieldType(field.type)) {
+        return <StructuredField type={field.type} field={field} answer={answer} onChange={onChange} />;
+    }
 
     switch (field.type) {
         case 'textarea':
@@ -273,6 +283,14 @@ export function FormRenderer({definition, answers, onChange, readOnly = false}: 
                             .map((field) => {
                                 const answer = answers[field.id];
                                 const cols = WIDTH_COLS[field.ui?.width ?? 'full'];
+
+                                if (readOnly && isStructuredFieldType(field.type)) {
+                                    return (
+                                        <Field key={field.id} label={field.label} cols={cols}>
+                                            <StructuredField type={field.type} field={field} answer={answer} readOnly />
+                                        </Field>
+                                    );
+                                }
 
                                 if (readOnly) {
                                     const value = displayValue(field, answer);

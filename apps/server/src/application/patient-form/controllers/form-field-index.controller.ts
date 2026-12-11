@@ -38,11 +38,14 @@ export class FormFieldIndexController {
     @Authorize(PatientFormPermission.VIEW)
     @Get('patients/:patientId/form-field-index')
     async listByPatient(
-        @RequestActor() _actor: Actor,
-        @ValidatedParam('patientId', patientParamSchema.shape.patientId) _patientId: PatientId,
+        @RequestActor() actor: Actor,
+        @ValidatedParam('patientId', patientParamSchema.shape.patientId) patientId: PatientId,
         @Query(new ZodValidationPipe(searchIndexSchema)) query: z.infer<typeof searchIndexSchema>
     ): Promise<FormFieldIndexDto[]> {
+        // Antes do F20 esta rota ignorava paciente e clínica e devolvia o índice de todos.
         const results = await this.indexerService.search({
+            clinicId: actor.clinicId,
+            patientId,
             fieldId: query.fieldId,
             specialtyGroup: query.specialty,
         });
@@ -57,10 +60,11 @@ export class FormFieldIndexController {
     @Authorize(PatientFormPermission.VIEW)
     @Get('form-field-index/search')
     async globalSearch(
-        @RequestActor() _actor: Actor,
+        @RequestActor() actor: Actor,
         @Query(new ZodValidationPipe(searchIndexSchema)) query: z.infer<typeof searchIndexSchema>
     ): Promise<FormFieldIndexDto[]> {
         const results = await this.indexerService.search({
+            clinicId: actor.clinicId,
             patientFormId: query.patientFormId,
             fieldId: query.fieldId,
             specialtyGroup: query.specialty,

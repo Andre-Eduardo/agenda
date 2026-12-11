@@ -16,7 +16,12 @@ export type FormFieldType =
     | 'boolean'
     | 'file'
     | 'score'
-    | 'computed';
+    | 'computed'
+    // Fisioterapia estruturada (F20): respostas em valueJson como lista de linhas.
+    | 'goniometry'
+    | 'muscle_strength'
+    | 'special_tests'
+    | 'body_map';
 
 export type FormFieldOption = {
     value: string;

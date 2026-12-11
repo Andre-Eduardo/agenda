@@ -224,6 +224,19 @@ function conductLabel(tag: RecordConductTagsItem): string {
         GUIDANCE: 'Orientação',
         THERAPY_ADJUSTMENT: 'Ajuste de terapia',
         FOLLOW_UP_SCHEDULED: 'Retorno agendado',
+        KINESIOTHERAPY: 'Cinesioterapia',
+        MANUAL_THERAPY: 'Terapia manual',
+        MYOFASCIAL_RELEASE: 'Liberação miofascial',
+        ELECTROTHERAPY: 'Eletroterapia/TENS',
+        THERAPEUTIC_ULTRASOUND: 'Ultrassom terapêutico',
+        LASER_THERAPY: 'Laserterapia',
+        CRYOTHERAPY: 'Crioterapia',
+        THERMOTHERAPY: 'Termoterapia',
+        TAPING: 'Bandagem',
+        CLINICAL_PILATES: 'Pilates clínico',
+        PROPRIOCEPTIVE_TRAINING: 'Treino proprioceptivo',
+        NEURAL_MOBILIZATION: 'Mobilização neural',
+        HOME_EXERCISES: 'Exercícios domiciliares',
     };
 
     return map[tag] ?? tag;

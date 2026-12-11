@@ -27,6 +27,7 @@ import {Skeleton} from '@/components/ui/componentes/skeleton';
 import {css} from '@/styled-system/css';
 import {ApplyFormDialog} from '@/views/modules/patients/components/forms/ApplyFormDialog';
 import {flagLabel, parseComputed} from '@/views/modules/patients/components/forms/formDefinition';
+import {MeasurementComparison} from '@/views/modules/patients/components/forms/MeasurementComparison';
 import {ScoreChart} from '@/views/modules/patients/components/forms/ScoreChart';
 
 export const Route = createFileRoute('/_stackedLayout/patients/$patientId/forms')({
@@ -137,6 +138,8 @@ function PatientFormsPage() {
                     </SectionCardBody>
                 </SectionCard>
             )}
+
+            <MeasurementComparison patientId={patientId} />
 
             <SectionCard>
                 <SectionCardHeader>
