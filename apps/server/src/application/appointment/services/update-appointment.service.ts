@@ -1,24 +1,22 @@
 import {Injectable} from '@nestjs/common';
 import {ApplicationService, Command} from '@application/@shared/application.service';
 import {assertEntityBelongsToClinic} from '@application/@shared/validators/cross-tenant.validator';
-import {AppointmentDto, UpdateAppointmentDto} from '@application/appointment/dtos';
+import {AppointmentDto, MoveAppointmentGroupDto, UpdateAppointmentDto} from '@application/appointment/dtos';
+import {AppointmentScheduleService} from '@application/appointment/services/appointment-schedule.service';
 import {ResolveScheduledProcedureService} from '@application/appointment/services/resolve-scheduled-procedure.service';
 import {PatientAccessChecker} from '@application/clinic-patient-access/services/patient-access-checker.service';
 import {HolidayCalendarService} from '@application/holiday/services/holiday-calendar.service';
 import {AgendaAccessChecker} from '@application/professional-agenda-access/services';
 import {InvalidInputException, PreconditionException, ResourceNotFoundException} from '@domain/@shared/exceptions';
 import {Transactional} from '@domain/@shared/repository';
-import {toZonedParts} from '@domain/@shared/utils';
 import {AppointmentRepository} from '@domain/appointment/appointment.repository';
-import {UpdateAppointment} from '@domain/appointment/entities';
+import {Appointment, AppointmentId, UpdateAppointment} from '@domain/appointment/entities';
+import {matchesGroup} from '@domain/appointment/schedule-conflicts';
 import {ClinicMemberRepository} from '@domain/clinic-member/clinic-member.repository';
 import {ClinicMemberId} from '@domain/clinic-member/entities';
 import {ClinicRepository} from '@domain/clinic/clinic.repository';
 import {ClinicId} from '@domain/clinic/entities';
 import {EventDispatcher} from '@domain/event';
-import {PatientId} from '@domain/patient/entities';
-import {MemberBlockRepository} from '@domain/professional/member-block.repository';
-import {WorkingHoursRepository} from '@domain/professional/working-hours.repository';
 import {RoomId} from '@domain/room/entities';
 import {RoomRepository} from '@domain/room/room.repository';
 
@@ -30,8 +28,7 @@ export class UpdateAppointmentService implements ApplicationService<UpdateAppoin
         private readonly clinicMemberRepository: ClinicMemberRepository,
         private readonly clinicRepository: ClinicRepository,
         private readonly roomRepository: RoomRepository,
-        private readonly workingHoursRepository: WorkingHoursRepository,
-        private readonly memberBlockRepository: MemberBlockRepository,
+        private readonly schedule: AppointmentScheduleService,
         private readonly agendaAccessChecker: AgendaAccessChecker,
         private readonly scheduledProcedure: ResolveScheduledProcedureService,
         private readonly eventDispatcher: EventDispatcher,
@@ -40,18 +37,9 @@ export class UpdateAppointmentService implements ApplicationService<UpdateAppoin
 
     @Transactional()
     async execute({actor, payload: {id, ...props}}: Command<UpdateAppointmentDto>): Promise<AppointmentDto> {
-        const appointment = await this.appointmentRepository.findById(id);
+        const appointment = await this.getAppointment(actor.clinicId, id);
 
-        if (appointment === null) {
-            throw new ResourceNotFoundException('Appointment not found.', id.toString());
-        }
-
-        assertEntityBelongsToClinic(appointment.clinicId, actor.clinicId);
-        await this.patientAccessChecker.assertCanAccess(
-            actor,
-            PatientId.from(appointment.patientId.toString()),
-            'appointment'
-        );
+        await this.patientAccessChecker.assertCanAccess(actor, appointment.patientId, 'appointment');
 
         const modifiesProcedure =
             props.procedureId !== undefined ||
@@ -67,6 +55,7 @@ export class UpdateAppointmentService implements ApplicationService<UpdateAppoin
         const rescheduling =
             props.startAt !== undefined || props.endAt !== undefined || endAt.getTime() !== appointment.endAt.getTime();
         const changingProfessional = props.attendedByMemberId !== undefined;
+        const changingProcedure = procedure?.id !== appointment.procedure?.id;
         const changingRoom = props.roomId !== undefined;
 
         const changeProps: UpdateAppointment = {
@@ -96,25 +85,11 @@ export class UpdateAppointmentService implements ApplicationService<UpdateAppoin
                 ]);
             }
 
-            // Working hours — advisory only, see CreateAppointmentService for the rationale.
-            // Dia da semana no fuso da clínica: às 21h30 em Brasília já é o dia seguinte em UTC.
-            const {dayOfWeek} = toZonedParts(startAt);
-            const workingHours = await this.workingHoursRepository.findByMemberAndDay(attendedByMemberId, dayOfWeek);
-
-            if (workingHours.length > 0) {
-                const coversInterval = workingHours.some((wh) => wh.coversInterval(startAt, endAt));
-
-                if (!coversInterval && !props.confirmOutsideAvailability) {
-                    throw new PreconditionException('appointment.outside_working_hours');
-                }
-            }
-
-            // Member blocks — advisory only.
-            const blocks = await this.memberBlockRepository.findOverlapping(attendedByMemberId, startAt, endAt);
-
-            if (blocks.length > 0 && !props.confirmOutsideAvailability) {
-                throw new PreconditionException('appointment.member_block');
-            }
+            await this.schedule.assertAvailability(
+                attendedByMemberId,
+                {startAt, endAt},
+                props.confirmOutsideAvailability
+            );
 
             // Feriado nacional ou da clínica (F18) — advisory only, igual ao expediente.
             const holiday = rescheduling ? await this.holidayCalendar.findBlockingOn(actor.clinicId, startAt) : null;
@@ -123,30 +98,20 @@ export class UpdateAppointmentService implements ApplicationService<UpdateAppoin
                 throw new PreconditionException('appointment.holiday');
             }
 
-            // Lock both schedules in a stable order when moving a consultation between
-            // professionals. This keeps swaps race-free without introducing a lock-order deadlock.
-            const memberIdsToLock = Array.from(
-                new Map(
-                    [appointment.attendedByMemberId, attendedByMemberId].map((memberId) => [
-                        memberId.toString(),
-                        memberId,
-                    ])
-                ).values()
-            ).toSorted((a, b) => a.toString().localeCompare(b.toString()));
-
-            for (const memberId of memberIdsToLock) {
-                await this.appointmentRepository.lockMemberSchedule(memberId);
-            }
-
-            const conflicts = await this.appointmentRepository.findConflicts(attendedByMemberId, startAt, endAt, id);
-
-            if (conflicts.length > 0) {
-                throw new PreconditionException('appointment.member_conflict');
-            }
-
             changeProps.startAt = startAt;
             changeProps.endAt = endAt;
             changeProps.durationMinutes = Math.round((endAt.getTime() - startAt.getTime()) / 60_000);
+        }
+
+        if (rescheduling || changingProfessional || changingProcedure) {
+            await this.lockMemberSchedules(appointment.attendedByMemberId, attendedByMemberId);
+            await this.schedule.assertMemberAndPatients(actor.clinicId, attendedByMemberId, {
+                startAt,
+                endAt,
+                procedure,
+                patientIds: [appointment.patientId],
+                exclude: id,
+            });
         }
 
         if (rescheduling || changingRoom) {
@@ -154,26 +119,123 @@ export class UpdateAppointmentService implements ApplicationService<UpdateAppoin
 
             const roomId = await this.resolveRoom(actor.clinicId, requestedRoomId);
 
-            if (roomId !== null) {
-                await this.appointmentRepository.lockRoomSchedule(roomId);
-
-                const roomConflicts = await this.appointmentRepository.findRoomConflicts(roomId, startAt, endAt, id);
-
-                if (roomConflicts.length > 0) {
-                    throw new PreconditionException('appointment.room_conflict');
-                }
-            }
+            await this.schedule.assertRooms(actor.clinicId, {startAt, endAt}, [roomId], id);
 
             changeProps.roomId = roomId;
         }
 
-        appointment.change(changeProps);
-
-        await this.appointmentRepository.save(appointment);
+        await this.saveChanges(appointment, changeProps);
 
         this.eventDispatcher.dispatch(actor, appointment);
 
         return new AppointmentDto(appointment);
+    }
+
+    @Transactional()
+    async moveGroup({actor, payload}: Command<MoveAppointmentGroupDto & {id: AppointmentId}>): Promise<void> {
+        const {id, appointmentIds, sourceMemberId, sourceStartAt, sourceEndAt, startAt, confirmOutsideAvailability} =
+            payload;
+        const anchor = await this.getAppointment(actor.clinicId, id);
+        const source = {startAt: sourceStartAt, endAt: sourceEndAt, procedure: anchor.procedure};
+
+        if (!sourceMemberId.equals(anchor.attendedByMemberId) || !matchesGroup(source, anchor)) {
+            throw new PreconditionException('appointment.schedule_changed');
+        }
+
+        const targetMemberId = await this.resolveAttendedByMember(
+            actor.clinicId,
+            sourceMemberId,
+            payload.attendedByMemberId
+        );
+
+        await this.agendaAccessChecker.assertCanManage(actor, sourceMemberId);
+
+        if (!sourceMemberId.equals(targetMemberId)) {
+            await this.agendaAccessChecker.assertCanManage(actor, targetMemberId);
+        }
+
+        await this.lockMemberSchedules(sourceMemberId, targetMemberId);
+
+        const overlaps = await this.appointmentRepository.findConflicts(sourceMemberId, sourceStartAt, sourceEndAt);
+        const group = overlaps.filter((appointment) => matchesGroup(source, appointment));
+        const expectedIds = new Set(appointmentIds.map((appointmentId) => appointmentId.toString()));
+
+        if (
+            !expectedIds.has(id.toString()) ||
+            group.length !== expectedIds.size ||
+            group.some((appointment) => !expectedIds.has(appointment.id.toString()))
+        ) {
+            throw new PreconditionException('appointment.schedule_changed');
+        }
+
+        for (const appointment of group) {
+            await this.patientAccessChecker.assertCanAccess(actor, appointment.patientId, 'appointment');
+        }
+
+        const endAt = new Date(startAt.getTime() + sourceEndAt.getTime() - sourceStartAt.getTime());
+        const slot = {startAt, endAt};
+
+        await this.schedule.assertAvailability(targetMemberId, slot, confirmOutsideAvailability);
+
+        const holiday = await this.holidayCalendar.findBlockingOn(actor.clinicId, startAt);
+
+        if (holiday !== null && !confirmOutsideAvailability) {
+            throw new PreconditionException('appointment.holiday');
+        }
+
+        await this.schedule.assertMemberAndPatients(actor.clinicId, targetMemberId, {
+            ...slot,
+            procedure: anchor.procedure,
+            patientIds: group.map((appointment) => appointment.patientId),
+            exclude: appointmentIds,
+        });
+        const roomIds = group.map((appointment) => appointment.roomId);
+
+        if (roomIds.some((roomId) => roomId !== null)) {
+            const clinic = await this.clinicRepository.findById(actor.clinicId);
+
+            if (clinic?.roomManagementEnabled) {
+                await this.schedule.assertRooms(actor.clinicId, slot, roomIds, appointmentIds);
+            }
+        }
+
+        for (const appointment of group) {
+            await this.saveChanges(appointment, {...slot, attendedByMemberId: targetMemberId});
+        }
+
+        for (const appointment of group) {
+            this.eventDispatcher.dispatch(actor, appointment);
+        }
+    }
+
+    private async getAppointment(clinicId: ClinicId, id: AppointmentId): Promise<Appointment> {
+        const appointment = await this.appointmentRepository.findById(id);
+
+        if (appointment === null) {
+            throw new ResourceNotFoundException('Appointment not found.', id.toString());
+        }
+
+        assertEntityBelongsToClinic(appointment.clinicId, clinicId);
+
+        return appointment;
+    }
+
+    private async saveChanges(appointment: Appointment, changes: UpdateAppointment): Promise<void> {
+        const previous = new Appointment(appointment);
+
+        appointment.change(changes);
+        await this.appointmentRepository.saveChanges(appointment, previous);
+    }
+
+    private async lockMemberSchedules(source: ClinicMemberId, target: ClinicMemberId): Promise<void> {
+        // Always lock members before patients and rooms, and in stable order when changing members.
+        const members = source.equals(target)
+            ? [source]
+            : [source, target].sort((a, b) => a.toString().localeCompare(b.toString()));
+
+        for (const member of members) {
+            await this.appointmentRepository.lockMemberSchedule(member);
+        }
     }
 
     private async resolveAttendedByMember(

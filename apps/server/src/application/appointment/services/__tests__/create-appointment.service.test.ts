@@ -1,5 +1,6 @@
 import {mock} from 'jest-mock-extended';
 import {AppointmentFollowUpService} from '@application/appointment/services/appointment-follow-up.service';
+import {AppointmentScheduleService} from '@application/appointment/services/appointment-schedule.service';
 import {CreateAppointmentService} from '@application/appointment/services/create-appointment.service';
 import {ResolveScheduledProcedureService} from '@application/appointment/services/resolve-scheduled-procedure.service';
 import {PatientAccessChecker} from '@application/clinic-patient-access/services/patient-access-checker.service';
@@ -91,7 +92,12 @@ describe('CreateAppointmentService', () => {
         workingHoursRepository.findByMemberAndDay.mockResolvedValue([]);
         memberBlockRepository.findOverlapping.mockResolvedValue([]);
         appointmentRepository.findConflicts.mockResolvedValue([]);
+        appointmentRepository.findPatientConflicts.mockResolvedValue([]);
         agendaAccessChecker.assertCanManage.mockResolvedValue(undefined);
+
+        const procedures = mock<ProcedureRepository>();
+
+        procedures.findCapacities.mockResolvedValue(new Map());
 
         service = new CreateAppointmentService(
             appointmentRepository,
@@ -101,10 +107,15 @@ describe('CreateAppointmentService', () => {
             patientRepository,
             professionalRepository,
             roomRepository,
-            workingHoursRepository,
-            memberBlockRepository,
+            new AppointmentScheduleService(
+                appointmentRepository,
+                procedures,
+                roomRepository,
+                workingHoursRepository,
+                memberBlockRepository
+            ),
             agendaAccessChecker,
-            new ResolveScheduledProcedureService(mock<ProcedureRepository>(), mock<Authorizer>()),
+            new ResolveScheduledProcedureService(procedures, mock<Authorizer>()),
             eventDispatcher,
             followUps,
             holidayCalendar

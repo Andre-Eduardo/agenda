@@ -1,6 +1,6 @@
 # F19 — Atendimento simultâneo (grupo, pilates)
 
-**Status:** ⏳ Pendente · **Esforço:** médio · **Referência:** ZenFisio (ROADMAP C5: "capacidade simultânea, atendimentos sobrepostos até N pacientes")
+**Status:** ✅ Concluída em 11/12/2026 · **Esforço:** médio · **Referência:** ZenFisio (ROADMAP C5: "capacidade simultânea, atendimentos sobrepostos até N pacientes")
 
 ## Objetivo
 Permitir que um profissional atenda vários pacientes no mesmo horário quando o procedimento é

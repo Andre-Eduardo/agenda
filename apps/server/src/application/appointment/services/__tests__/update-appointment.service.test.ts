@@ -1,4 +1,5 @@
 import {mock} from 'jest-mock-extended';
+import {AppointmentScheduleService} from '@application/appointment/services/appointment-schedule.service';
 import {ResolveScheduledProcedureService} from '@application/appointment/services/resolve-scheduled-procedure.service';
 import {UpdateAppointmentService} from '@application/appointment/services/update-appointment.service';
 import {PatientAccessChecker} from '@application/clinic-patient-access/services/patient-access-checker.service';
@@ -7,7 +8,7 @@ import {AgendaAccessChecker} from '@application/professional-agenda-access/servi
 import type {Actor} from '@domain/@shared/actor';
 import {AtomicExecutor} from '@domain/@shared/repository';
 import {AppointmentRepository} from '@domain/appointment/appointment.repository';
-import {Appointment, AppointmentType} from '@domain/appointment/entities';
+import {Appointment, AppointmentId, AppointmentStatus, AppointmentType} from '@domain/appointment/entities';
 import {Authorizer} from '@domain/auth/authorizer';
 import {ClinicMemberRepository} from '@domain/clinic-member/clinic-member.repository';
 import {ClinicMemberId} from '@domain/clinic-member/entities';
@@ -15,6 +16,7 @@ import {ClinicRepository} from '@domain/clinic/clinic.repository';
 import {ClinicId} from '@domain/clinic/entities';
 import {EventDispatcher} from '@domain/event';
 import {PatientId} from '@domain/patient/entities';
+import {ProcedureColor, ProcedureId, ProcedureModality} from '@domain/procedure/procedure.entity';
 import {ProcedureRepository} from '@domain/procedure/procedure.repository';
 import {MemberBlockRepository} from '@domain/professional/member-block.repository';
 import {WorkingHoursRepository} from '@domain/professional/working-hours.repository';
@@ -40,6 +42,7 @@ describe('UpdateAppointmentService', () => {
     let agendaAccessChecker: ReturnType<typeof mock<AgendaAccessChecker>>;
     let eventDispatcher: ReturnType<typeof mock<EventDispatcher>>;
     let atomicExecutor: ReturnType<typeof mock<AtomicExecutor>>;
+    let procedures: ReturnType<typeof mock<ProcedureRepository>>;
     let service: UpdateAppointmentService;
     let appointment: Appointment;
 
@@ -77,7 +80,12 @@ describe('UpdateAppointmentService', () => {
         workingHoursRepository.findByMemberAndDay.mockResolvedValue([]);
         memberBlockRepository.findOverlapping.mockResolvedValue([]);
         appointmentRepository.findConflicts.mockResolvedValue([]);
+        appointmentRepository.findPatientConflicts.mockResolvedValue([]);
         agendaAccessChecker.assertCanManage.mockResolvedValue(undefined);
+
+        procedures = mock<ProcedureRepository>();
+
+        procedures.findCapacities.mockResolvedValue(new Map());
 
         service = new UpdateAppointmentService(
             mock<PatientAccessChecker>(),
@@ -85,10 +93,15 @@ describe('UpdateAppointmentService', () => {
             clinicMemberRepository,
             clinicRepository,
             roomRepository,
-            workingHoursRepository,
-            memberBlockRepository,
+            new AppointmentScheduleService(
+                appointmentRepository,
+                procedures,
+                roomRepository,
+                workingHoursRepository,
+                memberBlockRepository
+            ),
             agendaAccessChecker,
-            new ResolveScheduledProcedureService(mock<ProcedureRepository>(), mock<Authorizer>()),
+            new ResolveScheduledProcedureService(procedures, mock<Authorizer>()),
             eventDispatcher,
             holidayCalendar
         );
@@ -110,7 +123,7 @@ describe('UpdateAppointmentService', () => {
             })
         ).rejects.toThrow('appointment.member_conflict');
 
-        expect(appointmentRepository.save).not.toHaveBeenCalled();
+        expect(appointmentRepository.saveChanges).not.toHaveBeenCalled();
     });
 
     it('moves an appointment to a manageable professional after validating the target schedule', async () => {
@@ -133,6 +146,85 @@ describe('UpdateAppointmentService', () => {
             appointment.id
         );
         expect(result.attendedByMemberId).toBe(targetProfessionalId.toString());
-        expect(appointmentRepository.save).toHaveBeenCalledTimes(1);
+        expect(appointmentRepository.saveChanges).toHaveBeenCalledTimes(1);
+    });
+
+    describe('moving a group', () => {
+        const procedure = {
+            id: ProcedureId.generate().toString(),
+            name: 'Pilates',
+            color: ProcedureColor.GREEN,
+            priceInCents: 7500,
+            modality: ProcedureModality.IN_PERSON,
+        };
+        const startAt = new Date('2030-01-01T09:30:00.000Z');
+
+        function groupMove() {
+            const first = new Appointment({...appointment, procedure, status: AppointmentStatus.CONFIRMED});
+            const second = new Appointment({
+                ...appointment,
+                id: AppointmentId.generate(),
+                patientId: PatientId.generate(),
+                procedure,
+            });
+            const appointmentIds = [first.id, second.id];
+
+            appointmentRepository.findById.mockResolvedValue(first);
+            appointmentRepository.findConflicts.mockResolvedValueOnce([first, second]);
+            procedures.findCapacities.mockResolvedValue(new Map([[procedure.id, 5]]));
+
+            return {
+                id: first.id,
+                appointmentIds,
+                sourceMemberId: first.attendedByMemberId,
+                sourceStartAt: first.startAt,
+                sourceEndAt: first.endAt,
+                startAt,
+                attendedByMemberId: targetProfessionalId,
+                confirmOutsideAvailability: false,
+            };
+        }
+
+        it('moves every member and preserves individual statuses', async () => {
+            const payload = groupMove();
+
+            await service.moveGroup({actor, payload});
+
+            const endAt = new Date('2030-01-01T10:30:00.000Z');
+
+            expect(appointmentRepository.findConflicts).toHaveBeenLastCalledWith(
+                targetProfessionalId,
+                startAt,
+                endAt,
+                payload.appointmentIds
+            );
+            const moved = appointmentRepository.saveChanges.mock.calls.map(([value]) => value);
+
+            expect(moved.map((value) => value.id)).toEqual(payload.appointmentIds);
+            expect(moved.map((value) => value.startAt)).toEqual([startAt, startAt]);
+            expect(moved.map((value) => value.status)).toEqual([
+                AppointmentStatus.CONFIRMED,
+                AppointmentStatus.SCHEDULED,
+            ]);
+        });
+
+        it('refuses a destination conflict before saving any member', async () => {
+            const payload = groupMove();
+
+            appointmentRepository.findPatientConflicts.mockResolvedValue([appointment]);
+
+            await expect(service.moveGroup({actor, payload})).rejects.toThrow('appointment.patient_conflict');
+            expect(appointmentRepository.saveChanges).not.toHaveBeenCalled();
+            expect(eventDispatcher.dispatch).not.toHaveBeenCalled();
+        });
+
+        it('refuses to move when the displayed membership is out of date', async () => {
+            const payload = groupMove();
+
+            await expect(
+                service.moveGroup({actor, payload: {...payload, appointmentIds: [payload.id]}})
+            ).rejects.toThrow('appointment.schedule_changed');
+            expect(appointmentRepository.saveChanges).not.toHaveBeenCalled();
+        });
     });
 });

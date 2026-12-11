@@ -1,4 +1,4 @@
-import {Injectable} from '@nestjs/common';
+import {Inject, Injectable} from '@nestjs/common';
 import type {ApplicationService, Command} from '@application/@shared/application.service';
 import {
     AppointmentListItemDto,
@@ -17,6 +17,8 @@ import {AppointmentPaymentPermission} from '@domain/auth';
 import {Authorizer} from '@domain/auth/authorizer';
 import {ClinicMemberRepository} from '@domain/clinic-member/clinic-member.repository';
 import {PatientRepository} from '@domain/patient/patient.repository';
+import {ProcedureId} from '@domain/procedure/procedure.entity';
+import {ProcedureRepository} from '@domain/procedure/procedure.repository';
 
 @Injectable()
 export class SearchAppointmentsService implements ApplicationService<SearchAppointmentsDto, PaginatedAppointmentsDto> {
@@ -27,7 +29,8 @@ export class SearchAppointmentsService implements ApplicationService<SearchAppoi
         private readonly authorizer: Authorizer,
         private readonly clinicMemberRepository: ClinicMemberRepository,
         private readonly attendanceScope: AttendanceScope,
-        private readonly patientRepository: PatientRepository
+        private readonly patientRepository: PatientRepository,
+        @Inject(ProcedureRepository) private readonly procedures: ProcedureRepository
     ) {}
 
     async execute({actor, payload}: Command<SearchAppointmentsDto>): Promise<PaginatedAppointmentsDto> {
@@ -43,7 +46,8 @@ export class SearchAppointmentsService implements ApplicationService<SearchAppoi
         const attendees = new Map(
             result.data.map(({attendedByMemberId}) => [attendedByMemberId.toString(), attendedByMemberId])
         );
-        const [payments, attendeeNames, patientNames] = await Promise.all([
+        const procedureIds = [...new Set(result.data.flatMap(({procedure}) => (procedure ? [procedure.id] : [])))];
+        const [payments, attendeeNames, patientNames, capacities] = await Promise.all([
             canViewPayment
                 ? this.appointmentPaymentRepository.findRevenuePayments(
                       actor.clinicId,
@@ -54,6 +58,9 @@ export class SearchAppointmentsService implements ApplicationService<SearchAppoi
             this.patientRepository.findNamesByIds(actor.clinicId, [
                 ...new Map(result.data.map(({patientId}) => [patientId.toString(), patientId])).values(),
             ]),
+            procedureIds.length > 0
+                ? this.procedures.findCapacities(actor.clinicId, procedureIds.map(ProcedureId.from))
+                : new Map<string, number>(),
         ]);
 
         return {
@@ -70,7 +77,8 @@ export class SearchAppointmentsService implements ApplicationService<SearchAppoi
                     appointment,
                     revenue,
                     attendeeNames.get(appointment.attendedByMemberId.toString()) ?? null,
-                    patientNames.get(appointment.patientId.toString()) ?? null
+                    patientNames.get(appointment.patientId.toString()) ?? null,
+                    appointment.procedure ? capacities.get(appointment.procedure.id) : undefined
                 );
             }),
             totalCount: result.totalCount,

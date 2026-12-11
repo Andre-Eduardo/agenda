@@ -4,6 +4,7 @@ import {
     ProcedureModality,
     getListActiveProceduresQueryKey,
     getListProcedureCatalogQueryKey,
+    getSearchAppointmentsQueryKey,
     useCreateProcedure,
     useListProcedureCatalog,
     useUpdateProcedure,
@@ -29,11 +30,13 @@ import {
     toProcedureFields,
 } from '@/views/modules/appointments/components/ProcedureFields';
 import {FormCard, PageHeading, formCardP16} from '../../pages/index/styles';
+import {capacitySchema} from '../capacity-schema';
 import styles from './styles.module.css';
 
 const catalogFormSchema = z.object({
     name: z.string().trim().min(1).max(120),
     defaults: procedureFieldsSchema,
+    maxConcurrentPatients: capacitySchema,
     active: z.boolean(),
     /** Dias até o retorno esperado; vazio = sem retorno (F10). */
     returnCycleDays: z.string().regex(/^(\d{1,3})?$/),
@@ -77,6 +80,8 @@ export function ProcedureCatalog() {
                                         })}
                                         {entry.returnCycleDays &&
                                             ` · ${t('procedure.returnEvery', {days: entry.returnCycleDays})}`}
+                                        {entry.maxConcurrentPatients > 1 &&
+                                            ` · ${t('procedure.capacitySummary', {count: entry.maxConcurrentPatients})}`}
                                         {!entry.active && ` · ${t('procedure.inactive')}`}
                                     </p>
                                 </div>
@@ -120,10 +125,11 @@ function ProcedureDialog({entry, close}: {entry?: Procedure; close: () => void})
                   },
             active: entry?.active ?? true,
             returnCycleDays: entry?.returnCycleDays ? String(entry.returnCycleDays) : '',
+            maxConcurrentPatients: entry?.maxConcurrentPatients ?? 1,
         },
     });
 
-    const submit = handleSubmit(async ({name, defaults, active, returnCycleDays}) => {
+    const submit = handleSubmit(async ({name, defaults, active, returnCycleDays, maxConcurrentPatients}) => {
         const data = {
             name,
             returnCycleDays: returnCycleDays === '' ? null : Number(returnCycleDays),
@@ -131,6 +137,7 @@ function ProcedureDialog({entry, close}: {entry?: Procedure; close: () => void})
             priceInCents: priceInCents(defaults.price),
             color: defaults.color,
             modality: defaults.modality,
+            maxConcurrentPatients,
         };
 
         try {
@@ -143,6 +150,7 @@ function ProcedureDialog({entry, close}: {entry?: Procedure; close: () => void})
             await Promise.all([
                 queryClient.invalidateQueries({queryKey: getListProcedureCatalogQueryKey()}),
                 queryClient.invalidateQueries({queryKey: getListActiveProceduresQueryKey()}),
+                queryClient.invalidateQueries({queryKey: getSearchAppointmentsQueryKey()}),
             ]);
             toast.success(t('procedure.saved'));
             close();
@@ -182,6 +190,25 @@ function ProcedureDialog({entry, close}: {entry?: Procedure; close: () => void})
                             {...register('returnCycleDays')}
                             aria-invalid={!!formState.errors.returnCycleDays}
                         />
+                    </div>
+                    <div className={styles.field}>
+                        <Label htmlFor={`${formId}-capacity`}>{t('procedure.maxConcurrentPatients')}</Label>
+                        <Input
+                            id={`${formId}-capacity`}
+                            type="number"
+                            min={1}
+                            step={1}
+                            {...register('maxConcurrentPatients', {valueAsNumber: true})}
+                            aria-invalid={!!formState.errors.maxConcurrentPatients}
+                            aria-describedby={
+                                formState.errors.maxConcurrentPatients ? `${formId}-capacity-error` : undefined
+                            }
+                        />
+                        {formState.errors.maxConcurrentPatients && (
+                            <p id={`${formId}-capacity-error`} role="alert">
+                                {t('roomCapacity.invalid')}
+                            </p>
+                        )}
                     </div>
                     {entry && (
                         <Label>

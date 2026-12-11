@@ -72,7 +72,7 @@
             "description": "User signed in",
             "headers": {
               "Set-Cookie": {
-                "description": "Access and refresh cookies",
+                "description": "The authentication token",
                 "schema": {
                   "type": "string"
                 }
@@ -91,72 +91,6 @@
           }
         },
         "summary": "Signs in to a user",
-        "tags": [
-          "Auth"
-        ]
-      }
-    },
-    "/api/v1/auth/refresh": {
-      "post": {
-        "operationId": "refreshSession",
-        "parameters": [],
-        "responses": {
-          "204": {
-            "description": "Rotates the refresh cookie and issues a new access cookie"
-          },
-          "401": {
-            "description": "The refresh cookie is invalid, expired, or has already been used"
-          }
-        },
-        "tags": [
-          "Auth"
-        ]
-      }
-    },
-    "/api/v1/auth/sessions": {
-      "get": {
-        "operationId": "listUserSessions",
-        "parameters": [],
-        "responses": {
-          "200": {
-            "description": "",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "type": "array",
-                  "items": {
-                    "$ref": "#/components/schemas/UserSession"
-                  }
-                }
-              }
-            }
-          }
-        },
-        "tags": [
-          "Auth"
-        ]
-      }
-    },
-    "/api/v1/auth/sessions/{id}": {
-      "delete": {
-        "operationId": "endUserSession",
-        "parameters": [
-          {
-            "name": "id",
-            "required": true,
-            "in": "path",
-            "schema": {
-              "type": "string",
-              "format": "uuid",
-              "$ref": "#/components/schemas/UserSessionId"
-            }
-          }
-        ],
-        "responses": {
-          "204": {
-            "description": "The session is ended if it belongs to the signed-in user"
-          }
-        },
         "tags": [
           "Auth"
         ]
@@ -778,41 +712,6 @@
           }
         },
         "summary": "Gets the current clinic member (resolved from the authenticated session)",
-        "tags": [
-          "ClinicMember"
-        ]
-      }
-    },
-    "/api/v1/clinic-members/directory": {
-      "get": {
-        "operationId": "listClinicMemberDirectory",
-        "parameters": [],
-        "responses": {
-          "200": {
-            "description": "Clinic directory",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "type": "array",
-                  "items": {
-                    "$ref": "#/components/schemas/ClinicMemberDirectoryEntry"
-                  }
-                }
-              }
-            }
-          },
-          "default": {
-            "description": "Request failed",
-            "content": {
-              "application/problem+json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ApiProblem"
-                }
-              }
-            }
-          }
-        },
-        "summary": "Lists the active colleagues of the current clinic (name and roles only)",
         "tags": [
           "ClinicMember"
         ]
@@ -2635,84 +2534,6 @@
         ]
       }
     },
-    "/api/v1/profession-profiles": {
-      "get": {
-        "operationId": "listProfessionProfiles",
-        "parameters": [],
-        "responses": {
-          "200": {
-            "description": "Profession profiles",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "type": "array",
-                  "items": {
-                    "$ref": "#/components/schemas/ProfessionProfile"
-                  }
-                }
-              }
-            }
-          },
-          "default": {
-            "description": "Request failed",
-            "content": {
-              "application/problem+json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ApiProblem"
-                }
-              }
-            }
-          }
-        },
-        "summary": "Lists the profession profiles (labels, council, documents and defaults per profession)",
-        "tags": [
-          "Profession profile"
-        ]
-      }
-    },
-    "/api/v1/clinic-members/{memberId}/profession-profile": {
-      "get": {
-        "operationId": "getMemberProfessionProfile",
-        "parameters": [
-          {
-            "name": "memberId",
-            "required": true,
-            "in": "path",
-            "description": "Clinic member ID",
-            "schema": {
-              "format": "uuid",
-              "type": "string"
-            }
-          }
-        ],
-        "responses": {
-          "200": {
-            "description": "Profession profile",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ProfessionProfile"
-                }
-              }
-            }
-          },
-          "default": {
-            "description": "Request failed",
-            "content": {
-              "application/problem+json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ApiProblem"
-                }
-              }
-            }
-          }
-        },
-        "summary": "Gets the profession profile of a clinic member (medicine when the member is not a professional)",
-        "tags": [
-          "Profession profile"
-        ]
-      }
-    },
     "/api/v1/patients": {
       "post": {
         "operationId": "createPatient",
@@ -3343,109 +3164,6 @@
         ]
       }
     },
-    "/api/v1/attendance/{id}/start": {
-      "post": {
-        "operationId": "startAttendance",
-        "parameters": [
-          {
-            "name": "id",
-            "required": true,
-            "in": "path",
-            "schema": {
-              "format": "uuid",
-              "type": "string"
-            }
-          }
-        ],
-        "responses": {
-          "200": {
-            "description": "Care started (ARRIVED or CALLED → IN_PROGRESS)",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/Appointment"
-                }
-              }
-            }
-          }
-        },
-        "tags": [
-          "Attendance"
-        ]
-      }
-    },
-    "/api/v1/attendance/{id}/requeue": {
-      "post": {
-        "operationId": "requeueAttendance",
-        "parameters": [
-          {
-            "name": "id",
-            "required": true,
-            "in": "path",
-            "schema": {
-              "format": "uuid",
-              "type": "string"
-            }
-          }
-        ],
-        "responses": {
-          "200": {
-            "description": "Called patient back to the queue (CALLED → ARRIVED)",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/Appointment"
-                }
-              }
-            }
-          }
-        },
-        "tags": [
-          "Attendance"
-        ]
-      }
-    },
-    "/api/v1/attendance/{id}/left": {
-      "post": {
-        "operationId": "markAttendanceLeft",
-        "parameters": [
-          {
-            "name": "id",
-            "required": true,
-            "in": "path",
-            "schema": {
-              "format": "uuid",
-              "type": "string"
-            }
-          }
-        ],
-        "requestBody": {
-          "required": true,
-          "content": {
-            "application/json": {
-              "schema": {
-                "$ref": "#/components/schemas/MarkAttendanceLeftDto"
-              }
-            }
-          }
-        },
-        "responses": {
-          "200": {
-            "description": "Patient left without care (ARRIVED or CALLED → LEFT)",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/Appointment"
-                }
-              }
-            }
-          }
-        },
-        "tags": [
-          "Attendance"
-        ]
-      }
-    },
     "/api/v1/attendance/{id}/finish": {
       "post": {
         "operationId": "finishAttendance",
@@ -3460,16 +3178,6 @@
             }
           }
         ],
-        "requestBody": {
-          "required": true,
-          "content": {
-            "application/json": {
-              "schema": {
-                "$ref": "#/components/schemas/FinishAttendanceDto"
-              }
-            }
-          }
-        },
         "responses": {
           "200": {
             "description": "",
@@ -3554,641 +3262,6 @@
         },
         "tags": [
           "Attendance"
-        ]
-      }
-    },
-    "/api/v1/reception-tasks": {
-      "get": {
-        "operationId": "listReceptionTasks",
-        "parameters": [
-          {
-            "name": "status",
-            "required": true,
-            "in": "query",
-            "schema": {
-              "default": "open",
-              "type": "string",
-              "enum": [
-                "open",
-                "resolved"
-              ]
-            }
-          },
-          {
-            "name": "dueUntil",
-            "required": true,
-            "in": "query",
-            "description": "Only tasks due until this date (inclusive) or without a due date",
-            "schema": {
-              "nullable": true,
-              "type": "string"
-            }
-          },
-          {
-            "name": "limit",
-            "required": true,
-            "in": "query",
-            "schema": {
-              "minimum": 1,
-              "maximum": 200,
-              "default": 100,
-              "type": "integer"
-            }
-          }
-        ],
-        "responses": {
-          "200": {
-            "description": "",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ReceptionTaskList"
-                }
-              }
-            }
-          }
-        },
-        "tags": [
-          "Reception tasks"
-        ]
-      }
-    },
-    "/api/v1/reception-tasks/{id}/done": {
-      "post": {
-        "operationId": "completeReceptionTask",
-        "parameters": [
-          {
-            "name": "id",
-            "required": true,
-            "in": "path",
-            "schema": {
-              "format": "uuid",
-              "type": "string"
-            }
-          }
-        ],
-        "responses": {
-          "200": {
-            "description": "Task done. Completing a done task changes nothing.",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ReceptionTask"
-                }
-              }
-            }
-          }
-        },
-        "tags": [
-          "Reception tasks"
-        ]
-      }
-    },
-    "/api/v1/reception-tasks/{id}/cancel": {
-      "post": {
-        "operationId": "cancelReceptionTask",
-        "parameters": [
-          {
-            "name": "id",
-            "required": true,
-            "in": "path",
-            "schema": {
-              "format": "uuid",
-              "type": "string"
-            }
-          }
-        ],
-        "responses": {
-          "200": {
-            "description": "",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ReceptionTask"
-                }
-              }
-            }
-          }
-        },
-        "tags": [
-          "Reception tasks"
-        ]
-      }
-    },
-    "/api/v1/holidays": {
-      "get": {
-        "operationId": "listHolidays",
-        "parameters": [
-          {
-            "name": "from",
-            "required": true,
-            "in": "query",
-            "description": "First local date (YYYY-MM-DD, inclusive)",
-            "schema": {
-              "pattern": "^\\d{4}-\\d{2}-\\d{2}$",
-              "type": "string"
-            }
-          },
-          {
-            "name": "to",
-            "required": true,
-            "in": "query",
-            "description": "Last local date (YYYY-MM-DD, inclusive)",
-            "schema": {
-              "pattern": "^\\d{4}-\\d{2}-\\d{2}$",
-              "type": "string"
-            }
-          }
-        ],
-        "responses": {
-          "200": {
-            "description": "National holidays plus the ones registered by the clinic",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "type": "array",
-                  "items": {
-                    "$ref": "#/components/schemas/Holiday"
-                  }
-                }
-              }
-            }
-          }
-        },
-        "tags": [
-          "Holidays"
-        ]
-      },
-      "post": {
-        "operationId": "createClinicHoliday",
-        "parameters": [],
-        "requestBody": {
-          "required": true,
-          "content": {
-            "application/json": {
-              "schema": {
-                "$ref": "#/components/schemas/CreateClinicHolidayDto"
-              }
-            }
-          }
-        },
-        "responses": {
-          "201": {
-            "description": "",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/Holiday"
-                }
-              }
-            }
-          }
-        },
-        "tags": [
-          "Holidays"
-        ]
-      }
-    },
-    "/api/v1/holidays/{id}": {
-      "delete": {
-        "operationId": "deleteClinicHoliday",
-        "parameters": [
-          {
-            "name": "id",
-            "required": true,
-            "in": "path",
-            "schema": {
-              "format": "uuid",
-              "type": "string"
-            }
-          }
-        ],
-        "responses": {
-          "204": {
-            "description": "Holiday removed"
-          }
-        },
-        "tags": [
-          "Holidays"
-        ]
-      }
-    },
-    "/api/v1/dashboard/today": {
-      "get": {
-        "operationId": "getTodayDashboard",
-        "parameters": [],
-        "responses": {
-          "200": {
-            "description": "What to do now, by role. Blocks the user cannot see come as null.",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/TodayDashboard"
-                }
-              }
-            }
-          }
-        },
-        "tags": [
-          "Dashboard"
-        ]
-      }
-    },
-    "/api/v1/recovery": {
-      "get": {
-        "operationId": "listRecoveryQueue",
-        "parameters": [
-          {
-            "name": "queue",
-            "required": true,
-            "in": "query",
-            "schema": {
-              "type": "string",
-              "enum": [
-                "NO_SHOW",
-                "OVERDUE_RETURN",
-                "UNCONFIRMED"
-              ]
-            }
-          },
-          {
-            "name": "limit",
-            "required": false,
-            "in": "query",
-            "schema": {
-              "minimum": 1,
-              "maximum": 200,
-              "default": 100,
-              "type": "integer"
-            }
-          }
-        ],
-        "responses": {
-          "200": {
-            "description": "",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/RecoveryQueueList"
-                }
-              }
-            }
-          }
-        },
-        "tags": [
-          "Recovery"
-        ]
-      }
-    },
-    "/api/v1/recovery/summary": {
-      "get": {
-        "operationId": "getRecoverySummary",
-        "parameters": [],
-        "responses": {
-          "200": {
-            "description": "",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/RecoverySummary"
-                }
-              }
-            }
-          }
-        },
-        "tags": [
-          "Recovery"
-        ]
-      }
-    },
-    "/api/v1/recovery/actions": {
-      "post": {
-        "operationId": "recordRecoveryAction",
-        "parameters": [],
-        "requestBody": {
-          "required": true,
-          "content": {
-            "application/json": {
-              "schema": {
-                "$ref": "#/components/schemas/RecordRecoveryActionDto"
-              }
-            }
-          }
-        },
-        "responses": {
-          "201": {
-            "description": "",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/RecoveryAction"
-                }
-              }
-            }
-          }
-        },
-        "tags": [
-          "Recovery"
-        ]
-      }
-    },
-    "/api/v1/recovery/{patientId}/message": {
-      "post": {
-        "operationId": "sendRecoveryMessage",
-        "parameters": [
-          {
-            "name": "patientId",
-            "required": true,
-            "in": "path",
-            "schema": {
-              "format": "uuid",
-              "type": "string"
-            }
-          }
-        ],
-        "requestBody": {
-          "required": true,
-          "content": {
-            "application/json": {
-              "schema": {
-                "$ref": "#/components/schemas/SendRecoveryMessageDto"
-              }
-            }
-          }
-        },
-        "responses": {
-          "200": {
-            "description": "Message sent; the contact is recorded.",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/RecoveryAction"
-                }
-              }
-            }
-          }
-        },
-        "tags": [
-          "Recovery"
-        ]
-      }
-    },
-    "/api/v1/waitlist": {
-      "get": {
-        "operationId": "listWaitlist",
-        "parameters": [
-          {
-            "name": "status",
-            "required": true,
-            "in": "query",
-            "schema": {
-              "default": "waiting",
-              "type": "string",
-              "enum": [
-                "waiting",
-                "all"
-              ]
-            }
-          },
-          {
-            "name": "patientId",
-            "required": true,
-            "in": "query",
-            "schema": {
-              "format": "uuid",
-              "nullable": true,
-              "example": "dc5782d4-ce8e-4f95-bb0b-d1a4e130aee8",
-              "type": "string"
-            }
-          }
-        ],
-        "responses": {
-          "200": {
-            "description": "",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/WaitlistEntryList"
-                }
-              }
-            }
-          }
-        },
-        "tags": [
-          "Waitlist"
-        ]
-      },
-      "post": {
-        "operationId": "createWaitlistEntry",
-        "parameters": [],
-        "requestBody": {
-          "required": true,
-          "content": {
-            "application/json": {
-              "schema": {
-                "$ref": "#/components/schemas/CreateWaitlistEntryDto"
-              }
-            }
-          }
-        },
-        "responses": {
-          "201": {
-            "description": "",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/WaitlistEntry"
-                }
-              }
-            }
-          }
-        },
-        "tags": [
-          "Waitlist"
-        ]
-      }
-    },
-    "/api/v1/waitlist/openings": {
-      "get": {
-        "operationId": "listWaitlistOpenings",
-        "parameters": [],
-        "responses": {
-          "200": {
-            "description": "Slots freed by cancellations, with matching patients",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/WaitlistOpeningList"
-                }
-              }
-            }
-          }
-        },
-        "tags": [
-          "Waitlist"
-        ]
-      }
-    },
-    "/api/v1/waitlist/offers": {
-      "post": {
-        "operationId": "sendWaitlistOffers",
-        "parameters": [],
-        "requestBody": {
-          "required": true,
-          "content": {
-            "application/json": {
-              "schema": {
-                "$ref": "#/components/schemas/SendWaitlistOffersDto"
-              }
-            }
-          }
-        },
-        "responses": {
-          "200": {
-            "description": "One result per entry: the offer or why it was skipped",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/WaitlistOfferResultList"
-                }
-              }
-            }
-          }
-        },
-        "tags": [
-          "Waitlist"
-        ]
-      }
-    },
-    "/api/v1/waitlist/offers/{id}/accept": {
-      "post": {
-        "operationId": "acceptWaitlistOffer",
-        "parameters": [
-          {
-            "name": "id",
-            "required": true,
-            "in": "path",
-            "schema": {
-              "format": "uuid",
-              "type": "string"
-            }
-          }
-        ],
-        "responses": {
-          "200": {
-            "description": "Books the slot for the patient and expires the other offers",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/WaitlistOffer"
-                }
-              }
-            }
-          }
-        },
-        "tags": [
-          "Waitlist"
-        ]
-      }
-    },
-    "/api/v1/waitlist/offers/{id}/decline": {
-      "post": {
-        "operationId": "declineWaitlistOffer",
-        "parameters": [
-          {
-            "name": "id",
-            "required": true,
-            "in": "path",
-            "schema": {
-              "format": "uuid",
-              "type": "string"
-            }
-          }
-        ],
-        "responses": {
-          "200": {
-            "description": "",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/WaitlistOffer"
-                }
-              }
-            }
-          }
-        },
-        "tags": [
-          "Waitlist"
-        ]
-      }
-    },
-    "/api/v1/waitlist/{id}": {
-      "patch": {
-        "operationId": "updateWaitlistEntry",
-        "parameters": [
-          {
-            "name": "id",
-            "required": true,
-            "in": "path",
-            "schema": {
-              "format": "uuid",
-              "type": "string"
-            }
-          }
-        ],
-        "requestBody": {
-          "required": true,
-          "content": {
-            "application/json": {
-              "schema": {
-                "$ref": "#/components/schemas/UpdateWaitlistEntryDto"
-              }
-            }
-          }
-        },
-        "responses": {
-          "200": {
-            "description": "",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/WaitlistEntry"
-                }
-              }
-            }
-          }
-        },
-        "tags": [
-          "Waitlist"
-        ]
-      },
-      "delete": {
-        "operationId": "removeWaitlistEntry",
-        "parameters": [
-          {
-            "name": "id",
-            "required": true,
-            "in": "path",
-            "schema": {
-              "format": "uuid",
-              "type": "string"
-            }
-          }
-        ],
-        "responses": {
-          "200": {
-            "description": "Removes the patient from the waitlist",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/WaitlistEntry"
-                }
-              }
-            }
-          }
-        },
-        "tags": [
-          "Waitlist"
         ]
       }
     },
@@ -4319,6 +3392,15 @@
             "schema": {
               "nullable": true,
               "type": "string"
+            }
+          },
+          {
+            "name": "page",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "type": "integer",
+              "minimum": 1
             }
           }
         ],
@@ -4714,6 +3796,52 @@
         ]
       }
     },
+    "/api/v1/appointments/{id}/group": {
+      "patch": {
+        "operationId": "moveAppointmentGroup",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "description": "Appointment ID",
+            "schema": {
+              "format": "uuid",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/MoveAppointmentGroupDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "204": {
+            "description": "Appointment group moved"
+          },
+          "default": {
+            "description": "Request failed",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiProblem"
+                }
+              }
+            }
+          }
+        },
+        "summary": "Moves all appointments in a group in one transaction",
+        "tags": [
+          "Appointment"
+        ]
+      }
+    },
     "/api/v1/appointments/{id}/cancel": {
       "patch": {
         "operationId": "cancelAppointment",
@@ -5022,140 +4150,6 @@
         "summary": "Marks an appointment as no-show (SCHEDULED/CONFIRMED → NO_SHOW)",
         "tags": [
           "Appointment"
-        ]
-      }
-    },
-    "/api/v1/appointment-series/preview": {
-      "post": {
-        "operationId": "previewAppointmentSeries",
-        "parameters": [],
-        "requestBody": {
-          "required": true,
-          "content": {
-            "application/json": {
-              "schema": {
-                "$ref": "#/components/schemas/PreviewAppointmentSeriesDto"
-              }
-            }
-          }
-        },
-        "responses": {
-          "200": {
-            "description": "Dates of the series, each marked as ok, holiday, outside working hours, block or conflict",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/AppointmentSeriesPreview"
-                }
-              }
-            }
-          }
-        },
-        "tags": [
-          "Appointment series"
-        ]
-      }
-    },
-    "/api/v1/appointment-series": {
-      "post": {
-        "operationId": "createAppointmentSeries",
-        "parameters": [],
-        "requestBody": {
-          "required": true,
-          "content": {
-            "application/json": {
-              "schema": {
-                "$ref": "#/components/schemas/CreateAppointmentSeriesDto"
-              }
-            }
-          }
-        },
-        "responses": {
-          "201": {
-            "description": "All sessions created in one transaction. 409 when a session still conflicts, needs confirmation or exceeds the package credits.",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/AppointmentSeries"
-                }
-              }
-            }
-          }
-        },
-        "tags": [
-          "Appointment series"
-        ]
-      }
-    },
-    "/api/v1/appointment-series/{id}": {
-      "get": {
-        "operationId": "getAppointmentSeries",
-        "parameters": [
-          {
-            "name": "id",
-            "required": true,
-            "in": "path",
-            "schema": {
-              "format": "uuid",
-              "type": "string"
-            }
-          }
-        ],
-        "responses": {
-          "200": {
-            "description": "",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/AppointmentSeries"
-                }
-              }
-            }
-          }
-        },
-        "tags": [
-          "Appointment series"
-        ]
-      }
-    },
-    "/api/v1/appointment-series/{id}/cancel": {
-      "post": {
-        "operationId": "cancelAppointmentSeries",
-        "parameters": [
-          {
-            "name": "id",
-            "required": true,
-            "in": "path",
-            "schema": {
-              "format": "uuid",
-              "type": "string"
-            }
-          }
-        ],
-        "requestBody": {
-          "required": true,
-          "content": {
-            "application/json": {
-              "schema": {
-                "$ref": "#/components/schemas/CancelAppointmentSeriesDto"
-              }
-            }
-          }
-        },
-        "responses": {
-          "200": {
-            "description": "Cancels this session, this and the next ones, or all",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/AppointmentSeries"
-                }
-              }
-            }
-          }
-        },
-        "tags": [
-          "Appointment series"
         ]
       }
     },
@@ -6179,103 +5173,6 @@
         ]
       }
     },
-    "/api/v1/records/{id}/access-grants": {
-      "get": {
-        "operationId": "listRecordAccessGrants",
-        "parameters": [
-          {
-            "name": "id",
-            "required": true,
-            "in": "path",
-            "description": "Record ID",
-            "schema": {
-              "format": "uuid",
-              "type": "string"
-            }
-          }
-        ],
-        "responses": {
-          "200": {
-            "description": "Access grants",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "type": "array",
-                  "items": {
-                    "$ref": "#/components/schemas/DocumentPermission"
-                  }
-                }
-              }
-            }
-          },
-          "default": {
-            "description": "Request failed",
-            "content": {
-              "application/problem+json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ApiProblem"
-                }
-              }
-            }
-          }
-        },
-        "summary": "Lists who the author allowed to read the record",
-        "tags": [
-          "Record"
-        ]
-      },
-      "post": {
-        "operationId": "shareRecordAccess",
-        "parameters": [
-          {
-            "name": "id",
-            "required": true,
-            "in": "path",
-            "description": "Record ID",
-            "schema": {
-              "format": "uuid",
-              "type": "string"
-            }
-          }
-        ],
-        "requestBody": {
-          "required": true,
-          "content": {
-            "application/json": {
-              "schema": {
-                "$ref": "#/components/schemas/RecordAccessGrantBodyDto"
-              }
-            }
-          }
-        },
-        "responses": {
-          "200": {
-            "description": "Access grant saved",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/DocumentPermission"
-                }
-              }
-            }
-          },
-          "default": {
-            "description": "Request failed",
-            "content": {
-              "application/problem+json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ApiProblem"
-                }
-              }
-            }
-          }
-        },
-        "summary": "Grants or revokes read access to a record (author only)",
-        "tags": [
-          "Record"
-        ]
-      }
-    },
     "/api/v1/patients/{patientId}/clinical-profile": {
       "get": {
         "operationId": "getClinicalProfile",
@@ -6891,38 +5788,6 @@
         ]
       }
     },
-    "/api/v1/form-templates/physiotherapy-presets": {
-      "get": {
-        "operationId": "getPhysiotherapyPresets",
-        "parameters": [],
-        "responses": {
-          "200": {
-            "description": "Physiotherapy presets",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/PhysiotherapyPresets"
-                }
-              }
-            }
-          },
-          "default": {
-            "description": "Request failed",
-            "content": {
-              "application/problem+json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ApiProblem"
-                }
-              }
-            }
-          }
-        },
-        "summary": "Presets of the structured physiotherapy fields (goniometry, MRC, special tests, body map)",
-        "tags": [
-          "FormTemplate"
-        ]
-      }
-    },
     "/api/v1/form-templates/{templateId}": {
       "get": {
         "operationId": "getById",
@@ -7060,17 +5925,7 @@
         ],
         "responses": {
           "200": {
-            "description": "List of versions",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "type": "array",
-                  "items": {
-                    "$ref": "#/components/schemas/FormTemplateVersion"
-                  }
-                }
-              }
-            }
+            "description": "List of versions"
           },
           "default": {
             "description": "Request failed",
@@ -7272,17 +6127,6 @@
             }
           },
           {
-            "name": "templateId",
-            "required": false,
-            "in": "query",
-            "description": "Only forms of this template",
-            "schema": {
-              "format": "uuid",
-              "example": "dc5782d4-ce8e-4f95-bb0b-d1a4e130aee8",
-              "type": "string"
-            }
-          },
-          {
             "name": "cursor",
             "required": false,
             "in": "query",
@@ -7413,117 +6257,6 @@
           }
         },
         "summary": "Start a new patient form (opens with empty answers)",
-        "tags": [
-          "PatientForm"
-        ]
-      }
-    },
-    "/api/v1/patients/{patientId}/forms/scores": {
-      "get": {
-        "operationId": "getPatientFormScores",
-        "parameters": [
-          {
-            "name": "patientId",
-            "required": true,
-            "in": "path",
-            "description": "Patient ID",
-            "schema": {
-              "format": "uuid",
-              "type": "string"
-            }
-          },
-          {
-            "name": "templateId",
-            "required": true,
-            "in": "query",
-            "description": "Scored form template",
-            "schema": {
-              "format": "uuid",
-              "example": "dc5782d4-ce8e-4f95-bb0b-d1a4e130aee8",
-              "type": "string"
-            }
-          }
-        ],
-        "responses": {
-          "200": {
-            "description": "Score series",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/PatientFormScoreSeries"
-                }
-              }
-            }
-          },
-          "default": {
-            "description": "Request failed",
-            "content": {
-              "application/problem+json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ApiProblem"
-                }
-              }
-            }
-          }
-        },
-        "summary": "Score over time of a scored form (EVA, PHQ-9...) for a patient, with classification bands",
-        "tags": [
-          "PatientForm"
-        ]
-      }
-    },
-    "/api/v1/patients/{patientId}/forms/measurements": {
-      "get": {
-        "operationId": "getPatientFormMeasurements",
-        "parameters": [
-          {
-            "name": "patientId",
-            "required": true,
-            "in": "path",
-            "description": "Patient ID",
-            "schema": {
-              "format": "uuid",
-              "type": "string"
-            }
-          },
-          {
-            "name": "fieldIds",
-            "required": true,
-            "in": "query",
-            "description": "Comma-separated indexed field ids (ex.: eva,adm.ombro_flexao_d). Empty returns every series.",
-            "schema": {
-              "maxLength": 5000,
-              "nullable": true,
-              "type": "string"
-            }
-          }
-        ],
-        "responses": {
-          "200": {
-            "description": "Measurement series",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "type": "array",
-                  "items": {
-                    "$ref": "#/components/schemas/PatientFormMeasurementSeries"
-                  }
-                }
-              }
-            }
-          },
-          "default": {
-            "description": "Request failed",
-            "content": {
-              "application/problem+json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ApiProblem"
-                }
-              }
-            }
-          }
-        },
-        "summary": "Numeric series of the completed forms of a patient (EVA, goniometry degrees, MRC grades...)",
         "tags": [
           "PatientForm"
         ]
@@ -9116,14 +7849,7 @@
                 "PRESCRIPTION_SPECIAL",
                 "MEDICAL_CERTIFICATE",
                 "REFERRAL",
-                "EXAM_REQUEST",
-                "PSY_DECLARATION",
-                "PSY_CERTIFICATE",
-                "PSY_REPORT",
-                "PSY_EXPERT_REPORT",
-                "PSY_OPINION",
-                "PHYSIO_REPORT",
-                "PHYSIO_CERTIFICATE"
+                "EXAM_REQUEST"
               ]
             }
           },
@@ -9256,14 +7982,7 @@
                 "PRESCRIPTION_SPECIAL",
                 "MEDICAL_CERTIFICATE",
                 "REFERRAL",
-                "EXAM_REQUEST",
-                "PSY_DECLARATION",
-                "PSY_CERTIFICATE",
-                "PSY_REPORT",
-                "PSY_EXPERT_REPORT",
-                "PSY_OPINION",
-                "PHYSIO_REPORT",
-                "PHYSIO_CERTIFICATE"
+                "EXAM_REQUEST"
               ],
               "type": "string"
             }
@@ -14266,50 +12985,6 @@
           "password"
         ]
       },
-      "UserSession": {
-        "type": "object",
-        "properties": {
-          "id": {
-            "type": "string",
-            "format": "uuid"
-          },
-          "createdAt": {
-            "type": "string",
-            "format": "date-time"
-          },
-          "lastUsedAt": {
-            "type": "string",
-            "format": "date-time"
-          },
-          "expiresAt": {
-            "type": "string",
-            "format": "date-time"
-          },
-          "ip": {
-            "type": "string"
-          },
-          "userAgent": {
-            "type": "string",
-            "nullable": true
-          },
-          "current": {
-            "type": "boolean"
-          }
-        },
-        "required": [
-          "id",
-          "createdAt",
-          "lastUsedAt",
-          "expiresAt",
-          "ip",
-          "userAgent",
-          "current"
-        ]
-      },
-      "UserSessionId": {
-        "type": "object",
-        "properties": {}
-      },
       "RequestPasswordResetDto": {
         "type": "object",
         "properties": {
@@ -15122,38 +13797,6 @@
           "activationUrl"
         ]
       },
-      "ClinicMemberDirectoryEntry": {
-        "type": "object",
-        "properties": {
-          "id": {
-            "type": "string",
-            "format": "uuid"
-          },
-          "displayName": {
-            "type": "string",
-            "nullable": true,
-            "example": "Dra. Ana Souza"
-          },
-          "roles": {
-            "type": "array",
-            "items": {
-              "type": "string",
-              "enum": [
-                "OWNER",
-                "ADMIN",
-                "PROFESSIONAL",
-                "SECRETARY",
-                "VIEWER"
-              ]
-            }
-          }
-        },
-        "required": [
-          "id",
-          "displayName",
-          "roles"
-        ]
-      },
       "ClinicMemberPermissions": {
         "type": "object",
         "properties": {
@@ -15690,7 +14333,7 @@
             "nullable": true
           },
           "reason": {
-            "type": "string",
+            "type": "object",
             "nullable": true
           }
         },
@@ -16453,352 +15096,12 @@
               "ENFERMAGEM",
               "OUTROS"
             ]
-          },
-          "professionKind": {
-            "type": "string",
-            "enum": [
-              "MEDICINE",
-              "PHYSIOTHERAPY",
-              "PSYCHOLOGY",
-              "NUTRITION",
-              "NURSING",
-              "OTHER"
-            ]
-          },
-          "council": {
-            "type": "string",
-            "nullable": true,
-            "enum": [
-              "CRM",
-              "CREFITO",
-              "CRP",
-              "CRN",
-              "COREN"
-            ]
-          },
-          "councilState": {
-            "type": "string",
-            "nullable": true,
-            "pattern": "^[A-Z]{2}$",
-            "example": "SP"
           }
         },
         "required": [
           "registrationNumber",
           "specialty",
-          "specialtyNormalized",
-          "professionKind",
-          "council",
-          "councilState"
-        ]
-      },
-      "ProfessionKind": {
-        "type": "string",
-        "enum": [
-          "MEDICINE",
-          "PHYSIOTHERAPY",
-          "PSYCHOLOGY",
-          "NUTRITION",
-          "NURSING",
-          "OTHER"
-        ],
-        "description": "Profession that defines the profile"
-      },
-      "CouncilKind": {
-        "type": "string",
-        "enum": [
-          "CRM",
-          "CREFITO",
-          "CRP",
-          "CRN",
-          "COREN"
-        ],
-        "description": "Professional council"
-      },
-      "ProfessionRegistrationFormat": {
-        "type": "object",
-        "properties": {
-          "pattern": {
-            "type": "string",
-            "description": "Regular expression (source) for the registration number"
-          },
-          "example": {
-            "type": "string",
-            "example": "123456"
-          }
-        },
-        "required": [
-          "pattern",
-          "example"
-        ]
-      },
-      "EvolutionTemplateType": {
-        "type": "string",
-        "enum": [
-          "SOAP",
-          "DAP"
-        ]
-      },
-      "RecordSectionField": {
-        "type": "string",
-        "enum": [
-          "subjective",
-          "objective",
-          "assessment",
-          "plan"
-        ],
-        "description": "Record field"
-      },
-      "ProfessionRecordSection": {
-        "type": "object",
-        "properties": {
-          "field": {
-            "description": "Record field",
-            "allOf": [
-              {
-                "$ref": "#/components/schemas/RecordSectionField"
-              }
-            ]
-          },
-          "letter": {
-            "type": "string",
-            "description": "Short letter shown next to the field",
-            "example": "s"
-          },
-          "title": {
-            "type": "string",
-            "example": "Subjetivo"
-          },
-          "hint": {
-            "type": "string",
-            "example": "O que o paciente diz."
-          },
-          "placeholder": {
-            "type": "string"
-          }
-        },
-        "required": [
-          "field",
-          "letter",
-          "title",
-          "hint",
-          "placeholder"
-        ]
-      },
-      "RecordKind": {
-        "type": "string",
-        "enum": [
-          "ANAMNESIS",
-          "SESSION_EVOLUTION",
-          "REFERRAL_OR_CLOSURE",
-          "ISSUED_DOCUMENT",
-          "OTHER"
-        ]
-      },
-      "ProfessionRecordKind": {
-        "type": "object",
-        "properties": {
-          "kind": {
-            "allOf": [
-              {
-                "$ref": "#/components/schemas/RecordKind"
-              }
-            ]
-          },
-          "label": {
-            "type": "string",
-            "example": "Anamnese"
-          }
-        },
-        "required": [
-          "kind",
-          "label"
-        ]
-      },
-      "ConductTag": {
-        "type": "string",
-        "enum": [
-          "GUIDANCE",
-          "PRESCRIPTION",
-          "EXAM_REQUESTED",
-          "REFERRAL",
-          "FOLLOW_UP_SCHEDULED",
-          "THERAPY_ADJUSTMENT",
-          "KINESIOTHERAPY",
-          "MANUAL_THERAPY",
-          "MYOFASCIAL_RELEASE",
-          "ELECTROTHERAPY",
-          "THERAPEUTIC_ULTRASOUND",
-          "LASER_THERAPY",
-          "CRYOTHERAPY",
-          "THERMOTHERAPY",
-          "TAPING",
-          "CLINICAL_PILATES",
-          "PROPRIOCEPTIVE_TRAINING",
-          "NEURAL_MOBILIZATION",
-          "HOME_EXERCISES"
-        ]
-      },
-      "ProfessionSeriesDefaults": {
-        "type": "object",
-        "properties": {
-          "sessions": {
-            "type": "number",
-            "example": 10
-          },
-          "intervalDays": {
-            "type": "number",
-            "example": 7
-          }
-        },
-        "required": [
-          "sessions",
-          "intervalDays"
-        ]
-      },
-      "ProfessionScheduleDefaults": {
-        "type": "object",
-        "properties": {
-          "durationMinutes": {
-            "type": "number",
-            "example": 50
-          },
-          "seriesDefaults": {
-            "nullable": true,
-            "allOf": [
-              {
-                "$ref": "#/components/schemas/ProfessionSeriesDefaults"
-              }
-            ]
-          }
-        },
-        "required": [
-          "durationMinutes",
-          "seriesDefaults"
-        ]
-      },
-      "ProfessionProfile": {
-        "type": "object",
-        "properties": {
-          "kind": {
-            "allOf": [
-              {
-                "$ref": "#/components/schemas/ProfessionKind"
-              }
-            ]
-          },
-          "version": {
-            "type": "number",
-            "description": "Version of the profile definition",
-            "example": 1
-          },
-          "label": {
-            "type": "string",
-            "example": "Fisioterapia"
-          },
-          "council": {
-            "nullable": true,
-            "allOf": [
-              {
-                "$ref": "#/components/schemas/CouncilKind"
-              }
-            ]
-          },
-          "registrationFormat": {
-            "nullable": true,
-            "allOf": [
-              {
-                "$ref": "#/components/schemas/ProfessionRegistrationFormat"
-              }
-            ]
-          },
-          "recordTemplate": {
-            "allOf": [
-              {
-                "$ref": "#/components/schemas/EvolutionTemplateType"
-              }
-            ]
-          },
-          "recordTitle": {
-            "type": "string",
-            "example": "Evolução fisioterapêutica"
-          },
-          "recordSections": {
-            "type": "array",
-            "items": {
-              "$ref": "#/components/schemas/ProfessionRecordSection"
-            }
-          },
-          "recordKinds": {
-            "description": "Record kinds of the profession (CFP kinds for psychology). Empty: use attendance type.",
-            "type": "array",
-            "items": {
-              "$ref": "#/components/schemas/ProfessionRecordKind"
-            }
-          },
-          "conductTags": {
-            "type": "array",
-            "items": {
-              "$ref": "#/components/schemas/ConductTag"
-            }
-          },
-          "suggestedForms": {
-            "description": "Suggested form template codes",
-            "type": "array",
-            "items": {
-              "type": "string"
-            }
-          },
-          "documentTypes": {
-            "type": "array",
-            "items": {
-              "type": "string",
-              "enum": [
-                "PRESCRIPTION",
-                "PRESCRIPTION_SPECIAL",
-                "MEDICAL_CERTIFICATE",
-                "REFERRAL",
-                "EXAM_REQUEST",
-                "PSY_DECLARATION",
-                "PSY_CERTIFICATE",
-                "PSY_REPORT",
-                "PSY_EXPERT_REPORT",
-                "PSY_OPINION",
-                "PHYSIO_REPORT",
-                "PHYSIO_CERTIFICATE"
-              ]
-            }
-          },
-          "confidentialByDefault": {
-            "type": "boolean",
-            "description": "Records of this profession are confidential by default"
-          },
-          "confidentialRecordLabel": {
-            "type": "string",
-            "nullable": true,
-            "description": "How a confidential record is shown to whoever cannot read it",
-            "example": "Sessão de psicologia"
-          },
-          "scheduleDefaults": {
-            "$ref": "#/components/schemas/ProfessionScheduleDefaults"
-          }
-        },
-        "required": [
-          "kind",
-          "version",
-          "label",
-          "council",
-          "registrationFormat",
-          "recordTemplate",
-          "recordTitle",
-          "recordSections",
-          "recordKinds",
-          "conductTags",
-          "suggestedForms",
-          "documentTypes",
-          "confidentialByDefault",
-          "confidentialRecordLabel",
-          "scheduleDefaults"
+          "specialtyNormalized"
         ]
       },
       "Professional": {
@@ -16854,37 +15157,6 @@
             "format": "uuid",
             "nullable": true,
             "description": "Room used by default when scheduling with this professional"
-          },
-          "professionKind": {
-            "description": "Profession that defines the profile",
-            "allOf": [
-              {
-                "$ref": "#/components/schemas/ProfessionKind"
-              }
-            ]
-          },
-          "council": {
-            "nullable": true,
-            "description": "Professional council",
-            "allOf": [
-              {
-                "$ref": "#/components/schemas/CouncilKind"
-              }
-            ]
-          },
-          "councilState": {
-            "type": "string",
-            "nullable": true,
-            "description": "State (UF) of the regional council",
-            "example": "SP"
-          },
-          "professionProfile": {
-            "description": "Profile of the profession (labels, documents, defaults)",
-            "allOf": [
-              {
-                "$ref": "#/components/schemas/ProfessionProfile"
-              }
-            ]
           }
         },
         "required": [
@@ -16895,11 +15167,7 @@
           "registrationNumber",
           "specialty",
           "specialtyNormalized",
-          "defaultRoomId",
-          "professionKind",
-          "council",
-          "councilState",
-          "professionProfile"
+          "defaultRoomId"
         ]
       },
       "UpdateProfessionalInputDto": {
@@ -16928,34 +15196,6 @@
               "OUTROS"
             ]
           },
-          "professionKind": {
-            "type": "string",
-            "enum": [
-              "MEDICINE",
-              "PHYSIOTHERAPY",
-              "PSYCHOLOGY",
-              "NUTRITION",
-              "NURSING",
-              "OTHER"
-            ]
-          },
-          "council": {
-            "type": "string",
-            "nullable": true,
-            "enum": [
-              "CRM",
-              "CREFITO",
-              "CRP",
-              "CRN",
-              "COREN"
-            ]
-          },
-          "councilState": {
-            "type": "string",
-            "nullable": true,
-            "pattern": "^[A-Z]{2}$",
-            "example": "SP"
-          },
           "defaultRoomId": {
             "type": "string",
             "nullable": true,
@@ -16967,9 +15207,6 @@
           "registrationNumber",
           "specialty",
           "specialtyNormalized",
-          "professionKind",
-          "council",
-          "councilState",
           "defaultRoomId"
         ]
       },
@@ -17450,15 +15687,6 @@
           "soundEnabled": {
             "type": "boolean"
           },
-          "voiceEnabled": {
-            "type": "boolean",
-            "description": "Speak the name and destination after the chime"
-          },
-          "voiceTemplate": {
-            "type": "string",
-            "nullable": true,
-            "description": "Sentence spoken; null = \"{nome}, {destino}\""
-          },
           "enabled": {
             "type": "boolean"
           },
@@ -17486,8 +15714,6 @@
           "foregroundColor",
           "backgroundColor",
           "soundEnabled",
-          "voiceEnabled",
-          "voiceTemplate",
           "enabled",
           "publicToken",
           "clinicLogoUrl",
@@ -17530,17 +15756,6 @@
             "type": "integer",
             "minimum": 8,
             "maximum": 60
-          },
-          "voiceEnabled": {
-            "type": "boolean",
-            "default": false,
-            "description": "Speak the name and destination after the chime"
-          },
-          "voiceTemplate": {
-            "type": "string",
-            "nullable": true,
-            "maxLength": 120,
-            "description": "Sentence spoken on the TV. {nome} and {destino} are replaced. Empty = \"{nome}, {destino}\""
           }
         },
         "required": [
@@ -17607,15 +15822,6 @@
           "soundEnabled": {
             "type": "boolean"
           },
-          "voiceEnabled": {
-            "type": "boolean",
-            "description": "Speak the name and destination after the chime"
-          },
-          "voiceTemplate": {
-            "type": "string",
-            "nullable": true,
-            "description": "Sentence spoken; null = \"{nome}, {destino}\""
-          },
           "logoUrl": {
             "type": "string",
             "nullable": true
@@ -17641,8 +15847,6 @@
           "foregroundColor",
           "backgroundColor",
           "soundEnabled",
-          "voiceEnabled",
-          "voiceTemplate",
           "logoUrl",
           "call",
           "recentCalls"
@@ -17755,7 +15959,6 @@
         "type": "string",
         "enum": [
           "ARRIVED",
-          "CALLED",
           "IN_PROGRESS"
         ]
       },
@@ -18125,9 +16328,7 @@
               "COMPLETED",
               "NO_SHOW",
               "ARRIVED",
-              "CALLED",
-              "IN_PROGRESS",
-              "LEFT"
+              "IN_PROGRESS"
             ],
             "description": "The appointment status"
           },
@@ -18159,23 +16360,6 @@
             "nullable": true,
             "description": "When the patient was called to the room"
           },
-          "startedAt": {
-            "type": "string",
-            "format": "date-time",
-            "nullable": true,
-            "description": "When the professional started care"
-          },
-          "leftAt": {
-            "type": "string",
-            "format": "date-time",
-            "nullable": true,
-            "description": "When the patient left without care"
-          },
-          "leftReason": {
-            "type": "string",
-            "nullable": true,
-            "description": "Why the patient left without care"
-          },
           "paymentStatus": {
             "nullable": true,
             "description": "Financial status of the appointment payment, null if no payment registered",
@@ -18198,17 +16382,6 @@
             "format": "uuid",
             "nullable": true,
             "description": "Room where the appointment takes place, when room management is enabled"
-          },
-          "seriesId": {
-            "type": "string",
-            "format": "uuid",
-            "nullable": true,
-            "description": "Session series this appointment belongs to"
-          },
-          "seriesIndex": {
-            "type": "number",
-            "nullable": true,
-            "description": "Position in the series, starting at 1"
           }
         },
         "required": [
@@ -18230,72 +16403,10 @@
           "note",
           "arrivedAt",
           "calledAt",
-          "startedAt",
-          "leftAt",
-          "leftReason",
           "paymentStatus",
           "revenue",
-          "roomId",
-          "seriesId",
-          "seriesIndex"
+          "roomId"
         ]
-      },
-      "MarkAttendanceLeftDto": {
-        "type": "object",
-        "properties": {
-          "reason": {
-            "type": "string",
-            "nullable": true,
-            "maxLength": 500,
-            "description": "Why the patient left without care (optional)"
-          }
-        },
-        "required": [
-          "reason"
-        ]
-      },
-      "FinishAttendanceDto": {
-        "type": "object",
-        "properties": {
-          "outcome": {
-            "type": "object",
-            "nullable": true,
-            "properties": {
-              "type": {
-                "type": "string",
-                "enum": [
-                  "RELEASE",
-                  "RETURN",
-                  "REFERRAL"
-                ],
-                "description": "RELEASE = nothing to schedule; RETURN = book a return; REFERRAL = arrange a referral"
-              },
-              "returnInDays": {
-                "type": "integer",
-                "nullable": true,
-                "minimum": 1,
-                "maximum": 365,
-                "description": "Required when type is RETURN: book the return within this many days"
-              },
-              "referralTo": {
-                "type": "string",
-                "nullable": true,
-                "maxLength": 250,
-                "description": "Required when type is REFERRAL: specialty or service to refer the patient to"
-              },
-              "message": {
-                "type": "string",
-                "nullable": true,
-                "maxLength": 500,
-                "description": "Optional note for the reception"
-              }
-            },
-            "required": [
-              "type"
-            ],
-            "description": "What the reception must do next. Omit to only finish the visit."
-          }
-        }
       },
       "AppointmentTriage": {
         "type": "object",
@@ -18422,1348 +16533,6 @@
         },
         "required": [
           "release"
-        ]
-      },
-      "ReceptionTaskKind": {
-        "type": "string",
-        "enum": [
-          "SCHEDULE_RETURN",
-          "COLLECT_PAYMENT",
-          "REFERRAL",
-          "MESSAGE"
-        ]
-      },
-      "ReceptionTaskResolution": {
-        "type": "string",
-        "enum": [
-          "DONE",
-          "AUTO_DONE",
-          "CANCELLED"
-        ]
-      },
-      "ReceptionTask": {
-        "type": "object",
-        "properties": {
-          "id": {
-            "type": "string",
-            "format": "uuid"
-          },
-          "kind": {
-            "allOf": [
-              {
-                "$ref": "#/components/schemas/ReceptionTaskKind"
-              }
-            ]
-          },
-          "patientId": {
-            "type": "string",
-            "format": "uuid"
-          },
-          "patientName": {
-            "type": "string"
-          },
-          "appointmentId": {
-            "type": "string",
-            "format": "uuid",
-            "nullable": true
-          },
-          "appointmentStartAt": {
-            "type": "string",
-            "format": "date-time",
-            "nullable": true
-          },
-          "attendedByMemberId": {
-            "type": "string",
-            "format": "uuid",
-            "nullable": true
-          },
-          "attendedByName": {
-            "type": "string",
-            "nullable": true
-          },
-          "detail": {
-            "type": "string",
-            "nullable": true,
-            "description": "Where to refer the patient (REFERRAL)"
-          },
-          "note": {
-            "type": "string",
-            "nullable": true,
-            "description": "Note from the professional"
-          },
-          "dueDate": {
-            "type": "string",
-            "format": "date",
-            "nullable": true
-          },
-          "amountCents": {
-            "type": "number",
-            "nullable": true,
-            "description": "Pending amount (COLLECT_PAYMENT)"
-          },
-          "resolution": {
-            "nullable": true,
-            "allOf": [
-              {
-                "$ref": "#/components/schemas/ReceptionTaskResolution"
-              }
-            ]
-          },
-          "resolvedAt": {
-            "type": "string",
-            "format": "date-time",
-            "nullable": true
-          },
-          "createdAt": {
-            "type": "string",
-            "format": "date-time"
-          }
-        },
-        "required": [
-          "id",
-          "kind",
-          "patientId",
-          "patientName",
-          "appointmentId",
-          "appointmentStartAt",
-          "attendedByMemberId",
-          "attendedByName",
-          "detail",
-          "note",
-          "dueDate",
-          "amountCents",
-          "resolution",
-          "resolvedAt",
-          "createdAt"
-        ]
-      },
-      "ReceptionTaskList": {
-        "type": "object",
-        "properties": {
-          "items": {
-            "type": "array",
-            "items": {
-              "$ref": "#/components/schemas/ReceptionTask"
-            }
-          }
-        },
-        "required": [
-          "items"
-        ]
-      },
-      "HolidaySource": {
-        "type": "string",
-        "enum": [
-          "NATIONAL",
-          "CLINIC"
-        ]
-      },
-      "Holiday": {
-        "type": "object",
-        "properties": {
-          "id": {
-            "type": "string",
-            "format": "uuid",
-            "nullable": true,
-            "description": "Set for holidays registered by the clinic"
-          },
-          "date": {
-            "type": "string",
-            "format": "date"
-          },
-          "name": {
-            "type": "string"
-          },
-          "source": {
-            "allOf": [
-              {
-                "$ref": "#/components/schemas/HolidaySource"
-              }
-            ]
-          },
-          "blocksAgenda": {
-            "type": "boolean",
-            "description": "Booking on this date asks for confirmation"
-          }
-        },
-        "required": [
-          "id",
-          "date",
-          "name",
-          "source",
-          "blocksAgenda"
-        ]
-      },
-      "CreateClinicHolidayDto": {
-        "type": "object",
-        "properties": {
-          "date": {
-            "type": "string",
-            "pattern": "^\\d{4}-\\d{2}-\\d{2}$",
-            "description": "Local date (YYYY-MM-DD)"
-          },
-          "name": {
-            "type": "string",
-            "minLength": 1,
-            "maxLength": 120
-          },
-          "blocksAgenda": {
-            "type": "boolean",
-            "default": true,
-            "description": "When false, the holiday only shows on the agenda without warning on booking"
-          }
-        },
-        "required": [
-          "date",
-          "name"
-        ]
-      },
-      "DashboardAgenda": {
-        "type": "object",
-        "properties": {
-          "total": {
-            "type": "number",
-            "description": "Appointments of the day, cancelled ones excluded"
-          },
-          "waiting": {
-            "type": "number",
-            "description": "Arrived and waiting (ARRIVED or CALLED)"
-          },
-          "inProgress": {
-            "type": "number"
-          },
-          "completed": {
-            "type": "number"
-          },
-          "missed": {
-            "type": "number",
-            "description": "NO_SHOW or LEFT"
-          },
-          "upcoming": {
-            "type": "number",
-            "description": "Not arrived yet (SCHEDULED or CONFIRMED)"
-          }
-        },
-        "required": [
-          "total",
-          "waiting",
-          "inProgress",
-          "completed",
-          "missed",
-          "upcoming"
-        ]
-      },
-      "DashboardMoney": {
-        "type": "object",
-        "properties": {
-          "expectedBrl": {
-            "type": "number",
-            "description": "Expected revenue of today's appointments"
-          },
-          "receivedBrl": {
-            "type": "number",
-            "description": "Received for today's appointments"
-          },
-          "pendingBrl": {
-            "type": "number",
-            "description": "Still pending for today's appointments"
-          },
-          "unconfirmedCount": {
-            "type": "number",
-            "description": "Appointments in the next 7 days not confirmed yet"
-          },
-          "unconfirmedBrl": {
-            "type": "number",
-            "description": "Value of the unconfirmed appointments in the next 7 days"
-          }
-        },
-        "required": [
-          "expectedBrl",
-          "receivedBrl",
-          "pendingBrl",
-          "unconfirmedCount",
-          "unconfirmedBrl"
-        ]
-      },
-      "DashboardPendingEvolution": {
-        "type": "object",
-        "properties": {
-          "appointmentId": {
-            "type": "string",
-            "format": "uuid"
-          },
-          "patientId": {
-            "type": "string",
-            "format": "uuid"
-          },
-          "patientName": {
-            "type": "string"
-          },
-          "startAt": {
-            "type": "string",
-            "format": "date-time"
-          }
-        },
-        "required": [
-          "appointmentId",
-          "patientId",
-          "patientName",
-          "startAt"
-        ]
-      },
-      "DashboardPendingEvolutions": {
-        "type": "object",
-        "properties": {
-          "total": {
-            "type": "number",
-            "description": "Completed visits of the last 30 days without a signed record"
-          },
-          "items": {
-            "description": "Oldest first",
-            "type": "array",
-            "items": {
-              "$ref": "#/components/schemas/DashboardPendingEvolution"
-            }
-          }
-        },
-        "required": [
-          "total",
-          "items"
-        ]
-      },
-      "DashboardReceptionTasks": {
-        "type": "object",
-        "properties": {
-          "open": {
-            "type": "number"
-          }
-        },
-        "required": [
-          "open"
-        ]
-      },
-      "DashboardArrival": {
-        "type": "object",
-        "properties": {
-          "appointmentId": {
-            "type": "string",
-            "format": "uuid"
-          },
-          "patientName": {
-            "type": "string"
-          },
-          "arrivedAt": {
-            "type": "string",
-            "format": "date-time"
-          }
-        },
-        "required": [
-          "appointmentId",
-          "patientName",
-          "arrivedAt"
-        ]
-      },
-      "PaymentMethod": {
-        "type": "string",
-        "enum": [
-          "CASH",
-          "PIX",
-          "CREDIT_CARD",
-          "DEBIT_CARD",
-          "BANK_TRANSFER",
-          "INSURANCE",
-          "COURTESY",
-          "PACKAGE",
-          "SUBSCRIPTION",
-          "MIXED"
-        ]
-      },
-      "DashboardPayment": {
-        "type": "object",
-        "properties": {
-          "appointmentId": {
-            "type": "string",
-            "format": "uuid"
-          },
-          "patientName": {
-            "type": "string"
-          },
-          "amountBrl": {
-            "type": "number"
-          },
-          "paymentMethod": {
-            "allOf": [
-              {
-                "$ref": "#/components/schemas/PaymentMethod"
-              }
-            ]
-          },
-          "status": {
-            "allOf": [
-              {
-                "$ref": "#/components/schemas/AppointmentPaymentStatus"
-              }
-            ]
-          },
-          "paidAt": {
-            "type": "string",
-            "format": "date-time"
-          }
-        },
-        "required": [
-          "appointmentId",
-          "patientName",
-          "amountBrl",
-          "paymentMethod",
-          "status",
-          "paidAt"
-        ]
-      },
-      "DashboardActivity": {
-        "type": "object",
-        "properties": {
-          "arrivals": {
-            "type": "array",
-            "items": {
-              "$ref": "#/components/schemas/DashboardArrival"
-            }
-          },
-          "payments": {
-            "nullable": true,
-            "description": "Null without payment access",
-            "type": "array",
-            "items": {
-              "$ref": "#/components/schemas/DashboardPayment"
-            }
-          }
-        },
-        "required": [
-          "arrivals",
-          "payments"
-        ]
-      },
-      "RecoveryQueueCount": {
-        "type": "object",
-        "properties": {
-          "count": {
-            "type": "number"
-          },
-          "potentialBrl": {
-            "type": "number"
-          }
-        },
-        "required": [
-          "count",
-          "potentialBrl"
-        ]
-      },
-      "RecoverySummary": {
-        "type": "object",
-        "properties": {
-          "noShow": {
-            "$ref": "#/components/schemas/RecoveryQueueCount"
-          },
-          "overdueReturn": {
-            "$ref": "#/components/schemas/RecoveryQueueCount"
-          },
-          "unconfirmed": {
-            "$ref": "#/components/schemas/RecoveryQueueCount"
-          }
-        },
-        "required": [
-          "noShow",
-          "overdueReturn",
-          "unconfirmed"
-        ]
-      },
-      "TodayDashboard": {
-        "type": "object",
-        "properties": {
-          "date": {
-            "type": "string",
-            "format": "date",
-            "description": "Local date of the clinic"
-          },
-          "agenda": {
-            "nullable": true,
-            "allOf": [
-              {
-                "$ref": "#/components/schemas/DashboardAgenda"
-              }
-            ]
-          },
-          "money": {
-            "nullable": true,
-            "allOf": [
-              {
-                "$ref": "#/components/schemas/DashboardMoney"
-              }
-            ]
-          },
-          "pendingEvolutions": {
-            "nullable": true,
-            "allOf": [
-              {
-                "$ref": "#/components/schemas/DashboardPendingEvolutions"
-              }
-            ]
-          },
-          "receptionTasks": {
-            "nullable": true,
-            "allOf": [
-              {
-                "$ref": "#/components/schemas/DashboardReceptionTasks"
-              }
-            ]
-          },
-          "activity": {
-            "nullable": true,
-            "allOf": [
-              {
-                "$ref": "#/components/schemas/DashboardActivity"
-              }
-            ]
-          },
-          "recovery": {
-            "nullable": true,
-            "description": "Recovery queues (F10)",
-            "allOf": [
-              {
-                "$ref": "#/components/schemas/RecoverySummary"
-              }
-            ]
-          }
-        },
-        "required": [
-          "date",
-          "agenda",
-          "money",
-          "pendingEvolutions",
-          "receptionTasks",
-          "activity",
-          "recovery"
-        ]
-      },
-      "RecoveryQueue": {
-        "type": "string",
-        "enum": [
-          "NO_SHOW",
-          "OVERDUE_RETURN",
-          "UNCONFIRMED"
-        ]
-      },
-      "RecoveryItem": {
-        "type": "object",
-        "properties": {
-          "queue": {
-            "allOf": [
-              {
-                "$ref": "#/components/schemas/RecoveryQueue"
-              }
-            ]
-          },
-          "patientId": {
-            "type": "string",
-            "format": "uuid"
-          },
-          "patientName": {
-            "type": "string"
-          },
-          "patientPhone": {
-            "type": "string",
-            "nullable": true
-          },
-          "patientEmail": {
-            "type": "string",
-            "nullable": true
-          },
-          "appointmentId": {
-            "type": "string",
-            "format": "uuid",
-            "nullable": true
-          },
-          "attendedByMemberId": {
-            "type": "string",
-            "format": "uuid",
-            "nullable": true
-          },
-          "referenceAt": {
-            "type": "string",
-            "format": "date-time",
-            "description": "NO_SHOW: missed visit; OVERDUE_RETURN: when the return became due; UNCONFIRMED: visit start"
-          },
-          "procedureName": {
-            "type": "string",
-            "nullable": true
-          },
-          "valueBrl": {
-            "type": "number",
-            "nullable": true,
-            "description": "Potential value in BRL (procedure price)"
-          },
-          "suggestedMessage": {
-            "type": "string",
-            "description": "Ready-made message for this item"
-          }
-        },
-        "required": [
-          "queue",
-          "patientId",
-          "patientName",
-          "patientPhone",
-          "patientEmail",
-          "appointmentId",
-          "attendedByMemberId",
-          "referenceAt",
-          "procedureName",
-          "valueBrl",
-          "suggestedMessage"
-        ]
-      },
-      "RecoveryQueueList": {
-        "type": "object",
-        "properties": {
-          "queue": {
-            "allOf": [
-              {
-                "$ref": "#/components/schemas/RecoveryQueue"
-              }
-            ]
-          },
-          "total": {
-            "type": "number",
-            "description": "Items in the queue (the list may be cut at the limit)"
-          },
-          "potentialBrl": {
-            "type": "number",
-            "description": "Potential value of the whole queue in BRL"
-          },
-          "items": {
-            "type": "array",
-            "items": {
-              "$ref": "#/components/schemas/RecoveryItem"
-            }
-          }
-        },
-        "required": [
-          "queue",
-          "total",
-          "potentialBrl",
-          "items"
-        ]
-      },
-      "RecordRecoveryActionDto": {
-        "type": "object",
-        "properties": {
-          "patientId": {
-            "type": "string",
-            "format": "uuid",
-            "example": "dc5782d4-ce8e-4f95-bb0b-d1a4e130aee8"
-          },
-          "appointmentId": {
-            "type": "string",
-            "nullable": true,
-            "format": "uuid",
-            "example": "dc5782d4-ce8e-4f95-bb0b-d1a4e130aee8"
-          },
-          "queue": {
-            "type": "string",
-            "enum": [
-              "NO_SHOW",
-              "OVERDUE_RETURN",
-              "UNCONFIRMED"
-            ]
-          },
-          "status": {
-            "type": "string",
-            "enum": [
-              "CONTACTED",
-              "SCHEDULED",
-              "DECLINED",
-              "NO_ANSWER"
-            ]
-          },
-          "channel": {
-            "type": "string",
-            "enum": [
-              "PHONE",
-              "WHATSAPP",
-              "SMS",
-              "EMAIL",
-              "IN_PERSON"
-            ]
-          },
-          "note": {
-            "type": "string",
-            "nullable": true,
-            "maxLength": 500
-          }
-        },
-        "required": [
-          "patientId",
-          "queue",
-          "status",
-          "channel"
-        ]
-      },
-      "RecoveryActionStatus": {
-        "type": "string",
-        "enum": [
-          "CONTACTED",
-          "SCHEDULED",
-          "DECLINED",
-          "NO_ANSWER"
-        ]
-      },
-      "RecoveryChannel": {
-        "type": "string",
-        "enum": [
-          "PHONE",
-          "WHATSAPP",
-          "SMS",
-          "EMAIL",
-          "IN_PERSON"
-        ]
-      },
-      "RecoveryAction": {
-        "type": "object",
-        "properties": {
-          "id": {
-            "type": "string",
-            "format": "uuid"
-          },
-          "patientId": {
-            "type": "string",
-            "format": "uuid"
-          },
-          "appointmentId": {
-            "type": "string",
-            "format": "uuid",
-            "nullable": true
-          },
-          "queue": {
-            "allOf": [
-              {
-                "$ref": "#/components/schemas/RecoveryQueue"
-              }
-            ]
-          },
-          "status": {
-            "allOf": [
-              {
-                "$ref": "#/components/schemas/RecoveryActionStatus"
-              }
-            ]
-          },
-          "channel": {
-            "allOf": [
-              {
-                "$ref": "#/components/schemas/RecoveryChannel"
-              }
-            ]
-          },
-          "note": {
-            "type": "string",
-            "nullable": true
-          },
-          "memberId": {
-            "type": "string",
-            "format": "uuid"
-          },
-          "createdAt": {
-            "type": "string",
-            "format": "date-time"
-          }
-        },
-        "required": [
-          "id",
-          "patientId",
-          "appointmentId",
-          "queue",
-          "status",
-          "channel",
-          "note",
-          "memberId",
-          "createdAt"
-        ]
-      },
-      "SendRecoveryMessageDto": {
-        "type": "object",
-        "properties": {
-          "queue": {
-            "type": "string",
-            "enum": [
-              "NO_SHOW",
-              "OVERDUE_RETURN",
-              "UNCONFIRMED"
-            ]
-          },
-          "appointmentId": {
-            "type": "string",
-            "nullable": true,
-            "format": "uuid",
-            "example": "dc5782d4-ce8e-4f95-bb0b-d1a4e130aee8"
-          },
-          "channel": {
-            "type": "string",
-            "enum": [
-              "WHATSAPP",
-              "SMS",
-              "EMAIL"
-            ]
-          },
-          "message": {
-            "type": "string",
-            "nullable": true,
-            "minLength": 1,
-            "maxLength": 1000,
-            "description": "Text to send. Defaults to the ready-made message of the queue."
-          }
-        },
-        "required": [
-          "queue",
-          "channel"
-        ]
-      },
-      "DayPeriod": {
-        "type": "string",
-        "enum": [
-          "MORNING",
-          "AFTERNOON",
-          "EVENING"
-        ]
-      },
-      "WaitlistStatus": {
-        "type": "string",
-        "enum": [
-          "ACTIVE",
-          "OFFERED",
-          "BOOKED",
-          "REMOVED"
-        ]
-      },
-      "WaitlistEntry": {
-        "type": "object",
-        "properties": {
-          "id": {
-            "type": "string",
-            "format": "uuid"
-          },
-          "patientId": {
-            "type": "string",
-            "format": "uuid"
-          },
-          "patientName": {
-            "type": "string"
-          },
-          "patientPhone": {
-            "type": "string",
-            "nullable": true
-          },
-          "professionalMemberId": {
-            "type": "string",
-            "format": "uuid",
-            "nullable": true
-          },
-          "procedureId": {
-            "type": "string",
-            "format": "uuid",
-            "nullable": true
-          },
-          "weekdays": {
-            "type": "array",
-            "items": {
-              "type": "number"
-            }
-          },
-          "periods": {
-            "type": "array",
-            "items": {
-              "$ref": "#/components/schemas/DayPeriod"
-            }
-          },
-          "earliestDate": {
-            "type": "string",
-            "format": "date",
-            "nullable": true
-          },
-          "note": {
-            "type": "string",
-            "nullable": true
-          },
-          "status": {
-            "allOf": [
-              {
-                "$ref": "#/components/schemas/WaitlistStatus"
-              }
-            ]
-          },
-          "createdAt": {
-            "type": "string",
-            "format": "date-time"
-          }
-        },
-        "required": [
-          "id",
-          "patientId",
-          "patientName",
-          "patientPhone",
-          "professionalMemberId",
-          "procedureId",
-          "weekdays",
-          "periods",
-          "earliestDate",
-          "note",
-          "status",
-          "createdAt"
-        ]
-      },
-      "WaitlistEntryList": {
-        "type": "object",
-        "properties": {
-          "data": {
-            "type": "array",
-            "items": {
-              "$ref": "#/components/schemas/WaitlistEntry"
-            }
-          }
-        },
-        "required": [
-          "data"
-        ]
-      },
-      "CreateWaitlistEntryDto": {
-        "type": "object",
-        "properties": {
-          "professionalMemberId": {
-            "type": "string",
-            "nullable": true,
-            "format": "uuid",
-            "description": "Wanted professional; empty = any professional",
-            "example": "dc5782d4-ce8e-4f95-bb0b-d1a4e130aee8"
-          },
-          "procedureId": {
-            "type": "string",
-            "nullable": true,
-            "format": "uuid",
-            "example": "dc5782d4-ce8e-4f95-bb0b-d1a4e130aee8"
-          },
-          "weekdays": {
-            "type": "array",
-            "items": {
-              "type": "integer",
-              "minimum": 0,
-              "maximum": 6
-            },
-            "maxItems": 7,
-            "default": [],
-            "description": "Accepted weekdays, 0 (Sunday) to 6; empty = any day"
-          },
-          "periods": {
-            "type": "array",
-            "items": {
-              "type": "string",
-              "enum": [
-                "MORNING",
-                "AFTERNOON",
-                "EVENING"
-              ]
-            },
-            "maxItems": 3,
-            "default": [],
-            "description": "Empty = any period"
-          },
-          "earliestDate": {
-            "type": "string",
-            "nullable": true,
-            "pattern": "^\\d{4}-\\d{2}-\\d{2}$",
-            "description": "Do not offer before this local date"
-          },
-          "note": {
-            "type": "string",
-            "nullable": true,
-            "maxLength": 500
-          },
-          "patientId": {
-            "type": "string",
-            "format": "uuid",
-            "example": "dc5782d4-ce8e-4f95-bb0b-d1a4e130aee8"
-          }
-        },
-        "required": [
-          "patientId"
-        ]
-      },
-      "WaitlistOfferChannel": {
-        "type": "string",
-        "enum": [
-          "WHATSAPP",
-          "SMS",
-          "EMAIL"
-        ]
-      },
-      "WaitlistOfferOutcome": {
-        "type": "string",
-        "enum": [
-          "PENDING",
-          "ACCEPTED",
-          "DECLINED",
-          "EXPIRED"
-        ]
-      },
-      "WaitlistOffer": {
-        "type": "object",
-        "properties": {
-          "id": {
-            "type": "string",
-            "format": "uuid"
-          },
-          "entryId": {
-            "type": "string",
-            "format": "uuid"
-          },
-          "patientId": {
-            "type": "string",
-            "format": "uuid"
-          },
-          "memberId": {
-            "type": "string",
-            "format": "uuid"
-          },
-          "slotStart": {
-            "type": "string",
-            "format": "date-time"
-          },
-          "slotEnd": {
-            "type": "string",
-            "format": "date-time"
-          },
-          "channel": {
-            "allOf": [
-              {
-                "$ref": "#/components/schemas/WaitlistOfferChannel"
-              }
-            ]
-          },
-          "sentAt": {
-            "type": "string",
-            "format": "date-time"
-          },
-          "outcome": {
-            "allOf": [
-              {
-                "$ref": "#/components/schemas/WaitlistOfferOutcome"
-              }
-            ]
-          },
-          "appointmentId": {
-            "type": "string",
-            "format": "uuid",
-            "nullable": true
-          }
-        },
-        "required": [
-          "id",
-          "entryId",
-          "patientId",
-          "memberId",
-          "slotStart",
-          "slotEnd",
-          "channel",
-          "sentAt",
-          "outcome",
-          "appointmentId"
-        ]
-      },
-      "WaitlistCandidate": {
-        "type": "object",
-        "properties": {
-          "entryId": {
-            "type": "string",
-            "format": "uuid"
-          },
-          "patientId": {
-            "type": "string",
-            "format": "uuid"
-          },
-          "patientName": {
-            "type": "string"
-          },
-          "patientPhone": {
-            "type": "string",
-            "nullable": true
-          },
-          "offersToday": {
-            "type": "number",
-            "description": "Offers sent to the patient today"
-          },
-          "limitReached": {
-            "type": "boolean",
-            "description": "The patient already got the daily maximum of offers"
-          },
-          "offer": {
-            "nullable": true,
-            "description": "Latest offer of this slot to the patient",
-            "allOf": [
-              {
-                "$ref": "#/components/schemas/WaitlistOffer"
-              }
-            ]
-          }
-        },
-        "required": [
-          "entryId",
-          "patientId",
-          "patientName",
-          "patientPhone",
-          "offersToday",
-          "limitReached",
-          "offer"
-        ]
-      },
-      "WaitlistOpening": {
-        "type": "object",
-        "properties": {
-          "memberId": {
-            "type": "string",
-            "format": "uuid"
-          },
-          "memberName": {
-            "type": "string",
-            "nullable": true,
-            "description": "Professional name"
-          },
-          "startAt": {
-            "type": "string",
-            "format": "date-time"
-          },
-          "endAt": {
-            "type": "string",
-            "format": "date-time"
-          },
-          "procedureId": {
-            "type": "string",
-            "format": "uuid",
-            "nullable": true
-          },
-          "sourceAppointmentId": {
-            "type": "string",
-            "format": "uuid",
-            "nullable": true
-          },
-          "candidates": {
-            "type": "array",
-            "items": {
-              "$ref": "#/components/schemas/WaitlistCandidate"
-            }
-          }
-        },
-        "required": [
-          "memberId",
-          "memberName",
-          "startAt",
-          "endAt",
-          "procedureId",
-          "sourceAppointmentId",
-          "candidates"
-        ]
-      },
-      "WaitlistOpeningList": {
-        "type": "object",
-        "properties": {
-          "data": {
-            "type": "array",
-            "items": {
-              "$ref": "#/components/schemas/WaitlistOpening"
-            }
-          }
-        },
-        "required": [
-          "data"
-        ]
-      },
-      "SendWaitlistOffersDto": {
-        "type": "object",
-        "properties": {
-          "slot": {
-            "type": "object",
-            "properties": {
-              "memberId": {
-                "type": "string",
-                "format": "uuid",
-                "example": "dc5782d4-ce8e-4f95-bb0b-d1a4e130aee8"
-              },
-              "startAt": {
-                "type": "string",
-                "format": "date-time",
-                "description": "A datetime in ISO 8601 format."
-              },
-              "endAt": {
-                "type": "string",
-                "format": "date-time",
-                "description": "A datetime in ISO 8601 format."
-              },
-              "procedureId": {
-                "type": "string",
-                "nullable": true,
-                "format": "uuid",
-                "example": "dc5782d4-ce8e-4f95-bb0b-d1a4e130aee8"
-              },
-              "sourceAppointmentId": {
-                "type": "string",
-                "nullable": true,
-                "format": "uuid",
-                "example": "dc5782d4-ce8e-4f95-bb0b-d1a4e130aee8"
-              }
-            }
-          },
-          "entryIds": {
-            "type": "array",
-            "items": {
-              "type": "string",
-              "format": "uuid"
-            },
-            "minItems": 1,
-            "maxItems": 50
-          },
-          "channel": {
-            "type": "string",
-            "enum": [
-              "WHATSAPP",
-              "SMS",
-              "EMAIL"
-            ]
-          },
-          "message": {
-            "type": "string",
-            "nullable": true,
-            "minLength": 1,
-            "maxLength": 1000,
-            "description": "Text to send. Defaults to the ready-made offer message."
-          }
-        },
-        "required": [
-          "slot",
-          "entryIds",
-          "channel"
-        ]
-      },
-      "WaitlistOfferSkipReason": {
-        "type": "string",
-        "enum": [
-          "NOT_WAITING",
-          "NOT_MATCHING",
-          "ALREADY_OFFERED",
-          "DAILY_LIMIT",
-          "OPTED_OUT",
-          "NO_CONTACT",
-          "SEND_FAILED"
-        ]
-      },
-      "WaitlistOfferResult": {
-        "type": "object",
-        "properties": {
-          "entryId": {
-            "type": "string",
-            "format": "uuid"
-          },
-          "offer": {
-            "nullable": true,
-            "allOf": [
-              {
-                "$ref": "#/components/schemas/WaitlistOffer"
-              }
-            ]
-          },
-          "skipped": {
-            "nullable": true,
-            "allOf": [
-              {
-                "$ref": "#/components/schemas/WaitlistOfferSkipReason"
-              }
-            ]
-          }
-        },
-        "required": [
-          "entryId",
-          "offer",
-          "skipped"
-        ]
-      },
-      "WaitlistOfferResultList": {
-        "type": "object",
-        "properties": {
-          "data": {
-            "type": "array",
-            "items": {
-              "$ref": "#/components/schemas/WaitlistOfferResult"
-            }
-          }
-        },
-        "required": [
-          "data"
-        ]
-      },
-      "UpdateWaitlistEntryDto": {
-        "type": "object",
-        "properties": {
-          "professionalMemberId": {
-            "type": "string",
-            "nullable": true,
-            "format": "uuid",
-            "description": "Wanted professional; empty = any professional",
-            "example": "dc5782d4-ce8e-4f95-bb0b-d1a4e130aee8"
-          },
-          "procedureId": {
-            "type": "string",
-            "nullable": true,
-            "format": "uuid",
-            "example": "dc5782d4-ce8e-4f95-bb0b-d1a4e130aee8"
-          },
-          "weekdays": {
-            "type": "array",
-            "items": {
-              "type": "integer",
-              "minimum": 0,
-              "maximum": 6
-            },
-            "maxItems": 7,
-            "default": [],
-            "description": "Accepted weekdays, 0 (Sunday) to 6; empty = any day"
-          },
-          "periods": {
-            "type": "array",
-            "items": {
-              "type": "string",
-              "enum": [
-                "MORNING",
-                "AFTERNOON",
-                "EVENING"
-              ]
-            },
-            "maxItems": 3,
-            "default": [],
-            "description": "Empty = any period"
-          },
-          "earliestDate": {
-            "type": "string",
-            "nullable": true,
-            "pattern": "^\\d{4}-\\d{2}-\\d{2}$",
-            "description": "Do not offer before this local date"
-          },
-          "note": {
-            "type": "string",
-            "nullable": true,
-            "maxLength": 500
-          }
-        },
-        "required": [
-          "professionalMemberId",
-          "procedureId",
-          "weekdays",
-          "periods",
-          "earliestDate",
-          "note"
         ]
       },
       "CreateAppointmentDto": {
@@ -19942,9 +16711,7 @@
               "COMPLETED",
               "NO_SHOW",
               "ARRIVED",
-              "CALLED",
-              "IN_PROGRESS",
-              "LEFT"
+              "IN_PROGRESS"
             ],
             "description": "The appointment status"
           },
@@ -19976,23 +16743,6 @@
             "nullable": true,
             "description": "When the patient was called to the room"
           },
-          "startedAt": {
-            "type": "string",
-            "format": "date-time",
-            "nullable": true,
-            "description": "When the professional started care"
-          },
-          "leftAt": {
-            "type": "string",
-            "format": "date-time",
-            "nullable": true,
-            "description": "When the patient left without care"
-          },
-          "leftReason": {
-            "type": "string",
-            "nullable": true,
-            "description": "Why the patient left without care"
-          },
           "paymentStatus": {
             "nullable": true,
             "description": "Financial status of the appointment payment, null if no payment registered",
@@ -20016,17 +16766,6 @@
             "nullable": true,
             "description": "Room where the appointment takes place, when room management is enabled"
           },
-          "seriesId": {
-            "type": "string",
-            "format": "uuid",
-            "nullable": true,
-            "description": "Session series this appointment belongs to"
-          },
-          "seriesIndex": {
-            "type": "number",
-            "nullable": true,
-            "description": "Position in the series, starting at 1"
-          },
           "attendedByName": {
             "type": "string",
             "nullable": true,
@@ -20036,6 +16775,11 @@
             "type": "string",
             "nullable": true,
             "description": "Patient name, for the reception day list"
+          },
+          "maxConcurrentPatients": {
+            "type": "integer",
+            "minimum": 1,
+            "description": "Current procedure capacity, or 1 without a procedure"
           }
         },
         "required": [
@@ -20057,16 +16801,12 @@
           "note",
           "arrivedAt",
           "calledAt",
-          "startedAt",
-          "leftAt",
-          "leftReason",
           "paymentStatus",
           "revenue",
           "roomId",
-          "seriesId",
-          "seriesIndex",
           "attendedByName",
-          "patientName"
+          "patientName",
+          "maxConcurrentPatients"
         ]
       },
       "PaginatedAppointments": {
@@ -20130,9 +16870,7 @@
               "COMPLETED",
               "NO_SHOW",
               "ARRIVED",
-              "CALLED",
-              "IN_PROGRESS",
-              "LEFT"
+              "IN_PROGRESS"
             ],
             "description": "The appointment status"
           }
@@ -20184,9 +16922,7 @@
               "COMPLETED",
               "NO_SHOW",
               "ARRIVED",
-              "CALLED",
-              "IN_PROGRESS",
-              "LEFT"
+              "IN_PROGRESS"
             ]
           }
         },
@@ -20224,9 +16960,7 @@
               "COMPLETED",
               "NO_SHOW",
               "ARRIVED",
-              "CALLED",
-              "IN_PROGRESS",
-              "LEFT"
+              "IN_PROGRESS"
             ]
           },
           "toStatus": {
@@ -20238,9 +16972,7 @@
               "COMPLETED",
               "NO_SHOW",
               "ARRIVED",
-              "CALLED",
-              "IN_PROGRESS",
-              "LEFT"
+              "IN_PROGRESS"
             ]
           },
           "reason": {
@@ -20339,6 +17071,57 @@
           }
         }
       },
+      "MoveAppointmentGroupDto": {
+        "type": "object",
+        "properties": {
+          "appointmentIds": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "format": "uuid",
+              "example": "dc5782d4-ce8e-4f95-bb0b-d1a4e130aee8"
+            },
+            "minItems": 1
+          },
+          "sourceMemberId": {
+            "type": "string",
+            "format": "uuid",
+            "example": "dc5782d4-ce8e-4f95-bb0b-d1a4e130aee8"
+          },
+          "sourceStartAt": {
+            "type": "string",
+            "format": "date-time",
+            "description": "A datetime in ISO 8601 format."
+          },
+          "sourceEndAt": {
+            "type": "string",
+            "format": "date-time",
+            "description": "A datetime in ISO 8601 format."
+          },
+          "startAt": {
+            "type": "string",
+            "format": "date-time",
+            "description": "A datetime in ISO 8601 format."
+          },
+          "attendedByMemberId": {
+            "type": "string",
+            "format": "uuid",
+            "example": "dc5782d4-ce8e-4f95-bb0b-d1a4e130aee8"
+          },
+          "confirmOutsideAvailability": {
+            "type": "boolean",
+            "default": false
+          }
+        },
+        "required": [
+          "appointmentIds",
+          "sourceMemberId",
+          "sourceStartAt",
+          "sourceEndAt",
+          "startAt",
+          "attendedByMemberId"
+        ]
+      },
       "CancelAppointmentInputDto": {
         "type": "object",
         "properties": {
@@ -20432,9 +17215,7 @@
               "COMPLETED",
               "NO_SHOW",
               "ARRIVED",
-              "CALLED",
-              "IN_PROGRESS",
-              "LEFT"
+              "IN_PROGRESS"
             ],
             "description": "The appointment status"
           },
@@ -20466,23 +17247,6 @@
             "nullable": true,
             "description": "When the patient was called to the room"
           },
-          "startedAt": {
-            "type": "string",
-            "format": "date-time",
-            "nullable": true,
-            "description": "When the professional started care"
-          },
-          "leftAt": {
-            "type": "string",
-            "format": "date-time",
-            "nullable": true,
-            "description": "When the patient left without care"
-          },
-          "leftReason": {
-            "type": "string",
-            "nullable": true,
-            "description": "Why the patient left without care"
-          },
           "paymentStatus": {
             "nullable": true,
             "description": "Financial status of the appointment payment, null if no payment registered",
@@ -20505,17 +17269,6 @@
             "format": "uuid",
             "nullable": true,
             "description": "Room where the appointment takes place, when room management is enabled"
-          },
-          "seriesId": {
-            "type": "string",
-            "format": "uuid",
-            "nullable": true,
-            "description": "Session series this appointment belongs to"
-          },
-          "seriesIndex": {
-            "type": "number",
-            "nullable": true,
-            "description": "Position in the series, starting at 1"
           },
           "inPatientCallQueue": {
             "type": "boolean"
@@ -20540,498 +17293,10 @@
           "note",
           "arrivedAt",
           "calledAt",
-          "startedAt",
-          "leftAt",
-          "leftReason",
           "paymentStatus",
           "revenue",
           "roomId",
-          "seriesId",
-          "seriesIndex",
           "inPatientCallQueue"
-        ]
-      },
-      "PreviewAppointmentSeriesDto": {
-        "type": "object",
-        "properties": {
-          "patientId": {
-            "type": "string",
-            "format": "uuid",
-            "example": "dc5782d4-ce8e-4f95-bb0b-d1a4e130aee8"
-          },
-          "attendedByMemberId": {
-            "type": "string",
-            "format": "uuid",
-            "example": "dc5782d4-ce8e-4f95-bb0b-d1a4e130aee8"
-          },
-          "type": {
-            "type": "string",
-            "enum": [
-              "FIRST_VISIT",
-              "RETURN",
-              "WALK_IN",
-              "TELEMEDICINE",
-              "PROCEDURE"
-            ]
-          },
-          "procedureId": {
-            "type": "string",
-            "format": "uuid",
-            "example": "dc5782d4-ce8e-4f95-bb0b-d1a4e130aee8"
-          },
-          "durationMinutes": {
-            "type": "integer",
-            "minimum": 1,
-            "maximum": 720,
-            "description": "Session length. Defaults to the procedure's duration; required without a procedure"
-          },
-          "startDate": {
-            "type": "string",
-            "pattern": "^\\d{4}-\\d{2}-\\d{2}$",
-            "description": "First possible day (YYYY-MM-DD, clinic time zone)"
-          },
-          "time": {
-            "type": "string",
-            "pattern": "^([01]\\d|2[0-3]):[0-5]\\d$",
-            "description": "Local start time (HH:mm)",
-            "example": "08:00"
-          },
-          "weekdays": {
-            "type": "array",
-            "items": {
-              "type": "integer",
-              "minimum": 0,
-              "maximum": 6
-            },
-            "minItems": 1,
-            "maxItems": 7,
-            "description": "Days of the week, 0 (Sunday) to 6 (Saturday)",
-            "example": [
-              2,
-              4
-            ]
-          },
-          "count": {
-            "type": "integer",
-            "nullable": true,
-            "minimum": 1,
-            "maximum": 60,
-            "description": "Number of sessions"
-          },
-          "until": {
-            "type": "string",
-            "nullable": true,
-            "pattern": "^\\d{4}-\\d{2}-\\d{2}$",
-            "description": "Last possible day, instead of count"
-          },
-          "skipHolidays": {
-            "type": "boolean",
-            "default": true,
-            "description": "Skip national and clinic holidays"
-          },
-          "extendOnSkip": {
-            "type": "boolean",
-            "default": true,
-            "description": "Add a session at the end for each skipped date, keeping the total"
-          },
-          "skipDates": {
-            "type": "array",
-            "items": {
-              "type": "string",
-              "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
-            },
-            "maxItems": 120,
-            "default": [],
-            "description": "Dates the user chose to skip in the preview"
-          },
-          "roomId": {
-            "type": "string",
-            "nullable": true,
-            "format": "uuid",
-            "example": "dc5782d4-ce8e-4f95-bb0b-d1a4e130aee8"
-          },
-          "note": {
-            "type": "string",
-            "nullable": true,
-            "maxLength": 2000
-          },
-          "patientPackageId": {
-            "type": "string",
-            "nullable": true,
-            "format": "uuid",
-            "description": "Package that pays the sessions",
-            "example": "dc5782d4-ce8e-4f95-bb0b-d1a4e130aee8"
-          },
-          "patientSubscriptionId": {
-            "type": "string",
-            "nullable": true,
-            "format": "uuid",
-            "description": "Subscription that covers the sessions",
-            "example": "dc5782d4-ce8e-4f95-bb0b-d1a4e130aee8"
-          }
-        },
-        "required": [
-          "patientId",
-          "attendedByMemberId",
-          "type",
-          "startDate",
-          "time",
-          "weekdays"
-        ]
-      },
-      "SeriesOccurrenceStatus": {
-        "type": "string",
-        "enum": [
-          "OK",
-          "HOLIDAY",
-          "OUTSIDE_WORKING_HOURS",
-          "MEMBER_BLOCK",
-          "CONFLICT",
-          "PAST",
-          "SKIPPED"
-        ]
-      },
-      "AppointmentSeriesOccurrence": {
-        "type": "object",
-        "properties": {
-          "index": {
-            "type": "number",
-            "nullable": true,
-            "description": "Session number; null when the date is skipped"
-          },
-          "date": {
-            "type": "string",
-            "format": "date"
-          },
-          "startAt": {
-            "type": "string",
-            "format": "date-time"
-          },
-          "endAt": {
-            "type": "string",
-            "format": "date-time"
-          },
-          "status": {
-            "allOf": [
-              {
-                "$ref": "#/components/schemas/SeriesOccurrenceStatus"
-              }
-            ]
-          },
-          "skipped": {
-            "type": "boolean",
-            "description": "Skipped dates do not become appointments"
-          },
-          "holidayName": {
-            "type": "string",
-            "nullable": true
-          }
-        },
-        "required": [
-          "index",
-          "date",
-          "startAt",
-          "endAt",
-          "status",
-          "skipped",
-          "holidayName"
-        ]
-      },
-      "AppointmentSeriesPreview": {
-        "type": "object",
-        "properties": {
-          "occurrences": {
-            "type": "array",
-            "items": {
-              "$ref": "#/components/schemas/AppointmentSeriesOccurrence"
-            }
-          },
-          "totalSessions": {
-            "type": "number",
-            "description": "Sessions that would be created"
-          },
-          "blockingCount": {
-            "type": "number",
-            "description": "Sessions blocked by a conflict or in the past"
-          },
-          "warningCount": {
-            "type": "number",
-            "description": "Sessions that need confirmation (holiday, outside hours, block)"
-          },
-          "packageAvailableCredits": {
-            "type": "number",
-            "nullable": true,
-            "description": "Package credits not yet reserved by other series"
-          },
-          "exceedsPackage": {
-            "type": "boolean",
-            "description": "The series has more sessions than the package credits"
-          }
-        },
-        "required": [
-          "occurrences",
-          "totalSessions",
-          "blockingCount",
-          "warningCount",
-          "packageAvailableCredits",
-          "exceedsPackage"
-        ]
-      },
-      "CreateAppointmentSeriesDto": {
-        "type": "object",
-        "properties": {
-          "patientId": {
-            "type": "string",
-            "format": "uuid",
-            "example": "dc5782d4-ce8e-4f95-bb0b-d1a4e130aee8"
-          },
-          "attendedByMemberId": {
-            "type": "string",
-            "format": "uuid",
-            "example": "dc5782d4-ce8e-4f95-bb0b-d1a4e130aee8"
-          },
-          "type": {
-            "type": "string",
-            "enum": [
-              "FIRST_VISIT",
-              "RETURN",
-              "WALK_IN",
-              "TELEMEDICINE",
-              "PROCEDURE"
-            ]
-          },
-          "procedureId": {
-            "type": "string",
-            "format": "uuid",
-            "example": "dc5782d4-ce8e-4f95-bb0b-d1a4e130aee8"
-          },
-          "durationMinutes": {
-            "type": "integer",
-            "minimum": 1,
-            "maximum": 720,
-            "description": "Session length. Defaults to the procedure's duration; required without a procedure"
-          },
-          "startDate": {
-            "type": "string",
-            "pattern": "^\\d{4}-\\d{2}-\\d{2}$",
-            "description": "First possible day (YYYY-MM-DD, clinic time zone)"
-          },
-          "time": {
-            "type": "string",
-            "pattern": "^([01]\\d|2[0-3]):[0-5]\\d$",
-            "description": "Local start time (HH:mm)",
-            "example": "08:00"
-          },
-          "weekdays": {
-            "type": "array",
-            "items": {
-              "type": "integer",
-              "minimum": 0,
-              "maximum": 6
-            },
-            "minItems": 1,
-            "maxItems": 7,
-            "description": "Days of the week, 0 (Sunday) to 6 (Saturday)",
-            "example": [
-              2,
-              4
-            ]
-          },
-          "count": {
-            "type": "integer",
-            "nullable": true,
-            "minimum": 1,
-            "maximum": 60,
-            "description": "Number of sessions"
-          },
-          "until": {
-            "type": "string",
-            "nullable": true,
-            "pattern": "^\\d{4}-\\d{2}-\\d{2}$",
-            "description": "Last possible day, instead of count"
-          },
-          "skipHolidays": {
-            "type": "boolean",
-            "default": true,
-            "description": "Skip national and clinic holidays"
-          },
-          "extendOnSkip": {
-            "type": "boolean",
-            "default": true,
-            "description": "Add a session at the end for each skipped date, keeping the total"
-          },
-          "skipDates": {
-            "type": "array",
-            "items": {
-              "type": "string",
-              "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
-            },
-            "maxItems": 120,
-            "default": [],
-            "description": "Dates the user chose to skip in the preview"
-          },
-          "roomId": {
-            "type": "string",
-            "nullable": true,
-            "format": "uuid",
-            "example": "dc5782d4-ce8e-4f95-bb0b-d1a4e130aee8"
-          },
-          "note": {
-            "type": "string",
-            "nullable": true,
-            "maxLength": 2000
-          },
-          "patientPackageId": {
-            "type": "string",
-            "nullable": true,
-            "format": "uuid",
-            "description": "Package that pays the sessions",
-            "example": "dc5782d4-ce8e-4f95-bb0b-d1a4e130aee8"
-          },
-          "patientSubscriptionId": {
-            "type": "string",
-            "nullable": true,
-            "format": "uuid",
-            "description": "Subscription that covers the sessions",
-            "example": "dc5782d4-ce8e-4f95-bb0b-d1a4e130aee8"
-          },
-          "confirmOutsideAvailability": {
-            "type": "boolean",
-            "default": false,
-            "description": "Book sessions on holidays, outside working hours or during blocks"
-          }
-        },
-        "required": [
-          "patientId",
-          "attendedByMemberId",
-          "type",
-          "startDate",
-          "time",
-          "weekdays"
-        ]
-      },
-      "AppointmentSeriesStatus": {
-        "type": "string",
-        "enum": [
-          "ACTIVE",
-          "CANCELLED"
-        ]
-      },
-      "AppointmentSeries": {
-        "type": "object",
-        "properties": {
-          "id": {
-            "type": "string",
-            "format": "uuid"
-          },
-          "patientId": {
-            "type": "string",
-            "format": "uuid"
-          },
-          "attendedByMemberId": {
-            "type": "string",
-            "format": "uuid"
-          },
-          "weekdays": {
-            "type": "array",
-            "items": {
-              "type": "number"
-            }
-          },
-          "time": {
-            "type": "string"
-          },
-          "durationMinutes": {
-            "type": "number"
-          },
-          "startDate": {
-            "type": "string",
-            "format": "date"
-          },
-          "count": {
-            "type": "number",
-            "nullable": true
-          },
-          "until": {
-            "type": "string",
-            "format": "date",
-            "nullable": true
-          },
-          "skipHolidays": {
-            "type": "boolean"
-          },
-          "totalSessions": {
-            "type": "number"
-          },
-          "patientPackageId": {
-            "type": "string",
-            "format": "uuid",
-            "nullable": true
-          },
-          "patientSubscriptionId": {
-            "type": "string",
-            "format": "uuid",
-            "nullable": true
-          },
-          "status": {
-            "allOf": [
-              {
-                "$ref": "#/components/schemas/AppointmentSeriesStatus"
-              }
-            ]
-          },
-          "appointments": {
-            "type": "array",
-            "items": {
-              "$ref": "#/components/schemas/Appointment"
-            }
-          }
-        },
-        "required": [
-          "id",
-          "patientId",
-          "attendedByMemberId",
-          "weekdays",
-          "time",
-          "durationMinutes",
-          "startDate",
-          "count",
-          "until",
-          "skipHolidays",
-          "totalSessions",
-          "patientPackageId",
-          "patientSubscriptionId",
-          "status",
-          "appointments"
-        ]
-      },
-      "CancelAppointmentSeriesDto": {
-        "type": "object",
-        "properties": {
-          "scope": {
-            "type": "string",
-            "enum": [
-              "ONE",
-              "FOLLOWING",
-              "ALL"
-            ]
-          },
-          "appointmentId": {
-            "type": "string",
-            "nullable": true,
-            "format": "uuid",
-            "description": "Session the action starts from. Required for ONE and FOLLOWING",
-            "example": "dc5782d4-ce8e-4f95-bb0b-d1a4e130aee8"
-          },
-          "reason": {
-            "type": "string",
-            "minLength": 1,
-            "maxLength": 500
-          }
-        },
-        "required": [
-          "scope",
-          "reason"
         ]
       },
       "Procedure": {
@@ -21046,6 +17311,11 @@
           },
           "durationMinutes": {
             "type": "number"
+          },
+          "maxConcurrentPatients": {
+            "type": "integer",
+            "minimum": 1,
+            "default": 1
           },
           "color": {
             "allOf": [
@@ -21067,22 +17337,17 @@
           },
           "active": {
             "type": "boolean"
-          },
-          "returnCycleDays": {
-            "type": "number",
-            "nullable": true,
-            "description": "Days until the expected return visit"
           }
         },
         "required": [
           "id",
           "name",
           "durationMinutes",
+          "maxConcurrentPatients",
           "color",
           "priceInCents",
           "modality",
-          "active",
-          "returnCycleDays"
+          "active"
         ]
       },
       "CreateProcedureDto": {
@@ -21119,12 +17384,10 @@
             "minimum": 1,
             "maximum": 720
           },
-          "returnCycleDays": {
+          "maxConcurrentPatients": {
             "type": "integer",
-            "nullable": true,
             "minimum": 1,
-            "maximum": 730,
-            "default": null
+            "maximum": 2147483647
           }
         },
         "required": [
@@ -21169,12 +17432,10 @@
             "minimum": 1,
             "maximum": 720
           },
-          "returnCycleDays": {
+          "maxConcurrentPatients": {
             "type": "integer",
-            "nullable": true,
             "minimum": 1,
-            "maximum": 730,
-            "default": null
+            "maximum": 2147483647
           },
           "active": {
             "type": "boolean"
@@ -21844,25 +18105,6 @@
               "INTERCURRENCE"
             ]
           },
-          "recordKind": {
-            "type": "string",
-            "enum": [
-              "ANAMNESIS",
-              "SESSION_EVOLUTION",
-              "REFERRAL_OR_CLOSURE",
-              "ISSUED_DOCUMENT",
-              "OTHER"
-            ],
-            "description": "Record kind; must be one of the responsible professional's profile kinds"
-          },
-          "confidentiality": {
-            "type": "string",
-            "enum": [
-              "STANDARD",
-              "AUTHOR_ONLY"
-            ],
-            "description": "AUTHOR_ONLY keeps the record readable only by its author. Professions confidential by default (psychology) always create AUTHOR_ONLY."
-          },
           "clinicalStatus": {
             "type": "string",
             "enum": [
@@ -21883,20 +18125,7 @@
                 "EXAM_REQUESTED",
                 "REFERRAL",
                 "FOLLOW_UP_SCHEDULED",
-                "THERAPY_ADJUSTMENT",
-                "KINESIOTHERAPY",
-                "MANUAL_THERAPY",
-                "MYOFASCIAL_RELEASE",
-                "ELECTROTHERAPY",
-                "THERAPEUTIC_ULTRASOUND",
-                "LASER_THERAPY",
-                "CRYOTHERAPY",
-                "THERMOTHERAPY",
-                "TAPING",
-                "CLINICAL_PILATES",
-                "PROPRIOCEPTIVE_TRAINING",
-                "NEURAL_MOBILIZATION",
-                "HOME_EXERCISES"
+                "THERAPY_ADJUSTMENT"
               ]
             },
             "default": []
@@ -21949,14 +18178,6 @@
         "required": [
           "patientId"
         ]
-      },
-      "RecordConfidentiality": {
-        "type": "string",
-        "enum": [
-          "STANDARD",
-          "AUTHOR_ONLY"
-        ],
-        "description": "AUTHOR_ONLY records are readable only by the author or whom the author granted access"
       },
       "FileDto": {
         "type": "object",
@@ -22052,27 +18273,6 @@
             "nullable": true,
             "description": "Attendance type"
           },
-          "recordKind": {
-            "nullable": true,
-            "description": "Record kind of the profession profile (CFP kinds for psychology)",
-            "allOf": [
-              {
-                "$ref": "#/components/schemas/RecordKind"
-              }
-            ]
-          },
-          "confidentiality": {
-            "description": "AUTHOR_ONLY records are readable only by the author or whom the author granted access",
-            "allOf": [
-              {
-                "$ref": "#/components/schemas/RecordConfidentiality"
-              }
-            ]
-          },
-          "redacted": {
-            "type": "boolean",
-            "description": "True when the reader may only know the record exists: the content fields come empty and the title is a placeholder"
-          },
           "clinicalStatus": {
             "type": "string",
             "enum": [
@@ -22096,20 +18296,7 @@
                 "EXAM_REQUESTED",
                 "REFERRAL",
                 "FOLLOW_UP_SCHEDULED",
-                "THERAPY_ADJUSTMENT",
-                "KINESIOTHERAPY",
-                "MANUAL_THERAPY",
-                "MYOFASCIAL_RELEASE",
-                "ELECTROTHERAPY",
-                "THERAPEUTIC_ULTRASOUND",
-                "LASER_THERAPY",
-                "CRYOTHERAPY",
-                "THERMOTHERAPY",
-                "TAPING",
-                "CLINICAL_PILATES",
-                "PROPRIOCEPTIVE_TRAINING",
-                "NEURAL_MOBILIZATION",
-                "HOME_EXERCISES"
+                "THERAPY_ADJUSTMENT"
               ]
             }
           },
@@ -22204,9 +18391,6 @@
           "templateType",
           "title",
           "attendanceType",
-          "recordKind",
-          "confidentiality",
-          "redacted",
           "clinicalStatus",
           "conductTags",
           "subjective",
@@ -22298,31 +18482,6 @@
           "relockedAt"
         ]
       },
-      "RecordAccessGrantBodyDto": {
-        "type": "object",
-        "properties": {
-          "memberId": {
-            "type": "string",
-            "format": "uuid",
-            "description": "Member who receives (or loses) read access",
-            "example": "dc5782d4-ce8e-4f95-bb0b-d1a4e130aee8"
-          },
-          "canView": {
-            "type": "boolean",
-            "description": "true grants read access to the record; false revokes it"
-          },
-          "reason": {
-            "type": "string",
-            "nullable": true,
-            "maxLength": 500,
-            "example": "Supervisão clínica"
-          }
-        },
-        "required": [
-          "memberId",
-          "canView"
-        ]
-      },
       "UpdateRecordInputDto": {
         "type": "object",
         "properties": {
@@ -22355,17 +18514,6 @@
               "INTERCURRENCE"
             ]
           },
-          "recordKind": {
-            "type": "string",
-            "nullable": true,
-            "enum": [
-              "ANAMNESIS",
-              "SESSION_EVOLUTION",
-              "REFERRAL_OR_CLOSURE",
-              "ISSUED_DOCUMENT",
-              "OTHER"
-            ]
-          },
           "clinicalStatus": {
             "type": "string",
             "enum": [
@@ -22386,20 +18534,7 @@
                 "EXAM_REQUESTED",
                 "REFERRAL",
                 "FOLLOW_UP_SCHEDULED",
-                "THERAPY_ADJUSTMENT",
-                "KINESIOTHERAPY",
-                "MANUAL_THERAPY",
-                "MYOFASCIAL_RELEASE",
-                "ELECTROTHERAPY",
-                "THERAPEUTIC_ULTRASOUND",
-                "LASER_THERAPY",
-                "CRYOTHERAPY",
-                "THERMOTHERAPY",
-                "TAPING",
-                "CLINICAL_PILATES",
-                "PROPRIOCEPTIVE_TRAINING",
-                "NEURAL_MOBILIZATION",
-                "HOME_EXERCISES"
+                "THERAPY_ADJUSTMENT"
               ]
             }
           },
@@ -22829,175 +18964,6 @@
           "tempPath"
         ]
       },
-      "GoniometryMovementPreset": {
-        "type": "object",
-        "properties": {
-          "id": {
-            "type": "string",
-            "example": "flexao"
-          },
-          "label": {
-            "type": "string",
-            "example": "Flexão"
-          },
-          "reference": {
-            "type": "number",
-            "example": 180,
-            "description": "Normal active range in degrees"
-          }
-        },
-        "required": [
-          "id",
-          "label",
-          "reference"
-        ]
-      },
-      "GoniometryJointPreset": {
-        "type": "object",
-        "properties": {
-          "id": {
-            "type": "string",
-            "example": "ombro"
-          },
-          "label": {
-            "type": "string",
-            "example": "Ombro"
-          },
-          "bilateral": {
-            "type": "boolean",
-            "description": "Whether the joint is measured on each side"
-          },
-          "movements": {
-            "type": "array",
-            "items": {
-              "$ref": "#/components/schemas/GoniometryMovementPreset"
-            }
-          }
-        },
-        "required": [
-          "id",
-          "label",
-          "bilateral",
-          "movements"
-        ]
-      },
-      "PhysiotherapyOption": {
-        "type": "object",
-        "properties": {
-          "id": {
-            "type": "string"
-          },
-          "label": {
-            "type": "string"
-          }
-        },
-        "required": [
-          "id",
-          "label"
-        ]
-      },
-      "SpecialTestRegionPreset": {
-        "type": "object",
-        "properties": {
-          "region": {
-            "type": "string",
-            "example": "joelho"
-          },
-          "label": {
-            "type": "string",
-            "example": "Joelho"
-          },
-          "tests": {
-            "example": [
-              "Lachman",
-              "McMurray"
-            ],
-            "type": "array",
-            "items": {
-              "type": "string"
-            }
-          }
-        },
-        "required": [
-          "region",
-          "label",
-          "tests"
-        ]
-      },
-      "BodyView": {
-        "type": "string",
-        "enum": [
-          "front",
-          "back"
-        ]
-      },
-      "BodyRegion": {
-        "type": "object",
-        "properties": {
-          "id": {
-            "type": "string",
-            "example": "joelho_d"
-          },
-          "label": {
-            "type": "string",
-            "example": "Joelho direito"
-          },
-          "view": {
-            "allOf": [
-              {
-                "$ref": "#/components/schemas/BodyView"
-              }
-            ]
-          }
-        },
-        "required": [
-          "id",
-          "label",
-          "view"
-        ]
-      },
-      "PhysiotherapyPresets": {
-        "type": "object",
-        "properties": {
-          "goniometry": {
-            "type": "array",
-            "items": {
-              "$ref": "#/components/schemas/GoniometryJointPreset"
-            }
-          },
-          "muscleGroups": {
-            "type": "array",
-            "items": {
-              "$ref": "#/components/schemas/PhysiotherapyOption"
-            }
-          },
-          "specialTests": {
-            "type": "array",
-            "items": {
-              "$ref": "#/components/schemas/SpecialTestRegionPreset"
-            }
-          },
-          "bodyRegions": {
-            "type": "array",
-            "items": {
-              "$ref": "#/components/schemas/BodyRegion"
-            }
-          },
-          "painTypes": {
-            "type": "array",
-            "items": {
-              "$ref": "#/components/schemas/PhysiotherapyOption"
-            }
-          }
-        },
-        "required": [
-          "goniometry",
-          "muscleGroups",
-          "specialTests",
-          "bodyRegions",
-          "painTypes"
-        ]
-      },
       "CreateFormTemplateInputDto": {
         "type": "object",
         "properties": {
@@ -23103,70 +19069,6 @@
           "createdByMemberId"
         ]
       },
-      "FormTemplateVersion": {
-        "type": "object",
-        "properties": {
-          "id": {
-            "type": "string",
-            "format": "uuid",
-            "description": "The unique identifier of the entity"
-          },
-          "createdAt": {
-            "type": "string",
-            "format": "date-time",
-            "description": "The date and time the entity was created"
-          },
-          "updatedAt": {
-            "type": "string",
-            "format": "date-time",
-            "description": "The date and time the entity was last updated"
-          },
-          "templateId": {
-            "type": "string",
-            "format": "uuid",
-            "description": "Template ID"
-          },
-          "versionNumber": {
-            "type": "number",
-            "description": "Auto-incremented version number"
-          },
-          "status": {
-            "type": "string",
-            "enum": [
-              "DRAFT",
-              "PUBLISHED",
-              "DEPRECATED"
-            ],
-            "description": "Version lifecycle status"
-          },
-          "definitionJson": {
-            "type": "object",
-            "description": "Form field structure (JSON)"
-          },
-          "schemaJson": {
-            "type": "object",
-            "nullable": true,
-            "description": "Optional JSON schema for validation"
-          },
-          "publishedAt": {
-            "type": "string",
-            "format": "date-time",
-            "nullable": true,
-            "description": "When this version was published"
-          }
-        },
-        "required": [
-          "id",
-          "createdAt",
-          "updatedAt",
-          "templateId",
-          "versionNumber",
-          "status",
-          "definitionJson",
-          "schemaJson",
-          "publishedAt"
-        ]
-      },
       "CreateFormTemplateVersionInputDto": {
         "type": "object",
         "properties": {
@@ -23235,11 +19137,7 @@
                               "boolean",
                               "file",
                               "score",
-                              "computed",
-                              "goniometry",
-                              "muscle_strength",
-                              "special_tests",
-                              "body_map"
+                              "computed"
                             ]
                           },
                           "label": {
@@ -23385,6 +19283,70 @@
           "definitionJson"
         ]
       },
+      "FormTemplateVersion": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid",
+            "description": "The unique identifier of the entity"
+          },
+          "createdAt": {
+            "type": "string",
+            "format": "date-time",
+            "description": "The date and time the entity was created"
+          },
+          "updatedAt": {
+            "type": "string",
+            "format": "date-time",
+            "description": "The date and time the entity was last updated"
+          },
+          "templateId": {
+            "type": "string",
+            "format": "uuid",
+            "description": "Template ID"
+          },
+          "versionNumber": {
+            "type": "number",
+            "description": "Auto-incremented version number"
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "DRAFT",
+              "PUBLISHED",
+              "DEPRECATED"
+            ],
+            "description": "Version lifecycle status"
+          },
+          "definitionJson": {
+            "type": "object",
+            "description": "Form field structure (JSON)"
+          },
+          "schemaJson": {
+            "type": "object",
+            "nullable": true,
+            "description": "Optional JSON schema for validation"
+          },
+          "publishedAt": {
+            "type": "string",
+            "format": "date-time",
+            "nullable": true,
+            "description": "When this version was published"
+          }
+        },
+        "required": [
+          "id",
+          "createdAt",
+          "updatedAt",
+          "templateId",
+          "versionNumber",
+          "status",
+          "definitionJson",
+          "schemaJson",
+          "publishedAt"
+        ]
+      },
       "StartPatientFormInputDto": {
         "type": "object",
         "properties": {
@@ -23501,156 +19463,6 @@
           "computedJson",
           "appliedAt",
           "completedAt"
-        ]
-      },
-      "PatientFormScoreRange": {
-        "type": "object",
-        "properties": {
-          "min": {
-            "type": "number"
-          },
-          "max": {
-            "type": "number"
-          },
-          "classification": {
-            "type": "string",
-            "example": "Moderada"
-          }
-        },
-        "required": [
-          "min",
-          "max",
-          "classification"
-        ]
-      },
-      "PatientFormScorePoint": {
-        "type": "object",
-        "properties": {
-          "patientFormId": {
-            "type": "string",
-            "format": "uuid"
-          },
-          "completedAt": {
-            "type": "string",
-            "format": "date-time"
-          },
-          "totalScore": {
-            "type": "number"
-          },
-          "classification": {
-            "type": "string",
-            "nullable": true
-          },
-          "flags": {
-            "description": "Clinical flags raised by the answers (ex.: RISCO_SUICIDA)",
-            "type": "array",
-            "items": {
-              "type": "string"
-            }
-          }
-        },
-        "required": [
-          "patientFormId",
-          "completedAt",
-          "totalScore",
-          "classification",
-          "flags"
-        ]
-      },
-      "PatientFormScoreSeries": {
-        "type": "object",
-        "properties": {
-          "templateId": {
-            "type": "string",
-            "format": "uuid"
-          },
-          "templateName": {
-            "type": "string",
-            "example": "PHQ-9 — Questionário de saúde do paciente"
-          },
-          "scoreLabel": {
-            "type": "string",
-            "nullable": true,
-            "description": "Label of the scoring rule"
-          },
-          "ranges": {
-            "description": "Classification bands, from the latest version",
-            "type": "array",
-            "items": {
-              "$ref": "#/components/schemas/PatientFormScoreRange"
-            }
-          },
-          "points": {
-            "description": "Completed applications, oldest first",
-            "type": "array",
-            "items": {
-              "$ref": "#/components/schemas/PatientFormScorePoint"
-            }
-          }
-        },
-        "required": [
-          "templateId",
-          "templateName",
-          "scoreLabel",
-          "ranges",
-          "points"
-        ]
-      },
-      "PatientFormMeasurementPoint": {
-        "type": "object",
-        "properties": {
-          "patientFormId": {
-            "type": "string",
-            "format": "uuid"
-          },
-          "templateId": {
-            "type": "string",
-            "format": "uuid"
-          },
-          "templateName": {
-            "type": "string",
-            "example": "Avaliação Fisioterapêutica Inicial"
-          },
-          "completedAt": {
-            "type": "string",
-            "format": "date-time"
-          },
-          "value": {
-            "type": "number"
-          }
-        },
-        "required": [
-          "patientFormId",
-          "templateId",
-          "templateName",
-          "completedAt",
-          "value"
-        ]
-      },
-      "PatientFormMeasurementSeries": {
-        "type": "object",
-        "properties": {
-          "fieldId": {
-            "type": "string",
-            "example": "adm.ombro_flexao_d",
-            "description": "Indexed field id. Structured fields use \"<field>.<key>\" (ex.: adm.joelho_flexao_d)."
-          },
-          "label": {
-            "type": "string",
-            "example": "Ombro — Flexão D"
-          },
-          "points": {
-            "description": "Oldest first",
-            "type": "array",
-            "items": {
-              "$ref": "#/components/schemas/PatientFormMeasurementPoint"
-            }
-          }
-        },
-        "required": [
-          "fieldId",
-          "label",
-          "points"
         ]
       },
       "SavePatientFormDraftInputDto": {
@@ -24517,20 +20329,7 @@
                 "EXAM_REQUESTED",
                 "REFERRAL",
                 "FOLLOW_UP_SCHEDULED",
-                "THERAPY_ADJUSTMENT",
-                "KINESIOTHERAPY",
-                "MANUAL_THERAPY",
-                "MYOFASCIAL_RELEASE",
-                "ELECTROTHERAPY",
-                "THERAPEUTIC_ULTRASOUND",
-                "LASER_THERAPY",
-                "CRYOTHERAPY",
-                "THERMOTHERAPY",
-                "TAPING",
-                "CLINICAL_PILATES",
-                "PROPRIOCEPTIVE_TRAINING",
-                "NEURAL_MOBILIZATION",
-                "HOME_EXERCISES"
+                "THERAPY_ADJUSTMENT"
               ]
             }
           },
@@ -24673,20 +20472,7 @@
                 "EXAM_REQUESTED",
                 "REFERRAL",
                 "FOLLOW_UP_SCHEDULED",
-                "THERAPY_ADJUSTMENT",
-                "KINESIOTHERAPY",
-                "MANUAL_THERAPY",
-                "MYOFASCIAL_RELEASE",
-                "ELECTROTHERAPY",
-                "THERAPEUTIC_ULTRASOUND",
-                "LASER_THERAPY",
-                "CRYOTHERAPY",
-                "THERMOTHERAPY",
-                "TAPING",
-                "CLINICAL_PILATES",
-                "PROPRIOCEPTIVE_TRAINING",
-                "NEURAL_MOBILIZATION",
-                "HOME_EXERCISES"
+                "THERAPY_ADJUSTMENT"
               ]
             }
           },
@@ -24739,14 +20525,7 @@
               "PRESCRIPTION_SPECIAL",
               "MEDICAL_CERTIFICATE",
               "REFERRAL",
-              "EXAM_REQUEST",
-              "PSY_DECLARATION",
-              "PSY_CERTIFICATE",
-              "PSY_REPORT",
-              "PSY_EXPERT_REPORT",
-              "PSY_OPINION",
-              "PHYSIO_REPORT",
-              "PHYSIO_CERTIFICATE"
+              "EXAM_REQUEST"
             ]
           },
           "patientId": {
@@ -24823,14 +20602,7 @@
               "PRESCRIPTION_SPECIAL",
               "MEDICAL_CERTIFICATE",
               "REFERRAL",
-              "EXAM_REQUEST",
-              "PSY_DECLARATION",
-              "PSY_CERTIFICATE",
-              "PSY_REPORT",
-              "PSY_EXPERT_REPORT",
-              "PSY_OPINION",
-              "PHYSIO_REPORT",
-              "PHYSIO_CERTIFICATE"
+              "EXAM_REQUEST"
             ]
           },
           "templateId": {
@@ -24914,14 +20686,7 @@
               "PRESCRIPTION_SPECIAL",
               "MEDICAL_CERTIFICATE",
               "REFERRAL",
-              "EXAM_REQUEST",
-              "PSY_DECLARATION",
-              "PSY_CERTIFICATE",
-              "PSY_REPORT",
-              "PSY_EXPERT_REPORT",
-              "PSY_OPINION",
-              "PHYSIO_REPORT",
-              "PHYSIO_CERTIFICATE"
+              "EXAM_REQUEST"
             ]
           },
           "isDefault": {
@@ -25587,6 +21352,21 @@
           "WITHDRAWAL",
           "TRANSFER",
           "FEE"
+        ]
+      },
+      "PaymentMethod": {
+        "type": "string",
+        "enum": [
+          "CASH",
+          "PIX",
+          "CREDIT_CARD",
+          "DEBIT_CARD",
+          "BANK_TRANSFER",
+          "INSURANCE",
+          "COURTESY",
+          "PACKAGE",
+          "SUBSCRIPTION",
+          "MIXED"
         ]
       },
       "AccountMovement": {
@@ -27009,18 +22789,14 @@
           "noShow": {
             "type": "number"
           },
-          "left": {
-            "type": "number",
-            "description": "Arrived and left without care (counts as an absence)"
-          },
           "pending": {
             "type": "number",
-            "description": "Scheduled, confirmed, arrived, called or in progress"
+            "description": "Scheduled, confirmed, arrived or in progress"
           },
           "attendanceRate": {
             "type": "number",
             "nullable": true,
-            "description": "completed / (completed + no-show + left)"
+            "description": "completed / (completed + no-show)"
           },
           "noShowRate": {
             "type": "number",
@@ -27054,7 +22830,6 @@
           "completed",
           "cancelled",
           "noShow",
-          "left",
           "pending",
           "attendanceRate",
           "noShowRate",
@@ -27077,9 +22852,7 @@
               "COMPLETED",
               "NO_SHOW",
               "ARRIVED",
-              "CALLED",
-              "IN_PROGRESS",
-              "LEFT"
+              "IN_PROGRESS"
             ]
           },
           "count": {
@@ -27135,10 +22908,6 @@
           "noShow": {
             "type": "number"
           },
-          "left": {
-            "type": "number",
-            "description": "Arrived and left without care (counts as an absence)"
-          },
           "pending": {
             "type": "number"
           },
@@ -27157,7 +22926,6 @@
           "completed",
           "cancelled",
           "noShow",
-          "left",
           "pending",
           "attendanceRate",
           "uniquePatients"
@@ -27203,10 +22971,6 @@
           "noShow": {
             "type": "number"
           },
-          "left": {
-            "type": "number",
-            "description": "Arrived and left without care (counts as an absence)"
-          },
           "pending": {
             "type": "number"
           }
@@ -27217,7 +22981,6 @@
           "completed",
           "cancelled",
           "noShow",
-          "left",
           "pending"
         ]
       },
@@ -27490,6 +23253,11 @@
             "type": "string",
             "minLength": 1,
             "maxLength": 255
+          },
+          "capacity": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 2147483647
           }
         },
         "required": [
@@ -27527,6 +23295,11 @@
           "active": {
             "type": "boolean",
             "description": "Whether this room is available for scheduling"
+          },
+          "capacity": {
+            "type": "integer",
+            "minimum": 1,
+            "default": 1
           }
         },
         "required": [
@@ -27535,7 +23308,8 @@
           "updatedAt",
           "clinicId",
           "name",
-          "active"
+          "active",
+          "capacity"
         ]
       },
       "UpdateRoomInputDto": {
@@ -27548,12 +23322,13 @@
           },
           "active": {
             "type": "boolean"
+          },
+          "capacity": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 2147483647
           }
-        },
-        "required": [
-          "name",
-          "active"
-        ]
+        }
       },
       "FinancialAccountType": {
         "type": "string",

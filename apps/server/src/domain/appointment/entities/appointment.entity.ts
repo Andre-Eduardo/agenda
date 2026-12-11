@@ -243,6 +243,7 @@ export class Appointment extends AggregateRoot<AppointmentId> {
         }
 
         this.validate();
+        this.update();
 
         this.addEvent(new AppointmentChangedEvent({oldState, newState: this}));
     }

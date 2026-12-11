@@ -29,3 +29,15 @@ export const updateAppointmentSchema = updateAppointmentInputSchema.extend({
 });
 
 export type UpdateAppointmentDto = z.infer<typeof updateAppointmentSchema>;
+
+const moveAppointmentGroupSchema = z.object({
+    appointmentIds: z.array(entityId(AppointmentId)).min(1),
+    sourceMemberId: entityId(ClinicMemberId),
+    sourceStartAt: datetime,
+    sourceEndAt: datetime,
+    startAt: datetime,
+    attendedByMemberId: entityId(ClinicMemberId),
+    confirmOutsideAvailability: z.boolean().optional().default(false),
+});
+
+export class MoveAppointmentGroupDto extends createZodDto(moveAppointmentGroupSchema) {}

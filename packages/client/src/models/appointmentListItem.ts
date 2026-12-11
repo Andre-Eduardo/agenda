@@ -111,4 +111,9 @@ export type AppointmentListItem = {
      * @nullable
      */
     patientName: string | null;
+    /**
+     * Current procedure capacity, or 1 without a procedure
+     * @minimum 1
+     */
+    maxConcurrentPatients: number;
 };

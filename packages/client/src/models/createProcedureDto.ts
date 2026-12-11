@@ -31,4 +31,9 @@ export type CreateProcedureDto = {
      * @nullable
      */
     returnCycleDays?: number | null;
+    /**
+     * @minimum 1
+     * @maximum 2147483647
+     */
+    maxConcurrentPatients?: number;
 };
