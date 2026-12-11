@@ -81,6 +81,7 @@ Sempre que a API do servidor mudar:
 - `docs/notification-providers.md` — providers de lembrete, webhooks de entrega/resposta (L2-04)
 - `docs/financial-ledger.md` — livro-caixa da clínica: contas, lançamentos, movimentos, estorno, pagamento dividido
 - `docs/frontend/` — arquitetura, roteamento, auth, state, forms, i18n
+- `docs/roadmap-features.md` — features escolhidas (F05–F25) com status e planos em `docs/plans/`; **ao concluir uma feature, marque-a como concluída nesse arquivo no mesmo PR**
 
 ## Type safety (resumo)
 
