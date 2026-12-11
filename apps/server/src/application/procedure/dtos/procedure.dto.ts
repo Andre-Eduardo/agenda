@@ -15,6 +15,8 @@ export const procedureOverridesSchema = z.object({
 const createProcedureSchema = procedureOverridesSchema.extend({
     name: z.string().trim().min(1).max(120),
     durationMinutes: z.number().int().min(1).max(720),
+    /** Dias até o retorno esperado; null quando o procedimento não pede retorno (F10). */
+    returnCycleDays: z.number().int().min(1).max(730).nullable().default(null),
 });
 
 const updateProcedureSchema = createProcedureSchema.extend({active: z.boolean()});
@@ -45,6 +47,9 @@ export class ProcedureDto {
     @ApiProperty()
     active: boolean;
 
+    @ApiProperty({type: Number, nullable: true, description: 'Days until the expected return visit'})
+    returnCycleDays: number | null;
+
     constructor(procedure: Procedure) {
         this.id = procedure.id.toString();
         this.name = procedure.name;
@@ -53,5 +58,6 @@ export class ProcedureDto {
         this.priceInCents = procedure.priceInCents;
         this.modality = procedure.modality;
         this.active = procedure.active;
+        this.returnCycleDays = procedure.returnCycleDays;
     }
 }

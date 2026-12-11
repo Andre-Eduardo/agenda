@@ -3794,6 +3794,145 @@
         ]
       }
     },
+    "/api/v1/recovery": {
+      "get": {
+        "operationId": "listRecoveryQueue",
+        "parameters": [
+          {
+            "name": "queue",
+            "required": true,
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "enum": [
+                "NO_SHOW",
+                "OVERDUE_RETURN",
+                "UNCONFIRMED"
+              ]
+            }
+          },
+          {
+            "name": "limit",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "minimum": 1,
+              "maximum": 200,
+              "default": 100,
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RecoveryQueueList"
+                }
+              }
+            }
+          }
+        },
+        "tags": [
+          "Recovery"
+        ]
+      }
+    },
+    "/api/v1/recovery/summary": {
+      "get": {
+        "operationId": "getRecoverySummary",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RecoverySummary"
+                }
+              }
+            }
+          }
+        },
+        "tags": [
+          "Recovery"
+        ]
+      }
+    },
+    "/api/v1/recovery/actions": {
+      "post": {
+        "operationId": "recordRecoveryAction",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/RecordRecoveryActionDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RecoveryAction"
+                }
+              }
+            }
+          }
+        },
+        "tags": [
+          "Recovery"
+        ]
+      }
+    },
+    "/api/v1/recovery/{patientId}/message": {
+      "post": {
+        "operationId": "sendRecoveryMessage",
+        "parameters": [
+          {
+            "name": "patientId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "format": "uuid",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SendRecoveryMessageDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Message sent; the contact is recorded.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RecoveryAction"
+                }
+              }
+            }
+          }
+        },
+        "tags": [
+          "Recovery"
+        ]
+      }
+    },
     "/api/v1/appointment-series/preview": {
       "post": {
         "operationId": "previewAppointmentSeries",
@@ -18411,6 +18550,40 @@
           "payments"
         ]
       },
+      "RecoveryQueueCount": {
+        "type": "object",
+        "properties": {
+          "count": {
+            "type": "number"
+          },
+          "potentialBrl": {
+            "type": "number"
+          }
+        },
+        "required": [
+          "count",
+          "potentialBrl"
+        ]
+      },
+      "RecoverySummary": {
+        "type": "object",
+        "properties": {
+          "noShow": {
+            "$ref": "#/components/schemas/RecoveryQueueCount"
+          },
+          "overdueReturn": {
+            "$ref": "#/components/schemas/RecoveryQueueCount"
+          },
+          "unconfirmed": {
+            "$ref": "#/components/schemas/RecoveryQueueCount"
+          }
+        },
+        "required": [
+          "noShow",
+          "overdueReturn",
+          "unconfirmed"
+        ]
+      },
       "TodayDashboard": {
         "type": "object",
         "properties": {
@@ -18458,6 +18631,15 @@
                 "$ref": "#/components/schemas/DashboardActivity"
               }
             ]
+          },
+          "recovery": {
+            "nullable": true,
+            "description": "Recovery queues (F10)",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/RecoverySummary"
+              }
+            ]
           }
         },
         "required": [
@@ -18466,7 +18648,289 @@
           "money",
           "pendingEvolutions",
           "receptionTasks",
-          "activity"
+          "activity",
+          "recovery"
+        ]
+      },
+      "RecoveryQueue": {
+        "type": "string",
+        "enum": [
+          "NO_SHOW",
+          "OVERDUE_RETURN",
+          "UNCONFIRMED"
+        ]
+      },
+      "RecoveryItem": {
+        "type": "object",
+        "properties": {
+          "queue": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/RecoveryQueue"
+              }
+            ]
+          },
+          "patientId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "patientName": {
+            "type": "string"
+          },
+          "patientPhone": {
+            "type": "string",
+            "nullable": true
+          },
+          "patientEmail": {
+            "type": "string",
+            "nullable": true
+          },
+          "appointmentId": {
+            "type": "string",
+            "format": "uuid",
+            "nullable": true
+          },
+          "attendedByMemberId": {
+            "type": "string",
+            "format": "uuid",
+            "nullable": true
+          },
+          "referenceAt": {
+            "type": "string",
+            "format": "date-time",
+            "description": "NO_SHOW: missed visit; OVERDUE_RETURN: when the return became due; UNCONFIRMED: visit start"
+          },
+          "procedureName": {
+            "type": "string",
+            "nullable": true
+          },
+          "valueBrl": {
+            "type": "number",
+            "nullable": true,
+            "description": "Potential value in BRL (procedure price)"
+          },
+          "suggestedMessage": {
+            "type": "string",
+            "description": "Ready-made message for this item"
+          }
+        },
+        "required": [
+          "queue",
+          "patientId",
+          "patientName",
+          "patientPhone",
+          "patientEmail",
+          "appointmentId",
+          "attendedByMemberId",
+          "referenceAt",
+          "procedureName",
+          "valueBrl",
+          "suggestedMessage"
+        ]
+      },
+      "RecoveryQueueList": {
+        "type": "object",
+        "properties": {
+          "queue": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/RecoveryQueue"
+              }
+            ]
+          },
+          "total": {
+            "type": "number",
+            "description": "Items in the queue (the list may be cut at the limit)"
+          },
+          "potentialBrl": {
+            "type": "number",
+            "description": "Potential value of the whole queue in BRL"
+          },
+          "items": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/RecoveryItem"
+            }
+          }
+        },
+        "required": [
+          "queue",
+          "total",
+          "potentialBrl",
+          "items"
+        ]
+      },
+      "RecordRecoveryActionDto": {
+        "type": "object",
+        "properties": {
+          "patientId": {
+            "type": "string",
+            "format": "uuid",
+            "example": "dc5782d4-ce8e-4f95-bb0b-d1a4e130aee8"
+          },
+          "appointmentId": {
+            "type": "string",
+            "nullable": true,
+            "format": "uuid",
+            "example": "dc5782d4-ce8e-4f95-bb0b-d1a4e130aee8"
+          },
+          "queue": {
+            "type": "string",
+            "enum": [
+              "NO_SHOW",
+              "OVERDUE_RETURN",
+              "UNCONFIRMED"
+            ]
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "CONTACTED",
+              "SCHEDULED",
+              "DECLINED",
+              "NO_ANSWER"
+            ]
+          },
+          "channel": {
+            "type": "string",
+            "enum": [
+              "PHONE",
+              "WHATSAPP",
+              "SMS",
+              "EMAIL",
+              "IN_PERSON"
+            ]
+          },
+          "note": {
+            "type": "string",
+            "nullable": true,
+            "maxLength": 500
+          }
+        },
+        "required": [
+          "patientId",
+          "queue",
+          "status",
+          "channel"
+        ]
+      },
+      "RecoveryActionStatus": {
+        "type": "string",
+        "enum": [
+          "CONTACTED",
+          "SCHEDULED",
+          "DECLINED",
+          "NO_ANSWER"
+        ]
+      },
+      "RecoveryChannel": {
+        "type": "string",
+        "enum": [
+          "PHONE",
+          "WHATSAPP",
+          "SMS",
+          "EMAIL",
+          "IN_PERSON"
+        ]
+      },
+      "RecoveryAction": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "patientId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "appointmentId": {
+            "type": "string",
+            "format": "uuid",
+            "nullable": true
+          },
+          "queue": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/RecoveryQueue"
+              }
+            ]
+          },
+          "status": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/RecoveryActionStatus"
+              }
+            ]
+          },
+          "channel": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/RecoveryChannel"
+              }
+            ]
+          },
+          "note": {
+            "type": "string",
+            "nullable": true
+          },
+          "memberId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "createdAt": {
+            "type": "string",
+            "format": "date-time"
+          }
+        },
+        "required": [
+          "id",
+          "patientId",
+          "appointmentId",
+          "queue",
+          "status",
+          "channel",
+          "note",
+          "memberId",
+          "createdAt"
+        ]
+      },
+      "SendRecoveryMessageDto": {
+        "type": "object",
+        "properties": {
+          "queue": {
+            "type": "string",
+            "enum": [
+              "NO_SHOW",
+              "OVERDUE_RETURN",
+              "UNCONFIRMED"
+            ]
+          },
+          "appointmentId": {
+            "type": "string",
+            "nullable": true,
+            "format": "uuid",
+            "example": "dc5782d4-ce8e-4f95-bb0b-d1a4e130aee8"
+          },
+          "channel": {
+            "type": "string",
+            "enum": [
+              "WHATSAPP",
+              "SMS",
+              "EMAIL"
+            ]
+          },
+          "message": {
+            "type": "string",
+            "nullable": true,
+            "minLength": 1,
+            "maxLength": 1000,
+            "description": "Text to send. Defaults to the ready-made message of the queue."
+          }
+        },
+        "required": [
+          "queue",
+          "channel"
         ]
       },
       "PreviewAppointmentSeriesDto": {
@@ -19770,6 +20234,11 @@
           },
           "active": {
             "type": "boolean"
+          },
+          "returnCycleDays": {
+            "type": "number",
+            "nullable": true,
+            "description": "Days until the expected return visit"
           }
         },
         "required": [
@@ -19779,7 +20248,8 @@
           "color",
           "priceInCents",
           "modality",
-          "active"
+          "active",
+          "returnCycleDays"
         ]
       },
       "CreateProcedureDto": {
@@ -19815,6 +20285,13 @@
             "type": "integer",
             "minimum": 1,
             "maximum": 720
+          },
+          "returnCycleDays": {
+            "type": "integer",
+            "nullable": true,
+            "minimum": 1,
+            "maximum": 730,
+            "default": null
           }
         },
         "required": [
@@ -19858,6 +20335,13 @@
             "type": "integer",
             "minimum": 1,
             "maximum": 720
+          },
+          "returnCycleDays": {
+            "type": "integer",
+            "nullable": true,
+            "minimum": 1,
+            "maximum": 730,
+            "default": null
           },
           "active": {
             "type": "boolean"

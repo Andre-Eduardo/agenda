@@ -8,6 +8,7 @@ import {
     DashboardReceptionTasksDto,
     TodayDashboardDto,
 } from '@application/dashboard/dtos';
+import {RecoverySummaryDto} from '@application/recovery/dtos';
 import type {Actor} from '@domain/@shared/actor';
 import {fromZonedParts, toZonedParts} from '@domain/@shared/utils';
 import {brl, brlFromCents} from '@domain/appointment-payment/brl';
@@ -18,9 +19,12 @@ import {
     type Permission,
     ReceptionTaskPermission,
     RecordPermission,
+    RecoveryPermission,
 } from '@domain/auth';
 import {Authorizer} from '@domain/auth/authorizer';
 import {type AgendaScope, DashboardRepository, type Interval} from '@domain/dashboard/dashboard.repository';
+import {recoveryWindows} from '@domain/recovery/recovery-windows';
+import {RecoveryRepository} from '@domain/recovery/recovery.repository';
 
 const DAY_MS = 86_400_000;
 const PENDING_EVOLUTION_DAYS = 30;
@@ -40,7 +44,8 @@ export class TodayDashboardService {
     constructor(
         private readonly dashboard: DashboardRepository,
         private readonly scope: AttendanceScope,
-        private readonly authorizer: Authorizer
+        private readonly authorizer: Authorizer,
+        private readonly recovery: RecoveryRepository
     ) {}
 
     async get(actor: Actor, now: Date = new Date()): Promise<TodayDashboardDto> {
@@ -51,7 +56,7 @@ export class TodayDashboardService {
         const today: Interval = {from: fromZonedParts(date, '00:00'), to: fromZonedParts(addDays(date, 1), '00:00')};
         const {clinicId} = actor;
 
-        const [agenda, money, pendingEvolutions, receptionTasks, activity] = await Promise.all([
+        const [agenda, money, pendingEvolutions, receptionTasks, activity, recovery] = await Promise.all([
             can(AppointmentPermission.VIEW) ? this.dashboard.countAgenda(clinicId, agendas, today) : null,
             can(FinancialReportPermission.VIEW) ? this.money(actor, agendas, today, date, now) : null,
             can(RecordPermission.CREATE) ? this.pendingEvolutions(actor, agendas, date) : null,
@@ -59,6 +64,7 @@ export class TodayDashboardService {
             can(AppointmentPermission.VIEW)
                 ? this.activity(actor, agendas, today, can(AppointmentPaymentPermission.VIEW))
                 : null,
+            can(RecoveryPermission.VIEW) ? this.recoverySummary(actor, agendas, now) : null,
         ]);
 
         return new TodayDashboardDto({
@@ -68,7 +74,18 @@ export class TodayDashboardService {
             pendingEvolutions,
             receptionTasks: receptionTasks === null ? null : new DashboardReceptionTasksDto(receptionTasks),
             activity,
+            recovery,
         });
+    }
+
+    private async recoverySummary(actor: Actor, agendas: AgendaScope, now: Date): Promise<RecoverySummaryDto> {
+        if (agendas !== null && agendas.length === 0) {
+            const empty = {count: 0, valueCents: 0};
+
+            return new RecoverySummaryDto({NO_SHOW: empty, OVERDUE_RETURN: empty, UNCONFIRMED: empty});
+        }
+
+        return new RecoverySummaryDto(await this.recovery.summary(actor.clinicId, agendas, recoveryWindows(now)));
     }
 
     private async money(

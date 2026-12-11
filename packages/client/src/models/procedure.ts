@@ -16,4 +16,9 @@ export type Procedure = {
     priceInCents: number;
     modality: ProcedureModality;
     active: boolean;
+    /**
+     * Days until the expected return visit
+     * @nullable
+     */
+    returnCycleDays: number | null;
 };

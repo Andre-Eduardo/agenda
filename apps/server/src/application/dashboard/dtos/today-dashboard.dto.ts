@@ -1,4 +1,5 @@
 import {ApiProperty, ApiSchema} from '@nestjs/swagger';
+import {RecoverySummaryDto} from '@application/recovery/dtos';
 import {AppointmentPaymentStatus, PaymentMethod} from '@domain/appointment-payment/entities';
 import type {
     AgendaDayCounts,
@@ -136,6 +137,8 @@ export class TodayDashboardDto {
 
     @ApiProperty({type: DashboardReceptionTasksDto, nullable: true}) receptionTasks: DashboardReceptionTasksDto | null;
     @ApiProperty({type: DashboardActivityDto, nullable: true}) activity: DashboardActivityDto | null;
+    @ApiProperty({type: RecoverySummaryDto, nullable: true, description: 'Recovery queues (F10)'})
+    recovery: RecoverySummaryDto | null;
 
     constructor(props: TodayDashboardDto) {
         this.date = props.date;
@@ -144,5 +147,6 @@ export class TodayDashboardDto {
         this.pendingEvolutions = props.pendingEvolutions;
         this.receptionTasks = props.receptionTasks;
         this.activity = props.activity;
+        this.recovery = props.recovery;
     }
 }

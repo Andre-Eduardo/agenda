@@ -51,7 +51,7 @@ Feature: Procedure and service catalog
         Then the request should succeed with a 200 status code
         And the response should match:
             """JSON
-            [{"id":"${ref:id:procedure:assessment}","name":"Updated assessment","durationMinutes":60,"color":"BLUE","priceInCents":19500,"modality":"IN_PERSON","active":false}]
+            [{"id":"${ref:id:procedure:assessment}","name":"Updated assessment","durationMinutes":60,"color":"BLUE","priceInCents":19500,"modality":"IN_PERSON","active":false,"returnCycleDays":null}]
             """
 
     Scenario: An appointment keeps its procedure details when the catalog item changes
@@ -168,7 +168,7 @@ Feature: Procedure and service catalog
         Then the request should succeed with a 200 status code
         And the response should match:
             """JSON
-            [{"id":"${ref:id:procedure:evaluation}","name":"Evaluation","durationMinutes":35,"color":"BLUE","priceInCents":10000,"modality":"IN_PERSON","active":true}]
+            [{"id":"${ref:id:procedure:evaluation}","name":"Evaluation","durationMinutes":35,"color":"BLUE","priceInCents":10000,"modality":"IN_PERSON","active":true,"returnCycleDays":null}]
             """
 
     Scenario: A professional can read active procedures and needs permission to manage the catalog

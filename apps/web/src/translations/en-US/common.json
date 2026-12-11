@@ -113,7 +113,10 @@
     "modalities": {
       "IN_PERSON": "In person",
       "REMOTE": "Remote"
-    }
+    },
+    "returnCycleDays": "Return in (days)",
+    "returnCyclePlaceholder": "No return",
+    "returnEvery": "return in {{days}} days"
   },
   "appointmentRevenue": {
     "title": "Payment",
@@ -394,6 +397,13 @@
     },
     "clinic_holiday": {
       "not_found": "Holiday not found."
+    },
+    "recovery": {
+      "not_in_queue": "The patient is no longer in this queue.",
+      "opted_out": "The patient refused messages on this channel.",
+      "no_contact": "The patient has no contact for this channel.",
+      "channel_unavailable": "This channel is not available.",
+      "send_failed": "Sending failed. Try again or use another channel."
     }
   },
   "confirm": {
@@ -490,7 +500,8 @@
     "calendar": "Calendar",
     "reports": "Reports",
     "submenu": "{{label}} submenu",
-    "cashier": "Cashier"
+    "cashier": "Cashier",
+    "recovery": "Recovery"
   },
   "patientCall": {
     "settings": "Call panel",
@@ -654,6 +665,11 @@
         "payment": "{{patient}} paid {{value}}",
         "none": "No arrivals yet today.",
         "open": "Open today's queue"
+      },
+      "recovery": {
+        "title": "Recovery",
+        "detail": "{{noShow}} no-shows · {{overdue}} overdue returns · {{unconfirmed}} unconfirmed",
+        "open": "Open recovery"
       }
     }
   },
@@ -1384,6 +1400,66 @@
       "CONFLICT": "Conflict",
       "PAST": "In the past",
       "SKIPPED": "Skipped"
+    }
+  },
+  "recovery": {
+    "title": "Recovery",
+    "subtitle": "Patients to bring back",
+    "queues": "Recovery queues",
+    "queueNames": {
+      "NO_SHOW": "No-shows not rebooked",
+      "OVERDUE_RETURN": "Overdue return",
+      "UNCONFIRMED": "Unconfirmed"
+    },
+    "queueHints": {
+      "NO_SHOW": "Missed a visit in the last 60 days and did not book again.",
+      "OVERDUE_RETURN": "Past the return date of the procedure with nothing booked.",
+      "UNCONFIRMED": "Visits up to the day after tomorrow not yet confirmed."
+    },
+    "emptyHints": {
+      "NO_SHOW": "Nobody missed a visit without rebooking.",
+      "OVERDUE_RETURN": "No overdue returns.",
+      "UNCONFIRMED": "All upcoming visits are confirmed."
+    },
+    "reference": {
+      "NO_SHOW": "Missed on {{date}}",
+      "OVERDUE_RETURN": "Return due on {{date}}",
+      "UNCONFIRMED": "Visit on {{at}}"
+    },
+    "potential": "{{count}} patients · potential value {{value}}",
+    "empty": "Empty queue",
+    "loadError": "Could not load the queue.",
+    "accessDenied": "No access to recovery",
+    "accessDeniedDescription": "Ask the clinic administrator for the recovery permission.",
+    "sendMessage": "Send message",
+    "schedule": "Book",
+    "openAppointment": "Open visit",
+    "recordContact": "Record contact",
+    "sendMessageTo": "Message to {{patient}}",
+    "sendMessageHint": "Review the text before sending. Sending is recorded as a contact.",
+    "channel": "Channel",
+    "message": "Message",
+    "send": "Send",
+    "messageSent": "Message sent.",
+    "messageError": "Could not send the message.",
+    "recordContactFor": "Contact with {{patient}}",
+    "recordContactHint": "The patient leaves the queue for 7 days after the contact.",
+    "outcome": "Outcome",
+    "note": "Note",
+    "contactSaved": "Contact recorded.",
+    "contactError": "Could not record the contact.",
+    "channels": {
+      "PHONE": "Phone",
+      "WHATSAPP": "WhatsApp",
+      "SMS": "SMS",
+      "EMAIL": "E-mail",
+      "IN_PERSON": "In person"
+    },
+    "statuses": {
+      "CONTACTED": "Talked to the patient",
+      "SCHEDULED": "Booked",
+      "DECLINED": "Does not want to come back",
+      "NO_ANSWER": "No answer"
     }
   }
 }

@@ -72,7 +72,8 @@ Trocar o dashboard informativo por um painel do que fazer agora, por papel.
   secretária não vê os blocos de dinheiro e evoluções.
 
 ## Desvios e pendências
-- **Recuperação (F10)** ainda não entra no painel; o bloco fica para o PR da F10.
+- **Recuperação (F10)** entrou no painel no PR da F10 (#48): bloco `recovery` com a contagem por fila
+  (`recovery:view`) e card "Recuperação".
 - **Formulários concluídos** não aparecem em "acontecendo agora" (não há formulário de paciente
   ainda); o card mostra só chegadas e pagamentos.
 - **Confirmações** ficam dentro do bloco de dinheiro (exigem `financial-report:view`), porque mostram

@@ -63,6 +63,7 @@ import {ReceptionTaskRepository} from '@domain/reception-task/reception-task.rep
 import {ImportedDocumentRepository} from '@domain/record/imported-document.repository';
 import {RecordAmendmentRepository} from '@domain/record/record-amendment.repository';
 import {RecordRepository} from '@domain/record/record.repository';
+import {RecoveryRepository} from '@domain/recovery/recovery.repository';
 import {RoomRepository} from '@domain/room/room.repository';
 import {UserRepository} from '@domain/user/user.repository';
 import {MapperModule} from '@infrastructure/mappers';
@@ -127,6 +128,7 @@ import {ProfessionalPrismaRepository} from '@infrastructure/repository/professio
 import {ReceptionTaskPrismaRepository} from '@infrastructure/repository/reception-task.prisma.repository';
 import {RecordAmendmentPrismaRepository} from '@infrastructure/repository/record-amendment.prisma.repository';
 import {RecordPrismaRepository} from '@infrastructure/repository/record.prisma.repository';
+import {RecoveryPrismaRepository} from '@infrastructure/repository/recovery.prisma.repository';
 import {RoomPrismaRepository} from '@infrastructure/repository/room.prisma.repository';
 import {UploadFilePrismaRepository} from '@infrastructure/repository/upload-file.prisma.repository';
 import {UserSessionPrismaRepository} from '@infrastructure/repository/user-session.prisma.repository';
@@ -185,6 +187,7 @@ const repositories: Provider[] = [
     {provide: AppointmentSeriesRepository, useClass: AppointmentSeriesPrismaRepository},
     {provide: ClinicHolidayRepository, useClass: ClinicHolidayPrismaRepository},
     {provide: DashboardRepository, useClass: DashboardPrismaRepository},
+    {provide: RecoveryRepository, useClass: RecoveryPrismaRepository},
     {provide: ClinicLicenseRepository, useClass: ClinicLicensePrismaRepository},
     // Clinical
     {provide: RecordRepository, useClass: RecordPrismaRepository},

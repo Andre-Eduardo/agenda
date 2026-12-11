@@ -9,6 +9,11 @@ const full: TodayDashboard = {
     pendingEvolutions: {total: 0, items: []},
     receptionTasks: {open: 0},
     activity: {arrivals: [], payments: []},
+    recovery: {
+        noShow: {count: 1, potentialBrl: 0},
+        overdueReturn: {count: 0, potentialBrl: 0},
+        unconfirmed: {count: 0, potentialBrl: 0},
+    },
 };
 
 describe('orderActionCards', () => {
@@ -21,7 +26,7 @@ describe('orderActionCards', () => {
     });
 
     it('puts the agenda and reception tasks first for the front desk, without the blocks it cannot see', () => {
-        const reception = {...full, money: null, pendingEvolutions: null};
+        const reception = {...full, money: null, pendingEvolutions: null, recovery: null};
 
         expect(orderActionCards(reception, ['SECRETARY'])).toEqual(['agenda', 'receptionTasks', 'activity']);
     });

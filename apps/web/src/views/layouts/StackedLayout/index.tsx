@@ -10,6 +10,7 @@ import {
     ChevronRight,
     ClipboardList,
     List,
+    HeartHandshake,
     Home,
     LifeBuoy,
     LogOut,
@@ -85,6 +86,7 @@ const NAV_GROUPS: NavGroup[] = [
                 permission: 'appointment:view',
                 clinicModule: 'RECEPTION',
             },
+            {icon: HeartHandshake, labelKey: 'nav.recovery', path: '/recovery', permission: 'recovery:view'},
             {
                 icon: Calendar,
                 labelKey: 'nav.agenda',

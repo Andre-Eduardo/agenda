@@ -35,6 +35,8 @@ const catalogFormSchema = z.object({
     name: z.string().trim().min(1).max(120),
     defaults: procedureFieldsSchema,
     active: z.boolean(),
+    /** Dias até o retorno esperado; vazio = sem retorno (F10). */
+    returnCycleDays: z.string().regex(/^(\d{1,3})?$/),
 });
 
 type FormValues = z.infer<typeof catalogFormSchema>;
@@ -73,6 +75,8 @@ export function ProcedureCatalog() {
                                             price: formatBRL(entry.priceInCents / 100),
                                             modality: t(`procedure.modalities.${entry.modality}`),
                                         })}
+                                        {entry.returnCycleDays &&
+                                            ` · ${t('procedure.returnEvery', {days: entry.returnCycleDays})}`}
                                         {!entry.active && ` · ${t('procedure.inactive')}`}
                                     </p>
                                 </div>
@@ -115,12 +119,14 @@ function ProcedureDialog({entry, close}: {entry?: Procedure; close: () => void})
                       modality: ProcedureModality.IN_PERSON,
                   },
             active: entry?.active ?? true,
+            returnCycleDays: entry?.returnCycleDays ? String(entry.returnCycleDays) : '',
         },
     });
 
-    const submit = handleSubmit(async ({name, defaults, active}) => {
+    const submit = handleSubmit(async ({name, defaults, active, returnCycleDays}) => {
         const data = {
             name,
+            returnCycleDays: returnCycleDays === '' ? null : Number(returnCycleDays),
             durationMinutes: Number(defaults.duration),
             priceInCents: priceInCents(defaults.price),
             color: defaults.color,
@@ -166,13 +172,24 @@ function ProcedureDialog({entry, close}: {entry?: Procedure; close: () => void})
                         control={control}
                         render={({field}) => <ProcedureFields value={field.value} onChange={field.onChange} />}
                     />
+                    <div className={styles.field}>
+                        <Label htmlFor={`${formId}-return`}>{t('procedure.returnCycleDays')}</Label>
+                        <Input
+                            id={`${formId}-return`}
+                            inputMode="numeric"
+                            maxLength={3}
+                            placeholder={t('procedure.returnCyclePlaceholder')}
+                            {...register('returnCycleDays')}
+                            aria-invalid={!!formState.errors.returnCycleDays}
+                        />
+                    </div>
                     {entry && (
                         <Label>
                             <input type="checkbox" {...register('active')} />
                             {t('procedure.active')}
                         </Label>
                     )}
-                    {(formState.errors.name || formState.errors.defaults) && (
+                    {(formState.errors.name || formState.errors.defaults || formState.errors.returnCycleDays) && (
                         <p role="alert">{t('procedure.invalid')}</p>
                     )}
                 </form>

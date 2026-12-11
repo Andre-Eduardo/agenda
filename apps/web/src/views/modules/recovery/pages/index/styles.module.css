@@ -1,0 +1,53 @@
+@reference "../../../../../app/globals.css";
+
+.root {
+    @apply flex flex-col gap-5 pb-6;
+}
+
+.tabs {
+    @apply flex flex-wrap gap-2;
+}
+
+.tab {
+    @apply inline-flex items-center gap-2 rounded-md border border-(--color-border) bg-(--color-bg-card) px-3 py-2 text-sm text-(--color-text-secondary);
+
+    &[aria-selected='true'] {
+        @apply border-(--color-primary) text-(--color-text-primary);
+    }
+}
+
+.count {
+    @apply font-mono text-xs tabular-nums;
+}
+
+.summary {
+    @apply text-sm text-(--color-text-secondary);
+}
+
+.list {
+    @apply flex flex-col divide-y divide-(--color-border) rounded-(--radius-card) border border-(--color-border) bg-(--color-bg-card);
+}
+
+.item {
+    @apply flex flex-col gap-3 p-4 md:flex-row md:items-center md:justify-between;
+}
+
+.info {
+    @apply flex min-w-0 flex-col gap-0.5;
+}
+
+.name {
+    @apply text-sm font-medium text-(--color-text-primary);
+}
+
+.meta {
+    @apply text-xs text-(--color-text-secondary);
+}
+
+.value {
+    @apply font-mono tabular-nums;
+}
+
+.actions {
+    @apply flex flex-wrap gap-2;
+}

@@ -25,6 +25,7 @@ export const routes = rootRoute('../root.tsx', [
         index(filePath('welcome', 'index')),
         route('/dashboard', filePath('dashboard', 'index')),
         route('/reception', filePath('reception', 'index')),
+        route('/recovery', filePath('recovery', 'index')),
         route('/appointments', filePath('appointments', 'index')),
         route('/calendar', filePath('appointments', 'calendar')),
         route('/reports', filePath('reports', 'index')),

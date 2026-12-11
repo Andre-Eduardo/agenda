@@ -2,6 +2,8 @@ import {useCallback, useEffect, useMemo, useState, type ReactNode} from 'react';
 import type {Appointment, AppointmentStatus, Patient} from '@agenda-app/client';
 import {
     getListReceptionTasksQueryKey,
+    getListRecoveryQueueQueryKey,
+    getGetRecoverySummaryQueryKey,
     useGetClinic,
     useGetCurrentClinicMember,
     useListManageableProfessionals,
@@ -50,8 +52,10 @@ interface AgendaSearch {
     date?: string;
     appointmentId?: string;
     followUpFromRecordId?: string;
-    /** Agendar o retorno desta consulta (pendência da recepção). */
+    /** Agendar o retorno desta consulta (pendência da recepção ou fila de recuperação). */
     returnFor?: string;
+    /** Para onde voltar depois de agendar o retorno; padrão: recepção. */
+    back?: 'recovery';
 }
 
 const DATE_PATTERN = /^\d{4}-\d{2}-\d{2}$/;
@@ -68,6 +72,7 @@ export const Route = createFileRoute('/_stackedLayout/appointments')({
         appointmentId: typeof search.appointmentId === 'string' ? search.appointmentId : undefined,
         followUpFromRecordId: typeof search.followUpFromRecordId === 'string' ? search.followUpFromRecordId : undefined,
         returnFor: typeof search.returnFor === 'string' ? search.returnFor : undefined,
+        back: search.back === 'recovery' ? 'recovery' : undefined,
     }),
     component: AgendaTablePage,
 });
@@ -530,10 +535,12 @@ export function AgendaTablePage() {
                     key={search.returnFor}
                     appointmentId={search.returnFor}
                     date={search.date}
-                    onDismiss={() => void navigate({to: '/reception'})}
+                    onDismiss={() => void navigate({to: search.back === 'recovery' ? '/recovery' : '/reception'})}
                     onSaved={() => {
                         void queryClient.invalidateQueries({queryKey: getListReceptionTasksQueryKey()});
-                        void navigate({to: '/reception'});
+                        void queryClient.invalidateQueries({queryKey: getListRecoveryQueueQueryKey()});
+                        void queryClient.invalidateQueries({queryKey: getGetRecoverySummaryQueryKey()});
+                        void navigate({to: search.back === 'recovery' ? '/recovery' : '/reception'});
                     }}
                 />
             )}

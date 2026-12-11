@@ -1,7 +1,16 @@
 import type {ReactNode} from 'react';
 import {useGetTodayDashboard, type TodayDashboard} from '@agenda-app/client';
 import {Link} from '@tanstack/react-router';
-import {Activity, ArrowUpRight, CalendarCheck, ClipboardList, FileWarning, PhoneCall, Wallet} from 'lucide-react';
+import {
+    Activity,
+    ArrowUpRight,
+    HeartHandshake,
+    CalendarCheck,
+    ClipboardList,
+    FileWarning,
+    PhoneCall,
+    Wallet,
+} from 'lucide-react';
 import {useTranslation} from 'react-i18next';
 import {Skeleton} from '@/components/ui/componentes/skeleton';
 import {useAccount} from '@/hooks/useAccount';
@@ -172,6 +181,37 @@ export function TodayActionCards({roles}: {roles: readonly string[]}) {
                             </Link>
                         }
                     />
+                );
+            }
+
+            case 'recovery': {
+                const {recovery} = data;
+
+                if (!recovery) return null;
+
+                const total = recovery.noShow.count + recovery.overdueReturn.count + recovery.unconfirmed.count;
+
+                return (
+                    <ActionCard
+                        key={key}
+                        testId="today-card-recovery"
+                        cardIcon={<HeartHandshake size={16} />}
+                        cardTitle={t('dashboard.today.recovery.title')}
+                        cardValue={String(total)}
+                        link={
+                            <Link to="/recovery" className={styles.action}>
+                                {t('dashboard.today.recovery.open')} <ArrowUpRight size={12} />
+                            </Link>
+                        }
+                    >
+                        <p className={styles.detail}>
+                            {t('dashboard.today.recovery.detail', {
+                                noShow: recovery.noShow.count,
+                                overdue: recovery.overdueReturn.count,
+                                unconfirmed: recovery.unconfirmed.count,
+                            })}
+                        </p>
+                    </ActionCard>
                 );
             }
 

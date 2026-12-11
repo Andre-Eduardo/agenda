@@ -60,6 +60,7 @@ import {ProfessionalProfileModule} from '@application/professional-profile/profe
 import {ProfessionalModule} from '@application/professional/professional.module';
 import {ReceptionTaskModule} from '@application/reception-task/reception-task.module';
 import {RecordModule} from '@application/record/record.module';
+import {RecoveryModule} from '@application/recovery/recovery.module';
 import {RoomModule} from '@application/room/room.module';
 import {SubscriptionModule} from '@application/subscription/subscription.module';
 import {SupportAccessModule} from '@application/support-access/support-access.module';
@@ -180,6 +181,7 @@ const guards: Provider[] = [
         ReceptionTaskModule,
         HolidayModule,
         DashboardModule,
+        RecoveryModule,
         AppointmentSeriesModule,
         AppointmentModule,
         ProcedureModule,
