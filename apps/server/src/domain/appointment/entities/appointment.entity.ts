@@ -7,6 +7,7 @@ import {
 } from '@domain/@shared/entity';
 import {EntityId} from '@domain/@shared/entity/id';
 import {InvalidInputException, PreconditionException} from '@domain/@shared/exceptions';
+import type {AppointmentSeriesId} from '@domain/appointment-series/entities';
 import {
     AppointmentCreatedEvent,
     AppointmentChangedEvent,
@@ -114,11 +115,17 @@ export class Appointment extends AggregateRoot<AppointmentId> {
     /** Sala do atendimento. Só usado quando Clinic.roomManagementEnabled está ativo. */
     roomId: RoomId | null;
     readonly followUpFromRecordId: RecordId | null;
+    /** Série de sessões de que a consulta faz parte (F18). */
+    readonly seriesId: AppointmentSeriesId | null;
+    /** Posição na série, a partir de 1. */
+    readonly seriesIndex: number | null;
 
     constructor(
-        props: Omit<AllEntityProps<Appointment>, 'procedure' | 'followUpFromRecordId'> & {
+        props: Omit<AllEntityProps<Appointment>, 'procedure' | 'followUpFromRecordId' | 'seriesId' | 'seriesIndex'> & {
             procedure?: ScheduledProcedure | null;
             followUpFromRecordId?: RecordId | null;
+            seriesId?: AppointmentSeriesId | null;
+            seriesIndex?: number | null;
         }
     ) {
         super(props);
@@ -142,6 +149,8 @@ export class Appointment extends AggregateRoot<AppointmentId> {
         this.leftReason = props.leftReason ?? null;
         this.roomId = props.roomId ?? null;
         this.followUpFromRecordId = props.followUpFromRecordId ?? null;
+        this.seriesId = props.seriesId ?? null;
+        this.seriesIndex = props.seriesIndex ?? null;
         this.validate();
     }
 
@@ -404,6 +413,8 @@ export class Appointment extends AggregateRoot<AppointmentId> {
             leftReason: this.leftReason,
             roomId: this.roomId?.toJSON() ?? null,
             followUpFromRecordId: this.followUpFromRecordId?.toJSON() ?? null,
+            seriesId: this.seriesId?.toJSON() ?? null,
+            seriesIndex: this.seriesIndex,
             createdAt: this.createdAt.toJSON(),
             updatedAt: this.updatedAt.toJSON(),
             deletedAt: this.deletedAt?.toJSON() ?? null,

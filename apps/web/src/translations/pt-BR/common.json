@@ -279,7 +279,8 @@
       "follow_up_type_required": "Um retorno vinculado à evolução deve manter o tipo Retorno.",
       "end_required": "Informe o horário de término do agendamento.",
       "member_conflict": "O profissional já tem uma consulta nesse horário. Escolha outro horário ou profissional.",
-      "room_conflict": "A sala já está reservada nesse horário. Escolha outra sala ou horário."
+      "room_conflict": "A sala já está reservada nesse horário. Escolha outra sala ou horário.",
+      "holiday": "Este dia é feriado."
     },
     "patient_package": {
       "no_credits_left": "Este pacote não possui mais créditos disponíveis.",
@@ -383,6 +384,16 @@
       "period_not_over": "O repasse só pode ser fechado depois do fim do mês.",
       "rule_exists": "Já existe uma regra de repasse para este escopo.",
       "rule_not_found": "Regra de repasse não encontrada."
+    },
+    "appointment_series": {
+      "conflict": "Uma sessão da série tem conflito de horário. Pule a data na prévia.",
+      "availability_warning": "Há sessões em feriado ou fora do expediente. Confirme na prévia.",
+      "package_insufficient_credits": "A série tem mais sessões que os créditos livres do pacote.",
+      "package_inactive": "O pacote não está ativo.",
+      "empty": "A regra não gera nenhuma sessão."
+    },
+    "clinic_holiday": {
+      "not_found": "Feriado não encontrado."
     }
   },
   "confirm": {
@@ -1245,6 +1256,82 @@
         "CLOSED": "Fechado",
         "CANCELED": "Cancelado"
       }
+    }
+  },
+  "holidays": {
+    "title": "Feriados",
+    "description": "Feriados nacionais entram sozinhos. Cadastre feriados estaduais, municipais e recessos da clínica. Marcar consulta em feriado pede confirmação.",
+    "date": "Data",
+    "name": "Nome",
+    "namePlaceholder": "Ex.: Padroeira da cidade",
+    "blocksAgenda": "Pedir confirmação ao marcar",
+    "add": "Adicionar feriado",
+    "created": "Feriado adicionado",
+    "removed": "Feriado removido",
+    "remove": "Remover {{name}}",
+    "loading": "Carregando feriados…",
+    "loadError": "Não foi possível carregar os feriados.",
+    "saveError": "Não foi possível salvar o feriado.",
+    "informative": "só aviso na agenda",
+    "source": {
+      "NATIONAL": "Nacional",
+      "CLINIC": "Da clínica"
+    }
+  },
+  "series": {
+    "title": "Série",
+    "repeat": "Repetir (série de sessões)",
+    "weekdays": "Dias da semana",
+    "count": "Número de sessões",
+    "package": "Pacote",
+    "noPackage": "Sem pacote",
+    "packageOption": "{{name}} ({{count}} créditos)",
+    "skipHolidays": "Pular feriados e estender a série",
+    "preview": "Ver prévia",
+    "previewing": "Gerando prévia…",
+    "previewTitle": "Prévia da série",
+    "previewError": "Não foi possível gerar a prévia.",
+    "createError": "Não foi possível criar a série.",
+    "skip": "Pular",
+    "include": "Incluir",
+    "summary_one": "{{count}} sessão será criada.",
+    "summary_other": "{{count}} sessões serão criadas.",
+    "warnings_one": "{{count}} pede confirmação.",
+    "warnings_other": "{{count}} pedem confirmação.",
+    "blocking_one": "{{count}} tem conflito: pule a data para continuar.",
+    "blocking_other": "{{count}} têm conflito: pule as datas para continuar.",
+    "exceedsPackage_one": "O pacote só tem {{count}} crédito livre. Reduza o número de sessões.",
+    "exceedsPackage_other": "O pacote só tem {{count}} créditos livres. Reduza o número de sessões.",
+    "create_one": "Criar {{count}} sessão",
+    "create_other": "Criar {{count}} sessões",
+    "created_one": "{{count}} sessão agendada",
+    "created_other": "{{count}} sessões agendadas",
+    "cancelled": "Sessões canceladas",
+    "cancelScope": "Cancelar",
+    "scope": {
+      "ONE": "Só esta sessão",
+      "FOLLOWING": "Esta e as próximas",
+      "ALL": "Todas as sessões que faltam"
+    },
+    "session": "Sessão {{index}}",
+    "sessionOf": "Sessão {{index}} de {{total}}",
+    "weekday": {
+      "0": "Dom",
+      "1": "Seg",
+      "2": "Ter",
+      "3": "Qua",
+      "4": "Qui",
+      "5": "Sex",
+      "6": "Sáb"
+    },
+    "status": {
+      "OK": "OK",
+      "HOLIDAY": "Feriado",
+      "OUTSIDE_WORKING_HOURS": "Fora do expediente",
+      "MEMBER_BLOCK": "Bloqueio",
+      "CONFLICT": "Conflito",
+      "PAST": "Já passou",
+      "SKIPPED": "Pulada"
     }
   }
 }

@@ -3496,6 +3496,238 @@
         ]
       }
     },
+    "/api/v1/holidays": {
+      "get": {
+        "operationId": "listHolidays",
+        "parameters": [
+          {
+            "name": "from",
+            "required": true,
+            "in": "query",
+            "description": "First local date (YYYY-MM-DD, inclusive)",
+            "schema": {
+              "pattern": "^\\d{4}-\\d{2}-\\d{2}$",
+              "type": "string"
+            }
+          },
+          {
+            "name": "to",
+            "required": true,
+            "in": "query",
+            "description": "Last local date (YYYY-MM-DD, inclusive)",
+            "schema": {
+              "pattern": "^\\d{4}-\\d{2}-\\d{2}$",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "National holidays plus the ones registered by the clinic",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/Holiday"
+                  }
+                }
+              }
+            }
+          }
+        },
+        "tags": [
+          "Holidays"
+        ]
+      },
+      "post": {
+        "operationId": "createClinicHoliday",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CreateClinicHolidayDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Holiday"
+                }
+              }
+            }
+          }
+        },
+        "tags": [
+          "Holidays"
+        ]
+      }
+    },
+    "/api/v1/holidays/{id}": {
+      "delete": {
+        "operationId": "deleteClinicHoliday",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "format": "uuid",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "Holiday removed"
+          }
+        },
+        "tags": [
+          "Holidays"
+        ]
+      }
+    },
+    "/api/v1/appointment-series/preview": {
+      "post": {
+        "operationId": "previewAppointmentSeries",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/PreviewAppointmentSeriesDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Dates of the series, each marked as ok, holiday, outside working hours, block or conflict",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AppointmentSeriesPreview"
+                }
+              }
+            }
+          }
+        },
+        "tags": [
+          "Appointment series"
+        ]
+      }
+    },
+    "/api/v1/appointment-series": {
+      "post": {
+        "operationId": "createAppointmentSeries",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CreateAppointmentSeriesDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "All sessions created in one transaction. 409 when a session still conflicts, needs confirmation or exceeds the package credits.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AppointmentSeries"
+                }
+              }
+            }
+          }
+        },
+        "tags": [
+          "Appointment series"
+        ]
+      }
+    },
+    "/api/v1/appointment-series/{id}": {
+      "get": {
+        "operationId": "getAppointmentSeries",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "format": "uuid",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AppointmentSeries"
+                }
+              }
+            }
+          }
+        },
+        "tags": [
+          "Appointment series"
+        ]
+      }
+    },
+    "/api/v1/appointment-series/{id}/cancel": {
+      "post": {
+        "operationId": "cancelAppointmentSeries",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "format": "uuid",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CancelAppointmentSeriesDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Cancels this session, this and the next ones, or all",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AppointmentSeries"
+                }
+              }
+            }
+          }
+        },
+        "tags": [
+          "Appointment series"
+        ]
+      }
+    },
     "/api/v1/appointments": {
       "post": {
         "operationId": "createAppointment",
@@ -16578,6 +16810,17 @@
             "format": "uuid",
             "nullable": true,
             "description": "Room where the appointment takes place, when room management is enabled"
+          },
+          "seriesId": {
+            "type": "string",
+            "format": "uuid",
+            "nullable": true,
+            "description": "Session series this appointment belongs to"
+          },
+          "seriesIndex": {
+            "type": "number",
+            "nullable": true,
+            "description": "Position in the series, starting at 1"
           }
         },
         "required": [
@@ -16604,7 +16847,9 @@
           "leftReason",
           "paymentStatus",
           "revenue",
-          "roomId"
+          "roomId",
+          "seriesId",
+          "seriesIndex"
         ]
       },
       "MarkAttendanceLeftDto": {
@@ -16918,6 +17163,556 @@
           "items"
         ]
       },
+      "HolidaySource": {
+        "type": "string",
+        "enum": [
+          "NATIONAL",
+          "CLINIC"
+        ]
+      },
+      "Holiday": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid",
+            "nullable": true,
+            "description": "Set for holidays registered by the clinic"
+          },
+          "date": {
+            "type": "string",
+            "format": "date"
+          },
+          "name": {
+            "type": "string"
+          },
+          "source": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/HolidaySource"
+              }
+            ]
+          },
+          "blocksAgenda": {
+            "type": "boolean",
+            "description": "Booking on this date asks for confirmation"
+          }
+        },
+        "required": [
+          "id",
+          "date",
+          "name",
+          "source",
+          "blocksAgenda"
+        ]
+      },
+      "CreateClinicHolidayDto": {
+        "type": "object",
+        "properties": {
+          "date": {
+            "type": "string",
+            "pattern": "^\\d{4}-\\d{2}-\\d{2}$",
+            "description": "Local date (YYYY-MM-DD)"
+          },
+          "name": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 120
+          },
+          "blocksAgenda": {
+            "type": "boolean",
+            "default": true,
+            "description": "When false, the holiday only shows on the agenda without warning on booking"
+          }
+        },
+        "required": [
+          "date",
+          "name"
+        ]
+      },
+      "PreviewAppointmentSeriesDto": {
+        "type": "object",
+        "properties": {
+          "patientId": {
+            "type": "string",
+            "format": "uuid",
+            "example": "dc5782d4-ce8e-4f95-bb0b-d1a4e130aee8"
+          },
+          "attendedByMemberId": {
+            "type": "string",
+            "format": "uuid",
+            "example": "dc5782d4-ce8e-4f95-bb0b-d1a4e130aee8"
+          },
+          "type": {
+            "type": "string",
+            "enum": [
+              "FIRST_VISIT",
+              "RETURN",
+              "WALK_IN",
+              "TELEMEDICINE",
+              "PROCEDURE"
+            ]
+          },
+          "procedureId": {
+            "type": "string",
+            "format": "uuid",
+            "example": "dc5782d4-ce8e-4f95-bb0b-d1a4e130aee8"
+          },
+          "durationMinutes": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 720,
+            "description": "Session length. Defaults to the procedure's duration; required without a procedure"
+          },
+          "startDate": {
+            "type": "string",
+            "pattern": "^\\d{4}-\\d{2}-\\d{2}$",
+            "description": "First possible day (YYYY-MM-DD, clinic time zone)"
+          },
+          "time": {
+            "type": "string",
+            "pattern": "^([01]\\d|2[0-3]):[0-5]\\d$",
+            "description": "Local start time (HH:mm)",
+            "example": "08:00"
+          },
+          "weekdays": {
+            "type": "array",
+            "items": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 6
+            },
+            "minItems": 1,
+            "maxItems": 7,
+            "description": "Days of the week, 0 (Sunday) to 6 (Saturday)",
+            "example": [
+              2,
+              4
+            ]
+          },
+          "count": {
+            "type": "integer",
+            "nullable": true,
+            "minimum": 1,
+            "maximum": 60,
+            "description": "Number of sessions"
+          },
+          "until": {
+            "type": "string",
+            "nullable": true,
+            "pattern": "^\\d{4}-\\d{2}-\\d{2}$",
+            "description": "Last possible day, instead of count"
+          },
+          "skipHolidays": {
+            "type": "boolean",
+            "default": true,
+            "description": "Skip national and clinic holidays"
+          },
+          "extendOnSkip": {
+            "type": "boolean",
+            "default": true,
+            "description": "Add a session at the end for each skipped date, keeping the total"
+          },
+          "skipDates": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
+            },
+            "maxItems": 120,
+            "default": [],
+            "description": "Dates the user chose to skip in the preview"
+          },
+          "roomId": {
+            "type": "string",
+            "nullable": true,
+            "format": "uuid",
+            "example": "dc5782d4-ce8e-4f95-bb0b-d1a4e130aee8"
+          },
+          "note": {
+            "type": "string",
+            "nullable": true,
+            "maxLength": 2000
+          },
+          "patientPackageId": {
+            "type": "string",
+            "nullable": true,
+            "format": "uuid",
+            "description": "Package that pays the sessions",
+            "example": "dc5782d4-ce8e-4f95-bb0b-d1a4e130aee8"
+          },
+          "patientSubscriptionId": {
+            "type": "string",
+            "nullable": true,
+            "format": "uuid",
+            "description": "Subscription that covers the sessions",
+            "example": "dc5782d4-ce8e-4f95-bb0b-d1a4e130aee8"
+          }
+        },
+        "required": [
+          "patientId",
+          "attendedByMemberId",
+          "type",
+          "startDate",
+          "time",
+          "weekdays"
+        ]
+      },
+      "SeriesOccurrenceStatus": {
+        "type": "string",
+        "enum": [
+          "OK",
+          "HOLIDAY",
+          "OUTSIDE_WORKING_HOURS",
+          "MEMBER_BLOCK",
+          "CONFLICT",
+          "PAST",
+          "SKIPPED"
+        ]
+      },
+      "AppointmentSeriesOccurrence": {
+        "type": "object",
+        "properties": {
+          "index": {
+            "type": "number",
+            "nullable": true,
+            "description": "Session number; null when the date is skipped"
+          },
+          "date": {
+            "type": "string",
+            "format": "date"
+          },
+          "startAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "endAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "status": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/SeriesOccurrenceStatus"
+              }
+            ]
+          },
+          "skipped": {
+            "type": "boolean",
+            "description": "Skipped dates do not become appointments"
+          },
+          "holidayName": {
+            "type": "string",
+            "nullable": true
+          }
+        },
+        "required": [
+          "index",
+          "date",
+          "startAt",
+          "endAt",
+          "status",
+          "skipped",
+          "holidayName"
+        ]
+      },
+      "AppointmentSeriesPreview": {
+        "type": "object",
+        "properties": {
+          "occurrences": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/AppointmentSeriesOccurrence"
+            }
+          },
+          "totalSessions": {
+            "type": "number",
+            "description": "Sessions that would be created"
+          },
+          "blockingCount": {
+            "type": "number",
+            "description": "Sessions blocked by a conflict or in the past"
+          },
+          "warningCount": {
+            "type": "number",
+            "description": "Sessions that need confirmation (holiday, outside hours, block)"
+          },
+          "packageAvailableCredits": {
+            "type": "number",
+            "nullable": true,
+            "description": "Package credits not yet reserved by other series"
+          },
+          "exceedsPackage": {
+            "type": "boolean",
+            "description": "The series has more sessions than the package credits"
+          }
+        },
+        "required": [
+          "occurrences",
+          "totalSessions",
+          "blockingCount",
+          "warningCount",
+          "packageAvailableCredits",
+          "exceedsPackage"
+        ]
+      },
+      "CreateAppointmentSeriesDto": {
+        "type": "object",
+        "properties": {
+          "patientId": {
+            "type": "string",
+            "format": "uuid",
+            "example": "dc5782d4-ce8e-4f95-bb0b-d1a4e130aee8"
+          },
+          "attendedByMemberId": {
+            "type": "string",
+            "format": "uuid",
+            "example": "dc5782d4-ce8e-4f95-bb0b-d1a4e130aee8"
+          },
+          "type": {
+            "type": "string",
+            "enum": [
+              "FIRST_VISIT",
+              "RETURN",
+              "WALK_IN",
+              "TELEMEDICINE",
+              "PROCEDURE"
+            ]
+          },
+          "procedureId": {
+            "type": "string",
+            "format": "uuid",
+            "example": "dc5782d4-ce8e-4f95-bb0b-d1a4e130aee8"
+          },
+          "durationMinutes": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 720,
+            "description": "Session length. Defaults to the procedure's duration; required without a procedure"
+          },
+          "startDate": {
+            "type": "string",
+            "pattern": "^\\d{4}-\\d{2}-\\d{2}$",
+            "description": "First possible day (YYYY-MM-DD, clinic time zone)"
+          },
+          "time": {
+            "type": "string",
+            "pattern": "^([01]\\d|2[0-3]):[0-5]\\d$",
+            "description": "Local start time (HH:mm)",
+            "example": "08:00"
+          },
+          "weekdays": {
+            "type": "array",
+            "items": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 6
+            },
+            "minItems": 1,
+            "maxItems": 7,
+            "description": "Days of the week, 0 (Sunday) to 6 (Saturday)",
+            "example": [
+              2,
+              4
+            ]
+          },
+          "count": {
+            "type": "integer",
+            "nullable": true,
+            "minimum": 1,
+            "maximum": 60,
+            "description": "Number of sessions"
+          },
+          "until": {
+            "type": "string",
+            "nullable": true,
+            "pattern": "^\\d{4}-\\d{2}-\\d{2}$",
+            "description": "Last possible day, instead of count"
+          },
+          "skipHolidays": {
+            "type": "boolean",
+            "default": true,
+            "description": "Skip national and clinic holidays"
+          },
+          "extendOnSkip": {
+            "type": "boolean",
+            "default": true,
+            "description": "Add a session at the end for each skipped date, keeping the total"
+          },
+          "skipDates": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
+            },
+            "maxItems": 120,
+            "default": [],
+            "description": "Dates the user chose to skip in the preview"
+          },
+          "roomId": {
+            "type": "string",
+            "nullable": true,
+            "format": "uuid",
+            "example": "dc5782d4-ce8e-4f95-bb0b-d1a4e130aee8"
+          },
+          "note": {
+            "type": "string",
+            "nullable": true,
+            "maxLength": 2000
+          },
+          "patientPackageId": {
+            "type": "string",
+            "nullable": true,
+            "format": "uuid",
+            "description": "Package that pays the sessions",
+            "example": "dc5782d4-ce8e-4f95-bb0b-d1a4e130aee8"
+          },
+          "patientSubscriptionId": {
+            "type": "string",
+            "nullable": true,
+            "format": "uuid",
+            "description": "Subscription that covers the sessions",
+            "example": "dc5782d4-ce8e-4f95-bb0b-d1a4e130aee8"
+          },
+          "confirmOutsideAvailability": {
+            "type": "boolean",
+            "default": false,
+            "description": "Book sessions on holidays, outside working hours or during blocks"
+          }
+        },
+        "required": [
+          "patientId",
+          "attendedByMemberId",
+          "type",
+          "startDate",
+          "time",
+          "weekdays"
+        ]
+      },
+      "AppointmentSeriesStatus": {
+        "type": "string",
+        "enum": [
+          "ACTIVE",
+          "CANCELLED"
+        ]
+      },
+      "AppointmentSeries": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "patientId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "attendedByMemberId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "weekdays": {
+            "type": "array",
+            "items": {
+              "type": "number"
+            }
+          },
+          "time": {
+            "type": "string"
+          },
+          "durationMinutes": {
+            "type": "number"
+          },
+          "startDate": {
+            "type": "string",
+            "format": "date"
+          },
+          "count": {
+            "type": "number",
+            "nullable": true
+          },
+          "until": {
+            "type": "string",
+            "format": "date",
+            "nullable": true
+          },
+          "skipHolidays": {
+            "type": "boolean"
+          },
+          "totalSessions": {
+            "type": "number"
+          },
+          "patientPackageId": {
+            "type": "string",
+            "format": "uuid",
+            "nullable": true
+          },
+          "patientSubscriptionId": {
+            "type": "string",
+            "format": "uuid",
+            "nullable": true
+          },
+          "status": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/AppointmentSeriesStatus"
+              }
+            ]
+          },
+          "appointments": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/Appointment"
+            }
+          }
+        },
+        "required": [
+          "id",
+          "patientId",
+          "attendedByMemberId",
+          "weekdays",
+          "time",
+          "durationMinutes",
+          "startDate",
+          "count",
+          "until",
+          "skipHolidays",
+          "totalSessions",
+          "patientPackageId",
+          "patientSubscriptionId",
+          "status",
+          "appointments"
+        ]
+      },
+      "CancelAppointmentSeriesDto": {
+        "type": "object",
+        "properties": {
+          "scope": {
+            "type": "string",
+            "enum": [
+              "ONE",
+              "FOLLOWING",
+              "ALL"
+            ]
+          },
+          "appointmentId": {
+            "type": "string",
+            "nullable": true,
+            "format": "uuid",
+            "description": "Session the action starts from. Required for ONE and FOLLOWING",
+            "example": "dc5782d4-ce8e-4f95-bb0b-d1a4e130aee8"
+          },
+          "reason": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 500
+          }
+        },
+        "required": [
+          "scope",
+          "reason"
+        ]
+      },
       "CreateAppointmentDto": {
         "type": "object",
         "properties": {
@@ -17168,6 +17963,17 @@
             "nullable": true,
             "description": "Room where the appointment takes place, when room management is enabled"
           },
+          "seriesId": {
+            "type": "string",
+            "format": "uuid",
+            "nullable": true,
+            "description": "Session series this appointment belongs to"
+          },
+          "seriesIndex": {
+            "type": "number",
+            "nullable": true,
+            "description": "Position in the series, starting at 1"
+          },
           "attendedByName": {
             "type": "string",
             "nullable": true,
@@ -17204,6 +18010,8 @@
           "paymentStatus",
           "revenue",
           "roomId",
+          "seriesId",
+          "seriesIndex",
           "attendedByName",
           "patientName"
         ]
@@ -17645,6 +18453,17 @@
             "nullable": true,
             "description": "Room where the appointment takes place, when room management is enabled"
           },
+          "seriesId": {
+            "type": "string",
+            "format": "uuid",
+            "nullable": true,
+            "description": "Session series this appointment belongs to"
+          },
+          "seriesIndex": {
+            "type": "number",
+            "nullable": true,
+            "description": "Position in the series, starting at 1"
+          },
           "inPatientCallQueue": {
             "type": "boolean"
           }
@@ -17674,6 +18493,8 @@
           "paymentStatus",
           "revenue",
           "roomId",
+          "seriesId",
+          "seriesIndex",
           "inPatientCallQueue"
         ]
       },

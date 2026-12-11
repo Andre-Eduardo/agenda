@@ -57,3 +57,5 @@ export * from './services/cashier';
 export * from './services/financial-entry';
 export * from './services/payout';
 export * from './services/reception-tasks';
+export * from './services/holidays';
+export * from './services/appointment-series';

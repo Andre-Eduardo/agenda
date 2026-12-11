@@ -9,6 +9,7 @@ import {ZodValidationPipe} from '@application/@shared/validation';
 import {AgentModule} from '@application/agent/agent.module';
 import {AppointmentPaymentModule} from '@application/appointment-payment/appointment-payment.module';
 import {AppointmentReminderModule} from '@application/appointment-reminder/appointment-reminder.module';
+import {AppointmentSeriesModule} from '@application/appointment-series/appointment-series.module';
 import {AppointmentModule} from '@application/appointment/appointment.module';
 import {AttendanceModule} from '@application/attendance/attendance.module';
 import {AuditHttpInterceptor} from '@application/audit/audit-http.interceptor';
@@ -32,6 +33,7 @@ import {FinancialEntryModule} from '@application/financial-entry/financial-entry
 import {FinancialReportModule} from '@application/financial-report/financial-report.module';
 import {FormTemplateModule} from '@application/form-template/form-template.module';
 import {HealthModule} from '@application/health/health.module';
+import {HolidayModule} from '@application/holiday/holiday.module';
 import {ImportedDocumentModule} from '@application/imported-document/imported-document.module';
 import {InsuranceClaimModule} from '@application/insurance-claim/insurance-claim.module';
 import {KnowledgeBaseModule} from '@application/knowledge-base/knowledge-base.module';
@@ -167,6 +169,8 @@ const guards: Provider[] = [
         PatientCallModule,
         AttendanceModule,
         ReceptionTaskModule,
+        HolidayModule,
+        AppointmentSeriesModule,
         AppointmentModule,
         ProcedureModule,
         AppointmentReminderModule,

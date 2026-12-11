@@ -1,4 +1,4 @@
-import {DEFAULT_CLINIC_TIME_ZONE, toZonedParts} from '@domain/@shared/utils';
+import {DEFAULT_CLINIC_TIME_ZONE, fromZonedParts, toZonedParts} from '@domain/@shared/utils';
 
 describe('toZonedParts', () => {
     it('defaults to America/Sao_Paulo', () => {
@@ -33,5 +33,24 @@ describe('toZonedParts', () => {
             dayOfWeek: 2,
             time: '19:00',
         });
+    });
+});
+
+describe('fromZonedParts', () => {
+    it('converts Brasília wall-clock time to the UTC instant', () => {
+        expect(fromZonedParts('2026-12-01', '08:00').toISOString()).toBe('2026-12-01T11:00:00.000Z');
+    });
+
+    it('keeps a late-evening local time on the next UTC day', () => {
+        expect(fromZonedParts('2026-12-01', '21:30').toISOString()).toBe('2026-12-02T00:30:00.000Z');
+    });
+
+    it('respects other time zones and daylight saving time', () => {
+        expect(fromZonedParts('2026-07-01', '09:00', 'America/New_York').toISOString()).toBe(
+            '2026-07-01T13:00:00.000Z'
+        );
+        expect(fromZonedParts('2026-01-15', '09:00', 'America/New_York').toISOString()).toBe(
+            '2026-01-15T14:00:00.000Z'
+        );
     });
 });

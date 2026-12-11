@@ -4,6 +4,7 @@ import {assertEntityBelongsToClinic} from '@application/@shared/validators/cross
 import {AppointmentDto, UpdateAppointmentDto} from '@application/appointment/dtos';
 import {ResolveScheduledProcedureService} from '@application/appointment/services/resolve-scheduled-procedure.service';
 import {PatientAccessChecker} from '@application/clinic-patient-access/services/patient-access-checker.service';
+import {HolidayCalendarService} from '@application/holiday/services/holiday-calendar.service';
 import {AgendaAccessChecker} from '@application/professional-agenda-access/services';
 import {InvalidInputException, PreconditionException, ResourceNotFoundException} from '@domain/@shared/exceptions';
 import {Transactional} from '@domain/@shared/repository';
@@ -33,7 +34,8 @@ export class UpdateAppointmentService implements ApplicationService<UpdateAppoin
         private readonly memberBlockRepository: MemberBlockRepository,
         private readonly agendaAccessChecker: AgendaAccessChecker,
         private readonly scheduledProcedure: ResolveScheduledProcedureService,
-        private readonly eventDispatcher: EventDispatcher
+        private readonly eventDispatcher: EventDispatcher,
+        private readonly holidayCalendar: HolidayCalendarService
     ) {}
 
     @Transactional()
@@ -112,6 +114,13 @@ export class UpdateAppointmentService implements ApplicationService<UpdateAppoin
 
             if (blocks.length > 0 && !props.confirmOutsideAvailability) {
                 throw new PreconditionException('appointment.member_block');
+            }
+
+            // Feriado nacional ou da clínica (F18) — advisory only, igual ao expediente.
+            const holiday = rescheduling ? await this.holidayCalendar.findBlockingOn(actor.clinicId, startAt) : null;
+
+            if (holiday !== null && !props.confirmOutsideAvailability) {
+                throw new PreconditionException('appointment.holiday');
             }
 
             // Lock both schedules in a stable order when moving a consultation between

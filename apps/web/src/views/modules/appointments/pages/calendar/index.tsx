@@ -61,6 +61,7 @@ import {
     toApptView,
     getPatientName,
 } from '../../shared/appointment-helpers';
+import {HolidayTag, HolidaysContext, useHolidayMap} from '../../shared/holidays';
 import * as styles from '../../styles';
 import {
     apptBar,
@@ -437,6 +438,7 @@ function WeekView({
                         <div key={i} className={gridDayHead({isToday})}>
                             <div className={styles.dayOfWeekText}>{WEEKDAYS_SHORT[d.getDay()]}</div>
                             <div className={gridDayHeadNum({isToday})}>{d.getDate()}</div>
+                            <HolidayTag date={fmtDate(d)} />
                         </div>
                     );
                 })}
@@ -547,6 +549,7 @@ function DayView({
                     <span className={styles.dayHeaderText}>
                         {MONTH_NAMES[cursor.getMonth()]} · {cursor.getFullYear()}
                     </span>
+                    <HolidayTag date={fmtDate(cursor)} />
                     {dayAppts.length > 0 && (
                         <span className={styles.apptCountText}>
                             {dayAppts.length} {dayAppts.length === 1 ? 'consulta' : 'consultas'}
@@ -1001,6 +1004,7 @@ function MonthView({appts, patients, cursor, today, highlightId, onSlotClick, on
                                 >
                                     {d.getDate()}
                                 </button>
+                                <HolidayTag date={fmtDate(d)} />
                             </div>
                             {visible.map((a) => (
                                 <button
@@ -1218,6 +1222,8 @@ export function CalendarPage() {
 
         return {start: cursor, end: endOfDay(cursor)};
     }, [cursor, view]);
+
+    const holidayMap = useHolidayMap(fmtDate(visibleRange.start), fmtDate(visibleRange.end));
 
     // Load only the visible interval. The grid is now usable with long-running clinic schedules.
     const apptQ = useSearchAppointments({
@@ -1440,208 +1446,210 @@ export function CalendarPage() {
     };
 
     return (
-        <div className={styles.page}>
-            {/* Header */}
-            <div className={styles.header}>
-                <div className={styles.headerLeft}>
-                    <CalendarDays className={styles.headerCalIcon} />
-                    <h1 className={styles.pageTitle}>Calendário</h1>
+        <HolidaysContext.Provider value={holidayMap}>
+            <div className={styles.page}>
+                {/* Header */}
+                <div className={styles.header}>
+                    <div className={styles.headerLeft}>
+                        <CalendarDays className={styles.headerCalIcon} />
+                        <h1 className={styles.pageTitle}>Calendário</h1>
+                    </div>
+                    <div className={styles.headerRight}>
+                        <div className={styles.segmented}>
+                            {(
+                                [
+                                    'day',
+                                    'week',
+                                    'month',
+                                    ...(manageableProfessionals.length > 1 ? (['professionals'] as const) : []),
+                                    ...(roomManagementEnabled && rooms.length > 0 ? (['rooms'] as const) : []),
+                                ] as ViewMode[]
+                            ).map((v) => (
+                                <button
+                                    key={v}
+                                    type="button"
+                                    className={segmentBtn({active: view === v})}
+                                    onClick={() => setView(v)}
+                                >
+                                    {VIEW_MODE_LABELS[v]}
+                                </button>
+                            ))}
+                        </div>
+                        <Button size="sm" className={gap1_5} onClick={() => setNewAppt(true)}>
+                            <Plus className={icon4} /> Novo agendamento
+                        </Button>
+                    </div>
                 </div>
-                <div className={styles.headerRight}>
-                    <div className={styles.segmented}>
-                        {(
-                            [
-                                'day',
-                                'week',
-                                'month',
-                                ...(manageableProfessionals.length > 1 ? (['professionals'] as const) : []),
-                                ...(roomManagementEnabled && rooms.length > 0 ? (['rooms'] as const) : []),
-                            ] as ViewMode[]
-                        ).map((v) => (
+
+                {/* Period nav + status filters */}
+                <div className={styles.periodBar}>
+                    <div className={styles.periodLeft}>
+                        <Button size="sm" variant="outline" onClick={goToday}>
+                            Hoje
+                        </Button>
+                        <div className={styles.arrowsGroup}>
+                            <button type="button" className={styles.arrowBtn} onClick={goPrev}>
+                                <ChevronLeft className={icon4} />
+                            </button>
+                            <button type="button" className={styles.arrowBtn} onClick={goNext}>
+                                <ChevronRight className={icon4} />
+                            </button>
+                        </div>
+                        <span className={styles.periodLabel}>{periodLabel}</span>
+                    </div>
+                    <div className={styles.statusFilterRow}>
+                        {ALL_STATUSES.map((s) => (
                             <button
-                                key={v}
+                                key={s}
                                 type="button"
-                                className={segmentBtn({active: view === v})}
-                                onClick={() => setView(v)}
+                                className={statusChip({status: s, active: statusFilters.has(s)})}
+                                onClick={() => toggleStatus(s)}
                             >
-                                {VIEW_MODE_LABELS[v]}
+                                <span className={statusDot({status: s})} />
+                                {STATUS_LABELS[s]}
                             </button>
                         ))}
                     </div>
-                    <Button size="sm" className={gap1_5} onClick={() => setNewAppt(true)}>
-                        <Plus className={icon4} /> Novo agendamento
-                    </Button>
                 </div>
-            </div>
 
-            {/* Period nav + status filters */}
-            <div className={styles.periodBar}>
-                <div className={styles.periodLeft}>
-                    <Button size="sm" variant="outline" onClick={goToday}>
-                        Hoje
-                    </Button>
-                    <div className={styles.arrowsGroup}>
-                        <button type="button" className={styles.arrowBtn} onClick={goPrev}>
-                            <ChevronLeft className={icon4} />
-                        </button>
-                        <button type="button" className={styles.arrowBtn} onClick={goNext}>
-                            <ChevronRight className={icon4} />
-                        </button>
-                    </div>
-                    <span className={styles.periodLabel}>{periodLabel}</span>
-                </div>
-                <div className={styles.statusFilterRow}>
-                    {ALL_STATUSES.map((s) => (
-                        <button
-                            key={s}
-                            type="button"
-                            className={statusChip({status: s, active: statusFilters.has(s)})}
-                            onClick={() => toggleStatus(s)}
-                        >
-                            <span className={statusDot({status: s})} />
-                            {STATUS_LABELS[s]}
-                        </button>
-                    ))}
-                </div>
-            </div>
-
-            {/* Main layout */}
-            <div className={styles.mainLayout}>
-                <aside className={styles.sidebar}>
-                    <MiniCalendar
-                        cursor={cursor}
-                        view={view}
-                        appts={filteredAppts}
-                        today={today}
-                        onPickDay={(d) => {
-                            setCursor(d);
-
-                            if (view === 'month') setView('day');
-                        }}
-                    />
-                </aside>
-                <div className={styles.calBody}>
-                    {roomManagementEnabled &&
-                        rooms.length > 0 &&
-                        (view === 'day' || view === 'week' || view === 'professionals') && (
-                            <div className={roomLegend}>
-                                {rooms.map((room, i) => (
-                                    <span key={room.id} className={roomLegendItem}>
-                                        <span className={cx(roomLegendDot, roomDotColorClass(i))} />
-                                        {room.name}
-                                    </span>
-                                ))}
-                            </div>
-                        )}
-                    {view === 'day' && <DayView {...sharedProps} />}
-                    {view === 'week' && (
-                        <>
-                            <div className={styles.weekScrollHint}>Deslize para ver os outros dias</div>
-                            <WeekView {...sharedProps} />
-                        </>
-                    )}
-                    {view === 'professionals' && (
-                        <ProfessionalsView
-                            appts={filteredAppts}
-                            patients={patients}
+                {/* Main layout */}
+                <div className={styles.mainLayout}>
+                    <aside className={styles.sidebar}>
+                        <MiniCalendar
                             cursor={cursor}
-                            now={now}
-                            highlightId={highlightId}
-                            professionals={manageableProfessionals}
-                            availabilityByMember={availabilityByMember}
-                            roomsById={roomsById}
-                            roomIndexById={roomIndexById}
-                            onSlotClick={(date, time, attendedByMemberId) =>
-                                setNewAppt({date: fmtDate(date), start: time, attendedByMemberId})
-                            }
-                            onApptClick={setDetailId}
-                            onApptMove={moveAppointment}
-                            onApptResize={resizeAppointment}
-                        />
-                    )}
-                    {view === 'rooms' && <RoomsView {...sharedProps} rooms={rooms} />}
-                    {view === 'month' && (
-                        <MonthView
-                            {...sharedProps}
-                            onGotoDay={(d) => {
+                            view={view}
+                            appts={filteredAppts}
+                            today={today}
+                            onPickDay={(d) => {
                                 setCursor(d);
-                                setView('day');
+
+                                if (view === 'month') setView('day');
                             }}
                         />
-                    )}
+                    </aside>
+                    <div className={styles.calBody}>
+                        {roomManagementEnabled &&
+                            rooms.length > 0 &&
+                            (view === 'day' || view === 'week' || view === 'professionals') && (
+                                <div className={roomLegend}>
+                                    {rooms.map((room, i) => (
+                                        <span key={room.id} className={roomLegendItem}>
+                                            <span className={cx(roomLegendDot, roomDotColorClass(i))} />
+                                            {room.name}
+                                        </span>
+                                    ))}
+                                </div>
+                            )}
+                        {view === 'day' && <DayView {...sharedProps} />}
+                        {view === 'week' && (
+                            <>
+                                <div className={styles.weekScrollHint}>Deslize para ver os outros dias</div>
+                                <WeekView {...sharedProps} />
+                            </>
+                        )}
+                        {view === 'professionals' && (
+                            <ProfessionalsView
+                                appts={filteredAppts}
+                                patients={patients}
+                                cursor={cursor}
+                                now={now}
+                                highlightId={highlightId}
+                                professionals={manageableProfessionals}
+                                availabilityByMember={availabilityByMember}
+                                roomsById={roomsById}
+                                roomIndexById={roomIndexById}
+                                onSlotClick={(date, time, attendedByMemberId) =>
+                                    setNewAppt({date: fmtDate(date), start: time, attendedByMemberId})
+                                }
+                                onApptClick={setDetailId}
+                                onApptMove={moveAppointment}
+                                onApptResize={resizeAppointment}
+                            />
+                        )}
+                        {view === 'rooms' && <RoomsView {...sharedProps} rooms={rooms} />}
+                        {view === 'month' && (
+                            <MonthView
+                                {...sharedProps}
+                                onGotoDay={(d) => {
+                                    setCursor(d);
+                                    setView('day');
+                                }}
+                            />
+                        )}
+                    </div>
                 </div>
-            </div>
 
-            {/* Detail Sheet */}
-            {detailApt && (
-                <AppointmentDetailSheet
-                    key={detailApt.patientId}
-                    apt={detailApt}
-                    patients={patients}
-                    onClose={closeDetail}
-                    onEdit={() => {
-                        setEditId(detailId);
-                        closeDetail();
+                {/* Detail Sheet */}
+                {detailApt && (
+                    <AppointmentDetailSheet
+                        key={detailApt.patientId}
+                        apt={detailApt}
+                        patients={patients}
+                        onClose={closeDetail}
+                        onEdit={() => {
+                            setEditId(detailId);
+                            closeDetail();
+                        }}
+                        onCancel={() => {
+                            setCancelId(detailId);
+                            closeDetail();
+                        }}
+                        onOpenPatient={(id) => navigate({to: '/patients/$patientId', params: {patientId: id}})}
+                        onStatusChanged={refreshAppointments}
+                    />
+                )}
+
+                {/* Edit Dialog */}
+                {editApt && (
+                    <EditAppointmentDialog
+                        apt={editApt}
+                        onClose={() => setEditId(null)}
+                        onSaved={() => {
+                            highlightFor(editApt.id);
+                            refreshAppointments();
+                        }}
+                    />
+                )}
+
+                {/* Cancel Dialog */}
+                {cancelApt && (
+                    <CancelDialog apt={cancelApt} onClose={() => setCancelId(null)} onCancelled={refreshAppointments} />
+                )}
+
+                {/* New Appointment Dialog */}
+                {search.followUpFromRecordId && (
+                    <RecordFollowUpDialog
+                        key={search.followUpFromRecordId}
+                        recordId={search.followUpFromRecordId}
+                        onDismiss={() => void navigate({to: '/calendar', search: {date: search.date}, replace: true})}
+                    />
+                )}
+                {newAppt && !search.followUpFromRecordId && (
+                    <NewAppointmentDialog
+                        prefill={typeof newAppt === 'object' ? newAppt : null}
+                        defaultMemberId={defaultMemberId}
+                        onClose={() => setNewAppt(null)}
+                        onSaved={() => {
+                            setNewAppt(null);
+                            refreshAppointments();
+                        }}
+                    />
+                )}
+                <ConfirmDialog
+                    opened={!!pendingPlacement && !!placementWarning}
+                    title="Fora da disponibilidade do profissional"
+                    message={placementWarning ?? undefined}
+                    confirmLabel="Atualizar mesmo assim"
+                    isLoading={updateAppointment.isPending}
+                    onConfirm={() => {
+                        if (pendingPlacement) submitPlacement(pendingPlacement, true);
                     }}
                     onCancel={() => {
-                        setCancelId(detailId);
-                        closeDetail();
-                    }}
-                    onOpenPatient={(id) => navigate({to: '/patients/$patientId', params: {patientId: id}})}
-                    onStatusChanged={refreshAppointments}
-                />
-            )}
-
-            {/* Edit Dialog */}
-            {editApt && (
-                <EditAppointmentDialog
-                    apt={editApt}
-                    onClose={() => setEditId(null)}
-                    onSaved={() => {
-                        highlightFor(editApt.id);
-                        refreshAppointments();
+                        setPendingPlacement(null);
+                        setPlacementWarning(null);
                     }}
                 />
-            )}
-
-            {/* Cancel Dialog */}
-            {cancelApt && (
-                <CancelDialog apt={cancelApt} onClose={() => setCancelId(null)} onCancelled={refreshAppointments} />
-            )}
-
-            {/* New Appointment Dialog */}
-            {search.followUpFromRecordId && (
-                <RecordFollowUpDialog
-                    key={search.followUpFromRecordId}
-                    recordId={search.followUpFromRecordId}
-                    onDismiss={() => void navigate({to: '/calendar', search: {date: search.date}, replace: true})}
-                />
-            )}
-            {newAppt && !search.followUpFromRecordId && (
-                <NewAppointmentDialog
-                    prefill={typeof newAppt === 'object' ? newAppt : null}
-                    defaultMemberId={defaultMemberId}
-                    onClose={() => setNewAppt(null)}
-                    onSaved={() => {
-                        setNewAppt(null);
-                        refreshAppointments();
-                    }}
-                />
-            )}
-            <ConfirmDialog
-                opened={!!pendingPlacement && !!placementWarning}
-                title="Fora da disponibilidade do profissional"
-                message={placementWarning ?? undefined}
-                confirmLabel="Atualizar mesmo assim"
-                isLoading={updateAppointment.isPending}
-                onConfirm={() => {
-                    if (pendingPlacement) submitPlacement(pendingPlacement, true);
-                }}
-                onCancel={() => {
-                    setPendingPlacement(null);
-                    setPlacementWarning(null);
-                }}
-            />
-        </div>
+            </div>
+        </HolidaysContext.Provider>
     );
 }

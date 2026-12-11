@@ -57,3 +57,26 @@ export function toZonedParts(instant: Date, timeZone: string = DEFAULT_CLINIC_TI
         time: `${parts.hour}:${parts.minute}`,
     };
 }
+
+/**
+ * Converte uma data e hora de parede do fuso informado (YYYY-MM-DD e HH:mm) para o instante UTC.
+ * Usa a diferença entre o relógio local e o UTC no próprio instante, então respeita mudanças de
+ * horário de verão.
+ */
+export function fromZonedParts(date: string, time: string, timeZone: string = DEFAULT_CLINIC_TIME_ZONE): Date {
+    const [year, month, day] = date.split('-').map(Number);
+    const [hour, minute] = time.split(':').map(Number);
+    const wallClock = Date.UTC(year, month - 1, day, hour, minute);
+    let instant = wallClock;
+
+    for (let attempt = 0; attempt < 2; attempt++) {
+        const parts = toZonedParts(new Date(instant), timeZone);
+        const [zonedYear, zonedMonth, zonedDay] = parts.date.split('-').map(Number);
+        const [zonedHour, zonedMinute] = parts.time.split(':').map(Number);
+        const zonedClock = Date.UTC(zonedYear, zonedMonth - 1, zonedDay, zonedHour, zonedMinute);
+
+        instant += wallClock - zonedClock;
+    }
+
+    return new Date(instant);
+}

@@ -2,6 +2,7 @@ import {mock} from 'jest-mock-extended';
 import {ResolveScheduledProcedureService} from '@application/appointment/services/resolve-scheduled-procedure.service';
 import {UpdateAppointmentService} from '@application/appointment/services/update-appointment.service';
 import {PatientAccessChecker} from '@application/clinic-patient-access/services/patient-access-checker.service';
+import {HolidayCalendarService} from '@application/holiday/services/holiday-calendar.service';
 import {AgendaAccessChecker} from '@application/professional-agenda-access/services';
 import type {Actor} from '@domain/@shared/actor';
 import {AtomicExecutor} from '@domain/@shared/repository';
@@ -42,7 +43,11 @@ describe('UpdateAppointmentService', () => {
     let service: UpdateAppointmentService;
     let appointment: Appointment;
 
+    let holidayCalendar: ReturnType<typeof mock<HolidayCalendarService>>;
+
     beforeEach(() => {
+        holidayCalendar = mock<HolidayCalendarService>();
+        holidayCalendar.findBlockingOn.mockResolvedValue(null);
         appointmentRepository = mock<AppointmentRepository>();
         clinicMemberRepository = mock<ClinicMemberRepository>();
         clinicRepository = mock<ClinicRepository>();
@@ -84,7 +89,8 @@ describe('UpdateAppointmentService', () => {
             memberBlockRepository,
             agendaAccessChecker,
             new ResolveScheduledProcedureService(mock<ProcedureRepository>(), mock<Authorizer>()),
-            eventDispatcher
+            eventDispatcher,
+            holidayCalendar
         );
         (service as unknown as {atomicExecutor: AtomicExecutor}).atomicExecutor = atomicExecutor;
     });

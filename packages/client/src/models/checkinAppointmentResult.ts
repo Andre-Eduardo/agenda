@@ -91,5 +91,15 @@ export type CheckinAppointmentResult = {
      * @nullable
      */
     roomId: string | null;
+    /**
+     * Session series this appointment belongs to
+     * @nullable
+     */
+    seriesId: string | null;
+    /**
+     * Position in the series, starting at 1
+     * @nullable
+     */
+    seriesIndex: number | null;
     inPatientCallQueue: boolean;
 };

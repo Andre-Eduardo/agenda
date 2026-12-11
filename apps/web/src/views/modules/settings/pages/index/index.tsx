@@ -88,6 +88,7 @@ import {AgendaScheduleEditor} from '@/views/components/AgendaScheduleEditor';
 import {ConfirmDialog} from '@/views/components/ConfirmDialog';
 import {PatientCallPanelSettings} from '@/views/modules/patient-call/components/PanelSettings';
 import {ClinicAccountSection} from '@/views/modules/settings/components/ClinicAccountSection';
+import {HolidaysSection} from '@/views/modules/settings/components/HolidaysSection';
 import {RemindersSection} from '@/views/modules/settings/components/RemindersSection';
 import {WhatsAppSection} from '@/views/modules/settings/components/WhatsAppSection';
 import {ProcedureCatalog} from '../../components/ProcedureCatalog';
@@ -439,6 +440,7 @@ function AgendaSection() {
                     </Placeholder>
                 )}
             </FormCard>
+            <HolidaysSection />
         </div>
     );
 }

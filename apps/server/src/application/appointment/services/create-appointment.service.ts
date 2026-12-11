@@ -4,6 +4,7 @@ import {AppointmentDto, CreateAppointmentDto} from '@application/appointment/dto
 import {AppointmentFollowUpService} from '@application/appointment/services/appointment-follow-up.service';
 import {ResolveScheduledProcedureService} from '@application/appointment/services/resolve-scheduled-procedure.service';
 import {PatientAccessChecker} from '@application/clinic-patient-access/services/patient-access-checker.service';
+import {HolidayCalendarService} from '@application/holiday/services/holiday-calendar.service';
 import {AgendaAccessChecker} from '@application/professional-agenda-access/services';
 import {InvalidInputException, PreconditionException, ResourceNotFoundException} from '@domain/@shared/exceptions';
 import {Transactional} from '@domain/@shared/repository';
@@ -37,7 +38,8 @@ export class CreateAppointmentService implements ApplicationService<CreateAppoin
         private readonly agendaAccessChecker: AgendaAccessChecker,
         private readonly scheduledProcedure: ResolveScheduledProcedureService,
         private readonly eventDispatcher: EventDispatcher,
-        private readonly followUps: AppointmentFollowUpService
+        private readonly followUps: AppointmentFollowUpService,
+        private readonly holidayCalendar: HolidayCalendarService
     ) {}
 
     @Transactional()
@@ -110,6 +112,13 @@ export class CreateAppointmentService implements ApplicationService<CreateAppoin
 
         if (blocks.length > 0 && !confirmOutsideAvailability) {
             throw new PreconditionException('appointment.member_block');
+        }
+
+        // Feriado nacional ou da clínica (F18) — advisory only, igual ao expediente.
+        const holiday = await this.holidayCalendar.findBlockingOn(actor.clinicId, startAt);
+
+        if (holiday !== null && !confirmOutsideAvailability) {
+            throw new PreconditionException('appointment.holiday');
         }
 
         // 7. No conflict with other active appointments for the same member. Hard block.
