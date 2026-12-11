@@ -59,3 +59,4 @@ export * from './services/payout';
 export * from './services/reception-tasks';
 export * from './services/holidays';
 export * from './services/appointment-series';
+export * from './services/dashboard';

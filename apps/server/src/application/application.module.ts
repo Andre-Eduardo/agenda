@@ -26,6 +26,7 @@ import {ClinicModule} from '@application/clinic/clinic.module';
 import {ClinicalChatModule} from '@application/clinical-chat/clinical-chat.module';
 import {ClinicalDocumentModule} from '@application/clinical-document/clinical-document.module';
 import {ClinicalProfileModule} from '@application/clinical-profile/clinical-profile.module';
+import {DashboardModule} from '@application/dashboard/dashboard.module';
 import {DocumentPermissionModule} from '@application/document-permission/document-permission.module';
 import {EventModule} from '@application/event/event.module';
 import {FinancialAccountModule} from '@application/financial-account/financial-account.module';
@@ -170,6 +171,7 @@ const guards: Provider[] = [
         AttendanceModule,
         ReceptionTaskModule,
         HolidayModule,
+        DashboardModule,
         AppointmentSeriesModule,
         AppointmentModule,
         ProcedureModule,

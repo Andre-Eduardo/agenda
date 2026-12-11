@@ -10,7 +10,7 @@ export class DashboardPage extends BasePage {
     constructor(page: Page) {
         super(page);
         this.pageHeading = page.getByRole('heading', {name: 'Hoje na clínica'});
-        this.todayAppointmentsCard = page.getByText(/consultas hoje/i).first();
+        this.todayAppointmentsCard = page.getByText(/consultas de hoje/i).first();
         this.newAppointmentButton = page.getByRole('button', {name: /novo agendamento/i}).first();
         this.newPatientButton = page.getByRole('button', {name: /novo paciente/i}).first();
     }

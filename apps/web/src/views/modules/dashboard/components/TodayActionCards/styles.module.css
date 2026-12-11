@@ -1,0 +1,49 @@
+@reference "../../../../../app/globals.css";
+
+.grid {
+    @apply grid grid-cols-1 gap-3 sm:grid-cols-2 xl:grid-cols-3;
+}
+
+.card {
+    @apply flex min-w-0 flex-col gap-3 rounded-(--radius-card) border border-(--color-border) bg-(--color-bg-card) p-4;
+}
+
+.head {
+    @apply flex items-center gap-2.5;
+}
+
+.icon {
+    @apply flex h-8 w-8 shrink-0 items-center justify-center rounded-md bg-(--color-primary)/10 text-(--color-primary);
+}
+
+.title {
+    @apply text-sm font-medium text-(--color-text-primary);
+}
+
+.value {
+    @apply font-mono text-2xl leading-none font-medium text-(--color-text-primary) tabular-nums;
+}
+
+.detail {
+    @apply text-xs text-(--color-text-secondary);
+}
+
+.list {
+    @apply flex flex-col gap-1.5 text-xs;
+}
+
+.listLink {
+    @apply block truncate text-(--color-text-primary) hover:text-(--color-primary);
+}
+
+.action {
+    @apply mt-auto inline-flex items-center gap-1 text-xs font-medium text-(--color-primary) hover:opacity-80;
+}
+
+.skeleton {
+    @apply h-[132px] rounded-(--radius-card);
+}
+
+.time {
+    @apply font-mono text-(--color-text-primary) tabular-nums;
+}
