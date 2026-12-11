@@ -306,3 +306,19 @@ Then(
         this.setVariableId(idType, key, value as string);
     }
 );
+
+Then('I save the session cookies as {string}', function (this: Context, name: string) {
+    const headers: unknown = getResponse().headers['set-cookie'];
+    const cookies = Array.isArray(headers)
+        ? headers.filter((value): value is string => typeof value === 'string').map((value) => value.split(';')[0])
+        : [];
+
+    chai.expect(cookies.some((cookie) => cookie.startsWith('session.token='))).to.equal(true);
+    chai.expect(cookies.some((cookie) => cookie.startsWith('session.token.refresh='))).to.equal(true);
+    this.setVariableId('sessionCookies', name, cookies.join('; '));
+});
+
+When('I use the saved session cookies {string}', function (this: Context, name: string) {
+    this.clearAgent();
+    requestContext.headers.Cookie = this.getVariableId('sessionCookies', name);
+});

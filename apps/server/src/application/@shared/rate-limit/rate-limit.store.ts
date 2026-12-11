@@ -1,6 +1,7 @@
 type Bucket = {
     count: number;
     resetAt: number;
+    hits?: number[];
 };
 
 /**
@@ -33,6 +34,26 @@ export class InMemoryRateLimitStore {
         current.count += 1;
 
         return {...current};
+    }
+
+    read(key: string, now = Date.now()): Bucket | undefined {
+        const bucket = this.buckets.get(key);
+
+        return bucket !== undefined && bucket.resetAt > now ? bucket : undefined;
+    }
+
+    delete(key: string): void {
+        this.buckets.delete(key);
+    }
+
+    hitSliding(key: string, windowMs: number, now = Date.now()): number {
+        const hits = (this.read(key, now)?.hits ?? []).filter((time) => time > now - windowMs);
+
+        hits.push(now);
+        this.sweep(now);
+        this.buckets.set(key, {count: hits.length, resetAt: now + windowMs, hits});
+
+        return hits.length;
     }
 
     reset(): void {

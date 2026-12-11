@@ -1,5 +1,7 @@
 import express, {type NextFunction, type Request, type RequestHandler, type Response} from 'express';
+import type {UserSessionRepository} from '@domain/auth/user-session.repository';
 import {type Token, type TokenProvider, TokenScope} from '@domain/user/token';
+import {readSignedCookie} from '@infrastructure/auth/signed-cookie';
 
 export const UPLOADS_ROUTE = '/uploads';
 
@@ -14,12 +16,18 @@ export const UPLOADS_ROUTE = '/uploads';
 export function createProtectedUploadsHandlers(
     rootPath: string,
     authCookie: string,
-    tokenProvider: TokenProvider
+    tokenProvider: TokenProvider,
+    sessions: UserSessionRepository
 ): RequestHandler[] {
     const requireSession = async (request: Request, response: Response, next: NextFunction): Promise<void> => {
         const token = readToken(request, authCookie, tokenProvider);
 
-        if (token !== null && token.scope.includes(TokenScope.AUTH) && (await tokenProvider.validate(token))) {
+        if (
+            token?.sessionId !== undefined &&
+            token.scope.includes(TokenScope.AUTH) &&
+            (await tokenProvider.validate(token)) &&
+            (await sessions.isActive(token.userId, token.sessionId))
+        ) {
             // Clinical files must never be kept by shared caches.
             response.setHeader('Cache-Control', 'private, no-store');
             next();
@@ -39,13 +47,9 @@ export function createProtectedUploadsHandlers(
 }
 
 function readToken(request: Request, authCookie: string, tokenProvider: TokenProvider): Token | null {
-    const {signedCookies}: {signedCookies: unknown} = request;
+    const raw = readSignedCookie(request, authCookie);
 
-    if (typeof signedCookies !== 'object' || signedCookies === null) return null;
-
-    const raw: unknown = Reflect.get(signedCookies, authCookie);
-
-    if (typeof raw !== 'string' || raw === '') return null;
+    if (raw === undefined) return null;
 
     try {
         return tokenProvider.parse(raw);

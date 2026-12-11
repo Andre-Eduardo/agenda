@@ -72,7 +72,7 @@
             "description": "User signed in",
             "headers": {
               "Set-Cookie": {
-                "description": "The authentication token",
+                "description": "Access and refresh cookies",
                 "schema": {
                   "type": "string"
                 }
@@ -91,6 +91,72 @@
           }
         },
         "summary": "Signs in to a user",
+        "tags": [
+          "Auth"
+        ]
+      }
+    },
+    "/api/v1/auth/refresh": {
+      "post": {
+        "operationId": "refreshSession",
+        "parameters": [],
+        "responses": {
+          "204": {
+            "description": "Rotates the refresh cookie and issues a new access cookie"
+          },
+          "401": {
+            "description": "The refresh cookie is invalid, expired, or has already been used"
+          }
+        },
+        "tags": [
+          "Auth"
+        ]
+      }
+    },
+    "/api/v1/auth/sessions": {
+      "get": {
+        "operationId": "listUserSessions",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/UserSession"
+                  }
+                }
+              }
+            }
+          }
+        },
+        "tags": [
+          "Auth"
+        ]
+      }
+    },
+    "/api/v1/auth/sessions/{id}": {
+      "delete": {
+        "operationId": "endUserSession",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "$ref": "#/components/schemas/UserSessionId"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "The session is ended if it belongs to the signed-in user"
+          }
+        },
         "tags": [
           "Auth"
         ]
@@ -13317,6 +13383,50 @@
           "username",
           "password"
         ]
+      },
+      "UserSession": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "createdAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "lastUsedAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "expiresAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "ip": {
+            "type": "string"
+          },
+          "userAgent": {
+            "type": "string",
+            "nullable": true
+          },
+          "current": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "id",
+          "createdAt",
+          "lastUsedAt",
+          "expiresAt",
+          "ip",
+          "userAgent",
+          "current"
+        ]
+      },
+      "UserSessionId": {
+        "type": "object",
+        "properties": {}
       },
       "RequestPasswordResetDto": {
         "type": "object",

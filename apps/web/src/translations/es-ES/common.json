@@ -643,6 +643,7 @@
         "credentials": {
           "invalid": "Correo electrónico o contraseña incorrectos"
         },
+        "passwordResetRequired": "Restablece la contraseña en «Olvidé mi contraseña» para volver a iniciar sesión.",
         "rateLimited": "Demasiados intentos. Espera unos minutos e inténtalo de nuevo."
       },
       "panel": {

@@ -643,6 +643,7 @@
         "credentials": {
           "invalid": "Invalid email or password"
         },
+        "passwordResetRequired": "Reset your password using “Forgot password” to sign in again.",
         "rateLimited": "Too many attempts. Wait a few minutes and try again."
       },
       "panel": {

@@ -1,4 +1,6 @@
 import {mock} from 'jest-mock-extended';
+import {mockTransactional} from '@domain/@shared/repository/__tests__/mock-transactional';
+import type {UserSessionRepository} from '@domain/auth/user-session.repository';
 import type {Actor} from '../../../../domain/@shared/actor';
 import {AccessDeniedException} from '../../../../domain/@shared/exceptions';
 import type {EventDispatcher} from '../../../../domain/event';
@@ -12,8 +14,9 @@ import {ChangeUserPasswordService} from '../index';
 
 describe('A change-user-password service', () => {
     const userRepository = mock<UserRepository>();
+    const sessions = mock<UserSessionRepository>();
     const eventDispatcher = mock<EventDispatcher>();
-    const changeUserPasswordService = new ChangeUserPasswordService(userRepository, eventDispatcher);
+    const changeUserPasswordService = new ChangeUserPasswordService(userRepository, sessions, eventDispatcher);
 
     const actor: Actor = {
         userId: UserId.generate(),
@@ -23,6 +26,7 @@ describe('A change-user-password service', () => {
     const now = new Date();
 
     beforeEach(() => {
+        mockTransactional(changeUserPasswordService);
         jest.useFakeTimers({now});
     });
 
@@ -32,6 +36,7 @@ describe('A change-user-password service', () => {
 
     it('should update the user password', async () => {
         const existingUser = fakeUser({
+            id: actor.userId,
             password: await ObfuscatedPassword.obfuscate('@SecurePassword123'),
         });
 
@@ -60,6 +65,7 @@ describe('A change-user-password service', () => {
         ]);
 
         expect(userRepository.save).toHaveBeenCalledWith(existingUser);
+        expect(sessions.revoke).toHaveBeenCalledWith({userId: actor.userId}, 'PASSWORD_CHANGED');
         expect(eventDispatcher.dispatch).toHaveBeenCalledWith(actor, existingUser);
     });
 

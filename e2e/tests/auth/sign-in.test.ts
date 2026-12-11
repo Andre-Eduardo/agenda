@@ -19,6 +19,32 @@ test.describe('Sign in page', () => {
         await expect(page).toHaveURL(/\/dashboard$/);
     });
 
+    test('should refresh transparently when the access cookie expires', async ({
+        context,
+        page,
+        dashboardPage,
+        createAuthenticatedProfessional,
+    }) => {
+        await createAuthenticatedProfessional();
+        await dashboardPage.navigate();
+        await dashboardPage.verifyPageLoaded();
+        const original = (await context.cookies()).find((cookie) => cookie.name === 'session.token.refresh');
+        expect(original?.path).toBe('/api/v1/auth/refresh');
+
+        // Browsers omit an expired access cookie. Remove only that cookie to exercise the same
+        // flow without sleeping for the production access lifetime.
+        await context.clearCookies({name: 'session.token'});
+        const refreshed = page.waitForResponse((response) => new URL(response.url()).pathname === '/api/v1/auth/refresh');
+
+        await page.reload();
+        expect((await refreshed).status()).toBe(204);
+        await dashboardPage.verifyPageLoaded();
+
+        const rotated = (await context.cookies()).find((cookie) => cookie.name === 'session.token.refresh');
+        expect(rotated).toBeDefined();
+        expect(rotated?.value).not.toBe(original?.value);
+    });
+
     test('should show an error for invalid credentials', async ({
         signInPage,
         createAuthenticatedProfessional,

@@ -3,6 +3,7 @@ import {ApplicationService, Command} from '@application/@shared/application.serv
 import {DeleteUserDto} from '@application/user/dtos';
 import {AccessDeniedException, AccessDeniedReason, ResourceNotFoundException} from '@domain/@shared/exceptions';
 import {Transactional} from '@domain/@shared/repository';
+import {UserSessionRepository} from '@domain/auth/user-session.repository';
 import {ClinicMemberRepository} from '@domain/clinic-member/clinic-member.repository';
 import type {ClinicMember} from '@domain/clinic-member/entities';
 import {EventDispatcher} from '@domain/event';
@@ -16,6 +17,7 @@ export class DeleteUserService implements ApplicationService<DeleteUserDto> {
     constructor(
         private readonly userRepository: UserRepository,
         private readonly clinicMemberRepository: ClinicMemberRepository,
+        private readonly sessions: UserSessionRepository,
         private readonly eventDispatcher: EventDispatcher
     ) {}
 
@@ -36,6 +38,7 @@ export class DeleteUserService implements ApplicationService<DeleteUserDto> {
      */
     @Transactional()
     private async softDelete(payload: DeleteUserDto): Promise<DeletedUser> {
+        await this.userRepository.lockForAuthChange(payload.id);
         const user = await this.userRepository.findById(payload.id);
 
         if (user === null) {
@@ -49,6 +52,7 @@ export class DeleteUserService implements ApplicationService<DeleteUserDto> {
         user.delete();
 
         await this.userRepository.delete(user.id);
+        await this.sessions.revoke({userId: user.id}, 'USER_DISABLED');
 
         const revokedMembers = await this.clinicMemberRepository.findByUserId(user.id);
 

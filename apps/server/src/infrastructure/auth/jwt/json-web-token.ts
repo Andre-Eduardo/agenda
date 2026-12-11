@@ -1,6 +1,7 @@
 import type {JwtPayload} from 'jsonwebtoken';
 import * as jwt from 'jsonwebtoken';
 import {z} from 'zod';
+import {UserSessionId} from '@domain/auth/entities/user-session';
 import {ClinicMemberId} from '@domain/clinic-member/entities';
 import {ClinicId} from '@domain/clinic/entities';
 import {UserId} from '@domain/user/entities';
@@ -36,6 +37,7 @@ export class JsonWebToken extends Token {
             aud: z.literal(this.AUDIENCE),
             scope: z.array(z.nativeEnum(TokenScope)),
             sub: z.string().uuid(),
+            sid: z.string().uuid().optional(),
             clinicMemberId: z.string().uuid().nullable(),
             clinicMembers: z.array(clinicMemberSchema).optional(),
             metadata: z.record(z.string(), z.union([z.string(), z.number(), z.boolean()])).optional(),
@@ -77,6 +79,7 @@ export class JsonWebToken extends Token {
                     clinicId: ClinicId.from(m.clinicId),
                 })) ?? [],
             scope: payload.scope,
+            sessionId: payload.sid === undefined ? undefined : UserSessionId.from(payload.sid),
             metadata: payload.metadata,
         };
 
@@ -98,6 +101,7 @@ export class JsonWebToken extends Token {
             aud: JsonWebToken.AUDIENCE,
             scope: [...data.scope],
             sub: data.userId.toString(),
+            sid: data.sessionId?.toString(),
             clinicMemberId: data.clinicMemberId?.toString() ?? null,
             clinicMembers: data.clinicMembers.map((m) => ({
                 clinicMemberId: m.clinicMemberId.toString(),

@@ -1,8 +1,11 @@
 import {Injectable} from '@nestjs/common';
+import type {Prisma} from '@prisma/client';
+import {UserSessionRepository} from '@domain/auth/user-session.repository';
 import {ClinicMemberRepository} from '@domain/clinic-member/clinic-member.repository';
 import {ClinicMember, ClinicMemberId} from '@domain/clinic-member/entities';
 import {ClinicId} from '@domain/clinic/entities';
 import {UserId} from '@domain/user/entities';
+import {UserRepository} from '@domain/user/user.repository';
 import {ClinicMemberMapper} from '@infrastructure/mappers/clinic-member.mapper';
 import {PrismaRepository} from '@infrastructure/repository/prisma.repository';
 import {PrismaProvider} from '@infrastructure/repository/prisma/prisma.provider';
@@ -11,7 +14,9 @@ import {PrismaProvider} from '@infrastructure/repository/prisma/prisma.provider'
 export class ClinicMemberPrismaRepository extends PrismaRepository implements ClinicMemberRepository {
     constructor(
         readonly prismaProvider: PrismaProvider,
-        private readonly mapper: ClinicMemberMapper
+        private readonly mapper: ClinicMemberMapper,
+        private readonly users: UserRepository,
+        private readonly sessions: UserSessionRepository
     ) {
         super(prismaProvider);
     }
@@ -74,6 +79,28 @@ export class ClinicMemberPrismaRepository extends PrismaRepository implements Cl
     async save(member: ClinicMember): Promise<void> {
         const data = this.mapper.toPersistence(member);
 
+        if (data.isActive && data.deletedAt === null) {
+            await this.upsert(data);
+
+            return;
+        }
+
+        await this.prismaProvider.runAtomically(async () => {
+            await this.users.lockForAuthChange(member.userId);
+            const previous = await this.prisma.clinicMember.findUnique({
+                where: {id: data.id},
+                select: {isActive: true, deletedAt: true},
+            });
+
+            await this.upsert(data);
+
+            if (previous?.isActive === true && previous.deletedAt === null) {
+                await this.sessions.revoke({userId: member.userId}, 'MEMBER_DISABLED');
+            }
+        });
+    }
+
+    private async upsert(data: Prisma.ClinicMemberUncheckedCreateInput): Promise<void> {
         await this.prisma.clinicMember.upsert({
             where: {id: data.id},
             create: data,

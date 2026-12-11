@@ -5,6 +5,7 @@ import {PASSWORD_FINGERPRINT_CLAIM} from '@application/auth/services/issue-passw
 import {UnauthenticatedActor} from '@domain/@shared/actor';
 import {PreconditionException} from '@domain/@shared/exceptions';
 import {Transactional} from '@domain/@shared/repository';
+import {UserSessionRepository} from '@domain/auth/user-session.repository';
 import {EventDispatcher} from '@domain/event';
 import {Token, TokenProvider, TokenScope} from '@domain/user/token';
 import {UserRepository} from '@domain/user/user.repository';
@@ -21,6 +22,7 @@ export class ResetPasswordService implements ApplicationService<ResetPasswordDto
     constructor(
         private readonly userRepository: UserRepository,
         private readonly tokenProvider: TokenProvider,
+        private readonly sessions: UserSessionRepository,
         private readonly eventDispatcher: EventDispatcher
     ) {}
 
@@ -36,7 +38,7 @@ export class ResetPasswordService implements ApplicationService<ResetPasswordDto
             throw new PreconditionException(INVALID_RESET_LINK);
         }
 
-        await this.userRepository.lockForPasswordReset(token.userId);
+        await this.userRepository.lockForAuthChange(token.userId);
 
         const user = await this.userRepository.findById(token.userId);
 
@@ -46,6 +48,8 @@ export class ResetPasswordService implements ApplicationService<ResetPasswordDto
 
         await user.changePassword(payload.newPassword);
         await this.userRepository.save(user);
+        await this.userRepository.setPasswordResetRequired(user.id, false);
+        await this.sessions.revoke({userId: user.id}, 'PASSWORD_CHANGED');
 
         this.eventDispatcher.dispatch({...actor, userId: user.id}, user);
     }

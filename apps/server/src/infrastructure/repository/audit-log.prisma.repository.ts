@@ -1,29 +1,36 @@
 import {randomUUID} from 'node:crypto';
 import {Injectable} from '@nestjs/common';
 import {AuditLogRepository, NewAuditLogEntry} from '@domain/audit/audit-log.repository';
-import {PrismaService} from '@infrastructure/repository/prisma/prisma.service';
+import {PrismaProvider} from '@infrastructure/repository/prisma/prisma.provider';
 
 @Injectable()
 export class AuditLogPrismaRepository implements AuditLogRepository {
-    constructor(private readonly prisma: PrismaService) {}
+    constructor(private readonly prismaProvider: PrismaProvider) {}
 
     async append(entry: NewAuditLogEntry): Promise<void> {
-        await this.prisma.auditLog.create({data: {id: randomUUID(), ...entry}});
+        await this.prismaProvider.client.auditLog.create({data: {id: randomUUID(), ...entry}});
     }
 
     async search(clinicId: string, page: number, pageSize: number) {
-        const where = {clinicId};
-        const [data, totalCount] = await this.prisma.$transaction([
-            this.prisma.auditLog.findMany({
+        const where = {clinicId, actorMemberId: {not: null}};
+        const [data, totalCount] = await this.prismaProvider.client.$transaction([
+            this.prismaProvider.client.auditLog.findMany({
                 where,
                 orderBy: [{occurredAt: 'desc'}, {id: 'desc'}],
                 skip: (page - 1) * pageSize,
                 take: pageSize,
             }),
-            this.prisma.auditLog.count({where}),
+            this.prismaProvider.client.auditLog.count({where}),
         ]);
 
-        return {data: data.map((entry) => ({...entry, result: this.toResult(entry.result)})), totalCount};
+        return {
+            data: data.flatMap((entry) =>
+                entry.actorMemberId === null
+                    ? []
+                    : [{...entry, clinicId, actorMemberId: entry.actorMemberId, result: this.toResult(entry.result)}]
+            ),
+            totalCount,
+        };
     }
 
     private toResult(value: string): 'SUCCESS' | 'DENIED' | 'ERROR' {

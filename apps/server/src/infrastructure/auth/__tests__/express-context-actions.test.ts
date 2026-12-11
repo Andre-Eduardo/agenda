@@ -40,6 +40,27 @@ describe('Express context actions', () => {
         });
     });
 
+    it('restricts the signed refresh cookie to the refresh endpoint', () => {
+        const expiresAt = new Date();
+
+        expressContextActions.setRefreshToken({value: 'opaque-refresh', expiresAt});
+
+        expect(response.cookie).toHaveBeenCalledWith(`${authCookie}.refresh`, 'opaque-refresh', {
+            ...cookieOptions,
+            path: '/api/v1/auth/refresh',
+            expires: expiresAt,
+        });
+    });
+
+    it('uses the same path to clear the refresh cookie as to set it', () => {
+        expressContextActions.setRefreshToken(null);
+
+        expect(response.clearCookie).toHaveBeenCalledWith(`${authCookie}.refresh`, {
+            ...cookieOptions,
+            path: '/api/v1/auth/refresh',
+        });
+    });
+
     it('should store the current clinic member in the cookies', () => {
         const clinicMemberId = ClinicMemberId.generate();
 

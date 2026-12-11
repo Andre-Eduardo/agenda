@@ -7,6 +7,7 @@ import {
     PreconditionException,
     ResourceNotFoundException,
 } from '@domain/@shared/exceptions';
+import {Transactional} from '@domain/@shared/repository';
 import {EventDispatcher} from '@domain/event';
 import {DuplicateEmailException, DuplicateUsernameException} from '@domain/user/user.exceptions';
 import {UserRepository} from '@domain/user/user.repository';
@@ -18,7 +19,9 @@ export class UpdateUserService implements ApplicationService<UpdateUserDto, User
         private readonly eventDispatcher: EventDispatcher
     ) {}
 
+    @Transactional()
     async execute({actor, payload: {currentPassword, ...payload}}: Command<UpdateUserDto>): Promise<UserDto> {
+        await this.userRepository.lockForAuthChange(payload.id);
         const user = await this.userRepository.findById(payload.id);
 
         if (user === null) {

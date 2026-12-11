@@ -9,10 +9,12 @@ import {AccessDeniedException, AccessDeniedReason, UnauthenticatedException} fro
 import {AuditLogRepository} from '@domain/audit/audit-log.repository';
 import {canAccessAllClinics, GlobalRole, Permission} from '@domain/auth';
 import {Authorizer} from '@domain/auth/authorizer';
+import {UserSessionRepository} from '@domain/auth/user-session.repository';
 import {ClinicMemberRepository} from '@domain/clinic-member/clinic-member.repository';
 import {ClinicMember, ClinicMemberId} from '@domain/clinic-member/entities';
 import {Token, TokenClinicMember, TokenProvider, TokenScope} from '@domain/user/token';
 import {UserRepository} from '@domain/user/user.repository';
+import {readSignedCookie} from '@infrastructure/auth/signed-cookie';
 
 /** Métodos que não alteram nada: os únicos que o suporte (só leitura) usa dentro de uma clínica. */
 const READ_ONLY_METHODS: ReadonlySet<string> = new Set(['GET', 'HEAD', 'OPTIONS']);
@@ -26,6 +28,7 @@ export class AuthGuard implements CanActivate {
         private readonly authorizer: Authorizer,
         private readonly reflector: Reflector,
         private readonly clinicMemberRepository: ClinicMemberRepository,
+        private readonly sessions: UserSessionRepository,
         private readonly auditLogRepository?: AuditLogRepository,
         private readonly userRepository?: UserRepository
     ) {}
@@ -53,6 +56,10 @@ export class AuthGuard implements CanActivate {
 
         if (!(await this.tokenProvider.validate(token))) {
             throw new UnauthenticatedException('Invalid token.');
+        }
+
+        if (token.sessionId === undefined || !(await this.sessions.isActive(token.userId, token.sessionId))) {
+            throw new UnauthenticatedException('Session is expired or revoked.');
         }
 
         const clinicMemberId = this.getClinicMemberFromRequest(request);
@@ -98,6 +105,7 @@ export class AuthGuard implements CanActivate {
         request.actor = {
             ...request.actor,
             userId: token.userId,
+            sessionId: token.sessionId,
             clinicId: matchingMember?.clinicId ?? null,
             clinicMemberId: matchingMember?.clinicMemberId ?? null,
         };
@@ -175,8 +183,7 @@ export class AuthGuard implements CanActivate {
     }
 
     private getTokenFromRequest(request: Request): Token | null {
-        const signedCookies = request.signedCookies as Record<string, string> | undefined;
-        const cookie = signedCookies?.[this.authCookie];
+        const cookie = readSignedCookie(request, this.authCookie);
 
         if (!cookie) {
             return null;
@@ -190,8 +197,7 @@ export class AuthGuard implements CanActivate {
     }
 
     private getClinicMemberFromRequest(request: Request): ClinicMemberId | null {
-        const signedCookies = request.signedCookies as Record<string, string> | undefined;
-        const cookie = signedCookies?.[this.clinicMemberCookie];
+        const cookie = readSignedCookie(request, this.clinicMemberCookie);
 
         if (!cookie) {
             return null;

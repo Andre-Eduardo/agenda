@@ -7,6 +7,7 @@ import {AppointmentReminderRepository} from '@domain/appointment-reminder/appoin
 import {AppointmentRepository} from '@domain/appointment/appointment.repository';
 import {AttendanceRepository} from '@domain/attendance/attendance.repository';
 import {AuditLogRepository} from '@domain/audit/audit-log.repository';
+import {UserSessionRepository} from '@domain/auth/user-session.repository';
 import {CashierRepository} from '@domain/cashier/cashier.repository';
 import {ClinicLicenseRepository} from '@domain/clinic-license/clinic-license.repository';
 import {ClinicMemberRepository} from '@domain/clinic-member/clinic-member.repository';
@@ -120,6 +121,7 @@ import {RecordAmendmentPrismaRepository} from '@infrastructure/repository/record
 import {RecordPrismaRepository} from '@infrastructure/repository/record.prisma.repository';
 import {RoomPrismaRepository} from '@infrastructure/repository/room.prisma.repository';
 import {UploadFilePrismaRepository} from '@infrastructure/repository/upload-file.prisma.repository';
+import {UserSessionPrismaRepository} from '@infrastructure/repository/user-session.prisma.repository';
 import {UserPrismaRepository} from '@infrastructure/repository/user.prisma.repository';
 import {WorkingHoursPrismaRepository} from '@infrastructure/repository/working-hours.prisma.repository';
 import {PrismaService} from '.';
@@ -135,6 +137,7 @@ const repositories: Provider[] = [
     // Misc
     {provide: EventRepository, useClass: EventPrismaRepository},
     {provide: UserRepository, useClass: UserPrismaRepository},
+    {provide: UserSessionRepository, useClass: UserSessionPrismaRepository},
     {provide: PersonRepository, useClass: PersonPrismaRepository},
     // People
     {provide: ProfessionalRepository, useClass: ProfessionalPrismaRepository},
