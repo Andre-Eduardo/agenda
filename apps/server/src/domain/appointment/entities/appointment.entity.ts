@@ -22,7 +22,10 @@ import type {RecordId} from '@domain/record/entities';
 import type {RoomId} from '@domain/room/entities';
 
 export type AppointmentProps = EntityProps<Appointment>;
-export type CreateAppointment = Omit<CreateEntity<Appointment>, 'status' | 'arrivedAt' | 'calledAt'> & {
+export type CreateAppointment = Omit<
+    CreateEntity<Appointment>,
+    'status' | 'arrivedAt' | 'calledAt' | 'startedAt' | 'leftAt' | 'leftReason'
+> & {
     status?: AppointmentStatus;
 };
 export type UpdateAppointment = Partial<Omit<AppointmentProps, 'procedure'>> & {procedure?: ScheduledProcedure};
@@ -34,8 +37,19 @@ export enum AppointmentStatus {
     COMPLETED = 'COMPLETED',
     NO_SHOW = 'NO_SHOW',
     ARRIVED = 'ARRIVED',
+    /** Chamado para a sala, ainda não iniciado pelo profissional (F06). */
+    CALLED = 'CALLED',
     IN_PROGRESS = 'IN_PROGRESS',
+    /** Chegou e foi embora sem ser atendido ("não aguardou"). Diferente de NO_SHOW, que é não ter chegado. */
+    LEFT = 'LEFT',
 }
+
+/** Status em que o paciente está na clínica aguardando ou em atendimento. */
+export const ON_SITE_APPOINTMENT_STATUSES: readonly AppointmentStatus[] = [
+    AppointmentStatus.ARRIVED,
+    AppointmentStatus.CALLED,
+    AppointmentStatus.IN_PROGRESS,
+];
 
 export enum AppointmentType {
     FIRST_VISIT = 'FIRST_VISIT',
@@ -53,11 +67,23 @@ const ALLOWED_STATUS_TRANSITIONS: Record<AppointmentStatus, readonly Appointment
         AppointmentStatus.NO_SHOW,
     ],
     [AppointmentStatus.CONFIRMED]: [AppointmentStatus.ARRIVED, AppointmentStatus.CANCELLED, AppointmentStatus.NO_SHOW],
-    [AppointmentStatus.ARRIVED]: [AppointmentStatus.IN_PROGRESS, AppointmentStatus.CANCELLED],
+    [AppointmentStatus.ARRIVED]: [
+        AppointmentStatus.CALLED,
+        AppointmentStatus.IN_PROGRESS,
+        AppointmentStatus.CANCELLED,
+        AppointmentStatus.LEFT,
+    ],
+    [AppointmentStatus.CALLED]: [
+        AppointmentStatus.IN_PROGRESS,
+        AppointmentStatus.ARRIVED,
+        AppointmentStatus.CANCELLED,
+        AppointmentStatus.LEFT,
+    ],
     [AppointmentStatus.IN_PROGRESS]: [AppointmentStatus.COMPLETED],
     [AppointmentStatus.COMPLETED]: [],
     [AppointmentStatus.CANCELLED]: [],
     [AppointmentStatus.NO_SHOW]: [],
+    [AppointmentStatus.LEFT]: [],
 };
 
 export class Appointment extends AggregateRoot<AppointmentId> {
@@ -78,8 +104,13 @@ export class Appointment extends AggregateRoot<AppointmentId> {
     status: AppointmentStatus;
     /** Momento em que o paciente deu entrada na recepção. */
     arrivedAt: Date | null;
-    /** Momento em que o paciente foi chamado para a sala. */
+    /** Momento da primeira chamada para a sala (rechamar não muda). */
     calledAt: Date | null;
+    /** Momento em que o profissional iniciou o atendimento (F06). */
+    startedAt: Date | null;
+    /** Momento em que a recepção registrou que o paciente não aguardou. */
+    leftAt: Date | null;
+    leftReason: string | null;
     /** Sala do atendimento. Só usado quando Clinic.roomManagementEnabled está ativo. */
     roomId: RoomId | null;
     readonly followUpFromRecordId: RecordId | null;
@@ -106,6 +137,9 @@ export class Appointment extends AggregateRoot<AppointmentId> {
         this.status = props.status ?? AppointmentStatus.SCHEDULED;
         this.arrivedAt = props.arrivedAt ?? null;
         this.calledAt = props.calledAt ?? null;
+        this.startedAt = props.startedAt ?? null;
+        this.leftAt = props.leftAt ?? null;
+        this.leftReason = props.leftReason ?? null;
         this.roomId = props.roomId ?? null;
         this.followUpFromRecordId = props.followUpFromRecordId ?? null;
         this.validate();
@@ -129,6 +163,9 @@ export class Appointment extends AggregateRoot<AppointmentId> {
             roomId: props.roomId ?? null,
             arrivedAt: null,
             calledAt: null,
+            startedAt: null,
+            leftAt: null,
+            leftReason: null,
             createdAt: now,
             updatedAt: now,
             deletedAt: null,
@@ -148,7 +185,8 @@ export class Appointment extends AggregateRoot<AppointmentId> {
         if (
             this.status === AppointmentStatus.COMPLETED ||
             this.status === AppointmentStatus.CANCELLED ||
-            this.status === AppointmentStatus.NO_SHOW
+            this.status === AppointmentStatus.NO_SHOW ||
+            this.status === AppointmentStatus.LEFT
         ) {
             throw new PreconditionException(`Cannot modify an appointment with status ${this.status}.`);
         }
@@ -258,15 +296,64 @@ export class Appointment extends AggregateRoot<AppointmentId> {
         this.addEvent(new AppointmentChangedEvent({oldState, newState: this}));
     }
 
+    /** Chama o paciente para a sala (ARRIVED → CALLED). Não inicia o atendimento. */
     call(): void {
-        this.assertStatusTransition(AppointmentStatus.IN_PROGRESS);
+        this.assertStatusTransition(AppointmentStatus.CALLED);
 
         const oldState = new Appointment(this);
 
-        this.status = AppointmentStatus.IN_PROGRESS;
-        this.calledAt = new Date();
+        this.status = AppointmentStatus.CALLED;
+        this.calledAt ??= new Date();
 
         this.addEvent(new AppointmentCalledEvent({appointment: this}));
+        this.addEvent(new AppointmentChangedEvent({oldState, newState: this}));
+    }
+
+    /**
+     * Inicia o atendimento (ARRIVED | CALLED → IN_PROGRESS). Vindo direto da chegada (fluxo sem
+     * chamada), a chamada e o início ficam com o mesmo horário.
+     */
+    start(): void {
+        this.assertStatusTransition(AppointmentStatus.IN_PROGRESS);
+
+        const oldState = new Appointment(this);
+        const now = new Date();
+        const wasCalled = this.calledAt !== null;
+
+        this.status = AppointmentStatus.IN_PROGRESS;
+        this.calledAt ??= now;
+        this.startedAt = now;
+
+        if (!wasCalled) this.addEvent(new AppointmentCalledEvent({appointment: this}));
+
+        this.addEvent(new AppointmentChangedEvent({oldState, newState: this}));
+    }
+
+    /** O paciente chamado volta para a fila (CALLED → ARRIVED), ex.: estava no banheiro. */
+    returnToQueue(): void {
+        if (this.status !== AppointmentStatus.CALLED) {
+            throw new PreconditionException(`Cannot return to the queue an appointment with status ${this.status}.`);
+        }
+
+        this.assertStatusTransition(AppointmentStatus.ARRIVED);
+
+        const oldState = new Appointment(this);
+
+        this.status = AppointmentStatus.ARRIVED;
+        this.addEvent(new AppointmentChangedEvent({oldState, newState: this}));
+    }
+
+    /** O paciente foi embora sem ser atendido (ARRIVED | CALLED → LEFT). */
+    markLeft(reason: string | null): void {
+        this.assertStatusTransition(AppointmentStatus.LEFT);
+
+        const oldState = new Appointment(this);
+        const normalizedReason = reason?.trim() ?? '';
+
+        this.status = AppointmentStatus.LEFT;
+        this.leftAt = new Date();
+        this.leftReason = normalizedReason.length > 0 ? normalizedReason : null;
+
         this.addEvent(new AppointmentChangedEvent({oldState, newState: this}));
     }
 
@@ -312,6 +399,9 @@ export class Appointment extends AggregateRoot<AppointmentId> {
             status: this.status,
             arrivedAt: this.arrivedAt?.toJSON() ?? null,
             calledAt: this.calledAt?.toJSON() ?? null,
+            startedAt: this.startedAt?.toJSON() ?? null,
+            leftAt: this.leftAt?.toJSON() ?? null,
+            leftReason: this.leftReason,
             roomId: this.roomId?.toJSON() ?? null,
             followUpFromRecordId: this.followUpFromRecordId?.toJSON() ?? null,
             createdAt: this.createdAt.toJSON(),

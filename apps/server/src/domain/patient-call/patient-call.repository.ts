@@ -66,6 +66,8 @@ export interface PatientCallRepository {
     listQueue(clinicId: ClinicId, patientIds: PatientId[] | null): Promise<PatientCallQueueItem[]>;
     lockAppointment(clinicId: ClinicId, appointmentId: AppointmentId): Promise<void>;
     joinQueue(clinicId: ClinicId, appointmentId: AppointmentId, arrivedAt: Date): Promise<boolean>;
+    /** Reabre a entrada fechada pela chamada, quando o paciente volta para a fila (F06). */
+    reopenEntry(clinicId: ClinicId, appointmentId: AppointmentId): Promise<void>;
     findEntry(clinicId: ClinicId, appointmentId: AppointmentId): Promise<PatientCallEntry | null>;
     /** Entrada existe e não foi retirada da fila (pode estar fechada por já estar em atendimento). */
     isAnnounceable(clinicId: ClinicId, appointmentId: AppointmentId): Promise<boolean>;

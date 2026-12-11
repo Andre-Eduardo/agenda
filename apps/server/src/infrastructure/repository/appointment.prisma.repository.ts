@@ -140,6 +140,9 @@ export class AppointmentPrismaRepository extends PrismaRepository implements App
                     canceledReason: data.canceledReason,
                     arrivedAt: data.arrivedAt,
                     calledAt: data.calledAt,
+                    startedAt: data.startedAt,
+                    leftAt: data.leftAt,
+                    leftReason: data.leftReason,
                     updatedAt: data.updatedAt,
                 },
             });
@@ -150,9 +153,12 @@ export class AppointmentPrismaRepository extends PrismaRepository implements App
 
             const closesQueue =
                 fromStatus === AppointmentStatus.ARRIVED ||
-                [AppointmentStatus.CANCELLED, AppointmentStatus.NO_SHOW, AppointmentStatus.COMPLETED].includes(
-                    appointment.status
-                );
+                [
+                    AppointmentStatus.CANCELLED,
+                    AppointmentStatus.NO_SHOW,
+                    AppointmentStatus.COMPLETED,
+                    AppointmentStatus.LEFT,
+                ].includes(appointment.status);
 
             if (closesQueue) {
                 await this.prisma.patientCallEntry.updateMany({
@@ -209,7 +215,7 @@ export class AppointmentPrismaRepository extends PrismaRepository implements App
             where: {
                 attendedByMemberId: attendedByMemberId.toString(),
                 id: excludeId ? {not: excludeId.toString()} : undefined,
-                status: {notIn: ['CANCELLED', 'COMPLETED', 'NO_SHOW']},
+                status: {notIn: ['CANCELLED', 'COMPLETED', 'NO_SHOW', 'LEFT']},
                 startAt: {lt: endAt},
                 endAt: {gt: startAt},
                 deletedAt: null,
@@ -230,7 +236,7 @@ export class AppointmentPrismaRepository extends PrismaRepository implements App
             where: {
                 roomId: roomId.toString(),
                 id: excludeId ? {not: excludeId.toString()} : undefined,
-                status: {notIn: ['CANCELLED', 'COMPLETED', 'NO_SHOW']},
+                status: {notIn: ['CANCELLED', 'COMPLETED', 'NO_SHOW', 'LEFT']},
                 startAt: {lt: endAt},
                 endAt: {gt: startAt},
                 deletedAt: null,

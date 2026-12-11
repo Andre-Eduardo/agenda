@@ -21,9 +21,9 @@ export type AppointmentTriage = TriageMeasurements & {
     updatedAt: Date;
 };
 
-export type AttendanceStatus = 'ARRIVED' | 'IN_PROGRESS';
+export type AttendanceStatus = 'ARRIVED' | 'CALLED' | 'IN_PROGRESS';
 
-/** Paciente que chegou (ou está em atendimento), como a fila do profissional e da recepção o mostram. */
+/** Paciente que chegou, foi chamado ou está em atendimento, como a fila do profissional e da recepção o mostram. */
 export type AttendanceItem = {
     appointmentId: string;
     patientId: string;

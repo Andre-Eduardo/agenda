@@ -559,9 +559,11 @@
       "SCHEDULED": "Scheduled",
       "CONFIRMED": "Confirmed",
       "ARRIVED": "Arrived",
+      "CALLED": "Called",
       "IN_PROGRESS": "In progress",
       "COMPLETED": "Completed",
       "NO_SHOW": "No-show",
+      "LEFT": "Left without being seen",
       "CANCELLED": "Cancelled"
     },
     "accessDenied": "Schedule access unavailable",
@@ -833,7 +835,9 @@
       "waitingTriage": "Waiting for triage",
       "released": "Triage done",
       "waiting": "Waiting to be called",
-      "inProgress": "In attendance"
+      "inProgress": "In attendance",
+      "calledFor_one": "Called {{count}} min ago",
+      "calledFor_other": "Called {{count}} min ago"
     },
     "call": "Call",
     "recall": "Call again",
@@ -870,7 +874,18 @@
     "alreadyReleased": "Patient already released to be called.",
     "invalidFields": "Check the values entered.",
     "close": "Close",
-    "viewTriage": "View triage"
+    "viewTriage": "View triage",
+    "start": "Start",
+    "requeue": "Back to queue",
+    "left": "Left without being seen",
+    "started": "Visit started.",
+    "requeued": "Patient is back in the queue.",
+    "leftDone": "Recorded: the patient left without being seen.",
+    "leftTitle": "Patient left",
+    "leftDescription": "Record that {{name}} left without being seen. This is not counted as a no-show.",
+    "leftReason": "Reason (optional)",
+    "leftHint": "E.g.: did not want to wait, felt unwell, had to leave.",
+    "leftConfirm": "Record"
   },
   "agenda": {
     "openCalendar": "Open calendar",
@@ -942,6 +957,7 @@
       "newPatients": "New patients",
       "avgWait": "Average wait",
       "noShow": "No-shows",
+      "left": "Left without being seen",
       "cancelled": "Cancellations",
       "bookedHours": "Booked hours",
       "pending": "Open",
@@ -967,6 +983,7 @@
       "completed": "Completed",
       "pending": "Open",
       "noShow": "No-shows",
+      "left": "Left without being seen",
       "cancelled": "Cancelled"
     },
     "columns": {
@@ -974,6 +991,7 @@
       "total": "Total",
       "completed": "Completed",
       "noShow": "No-shows",
+      "left": "Left without being seen",
       "cancelled": "Cancelled",
       "pending": "Open",
       "attendanceRate": "Attendance",

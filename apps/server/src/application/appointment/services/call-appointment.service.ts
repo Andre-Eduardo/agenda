@@ -47,7 +47,8 @@ export class CallAppointmentService implements ApplicationService<CallAppointmen
 
         const fromStatus = appointment.status;
 
-        appointment.call();
+        // Fluxo legado (sem chamada separada): vai direto para IN_PROGRESS.
+        appointment.start();
 
         await this.appointmentRepository.saveStatusTransition(appointment, fromStatus, actor, null);
 

@@ -36,7 +36,7 @@ import {
 } from '@agenda-app/client';
 import {useQueryClient, type UseQueryResult} from '@tanstack/react-query';
 import {Link, useNavigate} from '@tanstack/react-router';
-import {X, ArrowUpRight, Pencil, Trash2, CircleCheck, CheckCheck, DoorOpen, PhoneCall, UserX} from 'lucide-react';
+import {X, ArrowUpRight, Pencil, Trash2, CircleCheck, CheckCheck, DoorOpen, PhoneCall, Play, UserX} from 'lucide-react';
 import {useTranslation} from 'react-i18next';
 import {toast} from 'sonner';
 import {Badge} from '@/components/ui/componentes/badge';
@@ -130,7 +130,7 @@ export function AppointmentDetailSheet({
         durMin >= 60 ? `${Math.floor(durMin / 60)}h${durMin % 60 ? ` ${durMin % 60}min` : ''}` : `${durMin} min`;
     const [y, mo, da] = apt.date.split('-').map(Number);
     const date = new Date(y, mo - 1, da);
-    const isDone = ['COMPLETED', 'CANCELLED', 'NO_SHOW'].includes(apt.status);
+    const isDone = ['COMPLETED', 'CANCELLED', 'NO_SHOW', 'LEFT'].includes(apt.status);
     const mayViewClinical = useCan({hasAny: ['clinical-profile:view', 'patient-alert:view']});
     const mayCreateRecord = useCan({has: 'record:create'});
     const canCompleteAppointment = useCan({has: 'appointment:update'});
@@ -326,6 +326,17 @@ export function AppointmentDetailSheet({
                                     <PhoneCall className={icon35} /> Chamar
                                 </Button>
                             )}
+                            {apt.status === 'CALLED' && (
+                                <Button
+                                    size="sm"
+                                    variant="outline"
+                                    className={gap1_5}
+                                    disabled={transitionPending}
+                                    onClick={() => runTransition(call, t('attendance.started'))}
+                                >
+                                    <Play className={icon35} /> {t('attendance.start')}
+                                </Button>
+                            )}
                             {apt.status === 'IN_PROGRESS' && canCompleteAppointment && (
                                 <Button
                                     size="sm"
@@ -353,7 +364,10 @@ export function AppointmentDetailSheet({
                                     <Pencil className={icon35} /> Editar
                                 </Button>
                             )}
-                            {(apt.status === 'SCHEDULED' || apt.status === 'CONFIRMED' || apt.status === 'ARRIVED') && (
+                            {(apt.status === 'SCHEDULED' ||
+                                apt.status === 'CONFIRMED' ||
+                                apt.status === 'ARRIVED' ||
+                                apt.status === 'CALLED') && (
                                 <Button size="sm" variant="outline" className={styles.cancelBtn} onClick={onCancel}>
                                     <Trash2 className={icon35} /> Cancelar consulta
                                 </Button>

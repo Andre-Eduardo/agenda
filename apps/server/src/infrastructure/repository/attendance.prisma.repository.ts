@@ -64,7 +64,7 @@ export class AttendancePrismaRepository extends PrismaRepository implements Atte
             where: {
                 clinicId: id,
                 deletedAt: null,
-                status: {in: ['ARRIVED', 'IN_PROGRESS']},
+                status: {in: ['ARRIVED', 'CALLED', 'IN_PROGRESS']},
                 startAt: {gte: filter.from, lte: filter.to},
                 patient: {deletedAt: null},
                 attendedByMemberId:
@@ -89,7 +89,7 @@ export class AttendancePrismaRepository extends PrismaRepository implements Atte
         });
 
         return rows.flatMap((row): AttendanceItem[] => {
-            if (row.status !== 'ARRIVED' && row.status !== 'IN_PROGRESS') return [];
+            if (row.status !== 'ARRIVED' && row.status !== 'CALLED' && row.status !== 'IN_PROGRESS') return [];
 
             return [
                 {

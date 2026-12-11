@@ -3343,6 +3343,109 @@
         ]
       }
     },
+    "/api/v1/attendance/{id}/start": {
+      "post": {
+        "operationId": "startAttendance",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "format": "uuid",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Care started (ARRIVED or CALLED → IN_PROGRESS)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Appointment"
+                }
+              }
+            }
+          }
+        },
+        "tags": [
+          "Attendance"
+        ]
+      }
+    },
+    "/api/v1/attendance/{id}/requeue": {
+      "post": {
+        "operationId": "requeueAttendance",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "format": "uuid",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Called patient back to the queue (CALLED → ARRIVED)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Appointment"
+                }
+              }
+            }
+          }
+        },
+        "tags": [
+          "Attendance"
+        ]
+      }
+    },
+    "/api/v1/attendance/{id}/left": {
+      "post": {
+        "operationId": "markAttendanceLeft",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "format": "uuid",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/MarkAttendanceLeftDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Patient left without care (ARRIVED or CALLED → LEFT)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Appointment"
+                }
+              }
+            }
+          }
+        },
+        "tags": [
+          "Attendance"
+        ]
+      }
+    },
     "/api/v1/attendance/{id}/finish": {
       "post": {
         "operationId": "finishAttendance",
@@ -16840,6 +16943,7 @@
         "type": "string",
         "enum": [
           "ARRIVED",
+          "CALLED",
           "IN_PROGRESS"
         ]
       },
@@ -17209,7 +17313,9 @@
               "COMPLETED",
               "NO_SHOW",
               "ARRIVED",
-              "IN_PROGRESS"
+              "CALLED",
+              "IN_PROGRESS",
+              "LEFT"
             ],
             "description": "The appointment status"
           },
@@ -17240,6 +17346,23 @@
             "format": "date-time",
             "nullable": true,
             "description": "When the patient was called to the room"
+          },
+          "startedAt": {
+            "type": "string",
+            "format": "date-time",
+            "nullable": true,
+            "description": "When the professional started care"
+          },
+          "leftAt": {
+            "type": "string",
+            "format": "date-time",
+            "nullable": true,
+            "description": "When the patient left without care"
+          },
+          "leftReason": {
+            "type": "string",
+            "nullable": true,
+            "description": "Why the patient left without care"
           },
           "paymentStatus": {
             "nullable": true,
@@ -17284,9 +17407,26 @@
           "note",
           "arrivedAt",
           "calledAt",
+          "startedAt",
+          "leftAt",
+          "leftReason",
           "paymentStatus",
           "revenue",
           "roomId"
+        ]
+      },
+      "MarkAttendanceLeftDto": {
+        "type": "object",
+        "properties": {
+          "reason": {
+            "type": "string",
+            "nullable": true,
+            "maxLength": 500,
+            "description": "Why the patient left without care (optional)"
+          }
+        },
+        "required": [
+          "reason"
         ]
       },
       "AppointmentTriage": {
@@ -17592,7 +17732,9 @@
               "COMPLETED",
               "NO_SHOW",
               "ARRIVED",
-              "IN_PROGRESS"
+              "CALLED",
+              "IN_PROGRESS",
+              "LEFT"
             ],
             "description": "The appointment status"
           },
@@ -17623,6 +17765,23 @@
             "format": "date-time",
             "nullable": true,
             "description": "When the patient was called to the room"
+          },
+          "startedAt": {
+            "type": "string",
+            "format": "date-time",
+            "nullable": true,
+            "description": "When the professional started care"
+          },
+          "leftAt": {
+            "type": "string",
+            "format": "date-time",
+            "nullable": true,
+            "description": "When the patient left without care"
+          },
+          "leftReason": {
+            "type": "string",
+            "nullable": true,
+            "description": "Why the patient left without care"
           },
           "paymentStatus": {
             "nullable": true,
@@ -17677,6 +17836,9 @@
           "note",
           "arrivedAt",
           "calledAt",
+          "startedAt",
+          "leftAt",
+          "leftReason",
           "paymentStatus",
           "revenue",
           "roomId",
@@ -17745,7 +17907,9 @@
               "COMPLETED",
               "NO_SHOW",
               "ARRIVED",
-              "IN_PROGRESS"
+              "CALLED",
+              "IN_PROGRESS",
+              "LEFT"
             ],
             "description": "The appointment status"
           }
@@ -17797,7 +17961,9 @@
               "COMPLETED",
               "NO_SHOW",
               "ARRIVED",
-              "IN_PROGRESS"
+              "CALLED",
+              "IN_PROGRESS",
+              "LEFT"
             ]
           }
         },
@@ -17835,7 +18001,9 @@
               "COMPLETED",
               "NO_SHOW",
               "ARRIVED",
-              "IN_PROGRESS"
+              "CALLED",
+              "IN_PROGRESS",
+              "LEFT"
             ]
           },
           "toStatus": {
@@ -17847,7 +18015,9 @@
               "COMPLETED",
               "NO_SHOW",
               "ARRIVED",
-              "IN_PROGRESS"
+              "CALLED",
+              "IN_PROGRESS",
+              "LEFT"
             ]
           },
           "reason": {
@@ -18039,7 +18209,9 @@
               "COMPLETED",
               "NO_SHOW",
               "ARRIVED",
-              "IN_PROGRESS"
+              "CALLED",
+              "IN_PROGRESS",
+              "LEFT"
             ],
             "description": "The appointment status"
           },
@@ -18070,6 +18242,23 @@
             "format": "date-time",
             "nullable": true,
             "description": "When the patient was called to the room"
+          },
+          "startedAt": {
+            "type": "string",
+            "format": "date-time",
+            "nullable": true,
+            "description": "When the professional started care"
+          },
+          "leftAt": {
+            "type": "string",
+            "format": "date-time",
+            "nullable": true,
+            "description": "When the patient left without care"
+          },
+          "leftReason": {
+            "type": "string",
+            "nullable": true,
+            "description": "Why the patient left without care"
           },
           "paymentStatus": {
             "nullable": true,
@@ -18117,6 +18306,9 @@
           "note",
           "arrivedAt",
           "calledAt",
+          "startedAt",
+          "leftAt",
+          "leftReason",
           "paymentStatus",
           "revenue",
           "roomId",
@@ -24093,14 +24285,18 @@
           "noShow": {
             "type": "number"
           },
+          "left": {
+            "type": "number",
+            "description": "Arrived and left without care (counts as an absence)"
+          },
           "pending": {
             "type": "number",
-            "description": "Scheduled, confirmed, arrived or in progress"
+            "description": "Scheduled, confirmed, arrived, called or in progress"
           },
           "attendanceRate": {
             "type": "number",
             "nullable": true,
-            "description": "completed / (completed + no-show)"
+            "description": "completed / (completed + no-show + left)"
           },
           "noShowRate": {
             "type": "number",
@@ -24134,6 +24330,7 @@
           "completed",
           "cancelled",
           "noShow",
+          "left",
           "pending",
           "attendanceRate",
           "noShowRate",
@@ -24156,7 +24353,9 @@
               "COMPLETED",
               "NO_SHOW",
               "ARRIVED",
-              "IN_PROGRESS"
+              "CALLED",
+              "IN_PROGRESS",
+              "LEFT"
             ]
           },
           "count": {
@@ -24212,6 +24411,10 @@
           "noShow": {
             "type": "number"
           },
+          "left": {
+            "type": "number",
+            "description": "Arrived and left without care (counts as an absence)"
+          },
           "pending": {
             "type": "number"
           },
@@ -24230,6 +24433,7 @@
           "completed",
           "cancelled",
           "noShow",
+          "left",
           "pending",
           "attendanceRate",
           "uniquePatients"
@@ -24275,6 +24479,10 @@
           "noShow": {
             "type": "number"
           },
+          "left": {
+            "type": "number",
+            "description": "Arrived and left without care (counts as an absence)"
+          },
           "pending": {
             "type": "number"
           }
@@ -24285,6 +24493,7 @@
           "completed",
           "cancelled",
           "noShow",
+          "left",
           "pending"
         ]
       },

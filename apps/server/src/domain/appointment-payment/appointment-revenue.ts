@@ -44,7 +44,8 @@ export function projectAppointmentRevenue(
         if (
             procedurePriceInCents === null ||
             appointmentStatus === AppointmentStatus.CANCELLED ||
-            appointmentStatus === AppointmentStatus.NO_SHOW
+            appointmentStatus === AppointmentStatus.NO_SHOW ||
+            appointmentStatus === AppointmentStatus.LEFT
         ) {
             return null;
         }

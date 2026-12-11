@@ -351,6 +351,7 @@ export * from './listSessionsSortCreatedAt';
 export * from './listSessionsSortLastActivityAt';
 export * from './listSessionsSortUpdatedAt';
 export * from './listSessionsStatus';
+export type * from './markAttendanceLeftDto';
 export type * from './markInsuranceClaimPaidInputDto';
 export type * from './memberActiveAddons';
 export type * from './memberBillingReport';

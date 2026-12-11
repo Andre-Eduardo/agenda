@@ -41,7 +41,9 @@ export const STATUS_LABELS: Record<AppointmentStatus, string> = {
     CANCELLED: 'Cancelado',
     NO_SHOW: 'Faltou',
     ARRIVED: 'Chegou',
+    CALLED: 'Chamado',
     IN_PROGRESS: 'Em atendimento',
+    LEFT: 'Não aguardou',
 };
 
 export const TYPE_LABELS: Record<AppointmentType, string> = {

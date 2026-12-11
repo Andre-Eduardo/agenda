@@ -26,7 +26,7 @@ import {HttpResponse, http} from 'msw';
 import type {RequestHandlerOptions} from 'msw';
 import {apiClient} from '../api-client';
 import type {ErrorType} from '../api-client';
-import type {CallAttendanceDto, ListAttendanceParams, SaveTriageDto} from '../models';
+import type {CallAttendanceDto, ListAttendanceParams, MarkAttendanceLeftDto, SaveTriageDto} from '../models';
 import {AppointmentPaymentStatus, AttendanceStatus, ProcedureColor, ProcedureModality} from '../models';
 import type {Appointment, AppointmentTriage, AttendanceCallResult, AttendanceQueue} from '../models';
 
@@ -287,6 +287,163 @@ export const useCallAttendance = <TError = ErrorType<unknown>, TContext = unknow
     TContext
 > => {
     const mutationOptions = getCallAttendanceMutationOptions(options);
+
+    return useMutation(mutationOptions, queryClient);
+};
+
+export const startAttendance = (id: string, options?: SecondParameter<typeof apiClient>, signal?: AbortSignal) => {
+    return apiClient<Appointment>({url: `/api/v1/attendance/${id}/start`, method: 'POST', signal}, options);
+};
+
+export const getStartAttendanceMutationOptions = <TError = ErrorType<unknown>, TContext = unknown>(options?: {
+    mutation?: UseMutationOptions<Awaited<ReturnType<typeof startAttendance>>, TError, {id: string}, TContext>;
+    request?: SecondParameter<typeof apiClient>;
+}): UseMutationOptions<Awaited<ReturnType<typeof startAttendance>>, TError, {id: string}, TContext> => {
+    const mutationKey = ['startAttendance'];
+    const {mutation: mutationOptions, request: requestOptions} = options
+        ? options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey
+            ? options
+            : {...options, mutation: {...options.mutation, mutationKey}}
+        : {mutation: {mutationKey}, request: undefined};
+
+    const mutationFn: MutationFunction<Awaited<ReturnType<typeof startAttendance>>, {id: string}> = (props) => {
+        const {id} = props ?? {};
+
+        return startAttendance(id, requestOptions);
+    };
+
+    return {mutationFn, ...mutationOptions};
+};
+
+export type StartAttendanceMutationResult = NonNullable<Awaited<ReturnType<typeof startAttendance>>>;
+
+export type StartAttendanceMutationError = ErrorType<unknown>;
+
+export const useStartAttendance = <TError = ErrorType<unknown>, TContext = unknown>(
+    options?: {
+        mutation?: UseMutationOptions<Awaited<ReturnType<typeof startAttendance>>, TError, {id: string}, TContext>;
+        request?: SecondParameter<typeof apiClient>;
+    },
+    queryClient?: QueryClient
+): UseMutationResult<Awaited<ReturnType<typeof startAttendance>>, TError, {id: string}, TContext> => {
+    const mutationOptions = getStartAttendanceMutationOptions(options);
+
+    return useMutation(mutationOptions, queryClient);
+};
+
+export const requeueAttendance = (id: string, options?: SecondParameter<typeof apiClient>, signal?: AbortSignal) => {
+    return apiClient<Appointment>({url: `/api/v1/attendance/${id}/requeue`, method: 'POST', signal}, options);
+};
+
+export const getRequeueAttendanceMutationOptions = <TError = ErrorType<unknown>, TContext = unknown>(options?: {
+    mutation?: UseMutationOptions<Awaited<ReturnType<typeof requeueAttendance>>, TError, {id: string}, TContext>;
+    request?: SecondParameter<typeof apiClient>;
+}): UseMutationOptions<Awaited<ReturnType<typeof requeueAttendance>>, TError, {id: string}, TContext> => {
+    const mutationKey = ['requeueAttendance'];
+    const {mutation: mutationOptions, request: requestOptions} = options
+        ? options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey
+            ? options
+            : {...options, mutation: {...options.mutation, mutationKey}}
+        : {mutation: {mutationKey}, request: undefined};
+
+    const mutationFn: MutationFunction<Awaited<ReturnType<typeof requeueAttendance>>, {id: string}> = (props) => {
+        const {id} = props ?? {};
+
+        return requeueAttendance(id, requestOptions);
+    };
+
+    return {mutationFn, ...mutationOptions};
+};
+
+export type RequeueAttendanceMutationResult = NonNullable<Awaited<ReturnType<typeof requeueAttendance>>>;
+
+export type RequeueAttendanceMutationError = ErrorType<unknown>;
+
+export const useRequeueAttendance = <TError = ErrorType<unknown>, TContext = unknown>(
+    options?: {
+        mutation?: UseMutationOptions<Awaited<ReturnType<typeof requeueAttendance>>, TError, {id: string}, TContext>;
+        request?: SecondParameter<typeof apiClient>;
+    },
+    queryClient?: QueryClient
+): UseMutationResult<Awaited<ReturnType<typeof requeueAttendance>>, TError, {id: string}, TContext> => {
+    const mutationOptions = getRequeueAttendanceMutationOptions(options);
+
+    return useMutation(mutationOptions, queryClient);
+};
+
+export const markAttendanceLeft = (
+    id: string,
+    markAttendanceLeftDto: MarkAttendanceLeftDto,
+    options?: SecondParameter<typeof apiClient>,
+    signal?: AbortSignal
+) => {
+    return apiClient<Appointment>(
+        {
+            url: `/api/v1/attendance/${id}/left`,
+            method: 'POST',
+            headers: {'Content-Type': 'application/json'},
+            data: markAttendanceLeftDto,
+            signal,
+        },
+        options
+    );
+};
+
+export const getMarkAttendanceLeftMutationOptions = <TError = ErrorType<unknown>, TContext = unknown>(options?: {
+    mutation?: UseMutationOptions<
+        Awaited<ReturnType<typeof markAttendanceLeft>>,
+        TError,
+        {id: string; data: MarkAttendanceLeftDto},
+        TContext
+    >;
+    request?: SecondParameter<typeof apiClient>;
+}): UseMutationOptions<
+    Awaited<ReturnType<typeof markAttendanceLeft>>,
+    TError,
+    {id: string; data: MarkAttendanceLeftDto},
+    TContext
+> => {
+    const mutationKey = ['markAttendanceLeft'];
+    const {mutation: mutationOptions, request: requestOptions} = options
+        ? options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey
+            ? options
+            : {...options, mutation: {...options.mutation, mutationKey}}
+        : {mutation: {mutationKey}, request: undefined};
+
+    const mutationFn: MutationFunction<
+        Awaited<ReturnType<typeof markAttendanceLeft>>,
+        {id: string; data: MarkAttendanceLeftDto}
+    > = (props) => {
+        const {id, data} = props ?? {};
+
+        return markAttendanceLeft(id, data, requestOptions);
+    };
+
+    return {mutationFn, ...mutationOptions};
+};
+
+export type MarkAttendanceLeftMutationResult = NonNullable<Awaited<ReturnType<typeof markAttendanceLeft>>>;
+export type MarkAttendanceLeftMutationBody = MarkAttendanceLeftDto;
+export type MarkAttendanceLeftMutationError = ErrorType<unknown>;
+
+export const useMarkAttendanceLeft = <TError = ErrorType<unknown>, TContext = unknown>(
+    options?: {
+        mutation?: UseMutationOptions<
+            Awaited<ReturnType<typeof markAttendanceLeft>>,
+            TError,
+            {id: string; data: MarkAttendanceLeftDto},
+            TContext
+        >;
+        request?: SecondParameter<typeof apiClient>;
+    },
+    queryClient?: QueryClient
+): UseMutationResult<
+    Awaited<ReturnType<typeof markAttendanceLeft>>,
+    TError,
+    {id: string; data: MarkAttendanceLeftDto},
+    TContext
+> => {
+    const mutationOptions = getMarkAttendanceLeftMutationOptions(options);
 
     return useMutation(mutationOptions, queryClient);
 };
@@ -664,6 +821,492 @@ export const getCallAttendanceResponseMock200 = (
     ...overrideResponse,
 });
 
+export const getStartAttendanceResponseMock = (overrideResponse: Partial<Appointment> = {}): Appointment => ({
+    id: faker.string.uuid(),
+    createdAt: `${faker.date.past().toISOString().split('.')[0]}Z`,
+    updatedAt: `${faker.date.past().toISOString().split('.')[0]}Z`,
+    clinicId: faker.string.uuid(),
+    patientId: faker.string.uuid(),
+    attendedByMemberId: faker.string.uuid(),
+    createdByMemberId: faker.string.uuid(),
+    startAt: `${faker.date.past().toISOString().split('.')[0]}Z`,
+    endAt: `${faker.date.past().toISOString().split('.')[0]}Z`,
+    durationMinutes: faker.number.float({min: undefined, max: undefined, fractionDigits: 2}),
+    procedure: {
+        ...{
+            id: faker.string.uuid(),
+            name: faker.string.alpha({length: {min: 10, max: 20}}),
+            color: faker.helpers.arrayElement(Object.values(ProcedureColor)),
+            priceInCents: faker.number.float({min: undefined, max: undefined, fractionDigits: 2}),
+            modality: faker.helpers.arrayElement(Object.values(ProcedureModality)),
+        },
+    },
+    type: faker.helpers.arrayElement(['FIRST_VISIT', 'RETURN', 'WALK_IN', 'TELEMEDICINE', 'PROCEDURE'] as const),
+    status: faker.helpers.arrayElement([
+        'SCHEDULED',
+        'CONFIRMED',
+        'CANCELLED',
+        'COMPLETED',
+        'NO_SHOW',
+        'ARRIVED',
+        'CALLED',
+        'IN_PROGRESS',
+        'LEFT',
+    ] as const),
+    canceledAt: faker.helpers.arrayElement([`${faker.date.past().toISOString().split('.')[0]}Z`, null]),
+    canceledReason: {},
+    note: {},
+    arrivedAt: faker.helpers.arrayElement([`${faker.date.past().toISOString().split('.')[0]}Z`, null]),
+    calledAt: faker.helpers.arrayElement([`${faker.date.past().toISOString().split('.')[0]}Z`, null]),
+    startedAt: faker.helpers.arrayElement([`${faker.date.past().toISOString().split('.')[0]}Z`, null]),
+    leftAt: faker.helpers.arrayElement([`${faker.date.past().toISOString().split('.')[0]}Z`, null]),
+    leftReason: faker.helpers.arrayElement([faker.string.alpha({length: {min: 10, max: 20}}), null]),
+    paymentStatus: faker.helpers.arrayElement(Object.values(AppointmentPaymentStatus)),
+    revenue: {
+        ...{
+            expectedBrl: faker.number.float({min: undefined, max: undefined, fractionDigits: 2}),
+            receivedBrl: faker.number.float({min: undefined, max: undefined, fractionDigits: 2}),
+            pendingBrl: faker.number.float({min: undefined, max: undefined, fractionDigits: 2}),
+            paymentMethod: faker.helpers.arrayElement([
+                faker.helpers.arrayElement([
+                    'CASH',
+                    'PIX',
+                    'CREDIT_CARD',
+                    'DEBIT_CARD',
+                    'BANK_TRANSFER',
+                    'INSURANCE',
+                    'COURTESY',
+                    'PACKAGE',
+                    'SUBSCRIPTION',
+                    'MIXED',
+                ] as const),
+                null,
+            ]),
+            status: faker.helpers.arrayElement(Object.values(AppointmentPaymentStatus)),
+            paidAt: faker.helpers.arrayElement([`${faker.date.past().toISOString().split('.')[0]}Z`, null]),
+            insuranceClaimStatus: faker.helpers.arrayElement([
+                faker.helpers.arrayElement([
+                    'DRAFT',
+                    'SUBMITTED',
+                    'PAID',
+                    'PARTIALLY_PAID',
+                    'DENIED',
+                    'APPEALED',
+                    'CANCELLED',
+                ] as const),
+                null,
+            ]),
+        },
+    },
+    roomId: faker.helpers.arrayElement([faker.string.uuid(), null]),
+    ...overrideResponse,
+});
+
+export const getStartAttendanceResponseMock200 = (overrideResponse: Partial<Appointment> = {}): Appointment => ({
+    id: faker.string.uuid(),
+    createdAt: `${faker.date.past().toISOString().split('.')[0]}Z`,
+    updatedAt: `${faker.date.past().toISOString().split('.')[0]}Z`,
+    clinicId: faker.string.uuid(),
+    patientId: faker.string.uuid(),
+    attendedByMemberId: faker.string.uuid(),
+    createdByMemberId: faker.string.uuid(),
+    startAt: `${faker.date.past().toISOString().split('.')[0]}Z`,
+    endAt: `${faker.date.past().toISOString().split('.')[0]}Z`,
+    durationMinutes: faker.number.float({min: undefined, max: undefined, fractionDigits: 2}),
+    procedure: {
+        ...{
+            id: faker.string.uuid(),
+            name: faker.string.alpha({length: {min: 10, max: 20}}),
+            color: faker.helpers.arrayElement(Object.values(ProcedureColor)),
+            priceInCents: faker.number.float({min: undefined, max: undefined, fractionDigits: 2}),
+            modality: faker.helpers.arrayElement(Object.values(ProcedureModality)),
+        },
+    },
+    type: faker.helpers.arrayElement(['FIRST_VISIT', 'RETURN', 'WALK_IN', 'TELEMEDICINE', 'PROCEDURE'] as const),
+    status: faker.helpers.arrayElement([
+        'SCHEDULED',
+        'CONFIRMED',
+        'CANCELLED',
+        'COMPLETED',
+        'NO_SHOW',
+        'ARRIVED',
+        'CALLED',
+        'IN_PROGRESS',
+        'LEFT',
+    ] as const),
+    canceledAt: faker.helpers.arrayElement([`${faker.date.past().toISOString().split('.')[0]}Z`, null]),
+    canceledReason: {},
+    note: {},
+    arrivedAt: faker.helpers.arrayElement([`${faker.date.past().toISOString().split('.')[0]}Z`, null]),
+    calledAt: faker.helpers.arrayElement([`${faker.date.past().toISOString().split('.')[0]}Z`, null]),
+    startedAt: faker.helpers.arrayElement([`${faker.date.past().toISOString().split('.')[0]}Z`, null]),
+    leftAt: faker.helpers.arrayElement([`${faker.date.past().toISOString().split('.')[0]}Z`, null]),
+    leftReason: faker.helpers.arrayElement([faker.string.alpha({length: {min: 10, max: 20}}), null]),
+    paymentStatus: faker.helpers.arrayElement(Object.values(AppointmentPaymentStatus)),
+    revenue: {
+        ...{
+            expectedBrl: faker.number.float({min: undefined, max: undefined, fractionDigits: 2}),
+            receivedBrl: faker.number.float({min: undefined, max: undefined, fractionDigits: 2}),
+            pendingBrl: faker.number.float({min: undefined, max: undefined, fractionDigits: 2}),
+            paymentMethod: faker.helpers.arrayElement([
+                faker.helpers.arrayElement([
+                    'CASH',
+                    'PIX',
+                    'CREDIT_CARD',
+                    'DEBIT_CARD',
+                    'BANK_TRANSFER',
+                    'INSURANCE',
+                    'COURTESY',
+                    'PACKAGE',
+                    'SUBSCRIPTION',
+                    'MIXED',
+                ] as const),
+                null,
+            ]),
+            status: faker.helpers.arrayElement(Object.values(AppointmentPaymentStatus)),
+            paidAt: faker.helpers.arrayElement([`${faker.date.past().toISOString().split('.')[0]}Z`, null]),
+            insuranceClaimStatus: faker.helpers.arrayElement([
+                faker.helpers.arrayElement([
+                    'DRAFT',
+                    'SUBMITTED',
+                    'PAID',
+                    'PARTIALLY_PAID',
+                    'DENIED',
+                    'APPEALED',
+                    'CANCELLED',
+                ] as const),
+                null,
+            ]),
+        },
+    },
+    roomId: faker.helpers.arrayElement([faker.string.uuid(), null]),
+    ...overrideResponse,
+});
+
+export const getRequeueAttendanceResponseMock = (overrideResponse: Partial<Appointment> = {}): Appointment => ({
+    id: faker.string.uuid(),
+    createdAt: `${faker.date.past().toISOString().split('.')[0]}Z`,
+    updatedAt: `${faker.date.past().toISOString().split('.')[0]}Z`,
+    clinicId: faker.string.uuid(),
+    patientId: faker.string.uuid(),
+    attendedByMemberId: faker.string.uuid(),
+    createdByMemberId: faker.string.uuid(),
+    startAt: `${faker.date.past().toISOString().split('.')[0]}Z`,
+    endAt: `${faker.date.past().toISOString().split('.')[0]}Z`,
+    durationMinutes: faker.number.float({min: undefined, max: undefined, fractionDigits: 2}),
+    procedure: {
+        ...{
+            id: faker.string.uuid(),
+            name: faker.string.alpha({length: {min: 10, max: 20}}),
+            color: faker.helpers.arrayElement(Object.values(ProcedureColor)),
+            priceInCents: faker.number.float({min: undefined, max: undefined, fractionDigits: 2}),
+            modality: faker.helpers.arrayElement(Object.values(ProcedureModality)),
+        },
+    },
+    type: faker.helpers.arrayElement(['FIRST_VISIT', 'RETURN', 'WALK_IN', 'TELEMEDICINE', 'PROCEDURE'] as const),
+    status: faker.helpers.arrayElement([
+        'SCHEDULED',
+        'CONFIRMED',
+        'CANCELLED',
+        'COMPLETED',
+        'NO_SHOW',
+        'ARRIVED',
+        'CALLED',
+        'IN_PROGRESS',
+        'LEFT',
+    ] as const),
+    canceledAt: faker.helpers.arrayElement([`${faker.date.past().toISOString().split('.')[0]}Z`, null]),
+    canceledReason: {},
+    note: {},
+    arrivedAt: faker.helpers.arrayElement([`${faker.date.past().toISOString().split('.')[0]}Z`, null]),
+    calledAt: faker.helpers.arrayElement([`${faker.date.past().toISOString().split('.')[0]}Z`, null]),
+    startedAt: faker.helpers.arrayElement([`${faker.date.past().toISOString().split('.')[0]}Z`, null]),
+    leftAt: faker.helpers.arrayElement([`${faker.date.past().toISOString().split('.')[0]}Z`, null]),
+    leftReason: faker.helpers.arrayElement([faker.string.alpha({length: {min: 10, max: 20}}), null]),
+    paymentStatus: faker.helpers.arrayElement(Object.values(AppointmentPaymentStatus)),
+    revenue: {
+        ...{
+            expectedBrl: faker.number.float({min: undefined, max: undefined, fractionDigits: 2}),
+            receivedBrl: faker.number.float({min: undefined, max: undefined, fractionDigits: 2}),
+            pendingBrl: faker.number.float({min: undefined, max: undefined, fractionDigits: 2}),
+            paymentMethod: faker.helpers.arrayElement([
+                faker.helpers.arrayElement([
+                    'CASH',
+                    'PIX',
+                    'CREDIT_CARD',
+                    'DEBIT_CARD',
+                    'BANK_TRANSFER',
+                    'INSURANCE',
+                    'COURTESY',
+                    'PACKAGE',
+                    'SUBSCRIPTION',
+                    'MIXED',
+                ] as const),
+                null,
+            ]),
+            status: faker.helpers.arrayElement(Object.values(AppointmentPaymentStatus)),
+            paidAt: faker.helpers.arrayElement([`${faker.date.past().toISOString().split('.')[0]}Z`, null]),
+            insuranceClaimStatus: faker.helpers.arrayElement([
+                faker.helpers.arrayElement([
+                    'DRAFT',
+                    'SUBMITTED',
+                    'PAID',
+                    'PARTIALLY_PAID',
+                    'DENIED',
+                    'APPEALED',
+                    'CANCELLED',
+                ] as const),
+                null,
+            ]),
+        },
+    },
+    roomId: faker.helpers.arrayElement([faker.string.uuid(), null]),
+    ...overrideResponse,
+});
+
+export const getRequeueAttendanceResponseMock200 = (overrideResponse: Partial<Appointment> = {}): Appointment => ({
+    id: faker.string.uuid(),
+    createdAt: `${faker.date.past().toISOString().split('.')[0]}Z`,
+    updatedAt: `${faker.date.past().toISOString().split('.')[0]}Z`,
+    clinicId: faker.string.uuid(),
+    patientId: faker.string.uuid(),
+    attendedByMemberId: faker.string.uuid(),
+    createdByMemberId: faker.string.uuid(),
+    startAt: `${faker.date.past().toISOString().split('.')[0]}Z`,
+    endAt: `${faker.date.past().toISOString().split('.')[0]}Z`,
+    durationMinutes: faker.number.float({min: undefined, max: undefined, fractionDigits: 2}),
+    procedure: {
+        ...{
+            id: faker.string.uuid(),
+            name: faker.string.alpha({length: {min: 10, max: 20}}),
+            color: faker.helpers.arrayElement(Object.values(ProcedureColor)),
+            priceInCents: faker.number.float({min: undefined, max: undefined, fractionDigits: 2}),
+            modality: faker.helpers.arrayElement(Object.values(ProcedureModality)),
+        },
+    },
+    type: faker.helpers.arrayElement(['FIRST_VISIT', 'RETURN', 'WALK_IN', 'TELEMEDICINE', 'PROCEDURE'] as const),
+    status: faker.helpers.arrayElement([
+        'SCHEDULED',
+        'CONFIRMED',
+        'CANCELLED',
+        'COMPLETED',
+        'NO_SHOW',
+        'ARRIVED',
+        'CALLED',
+        'IN_PROGRESS',
+        'LEFT',
+    ] as const),
+    canceledAt: faker.helpers.arrayElement([`${faker.date.past().toISOString().split('.')[0]}Z`, null]),
+    canceledReason: {},
+    note: {},
+    arrivedAt: faker.helpers.arrayElement([`${faker.date.past().toISOString().split('.')[0]}Z`, null]),
+    calledAt: faker.helpers.arrayElement([`${faker.date.past().toISOString().split('.')[0]}Z`, null]),
+    startedAt: faker.helpers.arrayElement([`${faker.date.past().toISOString().split('.')[0]}Z`, null]),
+    leftAt: faker.helpers.arrayElement([`${faker.date.past().toISOString().split('.')[0]}Z`, null]),
+    leftReason: faker.helpers.arrayElement([faker.string.alpha({length: {min: 10, max: 20}}), null]),
+    paymentStatus: faker.helpers.arrayElement(Object.values(AppointmentPaymentStatus)),
+    revenue: {
+        ...{
+            expectedBrl: faker.number.float({min: undefined, max: undefined, fractionDigits: 2}),
+            receivedBrl: faker.number.float({min: undefined, max: undefined, fractionDigits: 2}),
+            pendingBrl: faker.number.float({min: undefined, max: undefined, fractionDigits: 2}),
+            paymentMethod: faker.helpers.arrayElement([
+                faker.helpers.arrayElement([
+                    'CASH',
+                    'PIX',
+                    'CREDIT_CARD',
+                    'DEBIT_CARD',
+                    'BANK_TRANSFER',
+                    'INSURANCE',
+                    'COURTESY',
+                    'PACKAGE',
+                    'SUBSCRIPTION',
+                    'MIXED',
+                ] as const),
+                null,
+            ]),
+            status: faker.helpers.arrayElement(Object.values(AppointmentPaymentStatus)),
+            paidAt: faker.helpers.arrayElement([`${faker.date.past().toISOString().split('.')[0]}Z`, null]),
+            insuranceClaimStatus: faker.helpers.arrayElement([
+                faker.helpers.arrayElement([
+                    'DRAFT',
+                    'SUBMITTED',
+                    'PAID',
+                    'PARTIALLY_PAID',
+                    'DENIED',
+                    'APPEALED',
+                    'CANCELLED',
+                ] as const),
+                null,
+            ]),
+        },
+    },
+    roomId: faker.helpers.arrayElement([faker.string.uuid(), null]),
+    ...overrideResponse,
+});
+
+export const getMarkAttendanceLeftResponseMock = (overrideResponse: Partial<Appointment> = {}): Appointment => ({
+    id: faker.string.uuid(),
+    createdAt: `${faker.date.past().toISOString().split('.')[0]}Z`,
+    updatedAt: `${faker.date.past().toISOString().split('.')[0]}Z`,
+    clinicId: faker.string.uuid(),
+    patientId: faker.string.uuid(),
+    attendedByMemberId: faker.string.uuid(),
+    createdByMemberId: faker.string.uuid(),
+    startAt: `${faker.date.past().toISOString().split('.')[0]}Z`,
+    endAt: `${faker.date.past().toISOString().split('.')[0]}Z`,
+    durationMinutes: faker.number.float({min: undefined, max: undefined, fractionDigits: 2}),
+    procedure: {
+        ...{
+            id: faker.string.uuid(),
+            name: faker.string.alpha({length: {min: 10, max: 20}}),
+            color: faker.helpers.arrayElement(Object.values(ProcedureColor)),
+            priceInCents: faker.number.float({min: undefined, max: undefined, fractionDigits: 2}),
+            modality: faker.helpers.arrayElement(Object.values(ProcedureModality)),
+        },
+    },
+    type: faker.helpers.arrayElement(['FIRST_VISIT', 'RETURN', 'WALK_IN', 'TELEMEDICINE', 'PROCEDURE'] as const),
+    status: faker.helpers.arrayElement([
+        'SCHEDULED',
+        'CONFIRMED',
+        'CANCELLED',
+        'COMPLETED',
+        'NO_SHOW',
+        'ARRIVED',
+        'CALLED',
+        'IN_PROGRESS',
+        'LEFT',
+    ] as const),
+    canceledAt: faker.helpers.arrayElement([`${faker.date.past().toISOString().split('.')[0]}Z`, null]),
+    canceledReason: {},
+    note: {},
+    arrivedAt: faker.helpers.arrayElement([`${faker.date.past().toISOString().split('.')[0]}Z`, null]),
+    calledAt: faker.helpers.arrayElement([`${faker.date.past().toISOString().split('.')[0]}Z`, null]),
+    startedAt: faker.helpers.arrayElement([`${faker.date.past().toISOString().split('.')[0]}Z`, null]),
+    leftAt: faker.helpers.arrayElement([`${faker.date.past().toISOString().split('.')[0]}Z`, null]),
+    leftReason: faker.helpers.arrayElement([faker.string.alpha({length: {min: 10, max: 20}}), null]),
+    paymentStatus: faker.helpers.arrayElement(Object.values(AppointmentPaymentStatus)),
+    revenue: {
+        ...{
+            expectedBrl: faker.number.float({min: undefined, max: undefined, fractionDigits: 2}),
+            receivedBrl: faker.number.float({min: undefined, max: undefined, fractionDigits: 2}),
+            pendingBrl: faker.number.float({min: undefined, max: undefined, fractionDigits: 2}),
+            paymentMethod: faker.helpers.arrayElement([
+                faker.helpers.arrayElement([
+                    'CASH',
+                    'PIX',
+                    'CREDIT_CARD',
+                    'DEBIT_CARD',
+                    'BANK_TRANSFER',
+                    'INSURANCE',
+                    'COURTESY',
+                    'PACKAGE',
+                    'SUBSCRIPTION',
+                    'MIXED',
+                ] as const),
+                null,
+            ]),
+            status: faker.helpers.arrayElement(Object.values(AppointmentPaymentStatus)),
+            paidAt: faker.helpers.arrayElement([`${faker.date.past().toISOString().split('.')[0]}Z`, null]),
+            insuranceClaimStatus: faker.helpers.arrayElement([
+                faker.helpers.arrayElement([
+                    'DRAFT',
+                    'SUBMITTED',
+                    'PAID',
+                    'PARTIALLY_PAID',
+                    'DENIED',
+                    'APPEALED',
+                    'CANCELLED',
+                ] as const),
+                null,
+            ]),
+        },
+    },
+    roomId: faker.helpers.arrayElement([faker.string.uuid(), null]),
+    ...overrideResponse,
+});
+
+export const getMarkAttendanceLeftResponseMock200 = (overrideResponse: Partial<Appointment> = {}): Appointment => ({
+    id: faker.string.uuid(),
+    createdAt: `${faker.date.past().toISOString().split('.')[0]}Z`,
+    updatedAt: `${faker.date.past().toISOString().split('.')[0]}Z`,
+    clinicId: faker.string.uuid(),
+    patientId: faker.string.uuid(),
+    attendedByMemberId: faker.string.uuid(),
+    createdByMemberId: faker.string.uuid(),
+    startAt: `${faker.date.past().toISOString().split('.')[0]}Z`,
+    endAt: `${faker.date.past().toISOString().split('.')[0]}Z`,
+    durationMinutes: faker.number.float({min: undefined, max: undefined, fractionDigits: 2}),
+    procedure: {
+        ...{
+            id: faker.string.uuid(),
+            name: faker.string.alpha({length: {min: 10, max: 20}}),
+            color: faker.helpers.arrayElement(Object.values(ProcedureColor)),
+            priceInCents: faker.number.float({min: undefined, max: undefined, fractionDigits: 2}),
+            modality: faker.helpers.arrayElement(Object.values(ProcedureModality)),
+        },
+    },
+    type: faker.helpers.arrayElement(['FIRST_VISIT', 'RETURN', 'WALK_IN', 'TELEMEDICINE', 'PROCEDURE'] as const),
+    status: faker.helpers.arrayElement([
+        'SCHEDULED',
+        'CONFIRMED',
+        'CANCELLED',
+        'COMPLETED',
+        'NO_SHOW',
+        'ARRIVED',
+        'CALLED',
+        'IN_PROGRESS',
+        'LEFT',
+    ] as const),
+    canceledAt: faker.helpers.arrayElement([`${faker.date.past().toISOString().split('.')[0]}Z`, null]),
+    canceledReason: {},
+    note: {},
+    arrivedAt: faker.helpers.arrayElement([`${faker.date.past().toISOString().split('.')[0]}Z`, null]),
+    calledAt: faker.helpers.arrayElement([`${faker.date.past().toISOString().split('.')[0]}Z`, null]),
+    startedAt: faker.helpers.arrayElement([`${faker.date.past().toISOString().split('.')[0]}Z`, null]),
+    leftAt: faker.helpers.arrayElement([`${faker.date.past().toISOString().split('.')[0]}Z`, null]),
+    leftReason: faker.helpers.arrayElement([faker.string.alpha({length: {min: 10, max: 20}}), null]),
+    paymentStatus: faker.helpers.arrayElement(Object.values(AppointmentPaymentStatus)),
+    revenue: {
+        ...{
+            expectedBrl: faker.number.float({min: undefined, max: undefined, fractionDigits: 2}),
+            receivedBrl: faker.number.float({min: undefined, max: undefined, fractionDigits: 2}),
+            pendingBrl: faker.number.float({min: undefined, max: undefined, fractionDigits: 2}),
+            paymentMethod: faker.helpers.arrayElement([
+                faker.helpers.arrayElement([
+                    'CASH',
+                    'PIX',
+                    'CREDIT_CARD',
+                    'DEBIT_CARD',
+                    'BANK_TRANSFER',
+                    'INSURANCE',
+                    'COURTESY',
+                    'PACKAGE',
+                    'SUBSCRIPTION',
+                    'MIXED',
+                ] as const),
+                null,
+            ]),
+            status: faker.helpers.arrayElement(Object.values(AppointmentPaymentStatus)),
+            paidAt: faker.helpers.arrayElement([`${faker.date.past().toISOString().split('.')[0]}Z`, null]),
+            insuranceClaimStatus: faker.helpers.arrayElement([
+                faker.helpers.arrayElement([
+                    'DRAFT',
+                    'SUBMITTED',
+                    'PAID',
+                    'PARTIALLY_PAID',
+                    'DENIED',
+                    'APPEALED',
+                    'CANCELLED',
+                ] as const),
+                null,
+            ]),
+        },
+    },
+    roomId: faker.helpers.arrayElement([faker.string.uuid(), null]),
+    ...overrideResponse,
+});
+
 export const getFinishAttendanceResponseMock = (overrideResponse: Partial<Appointment> = {}): Appointment => ({
     id: faker.string.uuid(),
     createdAt: `${faker.date.past().toISOString().split('.')[0]}Z`,
@@ -692,13 +1335,18 @@ export const getFinishAttendanceResponseMock = (overrideResponse: Partial<Appoin
         'COMPLETED',
         'NO_SHOW',
         'ARRIVED',
+        'CALLED',
         'IN_PROGRESS',
+        'LEFT',
     ] as const),
     canceledAt: faker.helpers.arrayElement([`${faker.date.past().toISOString().split('.')[0]}Z`, null]),
     canceledReason: {},
     note: {},
     arrivedAt: faker.helpers.arrayElement([`${faker.date.past().toISOString().split('.')[0]}Z`, null]),
     calledAt: faker.helpers.arrayElement([`${faker.date.past().toISOString().split('.')[0]}Z`, null]),
+    startedAt: faker.helpers.arrayElement([`${faker.date.past().toISOString().split('.')[0]}Z`, null]),
+    leftAt: faker.helpers.arrayElement([`${faker.date.past().toISOString().split('.')[0]}Z`, null]),
+    leftReason: faker.helpers.arrayElement([faker.string.alpha({length: {min: 10, max: 20}}), null]),
     paymentStatus: faker.helpers.arrayElement(Object.values(AppointmentPaymentStatus)),
     revenue: {
         ...{
@@ -768,13 +1416,18 @@ export const getFinishAttendanceResponseMock200 = (overrideResponse: Partial<App
         'COMPLETED',
         'NO_SHOW',
         'ARRIVED',
+        'CALLED',
         'IN_PROGRESS',
+        'LEFT',
     ] as const),
     canceledAt: faker.helpers.arrayElement([`${faker.date.past().toISOString().split('.')[0]}Z`, null]),
     canceledReason: {},
     note: {},
     arrivedAt: faker.helpers.arrayElement([`${faker.date.past().toISOString().split('.')[0]}Z`, null]),
     calledAt: faker.helpers.arrayElement([`${faker.date.past().toISOString().split('.')[0]}Z`, null]),
+    startedAt: faker.helpers.arrayElement([`${faker.date.past().toISOString().split('.')[0]}Z`, null]),
+    leftAt: faker.helpers.arrayElement([`${faker.date.past().toISOString().split('.')[0]}Z`, null]),
+    leftReason: faker.helpers.arrayElement([faker.string.alpha({length: {min: 10, max: 20}}), null]),
     paymentStatus: faker.helpers.arrayElement(Object.values(AppointmentPaymentStatus)),
     revenue: {
         ...{
@@ -1072,6 +1725,150 @@ export const getCallAttendanceMockHandler200 = (
     );
 };
 
+export const getStartAttendanceMockHandler = (
+    overrideResponse?:
+        | Appointment
+        | ((info: Parameters<Parameters<typeof http.post>[1]>[0]) => Promise<Appointment> | Appointment),
+    options?: RequestHandlerOptions
+) => {
+    return http.post(
+        '*/api/v1/attendance/:id/start',
+        async (info) => {
+            return new HttpResponse(
+                JSON.stringify(
+                    overrideResponse !== undefined
+                        ? typeof overrideResponse === 'function'
+                            ? await overrideResponse(info)
+                            : overrideResponse
+                        : getStartAttendanceResponseMock()
+                ),
+                {status: 200, headers: {'Content-Type': 'application/json'}}
+            );
+        },
+        options
+    );
+};
+
+export const getStartAttendanceMockHandler200 = (
+    overrideResponse?:
+        | Appointment
+        | ((info: Parameters<Parameters<typeof http.post>[1]>[0]) => Promise<Appointment> | Appointment),
+    options?: RequestHandlerOptions
+) => {
+    return http.post(
+        '*/api/v1/attendance/:id/start',
+        async (info) => {
+            return new HttpResponse(
+                JSON.stringify(
+                    overrideResponse !== undefined
+                        ? typeof overrideResponse === 'function'
+                            ? await overrideResponse(info)
+                            : overrideResponse
+                        : getStartAttendanceResponseMock200()
+                ),
+                {status: 200, headers: {'Content-Type': 'application/json'}}
+            );
+        },
+        options
+    );
+};
+
+export const getRequeueAttendanceMockHandler = (
+    overrideResponse?:
+        | Appointment
+        | ((info: Parameters<Parameters<typeof http.post>[1]>[0]) => Promise<Appointment> | Appointment),
+    options?: RequestHandlerOptions
+) => {
+    return http.post(
+        '*/api/v1/attendance/:id/requeue',
+        async (info) => {
+            return new HttpResponse(
+                JSON.stringify(
+                    overrideResponse !== undefined
+                        ? typeof overrideResponse === 'function'
+                            ? await overrideResponse(info)
+                            : overrideResponse
+                        : getRequeueAttendanceResponseMock()
+                ),
+                {status: 200, headers: {'Content-Type': 'application/json'}}
+            );
+        },
+        options
+    );
+};
+
+export const getRequeueAttendanceMockHandler200 = (
+    overrideResponse?:
+        | Appointment
+        | ((info: Parameters<Parameters<typeof http.post>[1]>[0]) => Promise<Appointment> | Appointment),
+    options?: RequestHandlerOptions
+) => {
+    return http.post(
+        '*/api/v1/attendance/:id/requeue',
+        async (info) => {
+            return new HttpResponse(
+                JSON.stringify(
+                    overrideResponse !== undefined
+                        ? typeof overrideResponse === 'function'
+                            ? await overrideResponse(info)
+                            : overrideResponse
+                        : getRequeueAttendanceResponseMock200()
+                ),
+                {status: 200, headers: {'Content-Type': 'application/json'}}
+            );
+        },
+        options
+    );
+};
+
+export const getMarkAttendanceLeftMockHandler = (
+    overrideResponse?:
+        | Appointment
+        | ((info: Parameters<Parameters<typeof http.post>[1]>[0]) => Promise<Appointment> | Appointment),
+    options?: RequestHandlerOptions
+) => {
+    return http.post(
+        '*/api/v1/attendance/:id/left',
+        async (info) => {
+            return new HttpResponse(
+                JSON.stringify(
+                    overrideResponse !== undefined
+                        ? typeof overrideResponse === 'function'
+                            ? await overrideResponse(info)
+                            : overrideResponse
+                        : getMarkAttendanceLeftResponseMock()
+                ),
+                {status: 200, headers: {'Content-Type': 'application/json'}}
+            );
+        },
+        options
+    );
+};
+
+export const getMarkAttendanceLeftMockHandler200 = (
+    overrideResponse?:
+        | Appointment
+        | ((info: Parameters<Parameters<typeof http.post>[1]>[0]) => Promise<Appointment> | Appointment),
+    options?: RequestHandlerOptions
+) => {
+    return http.post(
+        '*/api/v1/attendance/:id/left',
+        async (info) => {
+            return new HttpResponse(
+                JSON.stringify(
+                    overrideResponse !== undefined
+                        ? typeof overrideResponse === 'function'
+                            ? await overrideResponse(info)
+                            : overrideResponse
+                        : getMarkAttendanceLeftResponseMock200()
+                ),
+                {status: 200, headers: {'Content-Type': 'application/json'}}
+            );
+        },
+        options
+    );
+};
+
 export const getFinishAttendanceMockHandler = (
     overrideResponse?:
         | Appointment
@@ -1219,6 +2016,9 @@ export const getSaveAttendanceTriageMockHandler200 = (
 export const getAttendanceMock = () => [
     getListAttendanceMockHandler(),
     getCallAttendanceMockHandler(),
+    getStartAttendanceMockHandler(),
+    getRequeueAttendanceMockHandler(),
+    getMarkAttendanceLeftMockHandler(),
     getFinishAttendanceMockHandler(),
     getGetAttendanceTriageMockHandler(),
     getSaveAttendanceTriageMockHandler(),

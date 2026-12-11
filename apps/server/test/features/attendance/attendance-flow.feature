@@ -18,7 +18,7 @@ Feature: Attendance flow — arrival, triage, call and finish
         And a clinic member "recep" with role "SECRETARY" in clinic "dr_house"
         And patient "waiting" has arrived for an appointment with "dr_house"
 
-    Scenario: The attending professional sees the arrived patient, calls it to the room and finishes
+    Scenario: The attending professional calls the patient, starts the visit and finishes
         Then the "mine" attendance queue lists appointment "waiting" with:
             | status   | ARRIVED |
             | callable | true    |
@@ -26,9 +26,32 @@ Feature: Attendance flow — arrival, triage, call and finish
         And calling appointment "waiting" to "Consultório 1" responds 200
         And the last call was "not shown" on the TV
         And the "mine" attendance queue lists appointment "waiting" with:
-            | status | IN_PROGRESS |
+            | status | CALLED |
+        And finishing appointment "waiting" responds 409
+        And the attendance action "start" on appointment "waiting" responds 200 with status "IN_PROGRESS"
+        And the attendance action "start" on appointment "waiting" responds 409 with status "IN_PROGRESS"
         And finishing appointment "waiting" responds 200
         And the "mine" attendance queue is empty
+        And the history of appointment "waiting" shows "SCHEDULED>ARRIVED, ARRIVED>CALLED, CALLED>IN_PROGRESS, IN_PROGRESS>COMPLETED"
+
+    Scenario: A called patient who left is recorded apart from a no-show
+        When calling appointment "waiting" to "Sala 1" responds 200
+        And calling appointment "waiting" to "Sala 1" responds 200
+        Then the attendance action "left" on appointment "waiting" responds 200 with status "LEFT"
+        And appointment "waiting" left with reason "Não quis esperar"
+        And the "mine" attendance queue is empty
+        And the attendance action "start" on appointment "waiting" responds 409 with status "LEFT"
+        And the history of appointment "waiting" shows "SCHEDULED>ARRIVED, ARRIVED>CALLED, CALLED>LEFT"
+
+    Scenario: A called patient goes back to the queue and is called again
+        When calling appointment "waiting" to "Sala 1" responds 200
+        Then the attendance action "requeue" on appointment "waiting" responds 200 with status "ARRIVED"
+        And the "mine" attendance queue lists appointment "waiting" with:
+            | status   | ARRIVED |
+            | callable | true    |
+        And the attendance action "requeue" on appointment "waiting" responds 409 with status "ARRIVED"
+        And calling appointment "waiting" to "Sala 2" responds 200
+        And the attendance action "start" on appointment "waiting" responds 200 with status "IN_PROGRESS"
 
     Scenario: Another professional cannot see, call or finish a patient of someone else's agenda
         Given I am signed in as "dr_wilson" with clinic member "${ref:id:clinicMember:dr_wilson}"
@@ -47,6 +70,7 @@ Feature: Attendance flow — arrival, triage, call and finish
         Then the "all" attendance queue lists appointment "waiting" with:
             | mine | false |
         And calling appointment "waiting" to "Sala 2" responds 200
+        And the attendance action "start" on appointment "waiting" responds 200 with status "IN_PROGRESS"
         And finishing appointment "waiting" responds 200
 
     Scenario: With triage required the patient is callable only after the reception releases it
@@ -73,6 +97,7 @@ Feature: Attendance flow — arrival, triage, call and finish
         And calling appointment "waiting" to "Sala 3" responds 200
         And the last call was "shown" on the TV
         And appointment "waiting" has 2 recorded announcements
+        And the history of appointment "waiting" shows "SCHEDULED>ARRIVED, ARRIVED>CALLED"
 
     Scenario: Agenda access lets the reception see the day list and register arrivals
         Given patient "booked" is booked with "dr_house"
