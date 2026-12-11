@@ -9,6 +9,7 @@ import {ClinicMember, ClinicMemberRole} from '@domain/clinic-member/entities';
 import type {ClinicRepository} from '@domain/clinic/clinic.repository';
 import {Clinic, ClinicAccountType} from '@domain/clinic/entities';
 import type {EventDispatcher} from '@domain/event';
+import {CouncilKind, ProfessionKind} from '@domain/professional-profile/entities';
 import type {ProfessionalRepository} from '@domain/professional/professional.repository';
 import {DuplicateUsernameException} from '@domain/user/user.exceptions';
 import type {UserRepository} from '@domain/user/user.repository';
@@ -92,6 +93,10 @@ describe('Solo onboarding', () => {
         expect(member).toBeInstanceOf(ClinicMember);
         expect(member?.roles).toEqual([ClinicMemberRole.OWNER, ClinicMemberRole.PROFESSIONAL]);
         expect(professionalRepository.save).toHaveBeenCalledTimes(1);
+        expect(professionalRepository.save.mock.calls[0]?.[0]).toMatchObject({
+            professionKind: ProfessionKind.PSYCHOLOGY,
+            council: CouncilKind.CRP,
+        });
         expect(subscriptionService.createSubscription).toHaveBeenCalledWith(
             member?.id.toString(),
             clinic?.id.toString(),

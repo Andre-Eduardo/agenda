@@ -1,6 +1,6 @@
 # F15 — Perfil por profissão
 
-**Status:** ⏳ Pendente · **Esforço:** médio · **Base para:** F16, F20, F21, F22 · **Referências:** Pulse (`src/lib/especialidades.ts`: rótulos SOAP, conselho e documento por especialidade), SensPsi (regras de psicologia)
+**Status:** ✅ Concluída · **Esforço:** médio · **Base para:** F16, F20, F21, F22 · **Referências:** Pulse (`src/lib/especialidades.ts`: rótulos SOAP, conselho e documento por especialidade), SensPsi (regras de psicologia)
 
 ## Objetivo
 Um mecanismo único para que médico, fisioterapeuta e psicólogo usem o mesmo prontuário, agenda e
@@ -50,3 +50,20 @@ perfil**, nunca como módulo separado.
 - Trocar a profissão de um profissional muda rótulos, formulários sugeridos e documentos sem
   alterar outras telas.
 - Médico continua com o comportamento atual (perfil MEDICINE = estado de hoje).
+
+## Como ficou (implementação)
+- Domínio em `apps/server/src/domain/professional-profile/entities`: `ProfessionKind`, `CouncilKind`,
+  `inferProfessionKind` (psiquiatria fica em MEDICINE mesmo com grupo de IA SAUDE_MENTAL) e
+  `PROFESSION_PROFILES` (versão 1 de cada perfil).
+- `Professional` ganhou `professionKind` (padrão MEDICINE), `council` e `councilState`. A migração
+  `20261211010000_professional_profession_kind` preenche a profissão pelo grupo de IA e, sem grupo,
+  pelo texto da especialidade; o conselho vem do perfil.
+- API: `GET /profession-profiles`, `GET /clinic-members/:memberId/profession-profile` (membro sem
+  cadastro de profissional recebe MEDICINE) e `ProfessionalDto.professionProfile`.
+- Rótulos vêm do servidor em pt-BR (os conselhos e documentos são brasileiros). Se o app passar a ter
+  clínicas fora do Brasil, trocar por chaves de i18n.
+- Web: hook `useProfessionProfile(memberId?)`; nova evolução e detalhe do registro leem seções,
+  título, template e condutas do perfil; cadastro de profissional e configurações salvam profissão,
+  conselho e UF.
+- Playwright não foi adicionado neste PR: a cobertura ficou em testes unitários e no BDD
+  `test/features/professional-profile/profession-profile.feature`.

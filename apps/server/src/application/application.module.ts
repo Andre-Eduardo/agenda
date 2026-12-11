@@ -52,6 +52,7 @@ import {PaymentModule} from '@application/payment/payment.module';
 import {PayoutModule} from '@application/payout/payout.module';
 import {ProcedureModule} from '@application/procedure/procedure.module';
 import {ProfessionalAgendaAccessModule} from '@application/professional-agenda-access/professional-agenda-access.module';
+import {ProfessionalProfileModule} from '@application/professional-profile/professional-profile.module';
 import {ProfessionalModule} from '@application/professional/professional.module';
 import {RecordModule} from '@application/record/record.module';
 import {RoomModule} from '@application/room/room.module';
@@ -162,6 +163,7 @@ const guards: Provider[] = [
         UserModule,
         OnboardingModule,
         ProfessionalModule,
+        ProfessionalProfileModule,
         PatientModule,
         PatientCallModule,
         AttendanceModule,

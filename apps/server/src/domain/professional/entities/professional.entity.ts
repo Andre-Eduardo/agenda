@@ -9,6 +9,11 @@ import {EntityId} from '@domain/@shared/entity/id';
 import type {ClinicMemberId} from '@domain/clinic-member/entities';
 import type {AiSpecialtyGroup} from '@domain/form-template/entities';
 import {
+    type CouncilKind,
+    type ProfessionKind,
+    inferProfessionKind,
+} from '@domain/professional-profile/entities/profession-kind';
+import {
     ProfessionalCreatedEvent,
     ProfessionalChangedEvent,
     ProfessionalDeletedEvent,
@@ -16,7 +21,8 @@ import {
 import type {RoomId} from '@domain/room/entities';
 
 export type ProfessionalProps = EntityProps<Professional>;
-export type CreateProfessional = CreateEntity<Professional>;
+export type CreateProfessional = Omit<CreateEntity<Professional>, 'professionKind' | 'council' | 'councilState'> &
+    Partial<Pick<ProfessionalProps, 'professionKind' | 'council' | 'councilState'>>;
 export type UpdateProfessional = Partial<ProfessionalProps>;
 
 /**
@@ -38,6 +44,12 @@ export class Professional extends AggregateRoot<ProfessionalId> {
     specialtyNormalized: AiSpecialtyGroup | null;
     /** Sala usada por padrão ao agendar com este profissional (pode ser trocada por agendamento). */
     defaultRoomId: RoomId | null;
+    /** Profissão que define o perfil (rótulos, documentos, condutas). Ver F15. */
+    professionKind: ProfessionKind;
+    /** Conselho onde o registro foi emitido (CRM, CREFITO, CRP...). */
+    council: CouncilKind | null;
+    /** UF do conselho regional (ex.: "SP"). */
+    councilState: string | null;
 
     constructor(props: AllEntityProps<Professional>) {
         super(props);
@@ -46,6 +58,9 @@ export class Professional extends AggregateRoot<ProfessionalId> {
         this.specialty = props.specialty ?? null;
         this.specialtyNormalized = props.specialtyNormalized ?? null;
         this.defaultRoomId = props.defaultRoomId ?? null;
+        this.professionKind = props.professionKind;
+        this.council = props.council ?? null;
+        this.councilState = props.councilState ?? null;
     }
 
     static create(props: CreateProfessional): Professional {
@@ -59,6 +74,10 @@ export class Professional extends AggregateRoot<ProfessionalId> {
             specialty: props.specialty ?? null,
             specialtyNormalized: props.specialtyNormalized ?? null,
             defaultRoomId: props.defaultRoomId ?? null,
+            professionKind:
+                props.professionKind ?? inferProfessionKind(props.specialty ?? null, props.specialtyNormalized ?? null),
+            council: props.council ?? null,
+            councilState: props.councilState ?? null,
             createdAt: now,
             updatedAt: now,
             deletedAt: null,
@@ -93,6 +112,18 @@ export class Professional extends AggregateRoot<ProfessionalId> {
             this.defaultRoomId = props.defaultRoomId;
         }
 
+        if (props.professionKind !== undefined) {
+            this.professionKind = props.professionKind;
+        }
+
+        if (props.council !== undefined) {
+            this.council = props.council;
+        }
+
+        if (props.councilState !== undefined) {
+            this.councilState = props.councilState;
+        }
+
         this.addEvent(new ProfessionalChangedEvent({oldState, newState: this}));
     }
 
@@ -104,6 +135,9 @@ export class Professional extends AggregateRoot<ProfessionalId> {
             specialty: this.specialty,
             specialtyNormalized: this.specialtyNormalized,
             defaultRoomId: this.defaultRoomId?.toJSON() ?? null,
+            professionKind: this.professionKind,
+            council: this.council,
+            councilState: this.councilState,
             createdAt: this.createdAt.toJSON(),
             updatedAt: this.updatedAt.toJSON(),
             deletedAt: this.deletedAt?.toJSON() ?? null,

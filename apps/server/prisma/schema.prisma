@@ -328,6 +328,29 @@ enum AiSpecialtyGroup {
   @@map("ai_specialty_group")
 }
 
+/// Profissão regulamentada: define o perfil (rótulos do prontuário, conselho, documentos). F15.
+enum ProfessionKind {
+  MEDICINE
+  PHYSIOTHERAPY
+  PSYCHOLOGY
+  NUTRITION
+  NURSING
+  OTHER
+
+  @@map("profession_kind")
+}
+
+/// Conselho profissional do registro.
+enum CouncilKind {
+  CRM
+  CREFITO
+  CRP
+  CRN
+  COREN
+
+  @@map("council_kind")
+}
+
 /// Dados regulatórios e clínicos do profissional de saúde.
 /// Existe apenas quando ClinicMember.role = PROFESSIONAL.
 ///
@@ -347,6 +370,11 @@ model Professional {
   /// agendamento). Só relevante quando Clinic.roomManagementEnabled está ativo.
   defaultRoomId       String?           @map("default_room_id") @db.Uuid
   defaultRoom         Room?             @relation(fields: [defaultRoomId], references: [id], onDelete: SetNull)
+  /// Profissão que define o perfil aplicado sobre prontuário, documentos e agenda (F15).
+  professionKind      ProfessionKind    @default(MEDICINE) @map("profession_kind")
+  council             CouncilKind?
+  /// UF do conselho regional (ex.: "SP").
+  councilState        String?           @map("council_state") @db.Char(2)
   createdAt           DateTime          @map("created_at")
   updatedAt           DateTime          @map("updated_at")
   deletedAt           DateTime?         @map("deleted_at")

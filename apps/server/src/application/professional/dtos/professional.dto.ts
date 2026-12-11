@@ -1,6 +1,8 @@
 import {ApiProperty, ApiSchema} from '@nestjs/swagger';
 import {EntityDto} from '@application/@shared/dto';
+import {ProfessionProfileDto} from '@application/professional-profile/dtos';
 import {AiSpecialtyGroup} from '@domain/form-template/entities';
+import {CouncilKind, getProfessionProfile, ProfessionKind} from '@domain/professional-profile/entities';
 import type {Professional} from '@domain/professional/entities';
 
 @ApiSchema({name: 'Professional'})
@@ -32,6 +34,18 @@ export class ProfessionalDto extends EntityDto {
     })
     defaultRoomId: string | null;
 
+    @ApiProperty({enum: ProfessionKind, enumName: 'ProfessionKind', description: 'Profession that defines the profile'})
+    professionKind: ProfessionKind;
+
+    @ApiProperty({enum: CouncilKind, enumName: 'CouncilKind', nullable: true, description: 'Professional council'})
+    council: CouncilKind | null;
+
+    @ApiProperty({type: String, nullable: true, description: 'State (UF) of the regional council', example: 'SP'})
+    councilState: string | null;
+
+    @ApiProperty({type: ProfessionProfileDto, description: 'Profile of the profession (labels, documents, defaults)'})
+    professionProfile: ProfessionProfileDto;
+
     constructor(professional: Professional) {
         super(professional);
         this.clinicMemberId = professional.clinicMemberId.toString();
@@ -39,5 +53,9 @@ export class ProfessionalDto extends EntityDto {
         this.specialty = professional.specialty;
         this.specialtyNormalized = professional.specialtyNormalized;
         this.defaultRoomId = professional.defaultRoomId?.toString() ?? null;
+        this.professionKind = professional.professionKind;
+        this.council = professional.council;
+        this.councilState = professional.councilState;
+        this.professionProfile = new ProfessionProfileDto(getProfessionProfile(professional.professionKind));
     }
 }

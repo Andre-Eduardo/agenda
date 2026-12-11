@@ -1,9 +1,10 @@
 import {Injectable} from '@nestjs/common';
 import PrismaClient from '@prisma/client';
 import {ProfessionalDto} from '@application/professional/dtos/professional.dto';
-import {toEnumOrNull} from '@domain/@shared/utils';
+import {toEnum, toEnumOrNull} from '@domain/@shared/utils';
 import {ClinicMemberId} from '@domain/clinic-member/entities';
 import {AiSpecialtyGroup} from '@domain/form-template/entities';
+import {CouncilKind, ProfessionKind} from '@domain/professional-profile/entities';
 import {Professional, ProfessionalId} from '@domain/professional/entities';
 import {RoomId} from '@domain/room/entities';
 import {MapperWithDto} from '@infrastructure/mappers/mapper';
@@ -26,6 +27,9 @@ export class ProfessionalMapper extends MapperWithDto<
             specialty: model.specialty,
             specialtyNormalized: toEnumOrNull(AiSpecialtyGroup, model.specialtyNormalized),
             defaultRoomId: model.defaultRoomId === null ? null : RoomId.from(model.defaultRoomId),
+            professionKind: toEnum(ProfessionKind, model.professionKind),
+            council: toEnumOrNull(CouncilKind, model.council),
+            councilState: model.councilState,
             createdAt: model.createdAt,
             updatedAt: model.updatedAt,
             deletedAt: model.deletedAt ?? null,
@@ -40,6 +44,9 @@ export class ProfessionalMapper extends MapperWithDto<
             specialty: entity.specialty,
             specialtyNormalized: toEnumOrNull(PrismaClient.AiSpecialtyGroup, entity.specialtyNormalized),
             defaultRoomId: entity.defaultRoomId?.toString() ?? null,
+            professionKind: toEnum(PrismaClient.ProfessionKind, entity.professionKind),
+            council: toEnumOrNull(PrismaClient.CouncilKind, entity.council),
+            councilState: entity.councilState,
             createdAt: entity.createdAt,
             updatedAt: entity.updatedAt,
             deletedAt: entity.deletedAt ?? null,
