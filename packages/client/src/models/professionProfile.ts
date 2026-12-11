@@ -10,6 +10,7 @@ import type {ProfessionKind} from './professionKind';
 import type {ProfessionProfileCouncil} from './professionProfileCouncil';
 import type {ProfessionProfileDocumentTypesItem} from './professionProfileDocumentTypesItem';
 import type {ProfessionProfileRegistrationFormat} from './professionProfileRegistrationFormat';
+import type {ProfessionRecordKind} from './professionRecordKind';
 import type {ProfessionRecordSection} from './professionRecordSection';
 import type {ProfessionScheduleDefaults} from './professionScheduleDefaults';
 
@@ -25,13 +26,18 @@ export type ProfessionProfile = {
     recordTemplate: EvolutionTemplateType;
     recordTitle: string;
     recordSections: ProfessionRecordSection[];
-    /** Record kinds allowed for the profession */
-    recordKinds: string[];
+    /** Record kinds of the profession (CFP kinds for psychology). Empty: use attendance type. */
+    recordKinds: ProfessionRecordKind[];
     conductTags: ConductTag[];
     /** Suggested form template codes */
     suggestedForms: string[];
     documentTypes: ProfessionProfileDocumentTypesItem[];
     /** Records of this profession are confidential by default */
     confidentialByDefault: boolean;
+    /**
+     * How a confidential record is shown to whoever cannot read it
+     * @nullable
+     */
+    confidentialRecordLabel: string | null;
     scheduleDefaults: ProfessionScheduleDefaults;
 };

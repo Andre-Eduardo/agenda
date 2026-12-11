@@ -7,6 +7,7 @@ import {
     AttendanceType,
     ClinicalStatusTag,
     ConductTag,
+    RecordKind,
     RecordSource,
 } from '@domain/record/entities';
 
@@ -16,6 +17,7 @@ const updateRecordInputSchema = z
         title: z.string().max(255).optional().openapi({example: 'Follow-up consultation'}),
         templateType: z.nativeEnum(EvolutionTemplateType).optional(),
         attendanceType: z.nativeEnum(AttendanceType).optional(),
+        recordKind: z.nativeEnum(RecordKind).nullish(),
         clinicalStatus: z.nativeEnum(ClinicalStatusTag).optional(),
         conductTags: z.array(z.nativeEnum(ConductTag)).optional(),
         subjective: z.string().optional(),

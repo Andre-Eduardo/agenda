@@ -23,7 +23,14 @@ import {HttpResponse, http} from 'msw';
 import type {RequestHandlerOptions} from 'msw';
 import {apiClient} from '../api-client';
 import type {ErrorType} from '../api-client';
-import {ConductTag, CouncilKind, EvolutionTemplateType, ProfessionKind, RecordSectionField} from '../models';
+import {
+    ConductTag,
+    CouncilKind,
+    EvolutionTemplateType,
+    ProfessionKind,
+    RecordKind,
+    RecordSectionField,
+} from '../models';
 import type {ApiProblem, ProfessionProfile} from '../models';
 
 type SecondParameter<T extends (...args: never) => unknown> = Parameters<T>[1];
@@ -442,9 +449,10 @@ export const getListProfessionProfilesResponseMock = (): ProfessionProfile[] =>
             hint: faker.string.alpha({length: {min: 10, max: 20}}),
             placeholder: faker.string.alpha({length: {min: 10, max: 20}}),
         })),
-        recordKinds: Array.from({length: faker.number.int({min: 1, max: 10})}, (_, i) => i + 1).map(() =>
-            faker.string.alpha({length: {min: 10, max: 20}})
-        ),
+        recordKinds: Array.from({length: faker.number.int({min: 1, max: 10})}, (_, i) => i + 1).map(() => ({
+            kind: faker.helpers.arrayElement(Object.values(RecordKind)),
+            label: faker.string.alpha({length: {min: 10, max: 20}}),
+        })),
         conductTags: faker.helpers.arrayElements(Object.values(ConductTag)),
         suggestedForms: Array.from({length: faker.number.int({min: 1, max: 10})}, (_, i) => i + 1).map(() =>
             faker.string.alpha({length: {min: 10, max: 20}})
@@ -457,6 +465,7 @@ export const getListProfessionProfilesResponseMock = (): ProfessionProfile[] =>
             'EXAM_REQUEST',
         ] as const),
         confidentialByDefault: faker.datatype.boolean(),
+        confidentialRecordLabel: faker.helpers.arrayElement([faker.string.alpha({length: {min: 10, max: 20}}), null]),
         scheduleDefaults: {
             durationMinutes: faker.number.float({min: undefined, max: undefined, fractionDigits: 2}),
             seriesDefaults: {
@@ -489,9 +498,10 @@ export const getListProfessionProfilesResponseMock200 = (): ProfessionProfile[] 
             hint: faker.string.alpha({length: {min: 10, max: 20}}),
             placeholder: faker.string.alpha({length: {min: 10, max: 20}}),
         })),
-        recordKinds: Array.from({length: faker.number.int({min: 1, max: 10})}, (_, i) => i + 1).map(() =>
-            faker.string.alpha({length: {min: 10, max: 20}})
-        ),
+        recordKinds: Array.from({length: faker.number.int({min: 1, max: 10})}, (_, i) => i + 1).map(() => ({
+            kind: faker.helpers.arrayElement(Object.values(RecordKind)),
+            label: faker.string.alpha({length: {min: 10, max: 20}}),
+        })),
         conductTags: faker.helpers.arrayElements(Object.values(ConductTag)),
         suggestedForms: Array.from({length: faker.number.int({min: 1, max: 10})}, (_, i) => i + 1).map(() =>
             faker.string.alpha({length: {min: 10, max: 20}})
@@ -504,6 +514,7 @@ export const getListProfessionProfilesResponseMock200 = (): ProfessionProfile[] 
             'EXAM_REQUEST',
         ] as const),
         confidentialByDefault: faker.datatype.boolean(),
+        confidentialRecordLabel: faker.helpers.arrayElement([faker.string.alpha({length: {min: 10, max: 20}}), null]),
         scheduleDefaults: {
             durationMinutes: faker.number.float({min: undefined, max: undefined, fractionDigits: 2}),
             seriesDefaults: {
@@ -551,9 +562,10 @@ export const getGetMemberProfessionProfileResponseMock = (
         hint: faker.string.alpha({length: {min: 10, max: 20}}),
         placeholder: faker.string.alpha({length: {min: 10, max: 20}}),
     })),
-    recordKinds: Array.from({length: faker.number.int({min: 1, max: 10})}, (_, i) => i + 1).map(() =>
-        faker.string.alpha({length: {min: 10, max: 20}})
-    ),
+    recordKinds: Array.from({length: faker.number.int({min: 1, max: 10})}, (_, i) => i + 1).map(() => ({
+        kind: faker.helpers.arrayElement(Object.values(RecordKind)),
+        label: faker.string.alpha({length: {min: 10, max: 20}}),
+    })),
     conductTags: faker.helpers.arrayElements(Object.values(ConductTag)),
     suggestedForms: Array.from({length: faker.number.int({min: 1, max: 10})}, (_, i) => i + 1).map(() =>
         faker.string.alpha({length: {min: 10, max: 20}})
@@ -566,6 +578,7 @@ export const getGetMemberProfessionProfileResponseMock = (
         'EXAM_REQUEST',
     ] as const),
     confidentialByDefault: faker.datatype.boolean(),
+    confidentialRecordLabel: faker.helpers.arrayElement([faker.string.alpha({length: {min: 10, max: 20}}), null]),
     scheduleDefaults: {
         durationMinutes: faker.number.float({min: undefined, max: undefined, fractionDigits: 2}),
         seriesDefaults: {
@@ -600,9 +613,10 @@ export const getGetMemberProfessionProfileResponseMock200 = (
         hint: faker.string.alpha({length: {min: 10, max: 20}}),
         placeholder: faker.string.alpha({length: {min: 10, max: 20}}),
     })),
-    recordKinds: Array.from({length: faker.number.int({min: 1, max: 10})}, (_, i) => i + 1).map(() =>
-        faker.string.alpha({length: {min: 10, max: 20}})
-    ),
+    recordKinds: Array.from({length: faker.number.int({min: 1, max: 10})}, (_, i) => i + 1).map(() => ({
+        kind: faker.helpers.arrayElement(Object.values(RecordKind)),
+        label: faker.string.alpha({length: {min: 10, max: 20}}),
+    })),
     conductTags: faker.helpers.arrayElements(Object.values(ConductTag)),
     suggestedForms: Array.from({length: faker.number.int({min: 1, max: 10})}, (_, i) => i + 1).map(() =>
         faker.string.alpha({length: {min: 10, max: 20}})
@@ -615,6 +629,7 @@ export const getGetMemberProfessionProfileResponseMock200 = (
         'EXAM_REQUEST',
     ] as const),
     confidentialByDefault: faker.datatype.boolean(),
+    confidentialRecordLabel: faker.helpers.arrayElement([faker.string.alpha({length: {min: 10, max: 20}}), null]),
     scheduleDefaults: {
         durationMinutes: faker.number.float({min: undefined, max: undefined, fractionDigits: 2}),
         seriesDefaults: {

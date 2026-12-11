@@ -14,18 +14,25 @@ import {
 import {DraftApprovedEvent} from '@domain/draft-evolution/events/draft-approved.event';
 import type {EventDispatcher} from '@domain/event';
 import {PersonId} from '@domain/person/entities/person.entity';
+import {ProfessionKind} from '@domain/professional-profile/entities';
 import {ProfessionalId} from '@domain/professional/entities';
 import type {Professional} from '@domain/professional/entities';
 import type {ProfessionalRepository} from '@domain/professional/professional.repository';
 import {FileId} from '@domain/record/entities/file.entity';
 import {ImportedDocument, ImportedDocumentId, ImportStatus} from '@domain/record/entities/imported-document.entity';
-import {Record, RecordSource} from '@domain/record/entities/record.entity';
+import {Record, RecordConfidentiality, RecordSource} from '@domain/record/entities/record.entity';
 import type {ImportedDocumentRepository} from '@domain/record/imported-document.repository';
 import type {RecordRepository} from '@domain/record/record.repository';
 import {UserId} from '@domain/user/entities';
 
-function fakeProfessional(clinicMemberId: ClinicMemberId): Pick<Professional, 'id' | 'clinicMemberId'> {
-    return {id: ProfessionalId.generate(), clinicMemberId} as Pick<Professional, 'id' | 'clinicMemberId'>;
+function fakeProfessional(
+    clinicMemberId: ClinicMemberId,
+    professionKind: ProfessionKind = ProfessionKind.MEDICINE
+): Pick<Professional, 'id' | 'clinicMemberId' | 'professionKind'> {
+    return {id: ProfessionalId.generate(), clinicMemberId, professionKind} as Pick<
+        Professional,
+        'id' | 'clinicMemberId' | 'professionKind'
+    >;
 }
 
 function fakeImportedDocument(clinicId: ClinicId, patientId: PersonId): ImportedDocument {
@@ -158,6 +165,23 @@ describe('ApproveDraftService', () => {
         expect(eventDispatcher.dispatch).toHaveBeenCalledTimes(2);
 
         expect(draft.events).toContainEqual(expect.objectContaining({type: DraftApprovedEvent.type}));
+    });
+
+    it('should create an author-only Record when the approver is a psychologist', async () => {
+        const document = fakeImportedDocument(clinicId, patientId);
+        const draft = fakeDraft({importedDocumentId: document.id, clinicId, patientId});
+
+        importedDocumentRepository.findById.mockResolvedValueOnce(document);
+        draftEvolutionRepository.findByImportedDocumentId.mockResolvedValueOnce(draft);
+        professionalRepository.findByClinicMemberId.mockResolvedValueOnce(
+            fakeProfessional(clinicMemberId, ProfessionKind.PSYCHOLOGY) as Professional
+        );
+
+        await service.execute({actor, payload: {id: document.id}});
+
+        expect(recordRepository.save).toHaveBeenCalledWith(
+            expect.objectContaining({confidentiality: RecordConfidentiality.AUTHOR_ONLY})
+        );
     });
 
     it('should create Record with source=IMPORT and wasHumanEdited carried from the draft', async () => {

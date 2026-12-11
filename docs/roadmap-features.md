@@ -38,7 +38,7 @@ F18 → F19 (agenda), F11 → F10 → F09 (gestão), F14 e F25 (segurança) em p
 | [ ] | F19 | Atendimento simultâneo (grupo, pilates) | Médio | — | ⏳ Pendente | [F19](plans/F19-atendimento-simultaneo.md) |
 | [ ] | F20 | Fisioterapia estruturada | Médio | F15, F16 | ⏳ Pendente | [F20](plans/F20-fisioterapia-estruturada.md) |
 | [ ] | F21 | Documentos do CFP e do CREFITO, conselho por profissional | Médio | F15 | ⏳ Pendente | [F21](plans/F21-documentos-cfp-crefito.md) |
-| [ ] | F22 | Sigilo por autor e tipos de registro do CFP na psicologia | Médio | F15 | ⏳ Pendente | [F22](plans/F22-sigilo-psicologia.md) |
+| [x] | F22 | Sigilo por autor e tipos de registro do CFP na psicologia | Médio | F15 | ✅ Concluída (11/12/2026, PR_LINK) | [F22](plans/F22-sigilo-psicologia.md) |
 | [ ] | F25 | Criptografia do texto clínico em repouso | Alto | — | ⏳ Pendente | [F25](plans/F25-criptografia-prontuario.md) |
 
 ## Para analisar depois

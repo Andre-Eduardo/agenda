@@ -662,6 +662,23 @@ enum AttendanceType {
   @@map("attendance_type")
 }
 
+enum RecordKind {
+  ANAMNESIS
+  SESSION_EVOLUTION
+  REFERRAL_OR_CLOSURE
+  ISSUED_DOCUMENT
+  OTHER
+
+  @@map("record_kind")
+}
+
+enum RecordConfidentiality {
+  STANDARD
+  AUTHOR_ONLY
+
+  @@map("record_confidentiality")
+}
+
 enum ClinicalStatusTag {
   STABLE
   IMPROVING
@@ -1096,6 +1113,8 @@ model Record {
   templateType              EvolutionTemplateType? @map("template_type")
   title                     String?
   attendanceType            AttendanceType?        @map("attendance_type")
+  recordKind                RecordKind?            @map("record_kind")
+  confidentiality           RecordConfidentiality  @default(STANDARD) @map("confidentiality")
   clinicalStatus            ClinicalStatusTag?     @map("clinical_status")
   conductTags               ConductTag[]           @map("conduct_tags")
   subjective                String?

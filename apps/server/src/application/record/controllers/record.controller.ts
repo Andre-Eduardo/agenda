@@ -6,8 +6,10 @@ import {PaginatedDto} from '@application/@shared/dto';
 import {ApiOperation} from '@application/@shared/openapi/decorators';
 import {entityIdParam} from '@application/@shared/openapi/params';
 import {ValidatedParam} from '@application/@shared/validation';
+import {DocumentPermissionDto} from '@application/document-permission/dtos';
 import {
     CreateRecordDto,
+    RecordAccessGrantBodyDto,
     RecordAmendmentDto,
     RecordDto,
     ReopenRecordBodyDto,
@@ -23,8 +25,10 @@ import {
     DeleteRecordService,
     GetRecordAmendmentsService,
     GetRecordService,
+    ListRecordAccessGrantsService,
     ReopenRecordService,
     SearchRecordsService,
+    ShareRecordAccessService,
     SignRecordService,
     UpdateRecordService,
 } from '@application/record/services';
@@ -43,7 +47,9 @@ export class RecordController {
         private readonly deleteRecordService: DeleteRecordService,
         private readonly signRecordService: SignRecordService,
         private readonly reopenRecordService: ReopenRecordService,
-        private readonly getRecordAmendmentsService: GetRecordAmendmentsService
+        private readonly getRecordAmendmentsService: GetRecordAmendmentsService,
+        private readonly shareRecordAccessService: ShareRecordAccessService,
+        private readonly listRecordAccessGrantsService: ListRecordAccessGrantsService
     ) {}
 
     @ApiOperation({
@@ -126,6 +132,36 @@ export class RecordController {
         @ValidatedParam('id', getRecordSchema.shape.id) id: RecordId
     ): Promise<RecordAmendmentDto[]> {
         return this.getRecordAmendmentsService.execute({actor, payload: {id}});
+    }
+
+    @ApiOperation({
+        summary: 'Lists who the author allowed to read the record',
+        parameters: [entityIdParam('Record ID')],
+        responses: [{status: 200, description: 'Access grants', type: [DocumentPermissionDto]}],
+    })
+    @Authorize(RecordPermission.VIEW)
+    @Get(':id/access-grants')
+    listRecordAccessGrants(
+        @RequestActor() actor: Actor,
+        @ValidatedParam('id', getRecordSchema.shape.id) id: RecordId
+    ): Promise<DocumentPermissionDto[]> {
+        return this.listRecordAccessGrantsService.execute({actor, payload: {id}});
+    }
+
+    @ApiOperation({
+        summary: 'Grants or revokes read access to a record (author only)',
+        parameters: [entityIdParam('Record ID')],
+        responses: [{status: 200, description: 'Access grant saved', type: DocumentPermissionDto}],
+    })
+    @Authorize(RecordPermission.VIEW)
+    @HttpCode(HttpStatus.OK)
+    @Post(':id/access-grants')
+    shareRecordAccess(
+        @RequestActor() actor: Actor,
+        @ValidatedParam('id', getRecordSchema.shape.id) id: RecordId,
+        @Body() body: RecordAccessGrantBodyDto
+    ): Promise<DocumentPermissionDto> {
+        return this.shareRecordAccessService.execute({actor, payload: {id, ...body}});
     }
 
     @ApiOperation({

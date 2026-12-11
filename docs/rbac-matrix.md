@@ -1,6 +1,6 @@
-# Matriz RBAC da clínica — v0.5.0
+# Matriz RBAC da clínica — v0.6.0
 
-**Estado:** v0.2.0 aprovada pelo solicitante em 2026-09-23; extensão v0.3.0 aguarda revisão do PR L3-02; extensão v0.4.0 (pacotes de IA) aguarda revisão; extensão v0.5.0 (conexão do WhatsApp da clínica, L2-02) aguarda revisão.
+**Estado:** v0.2.0 aprovada pelo solicitante em 2026-09-23; extensão v0.3.0 aguarda revisão do PR L3-02; extensão v0.4.0 (pacotes de IA) aguarda revisão; extensão v0.5.0 (conexão do WhatsApp da clínica, L2-02) aguarda revisão; extensão v0.6.0 (registro sigiloso, F22) aguarda revisão.
 **Referência:** L0-02 e L3-02, Sprint 0.
 
 Esta tabela explicita o teto de capacidade de cada papel para as permissões de
@@ -120,6 +120,23 @@ ou pelo histórico de emendas. São exigidos o papel `PROFESSIONAL`, a permissã
 O superadmin pode consultar as evoluções dentro da clínica ativa autenticada.
 Um vínculo de paciente ou uma concessão de documento a outro membro não amplia
 o escopo de autoria. A autoria é obrigatória no banco.
+
+## Revisão v0.6.0 (F22 — registro sigiloso)
+
+Registro `AUTHOR_ONLY` (padrão da psicologia, opcional nas outras profissões):
+
+1. Só o autor (`createdByMemberId`) lê, edita, assina, reabre e apaga. OWNER, ADMIN, SUPER_ADMIN e
+   o suporte global não leem nem alteram. Na busca, o SUPER_ADMIN recebe só um placeholder
+   (`redacted: true`, sem conteúdo).
+2. Exceção à regra acima de "concessão não amplia a autoria": o **próprio autor** pode liberar a
+   leitura de um registro `AUTHOR_ONLY` a outro membro (`POST /records/:id/access-grants`, com
+   `record:view`). A liberação é só de leitura e é auditada. Nos registros `STANDARD` nada mudou.
+3. O gestor (`document-permission:manage`) não libera leitura de registro sigiloso; só retira.
+4. A IA (chat clínico, snapshot, chunks e ferramentas do agente) nunca recebe registro sigiloso.
+5. `GET /clinic-members/directory` (`professional:view`) devolve nome e papéis dos colegas ativos,
+   para escolher a quem liberar.
+
+A aprovação desta revisão cabe à revisão do PR do F22.
 
 ## Revisão v0.3.0 (L3-02)
 

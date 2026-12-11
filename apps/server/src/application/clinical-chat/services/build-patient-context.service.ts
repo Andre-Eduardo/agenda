@@ -23,7 +23,7 @@ import {PatientFormRepository} from '@domain/patient-form/patient-form.repositor
 import {PatientId} from '@domain/patient/entities';
 import type {Patient} from '@domain/patient/entities';
 import {PatientRepository} from '@domain/patient/patient.repository';
-import type {Record as ClinicalRecord} from '@domain/record/entities';
+import {type Record as ClinicalRecord, RecordConfidentiality} from '@domain/record/entities';
 import {RecordRepository} from '@domain/record/record.repository';
 
 export type BuildPatientContextInput = {
@@ -112,7 +112,8 @@ export class BuildPatientContextService {
             this.patientAlertRepository.search({limit: 50}, {patientId, isActive: true}),
             this.recordRepository.search(
                 {limit: maxRecords, sort: [{key: 'eventDate', direction: 'desc'}]},
-                {patientId}
+                // A IA nunca recebe registro sigiloso (F22), nem do próprio autor: o contexto é por paciente.
+                {patientId, confidentiality: RecordConfidentiality.STANDARD}
             ),
             this.patientFormRepository.search(
                 {limit: maxForms, sort: [{key: 'appliedAt', direction: 'desc'}]},

@@ -6,8 +6,10 @@ import {
     DeleteRecordService,
     GetRecordAmendmentsService,
     GetRecordService,
+    ListRecordAccessGrantsService,
     ReopenRecordService,
     SearchRecordsService,
+    ShareRecordAccessService,
     SignRecordService,
     UpdateRecordService,
 } from '@application/record/services';
@@ -25,6 +27,8 @@ import {InfrastructureModule} from '@infrastructure/infrastructure.module';
         DeleteRecordService,
         SignRecordService,
         ReopenRecordService,
+        ShareRecordAccessService,
+        ListRecordAccessGrantsService,
     ],
 })
 export class RecordModule {}

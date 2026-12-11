@@ -32,6 +32,7 @@ import {
     Download,
     Eye,
     Printer,
+    Lock,
 } from 'lucide-react';
 import {useTranslation} from 'react-i18next';
 import {AvatarInitials} from '@/components/ui/componentes/avatar';
@@ -47,7 +48,13 @@ import {
 import {Button} from '@/components/ui/componentes/button';
 import {Skeleton} from '@/components/ui/componentes/skeleton';
 import {useCan} from '@/hooks/useCan';
+import {
+    CONFIDENTIAL_HINT,
+    CONFIDENTIAL_LABEL,
+    recordKindLabel,
+} from '@/views/modules/patients/components/records/recordConfidentiality';
 import {RecordAmendmentsSection, RecordLifecycleActions} from './RecordLifecycle';
+import {RecordSharingSection} from './RecordSharing';
 import {
     FilesList,
     Notes,
@@ -606,7 +613,7 @@ function RecordDetailView({
     const isAI = record.source === 'IMPORT';
     const age = getAge(patient.birthDate);
     const eventDate = asStr(record.eventDate) ?? record.createdAt;
-    const typeLabel = attendanceLabel(record.attendanceType);
+    const typeLabel = recordKindLabel(record.recordKind) ?? attendanceLabel(record.attendanceType);
 
     function goToRecord(r: MedicalRecord) {
         void navigate({
@@ -667,6 +674,12 @@ function RecordDetailView({
                                     Registro manual
                                 </Badge>
                             )}
+                            {record.confidentiality === 'AUTHOR_ONLY' && (
+                                <Badge variant="outline" className={badgeOrigin} title={CONFIDENTIAL_HINT}>
+                                    <Lock className={icon11} />
+                                    {CONFIDENTIAL_LABEL}
+                                </Badge>
+                            )}
                         </div>
                     </div>
 
@@ -708,6 +721,7 @@ function RecordDetailView({
                     <NotesSection record={record} />
                     <FilesSection record={record} />
                     <TraceabilitySection record={record} />
+                    <RecordSharingSection record={record} />
                     <RecordAmendmentsSection recordId={record.id} />
                 </div>
 

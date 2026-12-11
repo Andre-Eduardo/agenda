@@ -717,6 +717,41 @@
         ]
       }
     },
+    "/api/v1/clinic-members/directory": {
+      "get": {
+        "operationId": "listClinicMemberDirectory",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "Clinic directory",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/ClinicMemberDirectoryEntry"
+                  }
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Request failed",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiProblem"
+                }
+              }
+            }
+          }
+        },
+        "summary": "Lists the active colleagues of the current clinic (name and roles only)",
+        "tags": [
+          "ClinicMember"
+        ]
+      }
+    },
     "/api/v1/clinic-members/me/permissions": {
       "get": {
         "operationId": "getCurrentClinicMemberPermissions",
@@ -5191,6 +5226,103 @@
           }
         },
         "summary": "Lists amendments (reopen history) for a record",
+        "tags": [
+          "Record"
+        ]
+      }
+    },
+    "/api/v1/records/{id}/access-grants": {
+      "get": {
+        "operationId": "listRecordAccessGrants",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "description": "Record ID",
+            "schema": {
+              "format": "uuid",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Access grants",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/DocumentPermission"
+                  }
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Request failed",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiProblem"
+                }
+              }
+            }
+          }
+        },
+        "summary": "Lists who the author allowed to read the record",
+        "tags": [
+          "Record"
+        ]
+      },
+      "post": {
+        "operationId": "shareRecordAccess",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "description": "Record ID",
+            "schema": {
+              "format": "uuid",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/RecordAccessGrantBodyDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Access grant saved",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DocumentPermission"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Request failed",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiProblem"
+                }
+              }
+            }
+          }
+        },
+        "summary": "Grants or revokes read access to a record (author only)",
         "tags": [
           "Record"
         ]
@@ -13820,6 +13952,38 @@
           "activationUrl"
         ]
       },
+      "ClinicMemberDirectoryEntry": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "displayName": {
+            "type": "string",
+            "nullable": true,
+            "example": "Dra. Ana Souza"
+          },
+          "roles": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "enum": [
+                "OWNER",
+                "ADMIN",
+                "PROFESSIONAL",
+                "SECRETARY",
+                "VIEWER"
+              ]
+            }
+          }
+        },
+        "required": [
+          "id",
+          "displayName",
+          "roles"
+        ]
+      },
       "ClinicMemberPermissions": {
         "type": "object",
         "properties": {
@@ -14356,7 +14520,7 @@
             "nullable": true
           },
           "reason": {
-            "type": "object",
+            "type": "string",
             "nullable": true
           }
         },
@@ -15251,6 +15415,36 @@
           "placeholder"
         ]
       },
+      "RecordKind": {
+        "type": "string",
+        "enum": [
+          "ANAMNESIS",
+          "SESSION_EVOLUTION",
+          "REFERRAL_OR_CLOSURE",
+          "ISSUED_DOCUMENT",
+          "OTHER"
+        ]
+      },
+      "ProfessionRecordKind": {
+        "type": "object",
+        "properties": {
+          "kind": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/RecordKind"
+              }
+            ]
+          },
+          "label": {
+            "type": "string",
+            "example": "Anamnese"
+          }
+        },
+        "required": [
+          "kind",
+          "label"
+        ]
+      },
       "ConductTag": {
         "type": "string",
         "enum": [
@@ -15353,10 +15547,10 @@
             }
           },
           "recordKinds": {
-            "description": "Record kinds allowed for the profession",
+            "description": "Record kinds of the profession (CFP kinds for psychology). Empty: use attendance type.",
             "type": "array",
             "items": {
-              "type": "string"
+              "$ref": "#/components/schemas/ProfessionRecordKind"
             }
           },
           "conductTags": {
@@ -15389,6 +15583,12 @@
             "type": "boolean",
             "description": "Records of this profession are confidential by default"
           },
+          "confidentialRecordLabel": {
+            "type": "string",
+            "nullable": true,
+            "description": "How a confidential record is shown to whoever cannot read it",
+            "example": "Sessão de psicologia"
+          },
           "scheduleDefaults": {
             "$ref": "#/components/schemas/ProfessionScheduleDefaults"
           }
@@ -15407,6 +15607,7 @@
           "suggestedForms",
           "documentTypes",
           "confidentialByDefault",
+          "confidentialRecordLabel",
           "scheduleDefaults"
         ]
       },
@@ -18404,6 +18605,25 @@
               "INTERCURRENCE"
             ]
           },
+          "recordKind": {
+            "type": "string",
+            "enum": [
+              "ANAMNESIS",
+              "SESSION_EVOLUTION",
+              "REFERRAL_OR_CLOSURE",
+              "ISSUED_DOCUMENT",
+              "OTHER"
+            ],
+            "description": "Record kind; must be one of the responsible professional's profile kinds"
+          },
+          "confidentiality": {
+            "type": "string",
+            "enum": [
+              "STANDARD",
+              "AUTHOR_ONLY"
+            ],
+            "description": "AUTHOR_ONLY keeps the record readable only by its author. Professions confidential by default (psychology) always create AUTHOR_ONLY."
+          },
           "clinicalStatus": {
             "type": "string",
             "enum": [
@@ -18477,6 +18697,14 @@
         "required": [
           "patientId"
         ]
+      },
+      "RecordConfidentiality": {
+        "type": "string",
+        "enum": [
+          "STANDARD",
+          "AUTHOR_ONLY"
+        ],
+        "description": "AUTHOR_ONLY records are readable only by the author or whom the author granted access"
       },
       "FileDto": {
         "type": "object",
@@ -18571,6 +18799,27 @@
             ],
             "nullable": true,
             "description": "Attendance type"
+          },
+          "recordKind": {
+            "nullable": true,
+            "description": "Record kind of the profession profile (CFP kinds for psychology)",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/RecordKind"
+              }
+            ]
+          },
+          "confidentiality": {
+            "description": "AUTHOR_ONLY records are readable only by the author or whom the author granted access",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/RecordConfidentiality"
+              }
+            ]
+          },
+          "redacted": {
+            "type": "boolean",
+            "description": "True when the reader may only know the record exists: the content fields come empty and the title is a placeholder"
           },
           "clinicalStatus": {
             "type": "string",
@@ -18690,6 +18939,9 @@
           "templateType",
           "title",
           "attendanceType",
+          "recordKind",
+          "confidentiality",
+          "redacted",
           "clinicalStatus",
           "conductTags",
           "subjective",
@@ -18781,6 +19033,31 @@
           "relockedAt"
         ]
       },
+      "RecordAccessGrantBodyDto": {
+        "type": "object",
+        "properties": {
+          "memberId": {
+            "type": "string",
+            "format": "uuid",
+            "description": "Member who receives (or loses) read access",
+            "example": "dc5782d4-ce8e-4f95-bb0b-d1a4e130aee8"
+          },
+          "canView": {
+            "type": "boolean",
+            "description": "true grants read access to the record; false revokes it"
+          },
+          "reason": {
+            "type": "string",
+            "nullable": true,
+            "maxLength": 500,
+            "example": "Supervisão clínica"
+          }
+        },
+        "required": [
+          "memberId",
+          "canView"
+        ]
+      },
       "UpdateRecordInputDto": {
         "type": "object",
         "properties": {
@@ -18811,6 +19088,17 @@
               "PROCEDURE",
               "TELEMEDICINE",
               "INTERCURRENCE"
+            ]
+          },
+          "recordKind": {
+            "type": "string",
+            "nullable": true,
+            "enum": [
+              "ANAMNESIS",
+              "SESSION_EVOLUTION",
+              "REFERRAL_OR_CLOSURE",
+              "ISSUED_DOCUMENT",
+              "OTHER"
             ]
           },
           "clinicalStatus": {

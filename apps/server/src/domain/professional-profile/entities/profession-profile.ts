@@ -1,6 +1,11 @@
 import {ClinicalDocumentType} from '@domain/clinical-document/entities/clinical-document.entity';
 import {CouncilKind, ProfessionKind} from '@domain/professional-profile/entities/profession-kind';
-import {ConductTag, EvolutionTemplateType} from '@domain/record/entities/record.entity';
+import {
+    ConductTag,
+    EvolutionTemplateType,
+    RecordConfidentiality,
+    RecordKind,
+} from '@domain/record/entities/record.entity';
 
 /** Campo do registro clínico (Record) que recebe o texto de uma seção do template. */
 export type RecordSectionField = 'subjective' | 'objective' | 'assessment' | 'plan';
@@ -12,6 +17,11 @@ export type RecordSectionDefinition = {
     title: string;
     hint: string;
     placeholder: string;
+};
+
+export type RecordKindOption = {
+    kind: RecordKind;
+    label: string;
 };
 
 export type RegistrationFormat = {
@@ -46,16 +56,27 @@ export type ProfessionProfile = {
     recordTemplate: EvolutionTemplateType;
     recordTitle: string;
     recordSections: RecordSectionDefinition[];
-    /** Tipos de registro permitidos (F22: tipos do CFP). Vazio = só evolução genérica. */
-    recordKinds: string[];
+    /** Tipos de registro permitidos (F22: tipos do CFP). Vazio = segue o `AttendanceType`. */
+    recordKinds: RecordKindOption[];
     conductTags: ConductTag[];
     /** Códigos de FormTemplate sugeridos para a profissão (F16/F20). */
     suggestedForms: string[];
     documentTypes: ClinicalDocumentType[];
     /** Registros da profissão nascem sigilosos (F22). */
     confidentialByDefault: boolean;
+    /** Como o registro sigiloso aparece para quem não pode lê-lo (ex.: "Sessão de psicologia"). */
+    confidentialRecordLabel: string | null;
     scheduleDefaults: ScheduleDefaults;
 };
+
+/** Registro documental do psicólogo (Resolução CFP nº 01/2009, art. 2º). */
+const PSYCHOLOGY_RECORD_KINDS: RecordKindOption[] = [
+    {kind: RecordKind.ANAMNESIS, label: 'Anamnese'},
+    {kind: RecordKind.SESSION_EVOLUTION, label: 'Evolução da sessão'},
+    {kind: RecordKind.REFERRAL_OR_CLOSURE, label: 'Encaminhamento ou encerramento'},
+    {kind: RecordKind.ISSUED_DOCUMENT, label: 'Documento emitido'},
+    {kind: RecordKind.OTHER, label: 'Outro registro'},
+];
 
 const SOAP_SECTIONS: RecordSectionDefinition[] = [
     {
@@ -161,6 +182,7 @@ export const PROFESSION_PROFILES: Readonly<Record<ProfessionKind, ProfessionProf
         suggestedForms: ['anamnese_medica_basica'],
         documentTypes: ALL_DOCUMENT_TYPES,
         confidentialByDefault: false,
+        confidentialRecordLabel: null,
         scheduleDefaults: {durationMinutes: 30, seriesDefaults: null},
     },
     [ProfessionKind.PHYSIOTHERAPY]: {
@@ -182,22 +204,24 @@ export const PROFESSION_PROFILES: Readonly<Record<ProfessionKind, ProfessionProf
         suggestedForms: ['avaliacao_fisioterapeutica_inicial'],
         documentTypes: [ClinicalDocumentType.REFERRAL],
         confidentialByDefault: false,
+        confidentialRecordLabel: null,
         scheduleDefaults: {durationMinutes: 50, seriesDefaults: {sessions: 10, intervalDays: 7}},
     },
     [ProfessionKind.PSYCHOLOGY]: {
         kind: ProfessionKind.PSYCHOLOGY,
-        version: 1,
+        version: 2,
         label: 'Psicologia',
         council: CouncilKind.CRP,
         registrationFormat: {pattern: '^\\d{2}\\/?\\d{4,6}$', example: '06/123456'},
         recordTemplate: EvolutionTemplateType.DAP,
         recordTitle: 'Registro de sessão (DAP)',
         recordSections: DAP_SECTIONS,
-        recordKinds: [],
+        recordKinds: PSYCHOLOGY_RECORD_KINDS,
         conductTags: [ConductTag.GUIDANCE, ConductTag.REFERRAL, ConductTag.FOLLOW_UP_SCHEDULED],
         suggestedForms: ['avaliacao_psicologica_inicial'],
         documentTypes: [ClinicalDocumentType.REFERRAL],
         confidentialByDefault: true,
+        confidentialRecordLabel: 'Sessão de psicologia',
         scheduleDefaults: {durationMinutes: 50, seriesDefaults: {sessions: 4, intervalDays: 7}},
     },
     [ProfessionKind.NUTRITION]: {
@@ -219,6 +243,7 @@ export const PROFESSION_PROFILES: Readonly<Record<ProfessionKind, ProfessionProf
         suggestedForms: [],
         documentTypes: [ClinicalDocumentType.REFERRAL, ClinicalDocumentType.EXAM_REQUEST],
         confidentialByDefault: false,
+        confidentialRecordLabel: null,
         scheduleDefaults: {durationMinutes: 45, seriesDefaults: null},
     },
     [ProfessionKind.NURSING]: {
@@ -235,6 +260,7 @@ export const PROFESSION_PROFILES: Readonly<Record<ProfessionKind, ProfessionProf
         suggestedForms: [],
         documentTypes: [ClinicalDocumentType.REFERRAL],
         confidentialByDefault: false,
+        confidentialRecordLabel: null,
         scheduleDefaults: {durationMinutes: 30, seriesDefaults: null},
     },
     [ProfessionKind.OTHER]: {
@@ -251,6 +277,7 @@ export const PROFESSION_PROFILES: Readonly<Record<ProfessionKind, ProfessionProf
         suggestedForms: [],
         documentTypes: [ClinicalDocumentType.REFERRAL],
         confidentialByDefault: false,
+        confidentialRecordLabel: null,
         scheduleDefaults: {durationMinutes: 30, seriesDefaults: null},
     },
 };
@@ -261,4 +288,25 @@ export function getProfessionProfile(kind: ProfessionKind): ProfessionProfile {
 
 export function listProfessionProfiles(): ProfessionProfile[] {
     return Object.values(ProfessionKind).map((kind) => PROFESSION_PROFILES[kind]);
+}
+
+/** Sigilo com que nasce o registro de um profissional desta profissão (F22). */
+export function recordConfidentialityFor(kind: ProfessionKind): RecordConfidentiality {
+    return PROFESSION_PROFILES[kind].confidentialByDefault
+        ? RecordConfidentiality.AUTHOR_ONLY
+        : RecordConfidentiality.STANDARD;
+}
+
+const DEFAULT_CONFIDENTIAL_LABEL = 'Registro sigiloso';
+
+/**
+ * Como um registro `AUTHOR_ONLY` aparece para quem não pode lê-lo: mostra que houve atendimento,
+ * sem o conteúdo. Ex.: "Sessão de psicologia em 05/12 (conteúdo sigiloso)".
+ */
+export function confidentialRecordPlaceholder(kind: ProfessionKind | null, date: Date): string {
+    const label =
+        (kind === null ? null : PROFESSION_PROFILES[kind].confidentialRecordLabel) ?? DEFAULT_CONFIDENTIAL_LABEL;
+    const day = date.toLocaleDateString('pt-BR', {day: '2-digit', month: '2-digit', timeZone: 'America/Sao_Paulo'});
+
+    return `${label} em ${day} (conteúdo sigiloso)`;
 }

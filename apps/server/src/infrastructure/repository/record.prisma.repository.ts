@@ -65,8 +65,21 @@ export class RecordPrismaRepository extends PrismaRepository implements RecordRe
         const deniedScope: PrismaClient.Prisma.RecordWhereInput | undefined = filter.deniedRecordIds?.length
             ? {id: {notIn: filter.deniedRecordIds.map((id) => id.toString())}}
             : undefined;
+        const readableScope: PrismaClient.Prisma.RecordWhereInput | undefined = filter.readableBy
+            ? {
+                  OR: [
+                      ...(filter.readableBy.memberId === null
+                          ? []
+                          : [{createdByMemberId: filter.readableBy.memberId.toString()}]),
+                      {
+                          id: {in: filter.readableBy.recordIds.map((id) => id.toString())},
+                          confidentiality: PrismaClient.RecordConfidentiality.AUTHOR_ONLY,
+                      },
+                  ],
+              }
+            : undefined;
         const where: PrismaClient.Prisma.RecordWhereInput = {
-            AND: [accessScope, deniedScope].filter((scope) => scope !== undefined),
+            AND: [accessScope, deniedScope, readableScope].filter((scope) => scope !== undefined),
             id: filter.ids ? {in: filter.ids.map((id) => id.toString())} : undefined,
             description: filter.term ? {contains: filter.term, mode: 'insensitive'} : undefined,
             clinicId: filter.clinicId ? filter.clinicId.toString() : undefined,
@@ -79,6 +92,7 @@ export class RecordPrismaRepository extends PrismaRepository implements RecordRe
             attendanceType: toEnumOrNull(PrismaClient.AttendanceType, filter.attendanceType) ?? undefined,
             clinicalStatus: toEnumOrNull(PrismaClient.ClinicalStatusTag, filter.clinicalStatus) ?? undefined,
             source: toEnumOrNull(PrismaClient.RecordSource, filter.source) ?? undefined,
+            confidentiality: toEnumOrNull(PrismaClient.RecordConfidentiality, filter.confidentiality) ?? undefined,
             eventDate:
                 filter.dateStart || filter.dateEnd
                     ? {

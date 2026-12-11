@@ -9,6 +9,8 @@ import {
     AttendanceType,
     ClinicalStatusTag,
     ConductTag,
+    RecordConfidentiality,
+    RecordKind,
     RecordSource,
 } from '@domain/record/entities';
 
@@ -33,6 +35,13 @@ export const createRecordSchema = z
         title: z.string().max(255).optional().openapi({example: 'Follow-up consultation'}),
         templateType: z.nativeEnum(EvolutionTemplateType).optional(),
         attendanceType: z.nativeEnum(AttendanceType).optional(),
+        recordKind: z.nativeEnum(RecordKind).optional().openapi({
+            description: "Record kind; must be one of the responsible professional's profile kinds",
+        }),
+        confidentiality: z.nativeEnum(RecordConfidentiality).optional().openapi({
+            description:
+                'AUTHOR_ONLY keeps the record readable only by its author. Professions confidential by default (psychology) always create AUTHOR_ONLY.',
+        }),
         clinicalStatus: z.nativeEnum(ClinicalStatusTag).optional(),
         conductTags: z.array(z.nativeEnum(ConductTag)).optional().default([]),
         subjective: z.string().optional().openapi({example: 'Patient reports persistent headache for 3 days'}),
