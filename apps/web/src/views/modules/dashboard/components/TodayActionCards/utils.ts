@@ -1,19 +1,36 @@
 import type {TodayDashboard} from '@agenda-app/client';
 
-export type ActionCardKey = 'agenda' | 'evolutions' | 'receptionTasks' | 'confirmations' | 'money' | 'activity';
+export type ActionCardKey =
+    | 'agenda'
+    | 'evolutions'
+    | 'receptionTasks'
+    | 'recovery'
+    | 'confirmations'
+    | 'money'
+    | 'activity';
 
 const PROFESSIONAL_ORDER: ActionCardKey[] = [
     'evolutions',
     'agenda',
     'receptionTasks',
+    'recovery',
     'confirmations',
     'money',
     'activity',
 ];
-const MANAGER_ORDER: ActionCardKey[] = ['money', 'confirmations', 'agenda', 'evolutions', 'receptionTasks', 'activity'];
+const MANAGER_ORDER: ActionCardKey[] = [
+    'money',
+    'confirmations',
+    'recovery',
+    'agenda',
+    'evolutions',
+    'receptionTasks',
+    'activity',
+];
 const RECEPTION_ORDER: ActionCardKey[] = [
     'agenda',
     'receptionTasks',
+    'recovery',
     'confirmations',
     'evolutions',
     'money',
@@ -24,6 +41,7 @@ const BLOCK_OF: Record<ActionCardKey, keyof Omit<TodayDashboard, 'date'>> = {
     agenda: 'agenda',
     evolutions: 'pendingEvolutions',
     receptionTasks: 'receptionTasks',
+    recovery: 'recovery',
     confirmations: 'money',
     money: 'money',
     activity: 'activity',

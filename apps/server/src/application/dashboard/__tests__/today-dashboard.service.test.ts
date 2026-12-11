@@ -11,11 +11,13 @@ import {
     type Permission,
     ReceptionTaskPermission,
     RecordPermission,
+    RecoveryPermission,
 } from '@domain/auth';
 import type {Authorizer} from '@domain/auth/authorizer';
 import {ClinicMemberId} from '@domain/clinic-member/entities';
 import {ClinicId} from '@domain/clinic/entities';
 import type {DashboardRepository} from '@domain/dashboard/dashboard.repository';
+import type {RecoveryRepository} from '@domain/recovery/recovery.repository';
 import {UserId} from '@domain/user/entities';
 
 function revenue(expectedBrl: number, receivedBrl: number, pendingBrl: number): AppointmentRevenue {
@@ -37,7 +39,8 @@ describe('TodayDashboardService', () => {
     const dashboard = mock<DashboardRepository>();
     const scope = mock<AttendanceScope>();
     const authorizer = mock<Authorizer>();
-    const service = new TodayDashboardService(dashboard, scope, authorizer);
+    const recovery = mock<RecoveryRepository>();
+    const service = new TodayDashboardService(dashboard, scope, authorizer, recovery);
     // 14:00 em Brasília (UTC-3).
     const now = new Date('2030-03-12T17:00:00.000Z');
 
@@ -57,6 +60,11 @@ describe('TodayDashboardService', () => {
         dashboard.recentArrivals.mockResolvedValue([]);
         dashboard.recentPayments.mockResolvedValue([]);
         dashboard.countOpenReceptionTasks.mockResolvedValue(3);
+        recovery.summary.mockResolvedValue({
+            NO_SHOW: {count: 2, valueCents: 30_000},
+            OVERDUE_RETURN: {count: 1, valueCents: 0},
+            UNCONFIRMED: {count: 0, valueCents: 0},
+        });
     });
 
     it('builds every block for a user with all permissions, using the clinic day in its time zone', async () => {
@@ -65,10 +73,13 @@ describe('TodayDashboardService', () => {
             FinancialReportPermission.VIEW,
             RecordPermission.CREATE,
             ReceptionTaskPermission.VIEW,
-            AppointmentPaymentPermission.VIEW
+            AppointmentPaymentPermission.VIEW,
+            RecoveryPermission.VIEW
         );
 
         const result = await service.get(actor, now);
+
+        expect(result.recovery?.noShow).toEqual({count: 2, potentialBrl: 300});
 
         expect(result.date).toBe('2030-03-12');
         expect(result.agenda).toEqual(counts);
@@ -105,6 +116,7 @@ describe('TodayDashboardService', () => {
 
         expect(result.agenda).not.toBeNull();
         expect(result.money).toBeNull();
+        expect(result.recovery).toBeNull();
         expect(result.pendingEvolutions).toBeNull();
         expect(result.activity?.payments).toBeNull();
         expect(dashboard.revenue).not.toHaveBeenCalled();

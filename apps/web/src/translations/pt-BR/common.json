@@ -113,7 +113,10 @@
     "modalities": {
       "IN_PERSON": "Presencial",
       "REMOTE": "Remoto"
-    }
+    },
+    "returnCycleDays": "Retorno em (dias)",
+    "returnCyclePlaceholder": "Sem retorno",
+    "returnEvery": "retorno em {{days}} dias"
   },
   "appointmentRevenue": {
     "title": "Pagamento",
@@ -394,6 +397,13 @@
     },
     "clinic_holiday": {
       "not_found": "Feriado não encontrado."
+    },
+    "recovery": {
+      "not_in_queue": "O paciente não está mais nesta fila.",
+      "opted_out": "O paciente recusou mensagens por este canal.",
+      "no_contact": "O paciente não tem contato cadastrado para este canal.",
+      "channel_unavailable": "Este canal não está disponível.",
+      "send_failed": "O envio falhou. Tente de novo ou use outro canal."
     }
   },
   "confirm": {
@@ -490,7 +500,8 @@
     "calendar": "Calendário",
     "reports": "Relatórios",
     "submenu": "Submenu {{label}}",
-    "cashier": "Caixa"
+    "cashier": "Caixa",
+    "recovery": "Recuperação"
   },
   "patientCall": {
     "settings": "Painel de chamada",
@@ -654,6 +665,11 @@
         "payment": "{{patient}} pagou {{value}}",
         "none": "Nenhuma chegada ainda hoje.",
         "open": "Abrir fila do dia"
+      },
+      "recovery": {
+        "title": "Recuperação",
+        "detail": "{{noShow}} faltas · {{overdue}} retornos vencidos · {{unconfirmed}} sem confirmação",
+        "open": "Abrir recuperação"
       }
     }
   },
@@ -1367,6 +1383,66 @@
       "CONFLICT": "Conflito",
       "PAST": "Já passou",
       "SKIPPED": "Pulada"
+    }
+  },
+  "recovery": {
+    "title": "Recuperação",
+    "subtitle": "Pacientes para trazer de volta",
+    "queues": "Filas de recuperação",
+    "queueNames": {
+      "NO_SHOW": "Faltas sem remarcação",
+      "OVERDUE_RETURN": "Retorno vencido",
+      "UNCONFIRMED": "Não confirmadas"
+    },
+    "queueHints": {
+      "NO_SHOW": "Faltaram nos últimos 60 dias e não marcaram de novo.",
+      "OVERDUE_RETURN": "Passaram do prazo de retorno do procedimento sem nada marcado.",
+      "UNCONFIRMED": "Consultas até depois de amanhã ainda sem confirmação."
+    },
+    "emptyHints": {
+      "NO_SHOW": "Ninguém faltou sem remarcar.",
+      "OVERDUE_RETURN": "Nenhum retorno vencido.",
+      "UNCONFIRMED": "Todas as consultas próximas estão confirmadas."
+    },
+    "reference": {
+      "NO_SHOW": "Faltou em {{date}}",
+      "OVERDUE_RETURN": "Retorno venceu em {{date}}",
+      "UNCONFIRMED": "Consulta em {{at}}"
+    },
+    "potential": "{{count}} pacientes · valor potencial {{value}}",
+    "empty": "Fila vazia",
+    "loadError": "Não foi possível carregar a fila.",
+    "accessDenied": "Sem acesso à recuperação",
+    "accessDeniedDescription": "Peça ao administrador da clínica a permissão de recuperação.",
+    "sendMessage": "Enviar mensagem",
+    "schedule": "Agendar",
+    "openAppointment": "Abrir consulta",
+    "recordContact": "Registrar contato",
+    "sendMessageTo": "Mensagem para {{patient}}",
+    "sendMessageHint": "Revise o texto antes de enviar. O envio fica registrado como contato.",
+    "channel": "Canal",
+    "message": "Mensagem",
+    "send": "Enviar",
+    "messageSent": "Mensagem enviada.",
+    "messageError": "Não foi possível enviar a mensagem.",
+    "recordContactFor": "Contato com {{patient}}",
+    "recordContactHint": "O paciente sai da fila por 7 dias depois do contato.",
+    "outcome": "Resultado",
+    "note": "Observação",
+    "contactSaved": "Contato registrado.",
+    "contactError": "Não foi possível registrar o contato.",
+    "channels": {
+      "PHONE": "Telefone",
+      "WHATSAPP": "WhatsApp",
+      "SMS": "SMS",
+      "EMAIL": "E-mail",
+      "IN_PERSON": "Pessoalmente"
+    },
+    "statuses": {
+      "CONTACTED": "Falei com o paciente",
+      "SCHEDULED": "Agendou",
+      "DECLINED": "Não quer voltar",
+      "NO_ANSWER": "Não atendeu"
     }
   }
 }

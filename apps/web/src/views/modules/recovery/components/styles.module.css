@@ -1,0 +1,13 @@
+@reference "../../../../app/globals.css";
+
+.form {
+    @apply flex flex-col gap-4;
+}
+
+.field {
+    @apply flex flex-col gap-1.5;
+}
+
+.select {
+    @apply h-9 rounded-md border border-(--color-border) bg-(--color-bg-card) px-3 text-sm text-(--color-text-primary);
+}

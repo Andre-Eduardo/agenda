@@ -17,6 +17,7 @@ import { Route as legalPagesPrivacyIndexRouteImport } from './views/modules/lega
 import { Route as teamPagesIndexIndexRouteImport } from './views/modules/team/pages/index/index'
 import { Route as settingsPagesIndexIndexRouteImport } from './views/modules/settings/pages/index/index'
 import { Route as reportsPagesIndexIndexRouteImport } from './views/modules/reports/pages/index/index'
+import { Route as recoveryPagesIndexIndexRouteImport } from './views/modules/recovery/pages/index/index'
 import { Route as receptionPagesIndexIndexRouteImport } from './views/modules/reception/pages/index/index'
 import { Route as professionalsPagesIndexIndexRouteImport } from './views/modules/professionals/pages/index/index'
 import { Route as patientsPagesIndexIndexRouteImport } from './views/modules/patients/pages/index/index'
@@ -79,6 +80,11 @@ const settingsPagesIndexIndexRoute = settingsPagesIndexIndexRouteImport.update({
 const reportsPagesIndexIndexRoute = reportsPagesIndexIndexRouteImport.update({
   id: '/reports',
   path: '/reports',
+  getParentRoute: () => DotDotLayoutsStackedLayoutIndexRoute,
+} as any)
+const recoveryPagesIndexIndexRoute = recoveryPagesIndexIndexRouteImport.update({
+  id: '/recovery',
+  path: '/recovery',
   getParentRoute: () => DotDotLayoutsStackedLayoutIndexRoute,
 } as any)
 const receptionPagesIndexIndexRoute =
@@ -215,6 +221,7 @@ export interface FileRoutesByFullPath {
   '/patients': typeof patientsPagesIndexIndexRoute
   '/professionals': typeof professionalsPagesIndexIndexRoute
   '/reception': typeof receptionPagesIndexIndexRoute
+  '/recovery': typeof recoveryPagesIndexIndexRoute
   '/reports': typeof reportsPagesIndexIndexRoute
   '/settings': typeof settingsPagesIndexIndexRoute
   '/team': typeof teamPagesIndexIndexRoute
@@ -245,6 +252,7 @@ export interface FileRoutesByTo {
   '/patients': typeof patientsPagesIndexIndexRoute
   '/professionals': typeof professionalsPagesIndexIndexRoute
   '/reception': typeof receptionPagesIndexIndexRoute
+  '/recovery': typeof recoveryPagesIndexIndexRoute
   '/reports': typeof reportsPagesIndexIndexRoute
   '/settings': typeof settingsPagesIndexIndexRoute
   '/team': typeof teamPagesIndexIndexRoute
@@ -278,6 +286,7 @@ export interface FileRoutesById {
   '/_stackedLayout/patients': typeof patientsPagesIndexIndexRoute
   '/_stackedLayout/professionals': typeof professionalsPagesIndexIndexRoute
   '/_stackedLayout/reception': typeof receptionPagesIndexIndexRoute
+  '/_stackedLayout/recovery': typeof recoveryPagesIndexIndexRoute
   '/_stackedLayout/reports': typeof reportsPagesIndexIndexRoute
   '/_stackedLayout/settings': typeof settingsPagesIndexIndexRoute
   '/_stackedLayout/team': typeof teamPagesIndexIndexRoute
@@ -310,6 +319,7 @@ export interface FileRouteTypes {
     | '/patients'
     | '/professionals'
     | '/reception'
+    | '/recovery'
     | '/reports'
     | '/settings'
     | '/team'
@@ -340,6 +350,7 @@ export interface FileRouteTypes {
     | '/patients'
     | '/professionals'
     | '/reception'
+    | '/recovery'
     | '/reports'
     | '/settings'
     | '/team'
@@ -372,6 +383,7 @@ export interface FileRouteTypes {
     | '/_stackedLayout/patients'
     | '/_stackedLayout/professionals'
     | '/_stackedLayout/reception'
+    | '/_stackedLayout/recovery'
     | '/_stackedLayout/reports'
     | '/_stackedLayout/settings'
     | '/_stackedLayout/team'
@@ -456,6 +468,13 @@ declare module '@tanstack/react-router' {
       path: '/reports'
       fullPath: '/reports'
       preLoaderRoute: typeof reportsPagesIndexIndexRouteImport
+      parentRoute: typeof DotDotLayoutsStackedLayoutIndexRoute
+    }
+    '/_stackedLayout/recovery': {
+      id: '/_stackedLayout/recovery'
+      path: '/recovery'
+      fullPath: '/recovery'
+      preLoaderRoute: typeof recoveryPagesIndexIndexRouteImport
       parentRoute: typeof DotDotLayoutsStackedLayoutIndexRoute
     }
     '/_stackedLayout/reception': {
@@ -645,6 +664,7 @@ interface DotDotLayoutsStackedLayoutIndexRouteChildren {
   patientsPagesIndexIndexRoute: typeof patientsPagesIndexIndexRoute
   professionalsPagesIndexIndexRoute: typeof professionalsPagesIndexIndexRoute
   receptionPagesIndexIndexRoute: typeof receptionPagesIndexIndexRoute
+  recoveryPagesIndexIndexRoute: typeof recoveryPagesIndexIndexRoute
   reportsPagesIndexIndexRoute: typeof reportsPagesIndexIndexRoute
   settingsPagesIndexIndexRoute: typeof settingsPagesIndexIndexRoute
   teamPagesIndexIndexRoute: typeof teamPagesIndexIndexRoute
@@ -670,6 +690,7 @@ const DotDotLayoutsStackedLayoutIndexRouteChildren: DotDotLayoutsStackedLayoutIn
     patientsPagesIndexIndexRoute: patientsPagesIndexIndexRoute,
     professionalsPagesIndexIndexRoute: professionalsPagesIndexIndexRoute,
     receptionPagesIndexIndexRoute: receptionPagesIndexIndexRoute,
+    recoveryPagesIndexIndexRoute: recoveryPagesIndexIndexRoute,
     reportsPagesIndexIndexRoute: reportsPagesIndexIndexRoute,
     settingsPagesIndexIndexRoute: settingsPagesIndexIndexRoute,
     teamPagesIndexIndexRoute: teamPagesIndexIndexRoute,

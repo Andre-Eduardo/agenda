@@ -40,6 +40,12 @@ export enum ReceptionTaskPermission {
     UPDATE = 'reception-task:update',
 }
 
+/** Filas de recuperação: faltas, retornos vencidos e não confirmadas (F10). */
+export enum RecoveryPermission {
+    VIEW = 'recovery:view',
+    MANAGE = 'recovery:manage',
+}
+
 export enum PatientCallPermission {
     OPERATE = 'patient-call:operate',
     CONFIGURE = 'patient-call:configure',
@@ -331,6 +337,7 @@ const PERMISSIONS = [
     ...Object.values(AppointmentPermission),
     ...Object.values(PatientCallPermission),
     ...Object.values(ReceptionTaskPermission),
+    ...Object.values(RecoveryPermission),
     ...Object.values(ProcedurePermission),
     ...Object.values(RecordPermission),
     ...Object.values(ImportedDocumentPermission),

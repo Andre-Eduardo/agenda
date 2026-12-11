@@ -39,6 +39,7 @@ Feature: Today dashboard
             | receptionTasks.open          | 1       |
             | activity.arrivals.length     | 2       |
             | activity.payments            | present |
+            | recovery.unconfirmed.count   | 1       |
 
     Scenario: The reception sees only the granted agenda and no money or evolutions
         Given I am signed in as "recep" with clinic member "${ref:id:clinicMember:recep}"
@@ -58,3 +59,4 @@ Feature: Today dashboard
             | money                   | absent |
             | pendingEvolutions.total | 0      |
             | receptionTasks          | absent |
+            | recovery                | absent |

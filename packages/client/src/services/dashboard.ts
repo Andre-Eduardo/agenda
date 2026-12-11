@@ -254,6 +254,22 @@ export const getGetTodayDashboardResponseMock = (overrideResponse: Partial<Today
             })),
         },
     },
+    recovery: {
+        ...{
+            noShow: {
+                count: faker.number.float({min: undefined, max: undefined, fractionDigits: 2}),
+                potentialBrl: faker.number.float({min: undefined, max: undefined, fractionDigits: 2}),
+            },
+            overdueReturn: {
+                count: faker.number.float({min: undefined, max: undefined, fractionDigits: 2}),
+                potentialBrl: faker.number.float({min: undefined, max: undefined, fractionDigits: 2}),
+            },
+            unconfirmed: {
+                count: faker.number.float({min: undefined, max: undefined, fractionDigits: 2}),
+                potentialBrl: faker.number.float({min: undefined, max: undefined, fractionDigits: 2}),
+            },
+        },
+    },
     ...overrideResponse,
 });
 
@@ -307,6 +323,22 @@ export const getGetTodayDashboardResponseMock200 = (
                 status: faker.helpers.arrayElement(Object.values(AppointmentPaymentStatus)),
                 paidAt: `${faker.date.past().toISOString().split('.')[0]}Z`,
             })),
+        },
+    },
+    recovery: {
+        ...{
+            noShow: {
+                count: faker.number.float({min: undefined, max: undefined, fractionDigits: 2}),
+                potentialBrl: faker.number.float({min: undefined, max: undefined, fractionDigits: 2}),
+            },
+            overdueReturn: {
+                count: faker.number.float({min: undefined, max: undefined, fractionDigits: 2}),
+                potentialBrl: faker.number.float({min: undefined, max: undefined, fractionDigits: 2}),
+            },
+            unconfirmed: {
+                count: faker.number.float({min: undefined, max: undefined, fractionDigits: 2}),
+                potentialBrl: faker.number.float({min: undefined, max: undefined, fractionDigits: 2}),
+            },
         },
     },
     ...overrideResponse,

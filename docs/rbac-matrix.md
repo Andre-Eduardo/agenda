@@ -83,6 +83,7 @@ verificações de clínica e paciente às ações críticas.
 | professional-agenda-access | grant, list, revoke | grant, list, revoke | — | — | — |
 | professional | create, delete, update, view | create, delete, update, view | update, view | — | — |
 | reception-task | update, view | update, view | — | update, view | — |
+| recovery | manage, view | manage, view | — | manage, view | — |
 | record | create, delete, update, view | create, delete, update, view | create, update, view | view | view |
 | room | create, delete, update, view | create, delete, update, view | view | view | — |
 | subscription | manage, view-clinic | manage, view-clinic | — | — | — |

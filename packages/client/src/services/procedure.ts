@@ -563,6 +563,10 @@ export const getListActiveProceduresResponseMock = (): Procedure[] =>
         priceInCents: faker.number.float({min: undefined, max: undefined, fractionDigits: 2}),
         modality: faker.helpers.arrayElement(Object.values(ProcedureModality)),
         active: faker.datatype.boolean(),
+        returnCycleDays: faker.helpers.arrayElement([
+            faker.number.float({min: undefined, max: undefined, fractionDigits: 2}),
+            null,
+        ]),
     }));
 
 export const getListActiveProceduresResponseMock200 = (): Procedure[] =>
@@ -574,6 +578,10 @@ export const getListActiveProceduresResponseMock200 = (): Procedure[] =>
         priceInCents: faker.number.float({min: undefined, max: undefined, fractionDigits: 2}),
         modality: faker.helpers.arrayElement(Object.values(ProcedureModality)),
         active: faker.datatype.boolean(),
+        returnCycleDays: faker.helpers.arrayElement([
+            faker.number.float({min: undefined, max: undefined, fractionDigits: 2}),
+            null,
+        ]),
     }));
 
 export const getListActiveProceduresResponseMockDefault = (overrideResponse: Partial<ApiProblem> = {}): ApiProblem => ({
@@ -596,6 +604,10 @@ export const getCreateProcedureResponseMock = (overrideResponse: Partial<Procedu
     priceInCents: faker.number.float({min: undefined, max: undefined, fractionDigits: 2}),
     modality: faker.helpers.arrayElement(Object.values(ProcedureModality)),
     active: faker.datatype.boolean(),
+    returnCycleDays: faker.helpers.arrayElement([
+        faker.number.float({min: undefined, max: undefined, fractionDigits: 2}),
+        null,
+    ]),
     ...overrideResponse,
 });
 
@@ -607,6 +619,10 @@ export const getCreateProcedureResponseMock201 = (overrideResponse: Partial<Proc
     priceInCents: faker.number.float({min: undefined, max: undefined, fractionDigits: 2}),
     modality: faker.helpers.arrayElement(Object.values(ProcedureModality)),
     active: faker.datatype.boolean(),
+    returnCycleDays: faker.helpers.arrayElement([
+        faker.number.float({min: undefined, max: undefined, fractionDigits: 2}),
+        null,
+    ]),
     ...overrideResponse,
 });
 
@@ -631,6 +647,10 @@ export const getListProcedureCatalogResponseMock = (): Procedure[] =>
         priceInCents: faker.number.float({min: undefined, max: undefined, fractionDigits: 2}),
         modality: faker.helpers.arrayElement(Object.values(ProcedureModality)),
         active: faker.datatype.boolean(),
+        returnCycleDays: faker.helpers.arrayElement([
+            faker.number.float({min: undefined, max: undefined, fractionDigits: 2}),
+            null,
+        ]),
     }));
 
 export const getListProcedureCatalogResponseMock200 = (): Procedure[] =>
@@ -642,6 +662,10 @@ export const getListProcedureCatalogResponseMock200 = (): Procedure[] =>
         priceInCents: faker.number.float({min: undefined, max: undefined, fractionDigits: 2}),
         modality: faker.helpers.arrayElement(Object.values(ProcedureModality)),
         active: faker.datatype.boolean(),
+        returnCycleDays: faker.helpers.arrayElement([
+            faker.number.float({min: undefined, max: undefined, fractionDigits: 2}),
+            null,
+        ]),
     }));
 
 export const getListProcedureCatalogResponseMockDefault = (overrideResponse: Partial<ApiProblem> = {}): ApiProblem => ({
@@ -664,6 +688,10 @@ export const getUpdateProcedureResponseMock = (overrideResponse: Partial<Procedu
     priceInCents: faker.number.float({min: undefined, max: undefined, fractionDigits: 2}),
     modality: faker.helpers.arrayElement(Object.values(ProcedureModality)),
     active: faker.datatype.boolean(),
+    returnCycleDays: faker.helpers.arrayElement([
+        faker.number.float({min: undefined, max: undefined, fractionDigits: 2}),
+        null,
+    ]),
     ...overrideResponse,
 });
 
@@ -675,6 +703,10 @@ export const getUpdateProcedureResponseMock200 = (overrideResponse: Partial<Proc
     priceInCents: faker.number.float({min: undefined, max: undefined, fractionDigits: 2}),
     modality: faker.helpers.arrayElement(Object.values(ProcedureModality)),
     active: faker.datatype.boolean(),
+    returnCycleDays: faker.helpers.arrayElement([
+        faker.number.float({min: undefined, max: undefined, fractionDigits: 2}),
+        null,
+    ]),
     ...overrideResponse,
 });
 

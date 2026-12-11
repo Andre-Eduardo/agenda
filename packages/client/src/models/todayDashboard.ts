@@ -9,6 +9,7 @@ import type {TodayDashboardAgenda} from './todayDashboardAgenda';
 import type {TodayDashboardMoney} from './todayDashboardMoney';
 import type {TodayDashboardPendingEvolutions} from './todayDashboardPendingEvolutions';
 import type {TodayDashboardReceptionTasks} from './todayDashboardReceptionTasks';
+import type {TodayDashboardRecovery} from './todayDashboardRecovery';
 
 export type TodayDashboard = {
     /** Local date of the clinic */
@@ -23,4 +24,9 @@ export type TodayDashboard = {
     receptionTasks: TodayDashboardReceptionTasks;
     /** @nullable */
     activity: TodayDashboardActivity;
+    /**
+     * Recovery queues (F10)
+     * @nullable
+     */
+    recovery: TodayDashboardRecovery;
 };
