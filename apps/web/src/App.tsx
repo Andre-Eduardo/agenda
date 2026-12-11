@@ -35,10 +35,12 @@ export const router = createRouter({
 
 const disposeSessionRefresh = installSessionRefresh(() => {
     const {pathname} = window.location;
+
     useAppStore.getState().setAuth(false);
     queryClient.clear();
 
     const loginPath = pathname === '/auth/login' ? pathname : `/auth/login?redirect=${encodeURIComponent(pathname)}`;
+
     window.location.replace(loginPath);
 });
 

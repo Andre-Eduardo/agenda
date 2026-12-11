@@ -1173,7 +1173,7 @@ function MiniCalendar({cursor, view, appts, today, onPickDay}: MiniCalProps) {
 // ─────────────────────────────────────────────────────────────────
 //   Main Page
 // ─────────────────────────────────────────────────────────────────
-function combineAppointmentPages(pages: {data?: PaginatedAppointments}[]) {
+function combineAppointmentPages(pages: Array<{data?: PaginatedAppointments}>) {
     return pages.flatMap(({data}) => data?.data ?? []);
 }
 
@@ -1419,12 +1419,14 @@ export function CalendarPage() {
         (placement: AppointmentPlacement, confirmOutsideAvailability: boolean) => {
             const {apt, attendedByMemberId} = placement;
             const startAt = localDateTimeToISO(apt.date, placement.start);
+
             const onSuccess = () => {
                 setPendingPlacement(null);
                 setPlacementWarning(null);
                 toast.success(apt.group ? t('calendarGroup.moved') : 'Agendamento atualizado');
                 refreshAppointments();
             };
+
             const onError = (error: unknown) => {
                 const warning = getAvailabilityWarning(error);
 
@@ -1438,6 +1440,7 @@ export function CalendarPage() {
                 setPendingPlacement(null);
                 setPlacementWarning(null);
                 toast.error(getApiErrorDetail(error) ?? t('calendarGroup.moveError'));
+
                 if (apt.group) refreshAppointments();
             };
 
@@ -1647,7 +1650,7 @@ export function CalendarPage() {
                                 onSlotClick={(date, time, attendedByMemberId) =>
                                     setNewAppt({date: fmtDate(date), start: time, attendedByMemberId})
                                 }
-                            onApptClick={openAppointmentBlock}
+                                onApptClick={openAppointmentBlock}
                                 onApptMove={moveAppointment}
                                 onApptResize={resizeAppointment}
                             />
@@ -1665,32 +1668,32 @@ export function CalendarPage() {
                     </div>
                 </div>
 
-            {selectedGroup && (
-                <Dialog open onOpenChange={(open) => !open && setGroupId(null)}>
-                    <DialogContent>
-                        <DialogHeader>
-                            <DialogTitle>{selectedGroup.label}</DialogTitle>
-                            <DialogDescription>{t('calendarGroup.patients')}</DialogDescription>
-                        </DialogHeader>
-                        <ul className="max-h-80 overflow-y-auto">
-                            {selectedGroup.members.map((member) => (
-                                <li key={member.id}>
-                                    <Button
-                                        variant="ghost"
-                                        onClick={() => {
-                                            setGroupId(null);
-                                            setDetailId(member.id);
-                                        }}
-                                    >
-                                        {member.patientName ?? getPatientName(patients, member.patientId)}
-                                        <span>{t(`reception.status.${member.status}`)}</span>
-                                    </Button>
-                                </li>
-                            ))}
-                        </ul>
-                    </DialogContent>
-                </Dialog>
-            )}
+                {selectedGroup && (
+                    <Dialog open onOpenChange={(open) => !open && setGroupId(null)}>
+                        <DialogContent>
+                            <DialogHeader>
+                                <DialogTitle>{selectedGroup.label}</DialogTitle>
+                                <DialogDescription>{t('calendarGroup.patients')}</DialogDescription>
+                            </DialogHeader>
+                            <ul className="max-h-80 overflow-y-auto">
+                                {selectedGroup.members.map((member) => (
+                                    <li key={member.id}>
+                                        <Button
+                                            variant="ghost"
+                                            onClick={() => {
+                                                setGroupId(null);
+                                                setDetailId(member.id);
+                                            }}
+                                        >
+                                            {member.patientName ?? getPatientName(patients, member.patientId)}
+                                            <span>{t(`reception.status.${member.status}`)}</span>
+                                        </Button>
+                                    </li>
+                                ))}
+                            </ul>
+                        </DialogContent>
+                    </Dialog>
+                )}
 
                 {/* Detail Sheet */}
                 {detailApt && (
@@ -1749,22 +1752,23 @@ export function CalendarPage() {
                     />
                 )}
                 <ConfirmDialog
-                opened={!!pendingPlacement && (!!placementWarning || !!pendingPlacement.apt.group)}
-                title={placementWarning ? 'Fora da disponibilidade do profissional' : t('calendarGroup.moveTitle')}
-                message={
-                    placementWarning ??
-                    t('calendarGroup.movePrompt', {
-                        count: pendingPlacement?.apt.group?.members.length ?? 0,
-                        time: pendingPlacement?.start,
-                        member:
-                            manageableProfessionals.find((member) => member.id === pendingPlacement?.attendedByMemberId)
-                                ?.displayName ?? t('calendarGroup.professional'),
-                    })
-                }
-                confirmLabel={placementWarning ? 'Atualizar mesmo assim' : t('calendarGroup.move')}
-                isLoading={updateAppointment.isPending || moveAppointmentGroup.isPending}
+                    opened={!!pendingPlacement && (!!placementWarning || !!pendingPlacement.apt.group)}
+                    title={placementWarning ? 'Fora da disponibilidade do profissional' : t('calendarGroup.moveTitle')}
+                    message={
+                        placementWarning ??
+                        t('calendarGroup.movePrompt', {
+                            count: pendingPlacement?.apt.group?.members.length ?? 0,
+                            time: pendingPlacement?.start,
+                            member:
+                                manageableProfessionals.find(
+                                    (member) => member.id === pendingPlacement?.attendedByMemberId
+                                )?.displayName ?? t('calendarGroup.professional'),
+                        })
+                    }
+                    confirmLabel={placementWarning ? 'Atualizar mesmo assim' : t('calendarGroup.move')}
+                    isLoading={updateAppointment.isPending || moveAppointmentGroup.isPending}
                     onConfirm={() => {
-                    if (pendingPlacement) submitPlacement(pendingPlacement, !!placementWarning);
+                        if (pendingPlacement) submitPlacement(pendingPlacement, !!placementWarning);
                     }}
                     onCancel={() => {
                         setPendingPlacement(null);

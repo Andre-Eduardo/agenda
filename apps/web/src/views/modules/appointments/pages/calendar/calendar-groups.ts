@@ -18,6 +18,7 @@ export function groupCalendarAppointments(appointments: AppointmentListItem[]): 
 
         if (!procedure || !occupiesSchedule(status)) {
             blocks.push(toApptView(appointment));
+
             continue;
         }
 

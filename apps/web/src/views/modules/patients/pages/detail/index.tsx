@@ -79,12 +79,12 @@ import {PatientAlertsSection} from '@/views/modules/patients/components/Clinical
 import {PROFILE_FIELDS} from '@/views/modules/patients/components/ClinicalData/PatientClinicalPreview';
 import {CommunicationPreferencesSection} from '@/views/modules/patients/components/CommunicationPreferencesSection';
 import {PatientPlansSection} from '@/views/modules/patients/components/PatientPlansSection';
-import {AddToWaitlistDialog} from '@/views/modules/waitlist/components/AddToWaitlistDialog';
 import {
     CONFIDENTIAL_HINT,
     CONFIDENTIAL_LABEL,
     recordKindLabel,
 } from '@/views/modules/patients/components/records/recordConfidentiality';
+import {AddToWaitlistDialog} from '@/views/modules/waitlist/components/AddToWaitlistDialog';
 import {
     emptySectionPy,
     errorText,

@@ -12,12 +12,14 @@ vi.mock('@agenda-app/client', async () => {
     };
 });
 
-function respond(config: InternalAxiosRequestConfig, status: number): AxiosResponse {
+function respond(config: InternalAxiosRequestConfig, status: number): Promise<AxiosResponse> {
     const response = {data: null, status, statusText: String(status), headers: {}, config};
 
-    if (status === 401) throw new AxiosError('Unauthorized', undefined, config, undefined, response);
+    if (status === 401) {
+        return Promise.reject(new AxiosError('Unauthorized', undefined, config, undefined, response));
+    }
 
-    return response;
+    return Promise.resolve(response);
 }
 
 describe('session refresh interceptor', () => {
@@ -34,9 +36,12 @@ describe('session refresh interceptor', () => {
 
     it('shares a single refresh between concurrent requests and retries both', async () => {
         let renewed = false;
-        AXIOS_INSTANCE.defaults.adapter = async (config) => respond(config, renewed ? 200 : 401);
-        refresh.mockImplementation(async () => {
+
+        AXIOS_INSTANCE.defaults.adapter = (config) => respond(config, renewed ? 200 : 401);
+        refresh.mockImplementation(() => {
             renewed = true;
+
+            return Promise.resolve();
         });
 
         const requests = await Promise.all([
@@ -50,7 +55,7 @@ describe('session refresh interceptor', () => {
     });
 
     it('reports expiry once if the retry is still unauthorized', async () => {
-        AXIOS_INSTANCE.defaults.adapter = async (config) => respond(config, 401);
+        AXIOS_INSTANCE.defaults.adapter = (config) => respond(config, 401);
         refresh.mockResolvedValue(undefined);
 
         await expect(AXIOS_INSTANCE.get('/api/v1/user/me')).rejects.toMatchObject({status: 401});
@@ -60,7 +65,8 @@ describe('session refresh interceptor', () => {
     });
 
     it('reports expiry if the refresh itself fails', async () => {
-        const adapter = vi.fn(async (config: InternalAxiosRequestConfig) => respond(config, 401));
+        const adapter = vi.fn((config: InternalAxiosRequestConfig) => respond(config, 401));
+
         AXIOS_INSTANCE.defaults.adapter = adapter;
         refresh.mockRejectedValue(new Error('Refresh rejected'));
 
@@ -72,7 +78,7 @@ describe('session refresh interceptor', () => {
     });
 
     it('leaves sign-in errors with the sign-in form', async () => {
-        AXIOS_INSTANCE.defaults.adapter = async (config) => respond(config, 401);
+        AXIOS_INSTANCE.defaults.adapter = (config) => respond(config, 401);
 
         await expect(AXIOS_INSTANCE.post('/api/v1/auth/sign-in')).rejects.toMatchObject({status: 401});
 

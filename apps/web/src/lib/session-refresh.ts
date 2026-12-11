@@ -50,6 +50,7 @@ export function installSessionRefresh(onExpired: () => void) {
         if (!isAxiosError(error) || error.response?.status !== 401) throw error;
 
         const request: SessionRequest | undefined = error.config;
+
         if (request?.url === undefined || PUBLIC_ENDPOINTS.has(request.url)) throw error;
 
         if (request.retriedAfterRefresh) {

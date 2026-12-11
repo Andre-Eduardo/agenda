@@ -724,6 +724,7 @@ function RoomCapacityDialog({room, onClose, onSaved}: {room: Room; onClose: () =
 
                         if (!capacity.success) {
                             setInvalid(true);
+
                             return;
                         }
 
