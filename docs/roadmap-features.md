@@ -30,7 +30,7 @@ F18 → F19 (agenda), F11 → F10 → F09 (gestão), F14 e F25 (segurança) em p
 | [ ] | F07 | Voz na TV de chamada | Baixo | — | ⏳ Pendente | [F07](plans/F07-voz-na-tv.md) |
 | [ ] | F09 | Lista de espera com aviso no cancelamento | Médio | F02 (depois) | ⏳ Pendente | [F09](plans/F09-lista-de-espera.md) |
 | [ ] | F10 | Filas de recuperação: faltas e retorno vencido | Médio | — | ⏳ Pendente | [F10](plans/F10-filas-de-recuperacao.md) |
-| [ ] | F11 | Painel do dia com ações | Médio | F05, F10 (parcial) | ⏳ Pendente | [F11](plans/F11-painel-do-dia.md) |
+| [x] | F11 | Painel do dia com ações | Médio | F05, F10 (parcial) | ✅ Concluída (11/12/2026, [#47](https://github.com/Andre-Eduardo/agenda/pull/47)) | [F11](plans/F11-painel-do-dia.md) |
 | [x] | F14 | Sessão mais segura: refresh rotativo, revogação, bloqueio por e-mail e IP | Médio | — | ✅ Concluída (11/12/2026, [#38](https://github.com/Andre-Eduardo/agenda/pull/38)) | [F14](plans/F14-sessao-segura.md) |
 | [x] | F15 | Perfil por profissão | Médio | — | ✅ Concluída (11/12/2026, [#37](https://github.com/Andre-Eduardo/agenda/pull/37)) | [F15](plans/F15-perfil-por-profissao.md) |
 | [x] | F16 | Tela de formulários, escalas prontas e gráfico de evolução | Médio | F15 | ✅ Concluída (11/12/2026, [#39](https://github.com/Andre-Eduardo/agenda/pull/39)) | [F16](plans/F16-formularios-e-escalas.md) |

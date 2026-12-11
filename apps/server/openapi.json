@@ -3773,6 +3773,27 @@
         ]
       }
     },
+    "/api/v1/dashboard/today": {
+      "get": {
+        "operationId": "getTodayDashboard",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "What to do now, by role. Blocks the user cannot see come as null.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TodayDashboard"
+                }
+              }
+            }
+          }
+        },
+        "tags": [
+          "Dashboard"
+        ]
+      }
+    },
     "/api/v1/appointment-series/preview": {
       "post": {
         "operationId": "previewAppointmentSeries",
@@ -18166,6 +18187,288 @@
           "name"
         ]
       },
+      "DashboardAgenda": {
+        "type": "object",
+        "properties": {
+          "total": {
+            "type": "number",
+            "description": "Appointments of the day, cancelled ones excluded"
+          },
+          "waiting": {
+            "type": "number",
+            "description": "Arrived and waiting (ARRIVED or CALLED)"
+          },
+          "inProgress": {
+            "type": "number"
+          },
+          "completed": {
+            "type": "number"
+          },
+          "missed": {
+            "type": "number",
+            "description": "NO_SHOW or LEFT"
+          },
+          "upcoming": {
+            "type": "number",
+            "description": "Not arrived yet (SCHEDULED or CONFIRMED)"
+          }
+        },
+        "required": [
+          "total",
+          "waiting",
+          "inProgress",
+          "completed",
+          "missed",
+          "upcoming"
+        ]
+      },
+      "DashboardMoney": {
+        "type": "object",
+        "properties": {
+          "expectedBrl": {
+            "type": "number",
+            "description": "Expected revenue of today's appointments"
+          },
+          "receivedBrl": {
+            "type": "number",
+            "description": "Received for today's appointments"
+          },
+          "pendingBrl": {
+            "type": "number",
+            "description": "Still pending for today's appointments"
+          },
+          "unconfirmedCount": {
+            "type": "number",
+            "description": "Appointments in the next 7 days not confirmed yet"
+          },
+          "unconfirmedBrl": {
+            "type": "number",
+            "description": "Value of the unconfirmed appointments in the next 7 days"
+          }
+        },
+        "required": [
+          "expectedBrl",
+          "receivedBrl",
+          "pendingBrl",
+          "unconfirmedCount",
+          "unconfirmedBrl"
+        ]
+      },
+      "DashboardPendingEvolution": {
+        "type": "object",
+        "properties": {
+          "appointmentId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "patientId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "patientName": {
+            "type": "string"
+          },
+          "startAt": {
+            "type": "string",
+            "format": "date-time"
+          }
+        },
+        "required": [
+          "appointmentId",
+          "patientId",
+          "patientName",
+          "startAt"
+        ]
+      },
+      "DashboardPendingEvolutions": {
+        "type": "object",
+        "properties": {
+          "total": {
+            "type": "number",
+            "description": "Completed visits of the last 30 days without a signed record"
+          },
+          "items": {
+            "description": "Oldest first",
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/DashboardPendingEvolution"
+            }
+          }
+        },
+        "required": [
+          "total",
+          "items"
+        ]
+      },
+      "DashboardReceptionTasks": {
+        "type": "object",
+        "properties": {
+          "open": {
+            "type": "number"
+          }
+        },
+        "required": [
+          "open"
+        ]
+      },
+      "DashboardArrival": {
+        "type": "object",
+        "properties": {
+          "appointmentId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "patientName": {
+            "type": "string"
+          },
+          "arrivedAt": {
+            "type": "string",
+            "format": "date-time"
+          }
+        },
+        "required": [
+          "appointmentId",
+          "patientName",
+          "arrivedAt"
+        ]
+      },
+      "PaymentMethod": {
+        "type": "string",
+        "enum": [
+          "CASH",
+          "PIX",
+          "CREDIT_CARD",
+          "DEBIT_CARD",
+          "BANK_TRANSFER",
+          "INSURANCE",
+          "COURTESY",
+          "PACKAGE",
+          "SUBSCRIPTION",
+          "MIXED"
+        ]
+      },
+      "DashboardPayment": {
+        "type": "object",
+        "properties": {
+          "appointmentId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "patientName": {
+            "type": "string"
+          },
+          "amountBrl": {
+            "type": "number"
+          },
+          "paymentMethod": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/PaymentMethod"
+              }
+            ]
+          },
+          "status": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/AppointmentPaymentStatus"
+              }
+            ]
+          },
+          "paidAt": {
+            "type": "string",
+            "format": "date-time"
+          }
+        },
+        "required": [
+          "appointmentId",
+          "patientName",
+          "amountBrl",
+          "paymentMethod",
+          "status",
+          "paidAt"
+        ]
+      },
+      "DashboardActivity": {
+        "type": "object",
+        "properties": {
+          "arrivals": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/DashboardArrival"
+            }
+          },
+          "payments": {
+            "nullable": true,
+            "description": "Null without payment access",
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/DashboardPayment"
+            }
+          }
+        },
+        "required": [
+          "arrivals",
+          "payments"
+        ]
+      },
+      "TodayDashboard": {
+        "type": "object",
+        "properties": {
+          "date": {
+            "type": "string",
+            "format": "date",
+            "description": "Local date of the clinic"
+          },
+          "agenda": {
+            "nullable": true,
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/DashboardAgenda"
+              }
+            ]
+          },
+          "money": {
+            "nullable": true,
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/DashboardMoney"
+              }
+            ]
+          },
+          "pendingEvolutions": {
+            "nullable": true,
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/DashboardPendingEvolutions"
+              }
+            ]
+          },
+          "receptionTasks": {
+            "nullable": true,
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/DashboardReceptionTasks"
+              }
+            ]
+          },
+          "activity": {
+            "nullable": true,
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/DashboardActivity"
+              }
+            ]
+          }
+        },
+        "required": [
+          "date",
+          "agenda",
+          "money",
+          "pendingEvolutions",
+          "receptionTasks",
+          "activity"
+        ]
+      },
       "PreviewAppointmentSeriesDto": {
         "type": "object",
         "properties": {
@@ -23967,21 +24270,6 @@
           "WITHDRAWAL",
           "TRANSFER",
           "FEE"
-        ]
-      },
-      "PaymentMethod": {
-        "type": "string",
-        "enum": [
-          "CASH",
-          "PIX",
-          "CREDIT_CARD",
-          "DEBIT_CARD",
-          "BANK_TRANSFER",
-          "INSURANCE",
-          "COURTESY",
-          "PACKAGE",
-          "SUBSCRIPTION",
-          "MIXED"
         ]
       },
       "AccountMovement": {

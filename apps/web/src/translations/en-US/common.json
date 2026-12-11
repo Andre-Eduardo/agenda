@@ -620,7 +620,42 @@
     "record": "Clinical record",
     "noContent": "No content",
     "openRecord": "Open {{patient}}'s clinical record from {{date}}",
-    "openAppointment": "Open {{patient}}'s appointment on {{date}} at {{time}}"
+    "openAppointment": "Open {{patient}}'s appointment on {{date}} at {{time}}",
+    "today": {
+      "agenda": {
+        "title": "Today's schedule",
+        "detail": "{{waiting}} waiting · {{inProgress}} in session · {{completed}} finished · {{missed}} no-shows · {{upcoming}} still to come",
+        "openQueue": "Open queue",
+        "openAgenda": "Open today's schedule"
+      },
+      "evolutions": {
+        "title": "Pending notes",
+        "item": "{{patient}} · {{date}}",
+        "openOldest": "Open pending note",
+        "none": "No pending notes."
+      },
+      "receptionTasks": {
+        "title": "Front desk tasks",
+        "open": "Open tasks"
+      },
+      "confirmations": {
+        "title": "Unconfirmed (7 days)",
+        "detail": "{{value}} at risk",
+        "open": "Open confirmations"
+      },
+      "money": {
+        "title": "Expected today",
+        "detail": "Received {{received}} · pending {{pending}}",
+        "open": "Open report"
+      },
+      "activity": {
+        "title": "Happening now",
+        "arrival": "{{patient}} arrived",
+        "payment": "{{patient}} paid {{value}}",
+        "none": "No arrivals yet today.",
+        "open": "Open today's queue"
+      }
+    }
   },
   "user": {
     "online": "Online"

@@ -20,6 +20,7 @@ import {useCan} from '@/hooks/useCan';
 import {css, cva} from '@/styled-system/css';
 import {Page} from '@/views/components/Page';
 import {AttendanceQueue} from '@/views/modules/attendance/components/AttendanceQueue';
+import {TodayActionCards} from '@/views/modules/dashboard/components/TodayActionCards';
 import {flex1, minW0, mt1, skeletonH3W20, skeletonH9W12} from './styles';
 
 // ── Styles ────────────────────────────────────────────────────────────────────
@@ -34,41 +35,6 @@ const content = css({
     display: 'flex',
     flexDirection: 'column',
     gap: '6',
-});
-
-const statsGrid = css({
-    display: 'grid',
-    gridTemplateColumns: {base: 'repeat(2, minmax(0, 1fr))', sm: 'repeat(4, minmax(0, 1fr))'},
-    gap: '3',
-});
-
-const statCard = css({
-    display: 'flex',
-    flexDirection: 'column',
-    alignItems: 'flex-start',
-    gap: '2',
-    p: '4',
-    rounded: 'card',
-    borderWidth: '1px',
-    borderStyle: 'solid',
-    borderColor: 'border',
-    bg: 'bg.card',
-    minW: '0',
-});
-
-const statValue = css({
-    fontSize: '2xl',
-    fontWeight: 'medium',
-    color: 'text.primary',
-    fontFamily: 'mono',
-    fontVariantNumeric: 'tabular-nums',
-    lineHeight: 'none',
-});
-
-const statLabel = css({
-    fontSize: 'xs',
-    color: 'text.secondary',
-    mt: '0',
 });
 
 const cols = css({
@@ -455,7 +421,6 @@ const upType = css({
 
 const upChevron = css({color: 'text.secondary', flexShrink: '0'});
 
-const skeletonStatValue = css({h: '6', w: '8', mb: '1'});
 const skeletonApptCol = css({display: 'flex', flexDirection: 'column', gap: '3'});
 const skeletonApptRow = css({display: 'flex', alignItems: 'center', gap: '3'});
 const skeletonAvatar = css({h: '8', w: '8', rounded: 'full', flexShrink: '0'});
@@ -648,12 +613,7 @@ export function DashboardPage() {
         .sort((a, b) => a.startAt.localeCompare(b.startAt))
         .slice(0, 5);
 
-    const counts = {
-        total: todayAppts.length,
-        confirmed: todayAppts.filter((a) => a.status === AppointmentStatus.CONFIRMED).length,
-        done: todayAppts.filter((a) => a.status === AppointmentStatus.COMPLETED).length,
-        pending: todayAppts.filter((a) => ACTIVE_STATUSES.has(a.status)).length,
-    };
+    const counts = {total: todayAppts.length};
 
     // SearchRecordsParams marks these filters as required strings even though the server
     // treats them as optional; omit rather than send '' (see patients/pages/detail).
@@ -691,15 +651,8 @@ export function DashboardPage() {
     return (
         <Page title="Hoje na clínica" subtitle={fmtFullDate()} className={page}>
             <div className={content}>
-                {/* ── Stats ─────────────────────────────────────────────────────── */}
-                {canViewAppointments && (
-                    <div className={statsGrid}>
-                        <StatCard label="Consultas hoje" value={counts.total} loading={isLoading} />
-                        <StatCard label="Confirmadas" value={counts.confirmed} loading={isLoading} />
-                        <StatCard label="Realizadas" value={counts.done} loading={isLoading} />
-                        <StatCard label="Pendentes" value={counts.pending} loading={isLoading} />
-                    </div>
-                )}
+                {/* ── Cards de ação (F11) ─────────────────────────────────────── */}
+                <TodayActionCards roles={memberQuery.data?.roles ?? []} />
 
                 {/* ── Two-column body ───────────────────────────────────────────── */}
                 <div className={cols}>
@@ -882,15 +835,6 @@ export function DashboardPage() {
 }
 
 // ─── Sub-components ───────────────────────────────────────────────────────────
-
-function StatCard({label, value, loading}: {label: string; value: number; loading?: boolean}) {
-    return (
-        <div className={statCard}>
-            <div className={statLabel}>{label}</div>
-            {loading ? <Skeleton className={skeletonStatValue} /> : <div className={statValue}>{value}</div>}
-        </div>
-    );
-}
 
 function ApptRow({
     apt,

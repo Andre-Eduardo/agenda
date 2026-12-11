@@ -620,7 +620,42 @@
     "record": "Evolución",
     "noContent": "Sin contenido",
     "openRecord": "Abrir evolución de {{patient}} del {{date}}",
-    "openAppointment": "Abrir cita de {{patient}} el {{date}} a las {{time}}"
+    "openAppointment": "Abrir cita de {{patient}} el {{date}} a las {{time}}",
+    "today": {
+      "agenda": {
+        "title": "Agenda de hoy",
+        "detail": "{{waiting}} esperando · {{inProgress}} en atención · {{completed}} finalizados · {{missed}} ausencias · {{upcoming}} por llegar",
+        "openQueue": "Abrir cola",
+        "openAgenda": "Abrir agenda del día"
+      },
+      "evolutions": {
+        "title": "Evoluciones pendientes",
+        "item": "{{patient}} · {{date}}",
+        "openOldest": "Abrir evolución pendiente",
+        "none": "Ninguna evolución pendiente."
+      },
+      "receptionTasks": {
+        "title": "Pendientes de recepción",
+        "open": "Abrir pendientes"
+      },
+      "confirmations": {
+        "title": "Sin confirmar (7 días)",
+        "detail": "{{value}} en riesgo",
+        "open": "Abrir confirmaciones"
+      },
+      "money": {
+        "title": "Previsto hoy",
+        "detail": "Recibido {{received}} · pendiente {{pending}}",
+        "open": "Abrir informe"
+      },
+      "activity": {
+        "title": "Sucediendo ahora",
+        "arrival": "{{patient}} llegó",
+        "payment": "{{patient}} pagó {{value}}",
+        "none": "Ninguna llegada hoy todavía.",
+        "open": "Abrir cola del día"
+      }
+    }
   },
   "user": {
     "online": "En línea"

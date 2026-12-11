@@ -24,6 +24,7 @@ import {PatientContextSnapshotRepository} from '@domain/clinical-chat/patient-co
 import {ClinicalDocumentTemplateRepository} from '@domain/clinical-document/clinical-document-template.repository';
 import {ClinicalDocumentRepository} from '@domain/clinical-document/clinical-document.repository';
 import {ClinicalProfileRepository} from '@domain/clinical-profile/clinical-profile.repository';
+import {DashboardRepository} from '@domain/dashboard/dashboard.repository';
 import {DocumentPermissionRepository} from '@domain/document-permission/document-permission.repository';
 import {DraftEvolutionRepository} from '@domain/draft-evolution/draft-evolution.repository';
 import {EventRepository} from '@domain/event/event.repository';
@@ -86,6 +87,7 @@ import {ClinicalChatInteractionLogPrismaRepository} from '@infrastructure/reposi
 import {ClinicalDocumentTemplatePrismaRepository} from '@infrastructure/repository/clinical-document-template.prisma.repository';
 import {ClinicalDocumentPrismaRepository} from '@infrastructure/repository/clinical-document.prisma.repository';
 import {ClinicalProfilePrismaRepository} from '@infrastructure/repository/clinical-profile.prisma.repository';
+import {DashboardPrismaRepository} from '@infrastructure/repository/dashboard.prisma.repository';
 import {DocumentPermissionPrismaRepository} from '@infrastructure/repository/document-permission.prisma.repository';
 import {DraftEvolutionPrismaRepository} from '@infrastructure/repository/draft-evolution.prisma.repository';
 import {EventPrismaRepository} from '@infrastructure/repository/event.prisma.repository';
@@ -182,6 +184,7 @@ const repositories: Provider[] = [
     {provide: ReceptionTaskRepository, useClass: ReceptionTaskPrismaRepository},
     {provide: AppointmentSeriesRepository, useClass: AppointmentSeriesPrismaRepository},
     {provide: ClinicHolidayRepository, useClass: ClinicHolidayPrismaRepository},
+    {provide: DashboardRepository, useClass: DashboardPrismaRepository},
     {provide: ClinicLicenseRepository, useClass: ClinicLicensePrismaRepository},
     // Clinical
     {provide: RecordRepository, useClass: RecordPrismaRepository},
