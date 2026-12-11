@@ -27,7 +27,7 @@ F18 → F19 (agenda), F11 → F10 → F09 (gestão), F14 e F25 (segurança) em p
 | --- | --- | --- | --- | --- | --- | --- |
 | [ ] | F05 | Tarefas da recepção geradas pelo desfecho | Baixo | F06 (recomendado) | ⏳ Pendente | [F05](plans/F05-tarefas-recepcao.md) |
 | [ ] | F06 | Estado Chamado separado de Em atendimento, e "não aguardou" | Baixo | — | ⏳ Pendente | [F06](plans/F06-chamado-e-nao-aguardou.md) |
-| [ ] | F07 | Voz na TV de chamada | Baixo | — | ⏳ Pendente | [F07](plans/F07-voz-na-tv.md) |
+| [x] | F07 | Voz na TV de chamada | Baixo | — | ✅ Concluída (11/12/2026, [#45](https://github.com/Andre-Eduardo/agenda/pull/45)) | [F07](plans/F07-voz-na-tv.md) |
 | [ ] | F09 | Lista de espera com aviso no cancelamento | Médio | F02 (depois) | ⏳ Pendente | [F09](plans/F09-lista-de-espera.md) |
 | [ ] | F10 | Filas de recuperação: faltas e retorno vencido | Médio | — | ⏳ Pendente | [F10](plans/F10-filas-de-recuperacao.md) |
 | [ ] | F11 | Painel do dia com ações | Médio | F05, F10 (parcial) | ⏳ Pendente | [F11](plans/F11-painel-do-dia.md) |

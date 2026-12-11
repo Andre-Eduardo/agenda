@@ -90,6 +90,8 @@ export class PatientCallPrismaRepository extends PrismaRepository implements Pat
             soundEnabled: identity.soundEnabled,
             showRecentCalls: identity.showRecentCalls,
             displaySeconds: identity.displaySeconds,
+            voiceEnabled: identity.voiceEnabled,
+            voiceTemplate: identity.voiceTemplate,
             clinicLogoUrl: publicLogo(clinic?.logoUrl ?? null),
             enabled: panel !== null && panel.enabledAt !== null,
             publicToken: panel?.publicToken ?? null,
@@ -143,6 +145,8 @@ export class PatientCallPrismaRepository extends PrismaRepository implements Pat
                 useClinicLogo: true,
                 soundEnabled: true,
                 showRecentCalls: true,
+                voiceEnabled: true,
+                voiceTemplate: true,
                 clinic: {select: {logoUrl: true}},
             },
         });
@@ -189,6 +193,8 @@ export class PatientCallPrismaRepository extends PrismaRepository implements Pat
             foregroundColor: panel.foregroundColor,
             backgroundColor: panel.backgroundColor,
             soundEnabled: panel.soundEnabled,
+            voiceEnabled: panel.voiceEnabled,
+            voiceTemplate: panel.voiceTemplate,
             logoUrl: panel.useClinicLogo ? publicLogo(panel.clinic.logoUrl) : null,
             call: announcement && {
                 ...toPublicCall(announcement),

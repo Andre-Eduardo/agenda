@@ -14,6 +14,20 @@ export class SavePatientCallPanelDto extends createZodDto(
         soundEnabled: z.boolean(),
         showRecentCalls: z.boolean(),
         displaySeconds: z.number().int().min(8).max(60),
+        voiceEnabled: z
+            .boolean()
+            .default(false)
+            .openapi({description: 'Speak the name and destination after the chime'}),
+        voiceTemplate: z
+            .string()
+            .trim()
+            .max(120)
+            .nullish()
+            .transform((value) => value || null)
+            .openapi({
+                description:
+                    'Sentence spoken on the TV. {nome} and {destino} are replaced. Empty = "{nome}, {destino}"',
+            }),
     })
 ) {}
 
@@ -53,6 +67,12 @@ export class PatientCallDisplayIdentityDto {
 
     @ApiProperty({type: Boolean})
     soundEnabled = false;
+
+    @ApiProperty({type: Boolean, description: 'Speak the name and destination after the chime'})
+    voiceEnabled = false;
+
+    @ApiProperty({type: String, nullable: true, description: 'Sentence spoken; null = "{nome}, {destino}"'})
+    voiceTemplate: string | null = null;
 }
 
 @ApiSchema({name: 'PatientCallPanelSettings'})

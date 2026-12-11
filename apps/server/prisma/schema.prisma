@@ -882,6 +882,10 @@ model PatientCallPanel {
   soundEnabled    Boolean                   @map("sound_enabled")
   displaySeconds  Int                       @map("display_seconds")
   showRecentCalls Boolean                   @default(false) @map("show_recent_calls")
+  /// Falar o nome e o destino na TV depois do som (F07).
+  voiceEnabled    Boolean                   @default(false) @map("voice_enabled")
+  /// Frase falada. {nome} e {destino} são trocados pelo que a TV mostra. null = "{nome}, {destino}".
+  voiceTemplate   String?                   @map("voice_template") @db.VarChar(120)
   entries         PatientCallEntry[]
   announcements   PatientCallAnnouncement[]
 

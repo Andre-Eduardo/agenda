@@ -13,6 +13,13 @@ export type PublicPatientCallPanel = {
     foregroundColor: string;
     backgroundColor: string;
     soundEnabled: boolean;
+    /** Speak the name and destination after the chime */
+    voiceEnabled: boolean;
+    /**
+     * Sentence spoken; null = "{nome}, {destino}"
+     * @nullable
+     */
+    voiceTemplate: string | null;
     /** @nullable */
     logoUrl: string | null;
     /** @nullable */
