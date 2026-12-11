@@ -765,7 +765,19 @@ export function useListTemplatesSuspense<
  */
 export const upsertTemplate = (
     clinicId: string,
-    type: 'PRESCRIPTION' | 'PRESCRIPTION_SPECIAL' | 'MEDICAL_CERTIFICATE' | 'REFERRAL' | 'EXAM_REQUEST',
+    type:
+        | 'PRESCRIPTION'
+        | 'PRESCRIPTION_SPECIAL'
+        | 'MEDICAL_CERTIFICATE'
+        | 'REFERRAL'
+        | 'EXAM_REQUEST'
+        | 'PSY_DECLARATION'
+        | 'PSY_CERTIFICATE'
+        | 'PSY_REPORT'
+        | 'PSY_EXPERT_REPORT'
+        | 'PSY_OPINION'
+        | 'PHYSIO_REPORT'
+        | 'PHYSIO_CERTIFICATE',
     upsertTemplateDto: UpsertTemplateDto,
     options?: SecondParameter<typeof apiClient>
 ) => {
@@ -786,7 +798,19 @@ export const getUpsertTemplateMutationOptions = <TError = ErrorType<ApiProblem>,
         TError,
         {
             clinicId: string;
-            type: 'PRESCRIPTION' | 'PRESCRIPTION_SPECIAL' | 'MEDICAL_CERTIFICATE' | 'REFERRAL' | 'EXAM_REQUEST';
+            type:
+                | 'PRESCRIPTION'
+                | 'PRESCRIPTION_SPECIAL'
+                | 'MEDICAL_CERTIFICATE'
+                | 'REFERRAL'
+                | 'EXAM_REQUEST'
+                | 'PSY_DECLARATION'
+                | 'PSY_CERTIFICATE'
+                | 'PSY_REPORT'
+                | 'PSY_EXPERT_REPORT'
+                | 'PSY_OPINION'
+                | 'PHYSIO_REPORT'
+                | 'PHYSIO_CERTIFICATE';
             data: UpsertTemplateDto;
         },
         TContext
@@ -797,7 +821,19 @@ export const getUpsertTemplateMutationOptions = <TError = ErrorType<ApiProblem>,
     TError,
     {
         clinicId: string;
-        type: 'PRESCRIPTION' | 'PRESCRIPTION_SPECIAL' | 'MEDICAL_CERTIFICATE' | 'REFERRAL' | 'EXAM_REQUEST';
+        type:
+            | 'PRESCRIPTION'
+            | 'PRESCRIPTION_SPECIAL'
+            | 'MEDICAL_CERTIFICATE'
+            | 'REFERRAL'
+            | 'EXAM_REQUEST'
+            | 'PSY_DECLARATION'
+            | 'PSY_CERTIFICATE'
+            | 'PSY_REPORT'
+            | 'PSY_EXPERT_REPORT'
+            | 'PSY_OPINION'
+            | 'PHYSIO_REPORT'
+            | 'PHYSIO_CERTIFICATE';
         data: UpsertTemplateDto;
     },
     TContext
@@ -813,7 +849,19 @@ export const getUpsertTemplateMutationOptions = <TError = ErrorType<ApiProblem>,
         Awaited<ReturnType<typeof upsertTemplate>>,
         {
             clinicId: string;
-            type: 'PRESCRIPTION' | 'PRESCRIPTION_SPECIAL' | 'MEDICAL_CERTIFICATE' | 'REFERRAL' | 'EXAM_REQUEST';
+            type:
+                | 'PRESCRIPTION'
+                | 'PRESCRIPTION_SPECIAL'
+                | 'MEDICAL_CERTIFICATE'
+                | 'REFERRAL'
+                | 'EXAM_REQUEST'
+                | 'PSY_DECLARATION'
+                | 'PSY_CERTIFICATE'
+                | 'PSY_REPORT'
+                | 'PSY_EXPERT_REPORT'
+                | 'PSY_OPINION'
+                | 'PHYSIO_REPORT'
+                | 'PHYSIO_CERTIFICATE';
             data: UpsertTemplateDto;
         }
     > = (props) => {
@@ -839,7 +887,19 @@ export const useUpsertTemplate = <TError = ErrorType<ApiProblem>, TContext = unk
             TError,
             {
                 clinicId: string;
-                type: 'PRESCRIPTION' | 'PRESCRIPTION_SPECIAL' | 'MEDICAL_CERTIFICATE' | 'REFERRAL' | 'EXAM_REQUEST';
+                type:
+                    | 'PRESCRIPTION'
+                    | 'PRESCRIPTION_SPECIAL'
+                    | 'MEDICAL_CERTIFICATE'
+                    | 'REFERRAL'
+                    | 'EXAM_REQUEST'
+                    | 'PSY_DECLARATION'
+                    | 'PSY_CERTIFICATE'
+                    | 'PSY_REPORT'
+                    | 'PSY_EXPERT_REPORT'
+                    | 'PSY_OPINION'
+                    | 'PHYSIO_REPORT'
+                    | 'PHYSIO_CERTIFICATE';
                 data: UpsertTemplateDto;
             },
             TContext
@@ -852,7 +912,19 @@ export const useUpsertTemplate = <TError = ErrorType<ApiProblem>, TContext = unk
     TError,
     {
         clinicId: string;
-        type: 'PRESCRIPTION' | 'PRESCRIPTION_SPECIAL' | 'MEDICAL_CERTIFICATE' | 'REFERRAL' | 'EXAM_REQUEST';
+        type:
+            | 'PRESCRIPTION'
+            | 'PRESCRIPTION_SPECIAL'
+            | 'MEDICAL_CERTIFICATE'
+            | 'REFERRAL'
+            | 'EXAM_REQUEST'
+            | 'PSY_DECLARATION'
+            | 'PSY_CERTIFICATE'
+            | 'PSY_REPORT'
+            | 'PSY_EXPERT_REPORT'
+            | 'PSY_OPINION'
+            | 'PHYSIO_REPORT'
+            | 'PHYSIO_CERTIFICATE';
         data: UpsertTemplateDto;
     },
     TContext
@@ -876,6 +948,13 @@ export const getCreateDraftResponseMock = (overrideResponse: Partial<ClinicalDoc
         'MEDICAL_CERTIFICATE',
         'REFERRAL',
         'EXAM_REQUEST',
+        'PSY_DECLARATION',
+        'PSY_CERTIFICATE',
+        'PSY_REPORT',
+        'PSY_EXPERT_REPORT',
+        'PSY_OPINION',
+        'PHYSIO_REPORT',
+        'PHYSIO_CERTIFICATE',
     ] as const),
     templateId: faker.helpers.arrayElement([faker.helpers.arrayElement([faker.string.uuid(), null]), undefined]),
     contentJson: {},
@@ -904,6 +983,13 @@ export const getCreateDraftResponseMock201 = (overrideResponse: Partial<Clinical
         'MEDICAL_CERTIFICATE',
         'REFERRAL',
         'EXAM_REQUEST',
+        'PSY_DECLARATION',
+        'PSY_CERTIFICATE',
+        'PSY_REPORT',
+        'PSY_EXPERT_REPORT',
+        'PSY_OPINION',
+        'PHYSIO_REPORT',
+        'PHYSIO_CERTIFICATE',
     ] as const),
     templateId: faker.helpers.arrayElement([faker.helpers.arrayElement([faker.string.uuid(), null]), undefined]),
     contentJson: {},
@@ -944,6 +1030,13 @@ export const getGeneratePdfResponseMock = (overrideResponse: Partial<ClinicalDoc
         'MEDICAL_CERTIFICATE',
         'REFERRAL',
         'EXAM_REQUEST',
+        'PSY_DECLARATION',
+        'PSY_CERTIFICATE',
+        'PSY_REPORT',
+        'PSY_EXPERT_REPORT',
+        'PSY_OPINION',
+        'PHYSIO_REPORT',
+        'PHYSIO_CERTIFICATE',
     ] as const),
     templateId: faker.helpers.arrayElement([faker.helpers.arrayElement([faker.string.uuid(), null]), undefined]),
     contentJson: {},
@@ -972,6 +1065,13 @@ export const getGeneratePdfResponseMock200 = (overrideResponse: Partial<Clinical
         'MEDICAL_CERTIFICATE',
         'REFERRAL',
         'EXAM_REQUEST',
+        'PSY_DECLARATION',
+        'PSY_CERTIFICATE',
+        'PSY_REPORT',
+        'PSY_EXPERT_REPORT',
+        'PSY_OPINION',
+        'PHYSIO_REPORT',
+        'PHYSIO_CERTIFICATE',
     ] as const),
     templateId: faker.helpers.arrayElement([faker.helpers.arrayElement([faker.string.uuid(), null]), undefined]),
     contentJson: {},
@@ -1012,6 +1112,13 @@ export const getGetDocumentResponseMock = (overrideResponse: Partial<ClinicalDoc
         'MEDICAL_CERTIFICATE',
         'REFERRAL',
         'EXAM_REQUEST',
+        'PSY_DECLARATION',
+        'PSY_CERTIFICATE',
+        'PSY_REPORT',
+        'PSY_EXPERT_REPORT',
+        'PSY_OPINION',
+        'PHYSIO_REPORT',
+        'PHYSIO_CERTIFICATE',
     ] as const),
     templateId: faker.helpers.arrayElement([faker.helpers.arrayElement([faker.string.uuid(), null]), undefined]),
     contentJson: {},
@@ -1040,6 +1147,13 @@ export const getGetDocumentResponseMock200 = (overrideResponse: Partial<Clinical
         'MEDICAL_CERTIFICATE',
         'REFERRAL',
         'EXAM_REQUEST',
+        'PSY_DECLARATION',
+        'PSY_CERTIFICATE',
+        'PSY_REPORT',
+        'PSY_EXPERT_REPORT',
+        'PSY_OPINION',
+        'PHYSIO_REPORT',
+        'PHYSIO_CERTIFICATE',
     ] as const),
     templateId: faker.helpers.arrayElement([faker.helpers.arrayElement([faker.string.uuid(), null]), undefined]),
     contentJson: {},
@@ -1080,6 +1194,13 @@ export const getCancelDocumentResponseMock = (overrideResponse: Partial<Clinical
         'MEDICAL_CERTIFICATE',
         'REFERRAL',
         'EXAM_REQUEST',
+        'PSY_DECLARATION',
+        'PSY_CERTIFICATE',
+        'PSY_REPORT',
+        'PSY_EXPERT_REPORT',
+        'PSY_OPINION',
+        'PHYSIO_REPORT',
+        'PHYSIO_CERTIFICATE',
     ] as const),
     templateId: faker.helpers.arrayElement([faker.helpers.arrayElement([faker.string.uuid(), null]), undefined]),
     contentJson: {},
@@ -1110,6 +1231,13 @@ export const getCancelDocumentResponseMock200 = (
         'MEDICAL_CERTIFICATE',
         'REFERRAL',
         'EXAM_REQUEST',
+        'PSY_DECLARATION',
+        'PSY_CERTIFICATE',
+        'PSY_REPORT',
+        'PSY_EXPERT_REPORT',
+        'PSY_OPINION',
+        'PHYSIO_REPORT',
+        'PHYSIO_CERTIFICATE',
     ] as const),
     templateId: faker.helpers.arrayElement([faker.helpers.arrayElement([faker.string.uuid(), null]), undefined]),
     contentJson: {},
@@ -1160,6 +1288,13 @@ export const getListTemplatesResponseMock = (): ClinicalDocumentTemplate[] =>
             'MEDICAL_CERTIFICATE',
             'REFERRAL',
             'EXAM_REQUEST',
+            'PSY_DECLARATION',
+            'PSY_CERTIFICATE',
+            'PSY_REPORT',
+            'PSY_EXPERT_REPORT',
+            'PSY_OPINION',
+            'PHYSIO_REPORT',
+            'PHYSIO_CERTIFICATE',
         ] as const),
         isDefault: faker.datatype.boolean(),
         name: faker.string.alpha({length: {min: 10, max: 20}}),
@@ -1178,6 +1313,13 @@ export const getListTemplatesResponseMock200 = (): ClinicalDocumentTemplate[] =>
             'MEDICAL_CERTIFICATE',
             'REFERRAL',
             'EXAM_REQUEST',
+            'PSY_DECLARATION',
+            'PSY_CERTIFICATE',
+            'PSY_REPORT',
+            'PSY_EXPERT_REPORT',
+            'PSY_OPINION',
+            'PHYSIO_REPORT',
+            'PHYSIO_CERTIFICATE',
         ] as const),
         isDefault: faker.datatype.boolean(),
         name: faker.string.alpha({length: {min: 10, max: 20}}),
@@ -1209,6 +1351,13 @@ export const getUpsertTemplateResponseMock = (
         'MEDICAL_CERTIFICATE',
         'REFERRAL',
         'EXAM_REQUEST',
+        'PSY_DECLARATION',
+        'PSY_CERTIFICATE',
+        'PSY_REPORT',
+        'PSY_EXPERT_REPORT',
+        'PSY_OPINION',
+        'PHYSIO_REPORT',
+        'PHYSIO_CERTIFICATE',
     ] as const),
     isDefault: faker.datatype.boolean(),
     name: faker.string.alpha({length: {min: 10, max: 20}}),
@@ -1229,6 +1378,13 @@ export const getUpsertTemplateResponseMock200 = (
         'MEDICAL_CERTIFICATE',
         'REFERRAL',
         'EXAM_REQUEST',
+        'PSY_DECLARATION',
+        'PSY_CERTIFICATE',
+        'PSY_REPORT',
+        'PSY_EXPERT_REPORT',
+        'PSY_OPINION',
+        'PHYSIO_REPORT',
+        'PHYSIO_CERTIFICATE',
     ] as const),
     isDefault: faker.datatype.boolean(),
     name: faker.string.alpha({length: {min: 10, max: 20}}),

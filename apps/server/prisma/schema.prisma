@@ -2020,6 +2020,13 @@ enum ClinicalDocumentType {
   MEDICAL_CERTIFICATE // atestado médico
   REFERRAL // encaminhamento
   EXAM_REQUEST // solicitação de exame
+  PSY_DECLARATION // declaração psicológica (CFP 06/2019)
+  PSY_CERTIFICATE // atestado psicológico
+  PSY_REPORT // relatório psicológico
+  PSY_EXPERT_REPORT // laudo psicológico
+  PSY_OPINION // parecer psicológico
+  PHYSIO_REPORT // relatório fisioterapêutico
+  PHYSIO_CERTIFICATE // declaração de comparecimento da fisioterapia
 
   @@map("clinical_document_type")
 }

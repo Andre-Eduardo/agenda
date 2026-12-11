@@ -8004,7 +8004,14 @@
                 "PRESCRIPTION_SPECIAL",
                 "MEDICAL_CERTIFICATE",
                 "REFERRAL",
-                "EXAM_REQUEST"
+                "EXAM_REQUEST",
+                "PSY_DECLARATION",
+                "PSY_CERTIFICATE",
+                "PSY_REPORT",
+                "PSY_EXPERT_REPORT",
+                "PSY_OPINION",
+                "PHYSIO_REPORT",
+                "PHYSIO_CERTIFICATE"
               ]
             }
           },
@@ -8137,7 +8144,14 @@
                 "PRESCRIPTION_SPECIAL",
                 "MEDICAL_CERTIFICATE",
                 "REFERRAL",
-                "EXAM_REQUEST"
+                "EXAM_REQUEST",
+                "PSY_DECLARATION",
+                "PSY_CERTIFICATE",
+                "PSY_REPORT",
+                "PSY_EXPERT_REPORT",
+                "PSY_OPINION",
+                "PHYSIO_REPORT",
+                "PHYSIO_CERTIFICATE"
               ],
               "type": "string"
             }
@@ -15575,7 +15589,14 @@
                 "PRESCRIPTION_SPECIAL",
                 "MEDICAL_CERTIFICATE",
                 "REFERRAL",
-                "EXAM_REQUEST"
+                "EXAM_REQUEST",
+                "PSY_DECLARATION",
+                "PSY_CERTIFICATE",
+                "PSY_REPORT",
+                "PSY_EXPERT_REPORT",
+                "PSY_OPINION",
+                "PHYSIO_REPORT",
+                "PHYSIO_CERTIFICATE"
               ]
             }
           },
@@ -21112,7 +21133,14 @@
               "PRESCRIPTION_SPECIAL",
               "MEDICAL_CERTIFICATE",
               "REFERRAL",
-              "EXAM_REQUEST"
+              "EXAM_REQUEST",
+              "PSY_DECLARATION",
+              "PSY_CERTIFICATE",
+              "PSY_REPORT",
+              "PSY_EXPERT_REPORT",
+              "PSY_OPINION",
+              "PHYSIO_REPORT",
+              "PHYSIO_CERTIFICATE"
             ]
           },
           "patientId": {
@@ -21189,7 +21217,14 @@
               "PRESCRIPTION_SPECIAL",
               "MEDICAL_CERTIFICATE",
               "REFERRAL",
-              "EXAM_REQUEST"
+              "EXAM_REQUEST",
+              "PSY_DECLARATION",
+              "PSY_CERTIFICATE",
+              "PSY_REPORT",
+              "PSY_EXPERT_REPORT",
+              "PSY_OPINION",
+              "PHYSIO_REPORT",
+              "PHYSIO_CERTIFICATE"
             ]
           },
           "templateId": {
@@ -21273,7 +21308,14 @@
               "PRESCRIPTION_SPECIAL",
               "MEDICAL_CERTIFICATE",
               "REFERRAL",
-              "EXAM_REQUEST"
+              "EXAM_REQUEST",
+              "PSY_DECLARATION",
+              "PSY_CERTIFICATE",
+              "PSY_REPORT",
+              "PSY_EXPERT_REPORT",
+              "PSY_OPINION",
+              "PHYSIO_REPORT",
+              "PHYSIO_CERTIFICATE"
             ]
           },
           "isDefault": {

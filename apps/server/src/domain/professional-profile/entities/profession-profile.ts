@@ -165,7 +165,29 @@ const DAP_SECTIONS: RecordSectionDefinition[] = [
 ];
 
 const ALL_CONDUCT_TAGS = Object.values(ConductTag);
-const ALL_DOCUMENT_TYPES = Object.values(ClinicalDocumentType);
+const MEDICAL_DOCUMENT_TYPES: ClinicalDocumentType[] = [
+    ClinicalDocumentType.PRESCRIPTION,
+    ClinicalDocumentType.PRESCRIPTION_SPECIAL,
+    ClinicalDocumentType.MEDICAL_CERTIFICATE,
+    ClinicalDocumentType.REFERRAL,
+    ClinicalDocumentType.EXAM_REQUEST,
+];
+
+/** Resolução CFP nº 06/2019: declaração, atestado, relatório, laudo e parecer. */
+const PSYCHOLOGY_DOCUMENT_TYPES: ClinicalDocumentType[] = [
+    ClinicalDocumentType.PSY_DECLARATION,
+    ClinicalDocumentType.PSY_CERTIFICATE,
+    ClinicalDocumentType.PSY_REPORT,
+    ClinicalDocumentType.PSY_EXPERT_REPORT,
+    ClinicalDocumentType.PSY_OPINION,
+    ClinicalDocumentType.REFERRAL,
+];
+
+const PHYSIOTHERAPY_DOCUMENT_TYPES: ClinicalDocumentType[] = [
+    ClinicalDocumentType.PHYSIO_REPORT,
+    ClinicalDocumentType.PHYSIO_CERTIFICATE,
+    ClinicalDocumentType.REFERRAL,
+];
 
 export const PROFESSION_PROFILES: Readonly<Record<ProfessionKind, ProfessionProfile>> = {
     [ProfessionKind.MEDICINE]: {
@@ -180,14 +202,14 @@ export const PROFESSION_PROFILES: Readonly<Record<ProfessionKind, ProfessionProf
         recordKinds: [],
         conductTags: ALL_CONDUCT_TAGS,
         suggestedForms: ['anamnese_medica_basica'],
-        documentTypes: ALL_DOCUMENT_TYPES,
+        documentTypes: MEDICAL_DOCUMENT_TYPES,
         confidentialByDefault: false,
         confidentialRecordLabel: null,
         scheduleDefaults: {durationMinutes: 30, seriesDefaults: null},
     },
     [ProfessionKind.PHYSIOTHERAPY]: {
         kind: ProfessionKind.PHYSIOTHERAPY,
-        version: 1,
+        version: 2,
         label: 'Fisioterapia',
         council: CouncilKind.CREFITO,
         registrationFormat: {pattern: '^\\d{4,7}-?[A-Z]{1,2}$', example: '123456-F'},
@@ -202,14 +224,14 @@ export const PROFESSION_PROFILES: Readonly<Record<ProfessionKind, ProfessionProf
             ConductTag.FOLLOW_UP_SCHEDULED,
         ],
         suggestedForms: ['avaliacao_fisioterapeutica_inicial'],
-        documentTypes: [ClinicalDocumentType.REFERRAL],
+        documentTypes: PHYSIOTHERAPY_DOCUMENT_TYPES,
         confidentialByDefault: false,
         confidentialRecordLabel: null,
         scheduleDefaults: {durationMinutes: 50, seriesDefaults: {sessions: 10, intervalDays: 7}},
     },
     [ProfessionKind.PSYCHOLOGY]: {
         kind: ProfessionKind.PSYCHOLOGY,
-        version: 2,
+        version: 3,
         label: 'Psicologia',
         council: CouncilKind.CRP,
         registrationFormat: {pattern: '^\\d{2}\\/?\\d{4,6}$', example: '06/123456'},
@@ -219,7 +241,7 @@ export const PROFESSION_PROFILES: Readonly<Record<ProfessionKind, ProfessionProf
         recordKinds: PSYCHOLOGY_RECORD_KINDS,
         conductTags: [ConductTag.GUIDANCE, ConductTag.REFERRAL, ConductTag.FOLLOW_UP_SCHEDULED],
         suggestedForms: ['avaliacao_psicologica_inicial'],
-        documentTypes: [ClinicalDocumentType.REFERRAL],
+        documentTypes: PSYCHOLOGY_DOCUMENT_TYPES,
         confidentialByDefault: true,
         confidentialRecordLabel: 'Sessão de psicologia',
         scheduleDefaults: {durationMinutes: 50, seriesDefaults: {sessions: 4, intervalDays: 7}},

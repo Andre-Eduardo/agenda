@@ -9,6 +9,7 @@ Feature: Clinical document creation and PDF generation (POST)
         And I am signed in as "dr_house"
         And a professional "dr_house" exists with specialty "MEDICINA"
         And I am signed in as "dr_house" with professional "${ref:id:professional:dr_house}"
+        And the professional "dr_house" is registered in council "CRM" of "SP" under number "123456"
         When I send a "POST" request to "/api/v1/patients" with:
             | name           | Doc Patient                     |
             | documentId     | 777.888.999-00                  |

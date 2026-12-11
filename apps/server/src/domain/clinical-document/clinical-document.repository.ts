@@ -15,6 +15,11 @@ export type ClinicalDocumentSearchFilter = {
     patientIds?: PatientId[];
     type?: ClinicalDocumentType;
     status?: ClinicalDocumentStatus;
+    /**
+     * Confidential document types (e.g. CFP documents) are only listed when created by this member.
+     * `null` hides every confidential document; `undefined` applies no restriction.
+     */
+    confidentialVisibleTo?: ClinicMemberId | null;
 };
 
 export type ClinicalDocumentSortOptions = ['createdAt', 'updatedAt', 'generatedAt'];

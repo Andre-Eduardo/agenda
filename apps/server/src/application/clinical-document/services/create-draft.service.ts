@@ -2,14 +2,20 @@ import {Injectable} from '@nestjs/common';
 import {ApplicationService, Command} from '@application/@shared/application.service';
 import {assertEntityBelongsToClinic} from '@application/@shared/validators/cross-tenant.validator';
 import {PatientAccessChecker} from '@application/clinic-patient-access/services/patient-access-checker.service';
-import {ClinicalDocumentDto, CreateDraftDto} from '@application/clinical-document/dtos';
-import {ResourceNotFoundException} from '@domain/@shared/exceptions';
+import {ClinicalDocumentDto, contentJsonSchema, CreateDraftDto} from '@application/clinical-document/dtos';
+import {
+    AccessDeniedException,
+    AccessDeniedReason,
+    InvalidInputException,
+    ResourceNotFoundException,
+} from '@domain/@shared/exceptions';
 import {AppointmentRepository} from '@domain/appointment/appointment.repository';
 import {ClinicMemberRepository} from '@domain/clinic-member/clinic-member.repository';
 import {ClinicalDocumentRepository} from '@domain/clinical-document/clinical-document.repository';
-import {ClinicalDocument} from '@domain/clinical-document/entities';
+import {ClinicalDocument, isConfidentialDocumentType} from '@domain/clinical-document/entities';
 import {EventDispatcher} from '@domain/event';
 import {PatientRepository} from '@domain/patient/patient.repository';
+import {getProfessionProfile} from '@domain/professional-profile/entities';
 import {ProfessionalRepository} from '@domain/professional/professional.repository';
 import {RecordId} from '@domain/record/entities';
 import {RecordRepository} from '@domain/record/record.repository';
@@ -47,6 +53,28 @@ export class CreateDraftService implements ApplicationService<CreateDraftDto, Cl
             throw new ResourceNotFoundException('Clinic member not found.', professional.clinicMemberId.toString());
         assertEntityBelongsToClinic(member.clinicId, actor.clinicId);
 
+        // Cada profissão emite só os documentos que o seu conselho reconhece (F21).
+        if (!getProfessionProfile(professional.professionKind).documentTypes.includes(payload.type)) {
+            throw new InvalidInputException('DOCUMENT_TYPE_NOT_ALLOWED_FOR_PROFESSION');
+        }
+
+        // Documento psicológico é do próprio psicólogo: ninguém o emite em nome dele.
+        if (isConfidentialDocumentType(payload.type) && !member.id.equals(actor.clinicMemberId)) {
+            throw new AccessDeniedException('Confidential document access denied.', AccessDeniedReason.NOT_ALLOWED);
+        }
+
+        const content = contentJsonSchema.safeParse({...payload.contentJson, __type: payload.type});
+
+        if (!content.success) {
+            throw new InvalidInputException(
+                'INVALID_DOCUMENT_CONTENT',
+                content.error.issues.map((issue) => ({
+                    field: ['contentJson', ...issue.path].join('.'),
+                    reason: issue.message,
+                }))
+            );
+        }
+
         if (payload.appointmentId) {
             const appointment = await this.appointmentRepository.findById(payload.appointmentId);
 
@@ -71,7 +99,7 @@ export class CreateDraftService implements ApplicationService<CreateDraftDto, Cl
                 throw new ResourceNotFoundException('Record does not belong to patient.', payload.recordId);
         }
 
-        const {__type: _type, ...contentJson} = payload.contentJson;
+        const {__type: _type, ...contentJson} = content.data;
 
         const document = ClinicalDocument.create({
             clinicId: actor.clinicId,

@@ -48,6 +48,7 @@ export class SearchClinicalDocumentsService implements ApplicationService<
                 patientIds: patientIds ?? undefined,
                 type: payload.type ?? undefined,
                 status: payload.status ?? undefined,
+                confidentialVisibleTo: actor.clinicMemberId,
             }
         );
 
