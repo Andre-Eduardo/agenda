@@ -130,7 +130,7 @@ export class FormTemplateController {
     @ApiOperation({
         summary: 'List all versions of a template',
         parameters: [entityIdParam('Template ID', 'templateId')],
-        responses: [{status: 200, description: 'List of versions'}],
+        responses: [{status: 200, description: 'List of versions', type: FormTemplateVersionDto, isArray: true}],
     })
     @Authorize(FormTemplatePermission.VIEW)
     @Get(':templateId/versions')

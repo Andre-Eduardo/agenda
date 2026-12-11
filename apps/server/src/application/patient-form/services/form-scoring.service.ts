@@ -1,5 +1,11 @@
 import {Injectable} from '@nestjs/common';
-import type {FormDefinitionJson, FormAnswer, FormComputedJson, FormComputedScore} from '@domain/form-template/types';
+import type {
+    FormAnswer,
+    FormComputedJson,
+    FormComputedScore,
+    FormDefinitionJson,
+    FormFieldDefinition,
+} from '@domain/form-template/types';
 
 @Injectable()
 export class FormScoringService {
@@ -13,26 +19,19 @@ export class FormScoringService {
         const answerMap = new Map(answers.map((a) => [a.fieldId, a]));
         const allFields = definition.sections.flatMap((s) => s.fields);
         const scores: FormComputedScore[] = [];
+        const flags: string[] = [];
         let totalScore = 0;
 
         // Compute per-field scores
         for (const field of allFields) {
-            if (!field.scoring || field.options === undefined) continue;
+            if (!field.scoring) continue;
             const answer = answerMap.get(field.id);
 
-            if (!answer || answer.valueText === undefined || answer.valueText === null) continue;
+            if (!answer) continue;
 
-            const matchedOption = field.options.find((o) => o.value === answer.valueText);
+            const score = this.fieldScore(field, answer);
 
-            if (matchedOption?.score === undefined) continue;
-
-            let {score} = matchedOption;
-
-            if (field.scoring.reverseScore && field.options.length > 0) {
-                const maxScore = Math.max(...field.options.map((o) => o.score ?? 0));
-
-                score = maxScore - score;
-            }
+            if (score === null) continue;
 
             const weight = field.scoring.weight ?? 1;
             const weightedScore = score * weight;
@@ -44,11 +43,16 @@ export class FormScoringService {
                 label: field.label,
                 value: weightedScore,
             });
+
+            const fieldFlag = field.scoring.flagIfAtLeast;
+
+            if (fieldFlag && score >= fieldFlag.min && !flags.includes(fieldFlag.flag)) {
+                flags.push(fieldFlag.flag);
+            }
         }
 
         // Apply scoring rules for classification
         let classification: string | undefined;
-        const flags: string[] = [];
 
         const score = totalScore;
 
@@ -61,7 +65,7 @@ export class FormScoringService {
             if (matched) {
                 classification = matched.classification;
 
-                if (matched.flag) flags.push(matched.flag);
+                if (matched.flag && !flags.includes(matched.flag)) flags.push(matched.flag);
 
                 break;
             }
@@ -73,5 +77,31 @@ export class FormScoringService {
             flags: flags.length > 0 ? flags : undefined,
             scores,
         };
+    }
+
+    /**
+     * Pontuação bruta de um campo: a do item escolhido (com inversão, se configurada) ou, para
+     * campos numéricos como a EVA, o próprio valor informado.
+     */
+    private fieldScore(field: FormFieldDefinition, answer: FormAnswer): number | null {
+        if (field.type === 'number' || field.type === 'score') {
+            return typeof answer.valueNumber === 'number' ? answer.valueNumber : null;
+        }
+
+        if (field.options === undefined || answer.valueText === undefined || answer.valueText === null) {
+            return null;
+        }
+
+        const matchedOption = field.options.find((o) => o.value === answer.valueText);
+
+        if (matchedOption?.score === undefined) return null;
+
+        if (field.scoring?.reverseScore && field.options.length > 0) {
+            const maxScore = Math.max(...field.options.map((o) => o.score ?? 0));
+
+            return maxScore - matchedOption.score;
+        }
+
+        return matchedOption.score;
     }
 }

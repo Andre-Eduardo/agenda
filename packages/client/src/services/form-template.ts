@@ -404,7 +404,10 @@ export const useClone = <TError = ErrorType<ApiProblem>, TContext = unknown>(
  * @summary List all versions of a template
  */
 export const listVersions = (templateId: string, options?: SecondParameter<typeof apiClient>, signal?: AbortSignal) => {
-    return apiClient<void>({url: `/api/v1/form-templates/${templateId}/versions`, method: 'GET', signal}, options);
+    return apiClient<FormTemplateVersion[]>(
+        {url: `/api/v1/form-templates/${templateId}/versions`, method: 'GET', signal},
+        options
+    );
 };
 
 export const getListVersionsQueryKey = (templateId?: string) => {
@@ -890,6 +893,32 @@ export const getCloneResponseMockDefault = (overrideResponse: Partial<ApiProblem
     ...overrideResponse,
 });
 
+export const getListVersionsResponseMock = (): FormTemplateVersion[] =>
+    Array.from({length: faker.number.int({min: 1, max: 10})}, (_, i) => i + 1).map(() => ({
+        id: faker.string.uuid(),
+        createdAt: `${faker.date.past().toISOString().split('.')[0]}Z`,
+        updatedAt: `${faker.date.past().toISOString().split('.')[0]}Z`,
+        templateId: faker.string.uuid(),
+        versionNumber: faker.number.float({min: undefined, max: undefined, fractionDigits: 2}),
+        status: faker.helpers.arrayElement(['DRAFT', 'PUBLISHED', 'DEPRECATED'] as const),
+        definitionJson: {},
+        schemaJson: {},
+        publishedAt: faker.helpers.arrayElement([`${faker.date.past().toISOString().split('.')[0]}Z`, null]),
+    }));
+
+export const getListVersionsResponseMock200 = (): FormTemplateVersion[] =>
+    Array.from({length: faker.number.int({min: 1, max: 10})}, (_, i) => i + 1).map(() => ({
+        id: faker.string.uuid(),
+        createdAt: `${faker.date.past().toISOString().split('.')[0]}Z`,
+        updatedAt: `${faker.date.past().toISOString().split('.')[0]}Z`,
+        templateId: faker.string.uuid(),
+        versionNumber: faker.number.float({min: undefined, max: undefined, fractionDigits: 2}),
+        status: faker.helpers.arrayElement(['DRAFT', 'PUBLISHED', 'DEPRECATED'] as const),
+        definitionJson: {},
+        schemaJson: {},
+        publishedAt: faker.helpers.arrayElement([`${faker.date.past().toISOString().split('.')[0]}Z`, null]),
+    }));
+
 export const getListVersionsResponseMockDefault = (overrideResponse: Partial<ApiProblem> = {}): ApiProblem => ({
     title: faker.string.alpha({length: {min: 10, max: 20}}),
     type: faker.internet.url(),
@@ -1289,34 +1318,52 @@ export const getCloneMockHandlerDefault = (
 };
 
 export const getListVersionsMockHandler = (
-    overrideResponse?: void | ((info: Parameters<Parameters<typeof http.get>[1]>[0]) => Promise<void> | void),
+    overrideResponse?:
+        | FormTemplateVersion[]
+        | ((
+              info: Parameters<Parameters<typeof http.get>[1]>[0]
+          ) => Promise<FormTemplateVersion[]> | FormTemplateVersion[]),
     options?: RequestHandlerOptions
 ) => {
     return http.get(
         '*/api/v1/form-templates/:templateId/versions',
         async (info) => {
-            if (typeof overrideResponse === 'function') {
-                await overrideResponse(info);
-            }
-
-            return new HttpResponse(null, {status: 200});
+            return new HttpResponse(
+                JSON.stringify(
+                    overrideResponse !== undefined
+                        ? typeof overrideResponse === 'function'
+                            ? await overrideResponse(info)
+                            : overrideResponse
+                        : getListVersionsResponseMock()
+                ),
+                {status: 200, headers: {'Content-Type': 'application/json'}}
+            );
         },
         options
     );
 };
 
 export const getListVersionsMockHandler200 = (
-    overrideResponse?: void | ((info: Parameters<Parameters<typeof http.get>[1]>[0]) => Promise<void> | void),
+    overrideResponse?:
+        | FormTemplateVersion[]
+        | ((
+              info: Parameters<Parameters<typeof http.get>[1]>[0]
+          ) => Promise<FormTemplateVersion[]> | FormTemplateVersion[]),
     options?: RequestHandlerOptions
 ) => {
     return http.get(
         '*/api/v1/form-templates/:templateId/versions',
         async (info) => {
-            if (typeof overrideResponse === 'function') {
-                await overrideResponse(info);
-            }
-
-            return new HttpResponse(null, {status: 200});
+            return new HttpResponse(
+                JSON.stringify(
+                    overrideResponse !== undefined
+                        ? typeof overrideResponse === 'function'
+                            ? await overrideResponse(info)
+                            : overrideResponse
+                        : getListVersionsResponseMock200()
+                ),
+                {status: 200, headers: {'Content-Type': 'application/json'}}
+            );
         },
         options
     );

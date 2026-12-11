@@ -5,7 +5,7 @@ import {RequestActor} from '@application/@shared/auth/request-actor.decorator';
 import {PaginatedDto} from '@application/@shared/dto';
 import {ApiOperation} from '@application/@shared/openapi/decorators';
 import {entityIdParam} from '@application/@shared/openapi/params';
-import {ValidatedParam, ZodValidationPipe} from '@application/@shared/validation';
+import {ValidatedParam} from '@application/@shared/validation';
 import {entityId} from '@application/@shared/validation/schemas';
 import {
     PatientFormDto,
@@ -13,9 +13,10 @@ import {
     SavePatientFormDraftInputDto,
     CompletePatientFormInputDto,
     SearchPatientFormsDto,
-    searchPatientFormsSchema,
     patientFormPatientParamSchema,
     patientFormParamSchema,
+    PatientFormScoreSeriesDto,
+    PatientFormScoresQueryDto,
 } from '@application/patient-form/dtos';
 import {
     StartPatientFormService,
@@ -23,6 +24,7 @@ import {
     CompletePatientFormService,
     GetPatientFormService,
     SearchPatientFormsService,
+    GetPatientFormScoresService,
 } from '@application/patient-form/services';
 import {Actor} from '@domain/@shared/actor';
 import {PatientFormPermission} from '@domain/auth';
@@ -37,7 +39,8 @@ export class PatientFormController {
         private readonly draftService: SavePatientFormDraftService,
         private readonly completeService: CompletePatientFormService,
         private readonly getService: GetPatientFormService,
-        private readonly searchService: SearchPatientFormsService
+        private readonly searchService: SearchPatientFormsService,
+        private readonly scoresService: GetPatientFormScoresService
     ) {}
 
     @ApiOperation({
@@ -51,7 +54,7 @@ export class PatientFormController {
         @RequestActor() actor: Actor,
         @ValidatedParam('patientId', patientFormPatientParamSchema.shape.patientId)
         patientId: PatientId,
-        @Query(new ZodValidationPipe(searchPatientFormsSchema)) query: SearchPatientFormsDto
+        @Query() query: SearchPatientFormsDto
     ): Promise<PaginatedDto<PatientFormDto>> {
         return this.searchService.execute({actor, payload: {...query, patientId}});
     }
@@ -70,6 +73,22 @@ export class PatientFormController {
         @Body() payload: StartPatientFormInputDto
     ): Promise<PatientFormDto> {
         return this.startService.execute({actor, payload: {patientId, ...payload}});
+    }
+
+    @ApiOperation({
+        summary: 'Score over time of a scored form (EVA, PHQ-9...) for a patient, with classification bands',
+        parameters: [entityIdParam('Patient ID', 'patientId')],
+        responses: [{status: 200, description: 'Score series', type: PatientFormScoreSeriesDto}],
+    })
+    @Authorize(PatientFormPermission.VIEW)
+    @Get('scores')
+    getPatientFormScores(
+        @RequestActor() actor: Actor,
+        @ValidatedParam('patientId', patientFormPatientParamSchema.shape.patientId)
+        patientId: PatientId,
+        @Query() query: PatientFormScoresQueryDto
+    ): Promise<PatientFormScoreSeriesDto> {
+        return this.scoresService.execute({actor, payload: {patientId, templateId: query.templateId}});
     }
 
     @ApiOperation({
