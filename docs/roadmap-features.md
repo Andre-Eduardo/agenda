@@ -36,7 +36,7 @@ F18 → F19 (agenda), F11 → F10 → F09 (gestão), F14 e F25 (segurança) em p
 | [x] | F16 | Tela de formulários, escalas prontas e gráfico de evolução | Médio | F15 | ✅ Concluída (11/12/2026, [#39](https://github.com/Andre-Eduardo/agenda/pull/39)) | [F16](plans/F16-formularios-e-escalas.md) |
 | [ ] | F18 | Série de sessões com feriados, ligada a pacote e assinatura | Médio | — | ⏳ Pendente | [F18](plans/F18-serie-de-sessoes-e-feriados.md) |
 | [ ] | F19 | Atendimento simultâneo (grupo, pilates) | Médio | — | ⏳ Pendente | [F19](plans/F19-atendimento-simultaneo.md) |
-| [x] | F20 | Fisioterapia estruturada | Médio | F15, F16 | ✅ Concluída (11/12/2026, PR_LINK) | [F20](plans/F20-fisioterapia-estruturada.md) |
+| [x] | F20 | Fisioterapia estruturada | Médio | F15, F16 | ✅ Concluída (11/12/2026, [#42](https://github.com/Andre-Eduardo/agenda/pull/42)) | [F20](plans/F20-fisioterapia-estruturada.md) |
 | [x] | F21 | Documentos do CFP e do CREFITO, conselho por profissional | Médio | F15 | ✅ Concluída (11/12/2026, [#41](https://github.com/Andre-Eduardo/agenda/pull/41)) | [F21](plans/F21-documentos-cfp-crefito.md) |
 | [x] | F22 | Sigilo por autor e tipos de registro do CFP na psicologia | Médio | F15 | ✅ Concluída (11/12/2026, [#40](https://github.com/Andre-Eduardo/agenda/pull/40)) | [F22](plans/F22-sigilo-psicologia.md) |
 | [ ] | F25 | Criptografia do texto clínico em repouso | Alto | — | ⏳ Pendente | [F25](plans/F25-criptografia-prontuario.md) |
