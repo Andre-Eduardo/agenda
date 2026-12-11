@@ -1,8 +1,16 @@
 import type {ReactNode} from 'react';
-import {useGetRecord, useGetPatient, useListAppointmentFollowUps, useSearchRecords} from '@agenda-app/client';
+import {
+    useGetProfessional,
+    useGetRecord,
+    useGetPatient,
+    useListAppointmentFollowUps,
+    useSearchRecords,
+} from '@agenda-app/client';
 import type {
     Record as MedicalRecord,
     Patient,
+    ProfessionRecordSection,
+    RecordSectionField,
     RecordClinicalStatus,
     RecordConductTagsItem,
     SearchRecordsSortEventDate,
@@ -229,38 +237,82 @@ function DetailSkeleton(): ReactNode {
 
 // ── SOAP section ───────────────────────────────────────────────────────────────
 
-const SOAP_DEFS: Array<{key: 's' | 'o' | 'a' | 'p'; letter: string; title: string; desc: string}> = [
-    {key: 's', letter: 'S', title: 'Subjetivo', desc: 'Queixas, história e contexto relatado pelo paciente'},
-    {key: 'o', letter: 'O', title: 'Objetivo', desc: 'Achados de exame, vitais e dados objetivos'},
-    {key: 'a', letter: 'A', title: 'Avaliação', desc: 'Diagnósticos, hipóteses e raciocínio clínico'},
-    {key: 'p', letter: 'P', title: 'Plano', desc: 'Conduta, prescrições, exames e retorno'},
+type SoapKey = 's' | 'o' | 'a' | 'p' | 'd';
+
+const SOAP_DEFS: ProfessionRecordSection[] = [
+    {
+        field: 'subjective',
+        letter: 's',
+        title: 'Subjetivo',
+        hint: 'Queixas, história e contexto relatado pelo paciente',
+        placeholder: '',
+    },
+    {
+        field: 'objective',
+        letter: 'o',
+        title: 'Objetivo',
+        hint: 'Achados de exame, vitais e dados objetivos',
+        placeholder: '',
+    },
+    {
+        field: 'assessment',
+        letter: 'a',
+        title: 'Avaliação',
+        hint: 'Diagnósticos, hipóteses e raciocínio clínico',
+        placeholder: '',
+    },
+    {field: 'plan', letter: 'p', title: 'Plano', hint: 'Conduta, prescrições, exames e retorno', placeholder: ''},
 ];
 
+function toSoapKey(letter: string): SoapKey {
+    switch (letter.toLowerCase()) {
+        case 'o':
+            return 'o';
+        case 'a':
+            return 'a';
+        case 'p':
+            return 'p';
+        case 'd':
+            return 'd';
+        default:
+            return 's';
+    }
+}
+
 function SoapSection({record}: {record: MedicalRecord}): ReactNode {
-    const contents: Record<'s' | 'o' | 'a' | 'p', string | null> = {
-        s: asStr(record.subjective),
-        o: asStr(record.objective),
-        a: asStr(record.assessment),
-        p: asStr(record.plan),
+    const {data: professional} = useGetProfessional(record.responsibleProfessionalId, {
+        query: {enabled: !!record.responsibleProfessionalId, staleTime: 10 * 60 * 1000},
+    });
+    const profile = professional?.professionProfile;
+    // Rótulos do perfil só quando o registro usa o mesmo template da profissão; senão, SOAP genérico.
+    const useProfile = !!profile && (record.templateType == null || profile.recordTemplate === record.templateType);
+    const sections = useProfile && profile ? profile.recordSections : SOAP_DEFS;
+    const contents: Record<RecordSectionField, string | null> = {
+        subjective: asStr(record.subjective),
+        objective: asStr(record.objective),
+        assessment: asStr(record.assessment),
+        plan: asStr(record.plan),
     };
 
     return (
         <SectionCard>
             <div className="head">
-                <div className="title">Evolução clínica (SOAP)</div>
+                <div className="title">{useProfile && profile ? profile.recordTitle : 'Evolução clínica (SOAP)'}</div>
                 <div className="sub">Registro estruturado do atendimento</div>
             </div>
             <SoapStack>
-                {SOAP_DEFS.map((def) => {
-                    const content = contents[def.key];
+                {sections.map((def) => {
+                    const content = contents[def.field];
 
                     return (
-                        <div key={def.key} className="soap-item">
+                        <div key={def.field} className="soap-item">
                             <div className="head">
-                                <span className={soapLetter({v: def.key})}>{def.letter}</span>
+                                <span className={soapLetter({v: toSoapKey(def.letter)})}>
+                                    {def.letter.toUpperCase()}
+                                </span>
                                 <div>
                                     <div className="meta-title">{def.title}</div>
-                                    <div className="meta-desc">{def.desc}</div>
+                                    <div className="meta-desc">{def.hint}</div>
                                 </div>
                             </div>
                             {content ? <p className="body">{content}</p> : <p className="body-empty">Não registrado</p>}

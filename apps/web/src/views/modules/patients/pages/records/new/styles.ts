@@ -43,6 +43,7 @@ export const soapLetter = cva({
             o: {bg: 'primary.surface', color: 'primary.text'},
             a: {bg: 'success.surface', color: 'success'},
             p: {bg: 'warning.surface', color: 'warning'},
+            d: {bg: 'primary.surface', color: 'primary.text'},
         },
     },
 });

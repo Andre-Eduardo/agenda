@@ -2534,6 +2534,84 @@
         ]
       }
     },
+    "/api/v1/profession-profiles": {
+      "get": {
+        "operationId": "listProfessionProfiles",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "Profession profiles",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/ProfessionProfile"
+                  }
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Request failed",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiProblem"
+                }
+              }
+            }
+          }
+        },
+        "summary": "Lists the profession profiles (labels, council, documents and defaults per profession)",
+        "tags": [
+          "Profession profile"
+        ]
+      }
+    },
+    "/api/v1/clinic-members/{memberId}/profession-profile": {
+      "get": {
+        "operationId": "getMemberProfessionProfile",
+        "parameters": [
+          {
+            "name": "memberId",
+            "required": true,
+            "in": "path",
+            "description": "Clinic member ID",
+            "schema": {
+              "format": "uuid",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Profession profile",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProfessionProfile"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Request failed",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiProblem"
+                }
+              }
+            }
+          }
+        },
+        "summary": "Gets the profession profile of a clinic member (medicine when the member is not a professional)",
+        "tags": [
+          "Profession profile"
+        ]
+      }
+    },
     "/api/v1/patients": {
       "post": {
         "operationId": "createPatient",
@@ -15041,12 +15119,295 @@
               "ENFERMAGEM",
               "OUTROS"
             ]
+          },
+          "professionKind": {
+            "type": "string",
+            "enum": [
+              "MEDICINE",
+              "PHYSIOTHERAPY",
+              "PSYCHOLOGY",
+              "NUTRITION",
+              "NURSING",
+              "OTHER"
+            ]
+          },
+          "council": {
+            "type": "string",
+            "nullable": true,
+            "enum": [
+              "CRM",
+              "CREFITO",
+              "CRP",
+              "CRN",
+              "COREN"
+            ]
+          },
+          "councilState": {
+            "type": "string",
+            "nullable": true,
+            "pattern": "^[A-Z]{2}$",
+            "example": "SP"
           }
         },
         "required": [
           "registrationNumber",
           "specialty",
-          "specialtyNormalized"
+          "specialtyNormalized",
+          "professionKind",
+          "council",
+          "councilState"
+        ]
+      },
+      "ProfessionKind": {
+        "type": "string",
+        "enum": [
+          "MEDICINE",
+          "PHYSIOTHERAPY",
+          "PSYCHOLOGY",
+          "NUTRITION",
+          "NURSING",
+          "OTHER"
+        ],
+        "description": "Profession that defines the profile"
+      },
+      "CouncilKind": {
+        "type": "string",
+        "enum": [
+          "CRM",
+          "CREFITO",
+          "CRP",
+          "CRN",
+          "COREN"
+        ],
+        "description": "Professional council"
+      },
+      "ProfessionRegistrationFormat": {
+        "type": "object",
+        "properties": {
+          "pattern": {
+            "type": "string",
+            "description": "Regular expression (source) for the registration number"
+          },
+          "example": {
+            "type": "string",
+            "example": "123456"
+          }
+        },
+        "required": [
+          "pattern",
+          "example"
+        ]
+      },
+      "EvolutionTemplateType": {
+        "type": "string",
+        "enum": [
+          "SOAP",
+          "DAP"
+        ]
+      },
+      "RecordSectionField": {
+        "type": "string",
+        "enum": [
+          "subjective",
+          "objective",
+          "assessment",
+          "plan"
+        ],
+        "description": "Record field"
+      },
+      "ProfessionRecordSection": {
+        "type": "object",
+        "properties": {
+          "field": {
+            "description": "Record field",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/RecordSectionField"
+              }
+            ]
+          },
+          "letter": {
+            "type": "string",
+            "description": "Short letter shown next to the field",
+            "example": "s"
+          },
+          "title": {
+            "type": "string",
+            "example": "Subjetivo"
+          },
+          "hint": {
+            "type": "string",
+            "example": "O que o paciente diz."
+          },
+          "placeholder": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "field",
+          "letter",
+          "title",
+          "hint",
+          "placeholder"
+        ]
+      },
+      "ConductTag": {
+        "type": "string",
+        "enum": [
+          "GUIDANCE",
+          "PRESCRIPTION",
+          "EXAM_REQUESTED",
+          "REFERRAL",
+          "FOLLOW_UP_SCHEDULED",
+          "THERAPY_ADJUSTMENT"
+        ]
+      },
+      "ProfessionSeriesDefaults": {
+        "type": "object",
+        "properties": {
+          "sessions": {
+            "type": "number",
+            "example": 10
+          },
+          "intervalDays": {
+            "type": "number",
+            "example": 7
+          }
+        },
+        "required": [
+          "sessions",
+          "intervalDays"
+        ]
+      },
+      "ProfessionScheduleDefaults": {
+        "type": "object",
+        "properties": {
+          "durationMinutes": {
+            "type": "number",
+            "example": 50
+          },
+          "seriesDefaults": {
+            "nullable": true,
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/ProfessionSeriesDefaults"
+              }
+            ]
+          }
+        },
+        "required": [
+          "durationMinutes",
+          "seriesDefaults"
+        ]
+      },
+      "ProfessionProfile": {
+        "type": "object",
+        "properties": {
+          "kind": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/ProfessionKind"
+              }
+            ]
+          },
+          "version": {
+            "type": "number",
+            "description": "Version of the profile definition",
+            "example": 1
+          },
+          "label": {
+            "type": "string",
+            "example": "Fisioterapia"
+          },
+          "council": {
+            "nullable": true,
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/CouncilKind"
+              }
+            ]
+          },
+          "registrationFormat": {
+            "nullable": true,
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/ProfessionRegistrationFormat"
+              }
+            ]
+          },
+          "recordTemplate": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/EvolutionTemplateType"
+              }
+            ]
+          },
+          "recordTitle": {
+            "type": "string",
+            "example": "Evolução fisioterapêutica"
+          },
+          "recordSections": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/ProfessionRecordSection"
+            }
+          },
+          "recordKinds": {
+            "description": "Record kinds allowed for the profession",
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "conductTags": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/ConductTag"
+            }
+          },
+          "suggestedForms": {
+            "description": "Suggested form template codes",
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "documentTypes": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "enum": [
+                "PRESCRIPTION",
+                "PRESCRIPTION_SPECIAL",
+                "MEDICAL_CERTIFICATE",
+                "REFERRAL",
+                "EXAM_REQUEST"
+              ]
+            }
+          },
+          "confidentialByDefault": {
+            "type": "boolean",
+            "description": "Records of this profession are confidential by default"
+          },
+          "scheduleDefaults": {
+            "$ref": "#/components/schemas/ProfessionScheduleDefaults"
+          }
+        },
+        "required": [
+          "kind",
+          "version",
+          "label",
+          "council",
+          "registrationFormat",
+          "recordTemplate",
+          "recordTitle",
+          "recordSections",
+          "recordKinds",
+          "conductTags",
+          "suggestedForms",
+          "documentTypes",
+          "confidentialByDefault",
+          "scheduleDefaults"
         ]
       },
       "Professional": {
@@ -15102,6 +15463,37 @@
             "format": "uuid",
             "nullable": true,
             "description": "Room used by default when scheduling with this professional"
+          },
+          "professionKind": {
+            "description": "Profession that defines the profile",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/ProfessionKind"
+              }
+            ]
+          },
+          "council": {
+            "nullable": true,
+            "description": "Professional council",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/CouncilKind"
+              }
+            ]
+          },
+          "councilState": {
+            "type": "string",
+            "nullable": true,
+            "description": "State (UF) of the regional council",
+            "example": "SP"
+          },
+          "professionProfile": {
+            "description": "Profile of the profession (labels, documents, defaults)",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/ProfessionProfile"
+              }
+            ]
           }
         },
         "required": [
@@ -15112,7 +15504,11 @@
           "registrationNumber",
           "specialty",
           "specialtyNormalized",
-          "defaultRoomId"
+          "defaultRoomId",
+          "professionKind",
+          "council",
+          "councilState",
+          "professionProfile"
         ]
       },
       "UpdateProfessionalInputDto": {
@@ -15141,6 +15537,34 @@
               "OUTROS"
             ]
           },
+          "professionKind": {
+            "type": "string",
+            "enum": [
+              "MEDICINE",
+              "PHYSIOTHERAPY",
+              "PSYCHOLOGY",
+              "NUTRITION",
+              "NURSING",
+              "OTHER"
+            ]
+          },
+          "council": {
+            "type": "string",
+            "nullable": true,
+            "enum": [
+              "CRM",
+              "CREFITO",
+              "CRP",
+              "CRN",
+              "COREN"
+            ]
+          },
+          "councilState": {
+            "type": "string",
+            "nullable": true,
+            "pattern": "^[A-Z]{2}$",
+            "example": "SP"
+          },
           "defaultRoomId": {
             "type": "string",
             "nullable": true,
@@ -15152,6 +15576,9 @@
           "registrationNumber",
           "specialty",
           "specialtyNormalized",
+          "professionKind",
+          "council",
+          "councilState",
           "defaultRoomId"
         ]
       },

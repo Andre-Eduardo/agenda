@@ -26,6 +26,8 @@ import {
     useSetModuleMembers,
     useListClinicMembers,
     type ModuleType,
+    CouncilKind,
+    ProfessionKind,
     type Professional,
     type UpdateClinicDto,
     type UpdateProfessionalInputDto,
@@ -170,15 +172,45 @@ export const Route = createFileRoute('/_stackedLayout/settings')({
 
 // ─── Constants ───────────────────────────────────────────────────────────────
 
-const PROFESSIONS = [
-    {value: 'medico', label: 'Médico', registry: 'CRM'},
-    {value: 'psicologo', label: 'Psicólogo', registry: 'CRP'},
-    {value: 'fisioterapeuta', label: 'Fisioterapeuta', registry: 'CREFITO'},
-    {value: 'fonoaudiologo', label: 'Fonoaudiólogo', registry: 'CRFa'},
-    {value: 'nutricionista', label: 'Nutricionista', registry: 'CRN'},
-    {value: 'enfermeiro', label: 'Enfermeiro', registry: 'COREN'},
-    {value: 'outro', label: 'Outro', registry: 'Registro'},
-] as const;
+const PROFESSIONS: ReadonlyArray<{
+    value: string;
+    label: string;
+    registry: string;
+    kind: ProfessionKind;
+    council: CouncilKind | null;
+}> = [
+    {value: 'medico', label: 'Médico', registry: 'CRM', kind: ProfessionKind.MEDICINE, council: CouncilKind.CRM},
+    {
+        value: 'psicologo',
+        label: 'Psicólogo',
+        registry: 'CRP',
+        kind: ProfessionKind.PSYCHOLOGY,
+        council: CouncilKind.CRP,
+    },
+    {
+        value: 'fisioterapeuta',
+        label: 'Fisioterapeuta',
+        registry: 'CREFITO',
+        kind: ProfessionKind.PHYSIOTHERAPY,
+        council: CouncilKind.CREFITO,
+    },
+    {value: 'fonoaudiologo', label: 'Fonoaudiólogo', registry: 'CRFa', kind: ProfessionKind.OTHER, council: null},
+    {
+        value: 'nutricionista',
+        label: 'Nutricionista',
+        registry: 'CRN',
+        kind: ProfessionKind.NUTRITION,
+        council: CouncilKind.CRN,
+    },
+    {
+        value: 'enfermeiro',
+        label: 'Enfermeiro',
+        registry: 'COREN',
+        kind: ProfessionKind.NURSING,
+        council: CouncilKind.COREN,
+    },
+    {value: 'outro', label: 'Outro', registry: 'Registro', kind: ProfessionKind.OTHER, council: null},
+];
 
 const SPECIALTIES: Record<string, string[]> = {
     medico: [
@@ -1463,6 +1495,17 @@ function ProfileForm() {
 
         setSpecialty(rawSpecialty);
         setRegistryNum(professional.registrationNumber ?? '');
+
+        if (professional.councilState) setRegistryUf(professional.councilState);
+
+        const isSpeechTherapy =
+            professional.professionKind === ProfessionKind.OTHER &&
+            (SPECIALTIES.fonoaudiologo ?? []).includes(rawSpecialty);
+        const savedProfession = isSpeechTherapy
+            ? 'fonoaudiologo'
+            : PROFESSIONS.find((p) => p.kind === professional.professionKind)?.value;
+
+        if (savedProfession) setProfession(savedProfession);
         setProInitialized(true);
     }
 
@@ -1533,6 +1576,9 @@ function ProfileForm() {
                 specialty: specialty || null,
                 specialtyNormalized: null,
                 defaultRoomId: professional.defaultRoomId ?? null,
+                professionKind: profDef?.kind ?? professional.professionKind,
+                council: profDef ? profDef.council : professional.council,
+                councilState: registryUf || null,
             };
 
             updateProfessional.mutate(

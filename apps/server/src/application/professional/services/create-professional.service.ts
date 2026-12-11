@@ -5,6 +5,8 @@ import {ResourceNotFoundException} from '@domain/@shared/exceptions';
 import {ClinicMemberRepository} from '@domain/clinic-member/clinic-member.repository';
 import {ClinicMemberRole} from '@domain/clinic-member/entities';
 import {EventDispatcher} from '@domain/event';
+import {inferSpecialtyGroup} from '@domain/form-template/entities';
+import {getProfessionProfile, inferProfessionKind} from '@domain/professional-profile/entities';
 import {Professional} from '@domain/professional/entities';
 import {ProfessionalRepository} from '@domain/professional/professional.repository';
 
@@ -33,11 +35,19 @@ export class CreateProfessionalService implements ApplicationService<CreateProfe
             );
         }
 
+        const specialty = payload.specialty ?? null;
+        const specialtyNormalized =
+            payload.specialtyNormalized ?? (specialty === null ? null : inferSpecialtyGroup(specialty));
+        const professionKind = payload.professionKind ?? inferProfessionKind(specialty, specialtyNormalized);
+
         const professional = Professional.create({
             clinicMemberId: payload.clinicMemberId,
             registrationNumber: payload.registrationNumber ?? null,
-            specialty: payload.specialty ?? null,
-            specialtyNormalized: payload.specialtyNormalized ?? null,
+            specialty,
+            specialtyNormalized,
+            professionKind,
+            council: payload.council === undefined ? getProfessionProfile(professionKind).council : payload.council,
+            councilState: payload.councilState ?? null,
         });
 
         await this.professionalRepository.save(professional);

@@ -15,6 +15,8 @@ import {ClinicMember, ClinicMemberRole} from '@domain/clinic-member/entities';
 import {ClinicRepository} from '@domain/clinic/clinic.repository';
 import {Clinic, ClinicAccountType} from '@domain/clinic/entities';
 import {EventDispatcher} from '@domain/event';
+import {inferSpecialtyGroup} from '@domain/form-template/entities';
+import {getProfessionProfile, inferProfessionKind} from '@domain/professional-profile/entities';
 import {Professional} from '@domain/professional/entities';
 import {ProfessionalRepository} from '@domain/professional/professional.repository';
 import {User} from '@domain/user/entities';
@@ -88,11 +90,17 @@ export class OnboardSoloService implements ApplicationService<OnboardSoloDto, So
 
         await this.clinicMemberRepository.save(member);
 
+        const specialty = payload.specialty ?? null;
+        const specialtyNormalized =
+            payload.specialtyNormalized ?? (specialty === null ? null : inferSpecialtyGroup(specialty));
+        const professionKind = inferProfessionKind(specialty, specialtyNormalized);
         const professional = Professional.create({
             clinicMemberId: member.id,
             registrationNumber: payload.registrationNumber ?? null,
-            specialty: payload.specialty ?? null,
-            specialtyNormalized: payload.specialtyNormalized ?? null,
+            specialty,
+            specialtyNormalized,
+            professionKind,
+            council: getProfessionProfile(professionKind).council,
         });
 
         await this.professionalRepository.save(professional);
