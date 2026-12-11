@@ -117,7 +117,7 @@ export const getGrantPermissionResponseMock = (
     entityId: faker.string.uuid(),
     canView: faker.datatype.boolean(),
     grantedByMemberId: faker.helpers.arrayElement([faker.string.uuid(), null]),
-    reason: {},
+    reason: faker.helpers.arrayElement([faker.string.alpha({length: {min: 10, max: 20}}), null]),
     ...overrideResponse,
 });
 
@@ -140,7 +140,7 @@ export const getGrantPermissionResponseMock201 = (
     entityId: faker.string.uuid(),
     canView: faker.datatype.boolean(),
     grantedByMemberId: faker.helpers.arrayElement([faker.string.uuid(), null]),
-    reason: {},
+    reason: faker.helpers.arrayElement([faker.string.alpha({length: {min: 10, max: 20}}), null]),
     ...overrideResponse,
 });
 

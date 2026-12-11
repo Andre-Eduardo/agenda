@@ -5,14 +5,29 @@ import {faker} from '@faker-js/faker';
  * Automo API
  * OpenAPI spec version: 0.0.0
  */
-import {useMutation} from '@tanstack/react-query';
-import type {MutationFunction, QueryClient, UseMutationOptions, UseMutationResult} from '@tanstack/react-query';
+import {useMutation, useQuery, useSuspenseQuery} from '@tanstack/react-query';
+import type {
+    DataTag,
+    DefinedInitialDataOptions,
+    DefinedUseQueryResult,
+    MutationFunction,
+    QueryClient,
+    QueryFunction,
+    QueryKey,
+    UndefinedInitialDataOptions,
+    UseMutationOptions,
+    UseMutationResult,
+    UseQueryOptions,
+    UseQueryResult,
+    UseSuspenseQueryOptions,
+    UseSuspenseQueryResult,
+} from '@tanstack/react-query';
 import {HttpResponse, http} from 'msw';
 import type {RequestHandlerOptions} from 'msw';
 import {apiClient} from '../api-client';
 import type {ErrorType} from '../api-client';
-import type {RequestPasswordResetDto, ResetPasswordDto, SignInDto} from '../models';
-import type {ApiProblem} from '../models';
+import type {RequestPasswordResetDto, ResetPasswordDto, SignInDto, UserSessionId} from '../models';
+import type {ApiProblem, UserSession} from '../models';
 
 type SecondParameter<T extends (...args: never) => unknown> = Parameters<T>[1];
 
@@ -67,6 +82,253 @@ export const useSignIn = <TError = ErrorType<ApiProblem>, TContext = unknown>(
     queryClient?: QueryClient
 ): UseMutationResult<Awaited<ReturnType<typeof signIn>>, TError, {data: SignInDto}, TContext> => {
     const mutationOptions = getSignInMutationOptions(options);
+
+    return useMutation(mutationOptions, queryClient);
+};
+
+export const refreshSession = (options?: SecondParameter<typeof apiClient>, signal?: AbortSignal) => {
+    return apiClient<void>({url: `/api/v1/auth/refresh`, method: 'POST', signal}, options);
+};
+
+export const getRefreshSessionMutationOptions = <TError = ErrorType<void>, TContext = unknown>(options?: {
+    mutation?: UseMutationOptions<Awaited<ReturnType<typeof refreshSession>>, TError, void, TContext>;
+    request?: SecondParameter<typeof apiClient>;
+}): UseMutationOptions<Awaited<ReturnType<typeof refreshSession>>, TError, void, TContext> => {
+    const mutationKey = ['refreshSession'];
+    const {mutation: mutationOptions, request: requestOptions} = options
+        ? options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey
+            ? options
+            : {...options, mutation: {...options.mutation, mutationKey}}
+        : {mutation: {mutationKey}, request: undefined};
+
+    const mutationFn: MutationFunction<Awaited<ReturnType<typeof refreshSession>>, void> = () => {
+        return refreshSession(requestOptions);
+    };
+
+    return {mutationFn, ...mutationOptions};
+};
+
+export type RefreshSessionMutationResult = NonNullable<Awaited<ReturnType<typeof refreshSession>>>;
+
+export type RefreshSessionMutationError = ErrorType<void>;
+
+export const useRefreshSession = <TError = ErrorType<void>, TContext = unknown>(
+    options?: {
+        mutation?: UseMutationOptions<Awaited<ReturnType<typeof refreshSession>>, TError, void, TContext>;
+        request?: SecondParameter<typeof apiClient>;
+    },
+    queryClient?: QueryClient
+): UseMutationResult<Awaited<ReturnType<typeof refreshSession>>, TError, void, TContext> => {
+    const mutationOptions = getRefreshSessionMutationOptions(options);
+
+    return useMutation(mutationOptions, queryClient);
+};
+
+export const listUserSessions = (options?: SecondParameter<typeof apiClient>, signal?: AbortSignal) => {
+    return apiClient<UserSession[]>({url: `/api/v1/auth/sessions`, method: 'GET', signal}, options);
+};
+
+export const getListUserSessionsQueryKey = () => {
+    return [`/api/v1/auth/sessions`] as const;
+};
+
+export const getListUserSessionsQueryOptions = <
+    TData = Awaited<ReturnType<typeof listUserSessions>>,
+    TError = ErrorType<unknown>,
+>(options?: {
+    query?: Partial<UseQueryOptions<Awaited<ReturnType<typeof listUserSessions>>, TError, TData>>;
+    request?: SecondParameter<typeof apiClient>;
+}) => {
+    const {query: queryOptions, request: requestOptions} = options ?? {};
+
+    const queryKey = queryOptions?.queryKey ?? getListUserSessionsQueryKey();
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof listUserSessions>>> = ({signal}) =>
+        listUserSessions(requestOptions, signal);
+
+    return {queryKey, queryFn, ...queryOptions} as UseQueryOptions<
+        Awaited<ReturnType<typeof listUserSessions>>,
+        TError,
+        TData
+    > & {queryKey: DataTag<QueryKey, TData, TError>};
+};
+
+export type ListUserSessionsQueryResult = NonNullable<Awaited<ReturnType<typeof listUserSessions>>>;
+export type ListUserSessionsQueryError = ErrorType<unknown>;
+
+export function useListUserSessions<TData = Awaited<ReturnType<typeof listUserSessions>>, TError = ErrorType<unknown>>(
+    options: {
+        query: Partial<UseQueryOptions<Awaited<ReturnType<typeof listUserSessions>>, TError, TData>> &
+            Pick<
+                DefinedInitialDataOptions<
+                    Awaited<ReturnType<typeof listUserSessions>>,
+                    TError,
+                    Awaited<ReturnType<typeof listUserSessions>>
+                >,
+                'initialData'
+            >;
+        request?: SecondParameter<typeof apiClient>;
+    },
+    queryClient?: QueryClient
+): DefinedUseQueryResult<TData, TError> & {queryKey: DataTag<QueryKey, TData, TError>};
+export function useListUserSessions<TData = Awaited<ReturnType<typeof listUserSessions>>, TError = ErrorType<unknown>>(
+    options?: {
+        query?: Partial<UseQueryOptions<Awaited<ReturnType<typeof listUserSessions>>, TError, TData>> &
+            Pick<
+                UndefinedInitialDataOptions<
+                    Awaited<ReturnType<typeof listUserSessions>>,
+                    TError,
+                    Awaited<ReturnType<typeof listUserSessions>>
+                >,
+                'initialData'
+            >;
+        request?: SecondParameter<typeof apiClient>;
+    },
+    queryClient?: QueryClient
+): UseQueryResult<TData, TError> & {queryKey: DataTag<QueryKey, TData, TError>};
+export function useListUserSessions<TData = Awaited<ReturnType<typeof listUserSessions>>, TError = ErrorType<unknown>>(
+    options?: {
+        query?: Partial<UseQueryOptions<Awaited<ReturnType<typeof listUserSessions>>, TError, TData>>;
+        request?: SecondParameter<typeof apiClient>;
+    },
+    queryClient?: QueryClient
+): UseQueryResult<TData, TError> & {queryKey: DataTag<QueryKey, TData, TError>};
+
+export function useListUserSessions<TData = Awaited<ReturnType<typeof listUserSessions>>, TError = ErrorType<unknown>>(
+    options?: {
+        query?: Partial<UseQueryOptions<Awaited<ReturnType<typeof listUserSessions>>, TError, TData>>;
+        request?: SecondParameter<typeof apiClient>;
+    },
+    queryClient?: QueryClient
+): UseQueryResult<TData, TError> & {queryKey: DataTag<QueryKey, TData, TError>} {
+    const queryOptions = getListUserSessionsQueryOptions(options);
+
+    const query = useQuery(queryOptions, queryClient) as UseQueryResult<TData, TError> & {
+        queryKey: DataTag<QueryKey, TData, TError>;
+    };
+
+    query.queryKey = queryOptions.queryKey;
+
+    return query;
+}
+
+export const getListUserSessionsSuspenseQueryOptions = <
+    TData = Awaited<ReturnType<typeof listUserSessions>>,
+    TError = ErrorType<unknown>,
+>(options?: {
+    query?: Partial<UseSuspenseQueryOptions<Awaited<ReturnType<typeof listUserSessions>>, TError, TData>>;
+    request?: SecondParameter<typeof apiClient>;
+}) => {
+    const {query: queryOptions, request: requestOptions} = options ?? {};
+
+    const queryKey = queryOptions?.queryKey ?? getListUserSessionsQueryKey();
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof listUserSessions>>> = ({signal}) =>
+        listUserSessions(requestOptions, signal);
+
+    return {queryKey, queryFn, ...queryOptions} as UseSuspenseQueryOptions<
+        Awaited<ReturnType<typeof listUserSessions>>,
+        TError,
+        TData
+    > & {queryKey: DataTag<QueryKey, TData, TError>};
+};
+
+export type ListUserSessionsSuspenseQueryResult = NonNullable<Awaited<ReturnType<typeof listUserSessions>>>;
+export type ListUserSessionsSuspenseQueryError = ErrorType<unknown>;
+
+export function useListUserSessionsSuspense<
+    TData = Awaited<ReturnType<typeof listUserSessions>>,
+    TError = ErrorType<unknown>,
+>(
+    options: {
+        query: Partial<UseSuspenseQueryOptions<Awaited<ReturnType<typeof listUserSessions>>, TError, TData>>;
+        request?: SecondParameter<typeof apiClient>;
+    },
+    queryClient?: QueryClient
+): UseSuspenseQueryResult<TData, TError> & {queryKey: DataTag<QueryKey, TData, TError>};
+export function useListUserSessionsSuspense<
+    TData = Awaited<ReturnType<typeof listUserSessions>>,
+    TError = ErrorType<unknown>,
+>(
+    options?: {
+        query?: Partial<UseSuspenseQueryOptions<Awaited<ReturnType<typeof listUserSessions>>, TError, TData>>;
+        request?: SecondParameter<typeof apiClient>;
+    },
+    queryClient?: QueryClient
+): UseSuspenseQueryResult<TData, TError> & {queryKey: DataTag<QueryKey, TData, TError>};
+export function useListUserSessionsSuspense<
+    TData = Awaited<ReturnType<typeof listUserSessions>>,
+    TError = ErrorType<unknown>,
+>(
+    options?: {
+        query?: Partial<UseSuspenseQueryOptions<Awaited<ReturnType<typeof listUserSessions>>, TError, TData>>;
+        request?: SecondParameter<typeof apiClient>;
+    },
+    queryClient?: QueryClient
+): UseSuspenseQueryResult<TData, TError> & {queryKey: DataTag<QueryKey, TData, TError>};
+
+export function useListUserSessionsSuspense<
+    TData = Awaited<ReturnType<typeof listUserSessions>>,
+    TError = ErrorType<unknown>,
+>(
+    options?: {
+        query?: Partial<UseSuspenseQueryOptions<Awaited<ReturnType<typeof listUserSessions>>, TError, TData>>;
+        request?: SecondParameter<typeof apiClient>;
+    },
+    queryClient?: QueryClient
+): UseSuspenseQueryResult<TData, TError> & {queryKey: DataTag<QueryKey, TData, TError>} {
+    const queryOptions = getListUserSessionsSuspenseQueryOptions(options);
+
+    const query = useSuspenseQuery(queryOptions, queryClient) as UseSuspenseQueryResult<TData, TError> & {
+        queryKey: DataTag<QueryKey, TData, TError>;
+    };
+
+    query.queryKey = queryOptions.queryKey;
+
+    return query;
+}
+
+export const endUserSession = (id: UserSessionId, options?: SecondParameter<typeof apiClient>) => {
+    return apiClient<void>({url: `/api/v1/auth/sessions/${id}`, method: 'DELETE'}, options);
+};
+
+export const getEndUserSessionMutationOptions = <TError = ErrorType<unknown>, TContext = unknown>(options?: {
+    mutation?: UseMutationOptions<Awaited<ReturnType<typeof endUserSession>>, TError, {id: UserSessionId}, TContext>;
+    request?: SecondParameter<typeof apiClient>;
+}): UseMutationOptions<Awaited<ReturnType<typeof endUserSession>>, TError, {id: UserSessionId}, TContext> => {
+    const mutationKey = ['endUserSession'];
+    const {mutation: mutationOptions, request: requestOptions} = options
+        ? options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey
+            ? options
+            : {...options, mutation: {...options.mutation, mutationKey}}
+        : {mutation: {mutationKey}, request: undefined};
+
+    const mutationFn: MutationFunction<Awaited<ReturnType<typeof endUserSession>>, {id: UserSessionId}> = (props) => {
+        const {id} = props ?? {};
+
+        return endUserSession(id, requestOptions);
+    };
+
+    return {mutationFn, ...mutationOptions};
+};
+
+export type EndUserSessionMutationResult = NonNullable<Awaited<ReturnType<typeof endUserSession>>>;
+
+export type EndUserSessionMutationError = ErrorType<unknown>;
+
+export const useEndUserSession = <TError = ErrorType<unknown>, TContext = unknown>(
+    options?: {
+        mutation?: UseMutationOptions<
+            Awaited<ReturnType<typeof endUserSession>>,
+            TError,
+            {id: UserSessionId},
+            TContext
+        >;
+        request?: SecondParameter<typeof apiClient>;
+    },
+    queryClient?: QueryClient
+): UseMutationResult<Awaited<ReturnType<typeof endUserSession>>, TError, {id: UserSessionId}, TContext> => {
+    const mutationOptions = getEndUserSessionMutationOptions(options);
 
     return useMutation(mutationOptions, queryClient);
 };
@@ -280,6 +542,28 @@ export const getSignInResponseMockDefault = (overrideResponse: Partial<ApiProble
     ...overrideResponse,
 });
 
+export const getListUserSessionsResponseMock = (): UserSession[] =>
+    Array.from({length: faker.number.int({min: 1, max: 10})}, (_, i) => i + 1).map(() => ({
+        id: faker.string.uuid(),
+        createdAt: `${faker.date.past().toISOString().split('.')[0]}Z`,
+        lastUsedAt: `${faker.date.past().toISOString().split('.')[0]}Z`,
+        expiresAt: `${faker.date.past().toISOString().split('.')[0]}Z`,
+        ip: faker.string.alpha({length: {min: 10, max: 20}}),
+        userAgent: faker.helpers.arrayElement([faker.string.alpha({length: {min: 10, max: 20}}), null]),
+        current: faker.datatype.boolean(),
+    }));
+
+export const getListUserSessionsResponseMock200 = (): UserSession[] =>
+    Array.from({length: faker.number.int({min: 1, max: 10})}, (_, i) => i + 1).map(() => ({
+        id: faker.string.uuid(),
+        createdAt: `${faker.date.past().toISOString().split('.')[0]}Z`,
+        lastUsedAt: `${faker.date.past().toISOString().split('.')[0]}Z`,
+        expiresAt: `${faker.date.past().toISOString().split('.')[0]}Z`,
+        ip: faker.string.alpha({length: {min: 10, max: 20}}),
+        userAgent: faker.helpers.arrayElement([faker.string.alpha({length: {min: 10, max: 20}}), null]),
+        current: faker.datatype.boolean(),
+    }));
+
 export const getSignOutResponseMockDefault = (overrideResponse: Partial<ApiProblem> = {}): ApiProblem => ({
     title: faker.string.alpha({length: {min: 10, max: 20}}),
     type: faker.internet.url(),
@@ -369,6 +653,139 @@ export const getSignInMockHandlerDefault = (
                 ),
                 {status: 200, headers: {'Content-Type': 'application/json'}}
             );
+        },
+        options
+    );
+};
+
+export const getRefreshSessionMockHandler = (
+    overrideResponse?: void | ((info: Parameters<Parameters<typeof http.post>[1]>[0]) => Promise<void> | void),
+    options?: RequestHandlerOptions
+) => {
+    return http.post(
+        '*/api/v1/auth/refresh',
+        async (info) => {
+            if (typeof overrideResponse === 'function') {
+                await overrideResponse(info);
+            }
+
+            return new HttpResponse(null, {status: 204});
+        },
+        options
+    );
+};
+
+export const getRefreshSessionMockHandler204 = (
+    overrideResponse?: void | ((info: Parameters<Parameters<typeof http.post>[1]>[0]) => Promise<void> | void),
+    options?: RequestHandlerOptions
+) => {
+    return http.post(
+        '*/api/v1/auth/refresh',
+        async (info) => {
+            if (typeof overrideResponse === 'function') {
+                await overrideResponse(info);
+            }
+
+            return new HttpResponse(null, {status: 204});
+        },
+        options
+    );
+};
+
+export const getRefreshSessionMockHandler401 = (
+    overrideResponse?: void | ((info: Parameters<Parameters<typeof http.post>[1]>[0]) => Promise<void> | void),
+    options?: RequestHandlerOptions
+) => {
+    return http.post(
+        '*/api/v1/auth/refresh',
+        async (info) => {
+            if (typeof overrideResponse === 'function') {
+                await overrideResponse(info);
+            }
+
+            return new HttpResponse(null, {status: 401});
+        },
+        options
+    );
+};
+
+export const getListUserSessionsMockHandler = (
+    overrideResponse?:
+        | UserSession[]
+        | ((info: Parameters<Parameters<typeof http.get>[1]>[0]) => Promise<UserSession[]> | UserSession[]),
+    options?: RequestHandlerOptions
+) => {
+    return http.get(
+        '*/api/v1/auth/sessions',
+        async (info) => {
+            return new HttpResponse(
+                JSON.stringify(
+                    overrideResponse !== undefined
+                        ? typeof overrideResponse === 'function'
+                            ? await overrideResponse(info)
+                            : overrideResponse
+                        : getListUserSessionsResponseMock()
+                ),
+                {status: 200, headers: {'Content-Type': 'application/json'}}
+            );
+        },
+        options
+    );
+};
+
+export const getListUserSessionsMockHandler200 = (
+    overrideResponse?:
+        | UserSession[]
+        | ((info: Parameters<Parameters<typeof http.get>[1]>[0]) => Promise<UserSession[]> | UserSession[]),
+    options?: RequestHandlerOptions
+) => {
+    return http.get(
+        '*/api/v1/auth/sessions',
+        async (info) => {
+            return new HttpResponse(
+                JSON.stringify(
+                    overrideResponse !== undefined
+                        ? typeof overrideResponse === 'function'
+                            ? await overrideResponse(info)
+                            : overrideResponse
+                        : getListUserSessionsResponseMock200()
+                ),
+                {status: 200, headers: {'Content-Type': 'application/json'}}
+            );
+        },
+        options
+    );
+};
+
+export const getEndUserSessionMockHandler = (
+    overrideResponse?: void | ((info: Parameters<Parameters<typeof http.delete>[1]>[0]) => Promise<void> | void),
+    options?: RequestHandlerOptions
+) => {
+    return http.delete(
+        '*/api/v1/auth/sessions/:id',
+        async (info) => {
+            if (typeof overrideResponse === 'function') {
+                await overrideResponse(info);
+            }
+
+            return new HttpResponse(null, {status: 204});
+        },
+        options
+    );
+};
+
+export const getEndUserSessionMockHandler204 = (
+    overrideResponse?: void | ((info: Parameters<Parameters<typeof http.delete>[1]>[0]) => Promise<void> | void),
+    options?: RequestHandlerOptions
+) => {
+    return http.delete(
+        '*/api/v1/auth/sessions/:id',
+        async (info) => {
+            if (typeof overrideResponse === 'function') {
+                await overrideResponse(info);
+            }
+
+            return new HttpResponse(null, {status: 204});
         },
         options
     );
@@ -550,6 +967,9 @@ export const getResetPasswordMockHandlerDefault = (
 
 export const getAuthMock = () => [
     getSignInMockHandler(),
+    getRefreshSessionMockHandler(),
+    getListUserSessionsMockHandler(),
+    getEndUserSessionMockHandler(),
     getSignOutMockHandler(),
     getRequestPasswordResetMockHandler(),
     getResetPasswordMockHandler(),

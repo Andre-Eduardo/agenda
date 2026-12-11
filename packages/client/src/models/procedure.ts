@@ -11,9 +11,16 @@ export type Procedure = {
     id: string;
     name: string;
     durationMinutes: number;
+    /** @minimum 1 */
+    maxConcurrentPatients: number;
     color: ProcedureColor;
     /** Price in BRL cents */
     priceInCents: number;
     modality: ProcedureModality;
     active: boolean;
+    /**
+     * Days until the expected return visit
+     * @nullable
+     */
+    returnCycleDays: number | null;
 };

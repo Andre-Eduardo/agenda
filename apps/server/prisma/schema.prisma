@@ -28,9 +28,42 @@ model User {
   updatedAt  DateTime   @map("updated_at")
   deletedAt  DateTime?  @map("deleted_at")
 
+  passwordResetRequired Boolean @default(false) @map("password_reset_required")
   members ClinicMember[]
+  sessions UserSession[]
 
   @@map("user")
+}
+
+model UserSession {
+  id               String    @id @db.Uuid
+  userId           String    @map("user_id") @db.Uuid
+  refreshTokenHash String    @unique @map("refresh_token_hash") @db.Char(64)
+  familyId         String    @map("family_id") @db.Uuid
+  createdAt        DateTime  @map("created_at")
+  lastUsedAt       DateTime  @map("last_used_at")
+  expiresAt        DateTime  @map("expires_at")
+  revokedAt        DateTime? @map("revoked_at")
+  revokedReason    String?   @map("revoked_reason")
+  ip               String    @db.Inet
+  userAgent        String?   @map("user_agent")
+
+  user              User               @relation(fields: [userId], references: [id], onDelete: Cascade)
+  usedRefreshTokens UsedRefreshToken[]
+
+  @@index([userId, expiresAt])
+  @@index([familyId])
+  @@map("user_session")
+}
+
+model UsedRefreshToken {
+  hash      String @id @db.Char(64)
+  sessionId String @map("session_id") @db.Uuid
+
+  session UserSession @relation(fields: [sessionId], references: [id], onDelete: Cascade)
+
+  @@index([sessionId])
+  @@map("used_refresh_token")
 }
 
 enum GlobalRole {
@@ -173,6 +206,10 @@ model Clinic {
   cashiers                  Cashier[]
   financialCategories       FinancialCategory[]
   cardFeeRules              CardFeeRule[]
+  receptionTasks            ReceptionTask[]
+  recoveryActions           RecoveryAction[]
+  waitlistEntries           WaitlistEntry[]
+  waitlistOffers            WaitlistOffer[]
   cardReceivables           CardReceivable[]
   payoutRules               PayoutRule[]
   professionalPayouts       ProfessionalPayout[]
@@ -191,9 +228,29 @@ model Clinic {
   patientSubscriptions        PatientSubscription[]
   patientSubscriptionUsages   PatientSubscriptionUsage[]
 
-  license ClinicLicense?
+  license  ClinicLicense?
+  dataKeys ClinicDataKey[]
+
+  holidays          ClinicHoliday[]
+  appointmentSeries AppointmentSeries[]
 
   @@map("clinic")
+}
+
+/// Chave de dados (DEK) da clínica para o texto clínico em repouso (F25), cifrada pela chave
+/// mestra (KEK) `kekId`. A versão mais alta é a usada para cifrar; as anteriores só para ler.
+model ClinicDataKey {
+  id         String   @id(map: "clinic_data_key_pk") @db.Uuid
+  clinicId   String   @map("clinic_id") @db.Uuid
+  clinic     Clinic   @relation(fields: [clinicId], references: [id])
+  version    Int
+  kekId      String   @map("kek_id")
+  wrappedKey String   @map("wrapped_key")
+  createdAt  DateTime @map("created_at")
+  updatedAt  DateTime @map("updated_at")
+
+  @@unique([clinicId, version], map: "clinic_data_key_version_uq")
+  @@map("clinic_data_key")
 }
 
 // ─────────────────────────────────────────────────────────────────────────────
@@ -328,6 +385,29 @@ enum AiSpecialtyGroup {
   @@map("ai_specialty_group")
 }
 
+/// Profissão regulamentada: define o perfil (rótulos do prontuário, conselho, documentos). F15.
+enum ProfessionKind {
+  MEDICINE
+  PHYSIOTHERAPY
+  PSYCHOLOGY
+  NUTRITION
+  NURSING
+  OTHER
+
+  @@map("profession_kind")
+}
+
+/// Conselho profissional do registro.
+enum CouncilKind {
+  CRM
+  CREFITO
+  CRP
+  CRN
+  COREN
+
+  @@map("council_kind")
+}
+
 /// Dados regulatórios e clínicos do profissional de saúde.
 /// Existe apenas quando ClinicMember.role = PROFESSIONAL.
 ///
@@ -347,6 +427,11 @@ model Professional {
   /// agendamento). Só relevante quando Clinic.roomManagementEnabled está ativo.
   defaultRoomId       String?           @map("default_room_id") @db.Uuid
   defaultRoom         Room?             @relation(fields: [defaultRoomId], references: [id], onDelete: SetNull)
+  /// Profissão que define o perfil aplicado sobre prontuário, documentos e agenda (F15).
+  professionKind      ProfessionKind    @default(MEDICINE) @map("profession_kind")
+  council             CouncilKind?
+  /// UF do conselho regional (ex.: "SP").
+  councilState        String?           @map("council_state") @db.Char(2)
   createdAt           DateTime          @map("created_at")
   updatedAt           DateTime          @map("updated_at")
   deletedAt           DateTime?         @map("deleted_at")
@@ -529,6 +614,12 @@ model Patient {
   patientPackages                PatientPackage[]
   insuranceEnrollments           PatientInsuranceEnrollment[]
   subscriptions                  PatientSubscription[]
+  receptionTasks                 ReceptionTask[]
+  recoveryActions                RecoveryAction[]
+  waitlistEntries                WaitlistEntry[]
+  waitlistOffers                 WaitlistOffer[]
+
+  appointmentSeries AppointmentSeries[]
 
   @@unique([documentId, clinicId], name: "patient_document_clinic_unique")
   @@index([clinicId], name: "patient_clinic_idx")
@@ -634,6 +725,23 @@ enum AttendanceType {
   @@map("attendance_type")
 }
 
+enum RecordKind {
+  ANAMNESIS
+  SESSION_EVOLUTION
+  REFERRAL_OR_CLOSURE
+  ISSUED_DOCUMENT
+  OTHER
+
+  @@map("record_kind")
+}
+
+enum RecordConfidentiality {
+  STANDARD
+  AUTHOR_ONLY
+
+  @@map("record_confidentiality")
+}
+
 enum ClinicalStatusTag {
   STABLE
   IMPROVING
@@ -651,6 +759,19 @@ enum ConductTag {
   REFERRAL
   FOLLOW_UP_SCHEDULED
   THERAPY_ADJUSTMENT
+  KINESIOTHERAPY
+  MANUAL_THERAPY
+  MYOFASCIAL_RELEASE
+  ELECTROTHERAPY
+  THERAPEUTIC_ULTRASOUND
+  LASER_THERAPY
+  CRYOTHERAPY
+  THERMOTHERAPY
+  TAPING
+  CLINICAL_PILATES
+  PROPRIOCEPTIVE_TRAINING
+  NEURAL_MOBILIZATION
+  HOME_EXERCISES
 
   @@map("conduct_tag")
 }
@@ -687,7 +808,9 @@ enum AppointmentStatus {
   COMPLETED
   NO_SHOW
   ARRIVED
+  CALLED
   IN_PROGRESS
+  LEFT
 
   @@map("appointment_status")
 }
@@ -770,16 +893,19 @@ enum ProcedureModality {
 }
 
 model Procedure {
-  id              String            @id @db.Uuid
-  clinicId        String            @map("clinic_id") @db.Uuid
-  clinic          Clinic            @relation(fields: [clinicId], references: [id])
-  name            String            @db.VarChar(120)
-  durationMinutes Int               @map("duration_minutes")
-  color           ProcedureColor
-  priceInCents    Int               @map("price_in_cents")
-  modality        ProcedureModality
-  active          Boolean           @default(true)
-  appointments    Appointment[]
+  id                    String            @id @db.Uuid
+  clinicId              String            @map("clinic_id") @db.Uuid
+  clinic                Clinic            @relation(fields: [clinicId], references: [id])
+  name                  String            @db.VarChar(120)
+  durationMinutes       Int               @map("duration_minutes")
+  maxConcurrentPatients Int               @default(1) @map("max_concurrent_patients")
+  color                 ProcedureColor
+  priceInCents          Int               @map("price_in_cents")
+  modality              ProcedureModality
+  active                Boolean           @default(true)
+  /// Dias até o retorno esperado depois de um atendimento (F10). Null = sem retorno esperado.
+  returnCycleDays       Int?              @map("return_cycle_days")
+  appointments          Appointment[]
 
   @@unique([clinicId, id])
   @@index([clinicId, active, name])
@@ -823,6 +949,11 @@ model Appointment {
   arrivedAt             DateTime?             @map("arrived_at")
   /// Momento em que o paciente foi chamado para a sala (status IN_PROGRESS)
   calledAt              DateTime?             @map("called_at")
+  /// Início do atendimento pelo profissional (F06).
+  startedAt             DateTime?             @map("started_at")
+  /// Paciente foi embora sem ser atendido (status LEFT).
+  leftAt                DateTime?             @map("left_at")
+  leftReason            String?               @map("left_reason")
   createdAt             DateTime              @map("created_at")
   updatedAt             DateTime              @map("updated_at")
   deletedAt             DateTime?             @map("deleted_at")
@@ -834,10 +965,23 @@ model Appointment {
   payment               AppointmentPayment?
   patientCallEntry      PatientCallEntry?
   triage                AppointmentTriage?
+  outcome               AttendanceOutcome?
+  receptionTasks        ReceptionTask[]
+  recoveryActions       RecoveryAction[]
+  waitlistOffers        WaitlistOffer[]
+  /// Série de sessões de que a consulta faz parte (F18).
+  seriesId              String?               @map("series_id") @db.Uuid
+  series                AppointmentSeries?    @relation(fields: [seriesId], references: [id], onDelete: SetNull)
+  /// Posição na série, a partir de 1 ("sessão 4 de 10").
+  seriesIndex           Int?                  @map("series_index")
 
   @@index([clinicId], name: "appointment_clinic_idx")
+  @@index([seriesId, seriesIndex], map: "appointment_series_idx")
+  /// Filas de recuperação (F10): histórico do paciente por status e data.
+  @@index([clinicId, patientId, status, startAt], map: "appointment_recovery_idx")
   @@index([attendedByMemberId], name: "appointment_attended_by_idx")
   @@index([roomId], name: "appointment_room_idx")
+  @@index([clinicId, patientId, startAt], map: "appointment_patient_schedule_idx")
   @@index([clinicId, procedureId])
   @@index([clinicId, followUpFromRecordId], map: "appointment_follow_up_source_idx")
   @@map("appointment")
@@ -882,6 +1026,10 @@ model PatientCallPanel {
   soundEnabled    Boolean                   @map("sound_enabled")
   displaySeconds  Int                       @map("display_seconds")
   showRecentCalls Boolean                   @default(false) @map("show_recent_calls")
+  /// Falar o nome e o destino na TV depois do som (F07).
+  voiceEnabled    Boolean                   @default(false) @map("voice_enabled")
+  /// Frase falada. {nome} e {destino} são trocados pelo que a TV mostra. null = "{nome}, {destino}".
+  voiceTemplate   String?                   @map("voice_template") @db.VarChar(120)
   entries         PatientCallEntry[]
   announcements   PatientCallAnnouncement[]
 
@@ -1033,6 +1181,7 @@ model Room {
   clinic    Clinic    @relation(fields: [clinicId], references: [id])
   name      String
   active    Boolean   @default(true)
+  capacity  Int       @default(1)
   createdAt DateTime  @map("created_at")
   updatedAt DateTime  @map("updated_at")
   deletedAt DateTime? @map("deleted_at")
@@ -1068,6 +1217,8 @@ model Record {
   templateType              EvolutionTemplateType? @map("template_type")
   title                     String?
   attendanceType            AttendanceType?        @map("attendance_type")
+  recordKind                RecordKind?            @map("record_kind")
+  confidentiality           RecordConfidentiality  @default(STANDARD) @map("confidentiality")
   clinicalStatus            ClinicalStatusTag?     @map("clinical_status")
   conductTags               ConductTag[]           @map("conduct_tags")
   subjective                String?
@@ -1349,9 +1500,9 @@ model Event {
 /// must not erase the actor and resource identifiers in historical evidence.
 model AuditLog {
   id            String   @id @db.Uuid
-  clinicId      String   @map("clinic_id") @db.Uuid
+  clinicId      String?  @map("clinic_id") @db.Uuid
   actorUserId   String   @map("actor_user_id") @db.Uuid
-  actorMemberId String   @map("actor_member_id") @db.Uuid
+  actorMemberId String?  @map("actor_member_id") @db.Uuid
   resource      String
   resourceId    String?  @map("resource_id")
   action        String
@@ -1973,6 +2124,13 @@ enum ClinicalDocumentType {
   MEDICAL_CERTIFICATE // atestado médico
   REFERRAL // encaminhamento
   EXAM_REQUEST // solicitação de exame
+  PSY_DECLARATION // declaração psicológica (CFP 06/2019)
+  PSY_CERTIFICATE // atestado psicológico
+  PSY_REPORT // relatório psicológico
+  PSY_EXPERT_REPORT // laudo psicológico
+  PSY_OPINION // parecer psicológico
+  PHYSIO_REPORT // relatório fisioterapêutico
+  PHYSIO_CERTIFICATE // declaração de comparecimento da fisioterapia
 
   @@map("clinical_document_type")
 }
@@ -2341,6 +2499,8 @@ model PatientPackage {
   credits             PatientPackageCredit[]
   appointmentPayments AppointmentPayment[]
 
+  appointmentSeries AppointmentSeries[]
+
   @@index([clinicId], name: "patient_package_clinic_idx")
   @@index([patientId], name: "patient_package_patient_idx")
   @@map("patient_package")
@@ -2490,6 +2650,8 @@ model PatientSubscription {
 
   usagePeriods        PatientSubscriptionUsage[]
   appointmentPayments AppointmentPayment[]
+
+  appointmentSeries AppointmentSeries[]
 
   @@index([clinicId], name: "patient_subscription_clinic_idx")
   @@index([patientId], name: "patient_subscription_patient_idx")
@@ -2957,4 +3119,282 @@ model PayoutItem {
 
   @@index([payoutId], name: "payout_item_payout_idx")
   @@map("payout_item")
+}
+
+/// Desfecho registrado pelo profissional ao finalizar o atendimento (F05).
+enum AttendanceOutcomeType {
+  RELEASE
+  RETURN
+  REFERRAL
+
+  @@map("attendance_outcome_type")
+}
+
+/// Desfecho do atendimento, um por agendamento (F05). Histórico do que o profissional pediu à recepção.
+model AttendanceOutcome {
+  appointmentId      String                @id(map: "attendance_outcome_pk") @map("appointment_id") @db.Uuid
+  appointment        Appointment           @relation(fields: [appointmentId], references: [id], onDelete: Cascade)
+  clinicId           String                @map("clinic_id") @db.Uuid
+  type               AttendanceOutcomeType
+  returnInDays       Int?                  @map("return_in_days")
+  referralTo         String?               @map("referral_to") @db.VarChar(250)
+  message            String?               @db.VarChar(500)
+  recordedByMemberId String                @map("recorded_by_member_id") @db.Uuid
+  recordedAt         DateTime              @map("recorded_at")
+
+  @@map("attendance_outcome")
+}
+
+enum ReceptionTaskKind {
+  SCHEDULE_RETURN
+  COLLECT_PAYMENT
+  REFERRAL
+  MESSAGE
+
+  @@map("reception_task_kind")
+}
+
+enum ReceptionTaskResolution {
+  DONE
+  AUTO_DONE
+  CANCELLED
+
+  @@map("reception_task_resolution")
+}
+
+/// Pendência da recepção gerada pelo desfecho do atendimento (F05). Fecha sozinha quando o fluxo normal resolve.
+/// Uma tarefa aberta por (appointment_id, kind): índice único parcial na migration.
+model ReceptionTask {
+  id                 String                   @id(map: "reception_task_pk") @db.Uuid
+  clinicId           String                   @map("clinic_id") @db.Uuid
+  clinic             Clinic                   @relation(fields: [clinicId], references: [id])
+  patientId          String                   @map("patient_id") @db.Uuid
+  patient            Patient                  @relation(fields: [patientId], references: [id])
+  appointmentId      String?                  @map("appointment_id") @db.Uuid
+  appointment        Appointment?             @relation(fields: [appointmentId], references: [id])
+  /// Agenda de origem: decide quem da recepção vê a tarefa (mesmo escopo da fila).
+  attendedByMemberId String?                  @map("attended_by_member_id") @db.Uuid
+  kind               ReceptionTaskKind
+  /// Para quem encaminhar, quando REFERRAL.
+  detail             String?                  @db.VarChar(250)
+  /// Recado do profissional para a recepção.
+  note               String?                  @db.VarChar(500)
+  dueDate            DateTime?                @map("due_date") @db.Date
+  amountCents        Int?                     @map("amount_cents")
+  createdByMemberId  String                   @map("created_by_member_id") @db.Uuid
+  resolution         ReceptionTaskResolution?
+  resolvedAt         DateTime?                @map("resolved_at")
+  resolvedByMemberId String?                  @map("resolved_by_member_id") @db.Uuid
+  createdAt          DateTime                 @map("created_at")
+  updatedAt          DateTime                 @map("updated_at")
+
+  @@index([clinicId, resolvedAt, dueDate], map: "reception_task_open_idx")
+  @@index([appointmentId], map: "reception_task_appointment_idx")
+  @@map("reception_task")
+}
+
+enum AppointmentSeriesStatus {
+  ACTIVE
+  CANCELLED
+
+  @@map("appointment_series_status")
+}
+
+/// Série de sessões marcada de uma vez (F18). Cada sessão é uma Appointment com seriesId.
+model AppointmentSeries {
+  id                    String                  @id(map: "appointment_series_pk") @db.Uuid
+  clinicId              String                  @map("clinic_id") @db.Uuid
+  clinic                Clinic                  @relation(fields: [clinicId], references: [id])
+  patientId             String                  @map("patient_id") @db.Uuid
+  patient               Patient                 @relation(fields: [patientId], references: [id], onDelete: Cascade)
+  attendedByMemberId    String                  @map("attended_by_member_id") @db.Uuid
+  createdByMemberId     String                  @map("created_by_member_id") @db.Uuid
+  procedureId           String?                 @map("procedure_id") @db.Uuid
+  /// Dias da semana da regra, 0 (domingo) a 6 (sábado).
+  weekdays              Int[]
+  /// Hora local de início (HH:mm), no fuso da clínica.
+  time                  String                  @db.VarChar(5)
+  durationMinutes       Int                     @map("duration_minutes")
+  startDate             DateTime                @map("start_date") @db.Date
+  count                 Int?
+  until                 DateTime?               @db.Date
+  skipHolidays          Boolean                 @map("skip_holidays")
+  totalSessions         Int                     @map("total_sessions")
+  patientPackageId      String?                 @map("patient_package_id") @db.Uuid
+  patientPackage        PatientPackage?         @relation(fields: [patientPackageId], references: [id], onDelete: SetNull)
+  patientSubscriptionId String?                 @map("patient_subscription_id") @db.Uuid
+  patientSubscription   PatientSubscription?    @relation(fields: [patientSubscriptionId], references: [id], onDelete: SetNull)
+  status                AppointmentSeriesStatus
+  canceledAt            DateTime?               @map("canceled_at")
+  createdAt             DateTime                @map("created_at")
+  updatedAt             DateTime                @map("updated_at")
+  deletedAt             DateTime?               @map("deleted_at")
+  appointments          Appointment[]
+
+  @@index([clinicId, patientId], map: "appointment_series_patient_idx")
+  @@index([patientPackageId], map: "appointment_series_package_idx")
+  @@map("appointment_series")
+}
+
+/// Feriado estadual, municipal ou recesso da clínica (F18). Os nacionais são calculados em código.
+model ClinicHoliday {
+  id                String    @id(map: "clinic_holiday_pk") @db.Uuid
+  clinicId          String    @map("clinic_id") @db.Uuid
+  clinic            Clinic    @relation(fields: [clinicId], references: [id])
+  date              DateTime  @db.Date
+  name              String    @db.VarChar(120)
+  /// Falso: só aparece na agenda, sem aviso ao marcar.
+  blocksAgenda      Boolean   @map("blocks_agenda")
+  createdByMemberId String    @map("created_by_member_id") @db.Uuid
+  createdAt         DateTime  @map("created_at")
+  updatedAt         DateTime  @map("updated_at")
+  deletedAt         DateTime? @map("deleted_at")
+
+  @@index([clinicId, date], map: "clinic_holiday_date_idx")
+  @@map("clinic_holiday")
+}
+
+/// Fila de recuperação de pacientes (F10).
+enum RecoveryQueue {
+  NO_SHOW
+  OVERDUE_RETURN
+  UNCONFIRMED
+
+  @@map("recovery_queue")
+}
+
+enum RecoveryActionStatus {
+  CONTACTED
+  SCHEDULED
+  DECLINED
+  NO_ANSWER
+
+  @@map("recovery_action_status")
+}
+
+enum RecoveryChannel {
+  PHONE
+  WHATSAPP
+  SMS
+  EMAIL
+  IN_PERSON
+
+  @@map("recovery_channel")
+}
+
+/// Contato registrado pela recepção para trazer o paciente de volta (F10).
+model RecoveryAction {
+  id            String               @id(map: "recovery_action_pk") @db.Uuid
+  clinicId      String               @map("clinic_id") @db.Uuid
+  clinic        Clinic               @relation(fields: [clinicId], references: [id])
+  patientId     String               @map("patient_id") @db.Uuid
+  patient       Patient              @relation(fields: [patientId], references: [id])
+  appointmentId String?              @map("appointment_id") @db.Uuid
+  appointment   Appointment?         @relation(fields: [appointmentId], references: [id], onDelete: SetNull)
+  queue         RecoveryQueue
+  status        RecoveryActionStatus
+  channel       RecoveryChannel
+  note          String?              @db.VarChar(500)
+  memberId      String               @map("member_id") @db.Uuid
+  createdAt     DateTime             @map("created_at")
+  updatedAt     DateTime             @map("updated_at")
+
+  @@index([clinicId, patientId, createdAt], map: "recovery_action_patient_idx")
+  @@index([appointmentId], map: "recovery_action_appointment_idx")
+  @@map("recovery_action")
+}
+
+/// Lista de espera (F09).
+enum WaitlistStatus {
+  ACTIVE
+  OFFERED
+  BOOKED
+  REMOVED
+
+  @@map("waitlist_status")
+}
+
+enum DayPeriod {
+  MORNING
+  AFTERNOON
+  EVENING
+
+  @@map("day_period")
+}
+
+enum WaitlistOfferOutcome {
+  PENDING
+  ACCEPTED
+  DECLINED
+  EXPIRED
+
+  @@map("waitlist_offer_outcome")
+}
+
+enum WaitlistOfferChannel {
+  WHATSAPP
+  SMS
+  EMAIL
+
+  @@map("waitlist_offer_channel")
+}
+
+/// Paciente esperando um horário (F09).
+model WaitlistEntry {
+  id                   String          @id(map: "waitlist_entry_pk") @db.Uuid
+  clinicId             String          @map("clinic_id") @db.Uuid
+  clinic               Clinic          @relation(fields: [clinicId], references: [id])
+  patientId            String          @map("patient_id") @db.Uuid
+  patient              Patient         @relation(fields: [patientId], references: [id])
+  /// Profissional desejado; null = qualquer um.
+  professionalMemberId String?         @map("professional_member_id") @db.Uuid
+  procedureId          String?         @map("procedure_id") @db.Uuid
+  /// Dias da semana aceitos (0 = domingo); vazio = qualquer dia.
+  weekdays             Int[]
+  periods              DayPeriod[]
+  /// Não oferecer antes deste dia (dia local).
+  earliestDate         DateTime?       @map("earliest_date") @db.Date
+  note                 String?         @db.VarChar(500)
+  status               WaitlistStatus
+  createdByMemberId    String          @map("created_by_member_id") @db.Uuid
+  createdAt            DateTime        @map("created_at")
+  updatedAt            DateTime        @map("updated_at")
+  offers               WaitlistOffer[]
+
+  @@index([clinicId, status, professionalMemberId], map: "waitlist_entry_status_idx")
+  @@index([patientId], map: "waitlist_entry_patient_idx")
+  @@map("waitlist_entry")
+}
+
+/// Oferta de um horário liberado a quem está na lista de espera (F09).
+model WaitlistOffer {
+  id                  String               @id(map: "waitlist_offer_pk") @db.Uuid
+  clinicId            String               @map("clinic_id") @db.Uuid
+  clinic              Clinic               @relation(fields: [clinicId], references: [id])
+  entryId             String               @map("entry_id") @db.Uuid
+  entry               WaitlistEntry        @relation(fields: [entryId], references: [id])
+  patientId           String               @map("patient_id") @db.Uuid
+  patient             Patient              @relation(fields: [patientId], references: [id])
+  /// Profissional do horário oferecido.
+  memberId            String               @map("member_id") @db.Uuid
+  slotStart           DateTime             @map("slot_start")
+  slotEnd             DateTime             @map("slot_end")
+  procedureId         String?              @map("procedure_id") @db.Uuid
+  /// Consulta cancelada que liberou o horário.
+  sourceAppointmentId String?              @map("source_appointment_id") @db.Uuid
+  channel             WaitlistOfferChannel
+  providerMessageId   String?              @map("provider_message_id")
+  sentAt              DateTime             @map("sent_at")
+  sentByMemberId      String               @map("sent_by_member_id") @db.Uuid
+  outcome             WaitlistOfferOutcome
+  resolvedAt          DateTime?            @map("resolved_at")
+  /// Consulta criada quando a oferta foi aceita.
+  appointmentId       String?              @map("appointment_id") @db.Uuid
+  createdAt           DateTime             @map("created_at")
+  updatedAt           DateTime             @map("updated_at")
+  appointment         Appointment?         @relation(fields: [appointmentId], references: [id])
+
+  @@index([clinicId, memberId, slotStart], map: "waitlist_offer_slot_idx")
+  @@index([patientId, sentAt], map: "waitlist_offer_patient_sent_idx")
+  @@map("waitlist_offer")
 }

@@ -15,9 +15,11 @@ import {
     SearchAppointmentsService,
     UpdateAppointmentService,
 } from '@application/appointment/services';
+import {AppointmentScheduleService} from '@application/appointment/services/appointment-schedule.service';
 import {ResolveScheduledProcedureService} from '@application/appointment/services/resolve-scheduled-procedure.service';
 import {AttendanceModule} from '@application/attendance/attendance.module';
 import {ClinicPatientAccessModule} from '@application/clinic-patient-access/clinic-patient-access.module';
+import {HolidayModule} from '@application/holiday/holiday.module';
 import {ProfessionalAgendaAccessModule} from '@application/professional-agenda-access/professional-agenda-access.module';
 import {GetRecordService} from '@application/record/services';
 import {Authorizer, createAuthorizer} from '@domain/auth/authorizer';
@@ -28,7 +30,13 @@ import {UserRepository} from '@domain/user/user.repository';
 import {InfrastructureModule} from '@infrastructure/infrastructure.module';
 
 @Module({
-    imports: [InfrastructureModule, AttendanceModule, ProfessionalAgendaAccessModule, ClinicPatientAccessModule],
+    imports: [
+        InfrastructureModule,
+        AttendanceModule,
+        ProfessionalAgendaAccessModule,
+        ClinicPatientAccessModule,
+        HolidayModule,
+    ],
     controllers: [AppointmentController],
     providers: [
         AppointmentFollowUpService,
@@ -40,6 +48,7 @@ import {InfrastructureModule} from '@infrastructure/infrastructure.module';
         ConfirmAppointmentService,
         CreateAppointmentService,
         ResolveScheduledProcedureService,
+        AppointmentScheduleService,
         GetAppointmentService,
         ListAppointmentStatusTransitionsService,
         MarkNoShowAppointmentService,
@@ -52,5 +61,6 @@ import {InfrastructureModule} from '@infrastructure/infrastructure.module';
             inject: [UserRepository, ClinicMemberRepository, ClinicLicenseRepository, ClinicRepository],
         },
     ],
+    exports: [CreateAppointmentService],
 })
 export class AppointmentModule {}

@@ -19,6 +19,8 @@ export type AppointmentReportOutcome = {
     completed: number;
     cancelled: number;
     noShow: number;
+    /** Chegou e foi embora sem ser atendido (F06): falta, em linha própria. */
+    left: number;
     /** Still open: scheduled, confirmed, arrived or in progress. */
     pending: number;
 };
@@ -77,13 +79,14 @@ const OPEN_STATUSES: ReadonlySet<AppointmentStatus> = new Set([
     AppointmentStatus.SCHEDULED,
     AppointmentStatus.CONFIRMED,
     AppointmentStatus.ARRIVED,
+    AppointmentStatus.CALLED,
     AppointmentStatus.IN_PROGRESS,
 ]);
 
 const WEEKDAYS = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
 
 function emptyOutcome(): AppointmentReportOutcome {
-    return {total: 0, completed: 0, cancelled: 0, noShow: 0, pending: 0};
+    return {total: 0, completed: 0, cancelled: 0, noShow: 0, left: 0, pending: 0};
 }
 
 function addOutcome(outcome: AppointmentReportOutcome, status: AppointmentStatus): AppointmentReportOutcome {
@@ -92,6 +95,7 @@ function addOutcome(outcome: AppointmentReportOutcome, status: AppointmentStatus
         completed: outcome.completed + (status === AppointmentStatus.COMPLETED ? 1 : 0),
         cancelled: outcome.cancelled + (status === AppointmentStatus.CANCELLED ? 1 : 0),
         noShow: outcome.noShow + (status === AppointmentStatus.NO_SHOW ? 1 : 0),
+        left: outcome.left + (status === AppointmentStatus.LEFT ? 1 : 0),
         pending: outcome.pending + (OPEN_STATUSES.has(status) ? 1 : 0),
     };
 }
@@ -100,8 +104,8 @@ function ratio(part: number, whole: number): number | null {
     return whole > 0 ? Math.round((part / whole) * 10_000) / 10_000 : null;
 }
 
-function attendanceRate({completed, noShow}: AppointmentReportOutcome): number | null {
-    return ratio(completed, completed + noShow);
+function attendanceRate({completed, noShow, left}: AppointmentReportOutcome): number | null {
+    return ratio(completed, completed + noShow + left);
 }
 
 /** Whether `timeZone` is an IANA zone this runtime knows. */

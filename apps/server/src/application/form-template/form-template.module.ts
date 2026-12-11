@@ -10,6 +10,7 @@ import {
     PublishFormTemplateVersionService,
     DeprecateFormTemplateVersionService,
     ListFormTemplateVersionsService,
+    StandardFormTemplatesInstaller,
 } from '@application/form-template/services';
 import {InfrastructureModule} from '@infrastructure/infrastructure.module';
 
@@ -26,6 +27,7 @@ import {InfrastructureModule} from '@infrastructure/infrastructure.module';
         PublishFormTemplateVersionService,
         DeprecateFormTemplateVersionService,
         ListFormTemplateVersionsService,
+        StandardFormTemplatesInstaller,
     ],
 })
 export class FormTemplateModule {}

@@ -81,6 +81,7 @@ Given(
 
         chai.expect(appointment.status, JSON.stringify(appointment.body)).to.equal(201);
         this.setVariableId('appointment', key, appointment.body.id as string);
+        this.setVariableId('patient', key, patient.body.id as string);
         const checkin = await this.agent.patch(`/api/v1/appointments/${appointment.body.id}/checkin`);
 
         chai.expect(checkin.status).to.equal(200);
@@ -151,10 +152,69 @@ Then(
 
 Then('the last call was {string} on the TV', function (this: Context, announced: string) {
     chai.expect(this.variables.lastResponse).to.containSubset({
-        status: 'IN_PROGRESS',
+        status: 'CALLED',
         announced: announced === 'shown',
     });
 });
+
+/**
+ * Reads the appointment back and checks that it was recorded as left, with the reason and the time.
+ *
+ * Example:
+ *   And appointment "waiting" left with reason "Não quis esperar"
+ */
+Then('appointment {string} left with reason {string}', async function (this: Context, key: string, reason: string) {
+    const response = await this.agent.get(`/api/v1/appointments/${this.getVariableId('appointment', key)}`);
+
+    chai.expect(response.status, JSON.stringify(response.body)).to.equal(200);
+    chai.expect(response.body.status).to.equal('LEFT');
+    chai.expect(response.body.leftReason).to.equal(reason);
+    chai.expect(response.body.leftAt).to.be.a('string');
+});
+
+/**
+ * Runs an attendance action (start, requeue, left) and checks the status code and the resulting status.
+ *
+ * Example:
+ *   And the attendance action "start" on appointment "waiting" responds 200 with status "IN_PROGRESS"
+ */
+Then(
+    'the attendance action {string} on appointment {string} responds {int} with status {string}',
+    async function (this: Context, action: string, key: string, code: number, status: string) {
+        const response = await this.agent
+            .post(`/api/v1/attendance/${this.getVariableId('appointment', key)}/${action}`)
+            .send(action === 'left' ? {reason: 'Não quis esperar'} : {});
+
+        chai.expect(response.status, JSON.stringify(response.body)).to.equal(code);
+
+        if (code === 200) chai.expect(response.body.status).to.equal(status);
+
+        this.variables.lastResponse = response.body;
+    }
+);
+
+/**
+ * Checks the statuses recorded in the history of an appointment, oldest first.
+ *
+ * Example:
+ *   Then the history of appointment "waiting" shows "SCHEDULED>ARRIVED, ARRIVED>CALLED"
+ */
+Then(
+    'the history of appointment {string} shows {string}',
+    async function (this: Context, key: string, expected: string) {
+        const response = await this.agent.get(
+            `/api/v1/appointments/${this.getVariableId('appointment', key)}/status-transitions`
+        );
+
+        chai.expect(response.status, JSON.stringify(response.body)).to.equal(200);
+
+        const transitions = (response.body as Array<{fromStatus: string; toStatus: string}>)
+            .map((t) => `${t.fromStatus}>${t.toStatus}`)
+            .join(', ');
+
+        chai.expect(transitions).to.equal(expected);
+    }
+);
 
 Then(
     'the {string} attendance queue lists appointment {string} with:',

@@ -15,6 +15,8 @@ import {
     AttendanceType,
     ClinicalStatusTag,
     ConductTag,
+    RecordConfidentiality,
+    RecordKind,
     RecordSource,
 } from '@domain/record/entities/record.entity';
 import {MapperWithoutDto} from '@infrastructure/mappers/mapper';
@@ -37,6 +39,8 @@ export class RecordMapper extends MapperWithoutDto<Record, RecordModel> {
             templateType: toEnumOrNull(EvolutionTemplateType, model.templateType),
             title: model.title ?? null,
             attendanceType: toEnumOrNull(AttendanceType, model.attendanceType),
+            recordKind: toEnumOrNull(RecordKind, model.recordKind),
+            confidentiality: toEnum(RecordConfidentiality, model.confidentiality),
             clinicalStatus: toEnumOrNull(ClinicalStatusTag, model.clinicalStatus),
             conductTags: toEnumArray(ConductTag, model.conductTags ?? []),
             subjective: model.subjective ?? null,
@@ -79,6 +83,8 @@ export class RecordMapper extends MapperWithoutDto<Record, RecordModel> {
             templateType: toEnumOrNull(PrismaClient.EvolutionTemplateType, entity.templateType),
             title: entity.title,
             attendanceType: toEnumOrNull(PrismaClient.AttendanceType, entity.attendanceType),
+            recordKind: toEnumOrNull(PrismaClient.RecordKind, entity.recordKind),
+            confidentiality: toEnum(PrismaClient.RecordConfidentiality, entity.confidentiality),
             clinicalStatus: toEnumOrNull(PrismaClient.ClinicalStatusTag, entity.clinicalStatus),
             conductTags: toEnumArray(PrismaClient.ConductTag, entity.conductTags ?? []),
             subjective: entity.subjective,

@@ -2,6 +2,7 @@ import {useEffect, useState} from 'react';
 import {
     getGetPatientQueryOptions,
     getListAttendanceQueryKey,
+    getListReceptionTasksQueryKey,
     useCheckinAppointment,
     useMarkNoShowAppointment,
     useSearchAppointments,
@@ -23,6 +24,8 @@ import {ClinicModuleGate} from '@/views/components/ClinicModuleGate';
 import {ConfirmDialog} from '@/views/components/ConfirmDialog';
 import {Page} from '@/views/components/Page';
 import {AttendanceQueue} from '@/views/modules/attendance/components/AttendanceQueue';
+import {ReceptionTasks} from '@/views/modules/reception/components/ReceptionTasks';
+import {WaitlistPanel} from '@/views/modules/waitlist/components/WaitlistPanel';
 import styles from './styles.module.css';
 
 function GatedReceptionPage() {
@@ -47,7 +50,9 @@ const STATUS_GROUP: Record<AppointmentStatus, Group> = {
     SCHEDULED: 'waiting',
     CONFIRMED: 'waiting',
     ARRIVED: 'arrived',
+    CALLED: 'arrived',
     IN_PROGRESS: 'inProgress',
+    LEFT: 'finished',
     COMPLETED: 'finished',
     NO_SHOW: 'finished',
     CANCELLED: 'finished',
@@ -67,6 +72,8 @@ function ReceptionPage() {
     const canCheckin = useCan({has: 'appointment:checkin'});
     const canUpdateAppointment = useCan({has: 'appointment:update'});
     const canOpenPatient = useCan({has: 'patient:view'});
+    const canViewTasks = useCan({has: 'reception-task:view'});
+    const canViewWaitlist = useCan({has: 'waitlist:view'});
 
     useEffect(() => {
         const timer = window.setInterval(() => setDay(localDayKey(new Date())), 60_000);
@@ -151,6 +158,7 @@ function ReceptionPage() {
                         void Promise.all([
                             appointmentsQuery.refetch(),
                             queryClient.invalidateQueries({queryKey: getListAttendanceQueryKey()}),
+                            queryClient.invalidateQueries({queryKey: getListReceptionTasksQueryKey()}),
                         ])
                     }
                 >
@@ -171,6 +179,10 @@ function ReceptionPage() {
                 )}
 
                 {appointmentAccess.allowed && <AttendanceQueue scope="all" />}
+
+                {canViewTasks && <ReceptionTasks />}
+
+                {canViewWaitlist && <WaitlistPanel />}
 
                 {appointmentAccess.allowed && appointmentsQuery.isLoading && <ReceptionSkeleton />}
 

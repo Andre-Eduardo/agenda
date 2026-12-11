@@ -3,6 +3,8 @@ import type {HttpArgumentsHost} from '@nestjs/common/interfaces';
 import type {Reflector} from '@nestjs/core';
 import type {Request} from 'express';
 import {mock, mockDeep} from 'jest-mock-extended';
+import {UserSessionId} from '@domain/auth/entities/user-session';
+import type {UserSessionRepository} from '@domain/auth/user-session.repository';
 import {
     AccessDeniedException,
     AccessDeniedReason,
@@ -66,6 +68,12 @@ describe('An auth guard', () => {
     const reflector = mock<Reflector>();
     const clinicMemberRepository = mock<ClinicMemberRepository>();
     const auditLogRepository = mock<AuditLogRepository>();
+    const sessions = mock<UserSessionRepository>();
+
+    beforeEach(() => {
+        sessions.isActive.mockResolvedValue(true);
+    });
+
     const guard = new AuthGuard(
         authCookie,
         clinicMemberCookie,
@@ -73,6 +81,7 @@ describe('An auth guard', () => {
         authorizer,
         reflector,
         clinicMemberRepository,
+        sessions,
         auditLogRepository
     );
 
@@ -87,7 +96,11 @@ describe('An auth guard', () => {
     it('should allow access to valid tokens', async () => {
         const membership = fakeMembership();
         const userId = UserId.generate();
-        const token = tokenProvider.issue(userId, {scope: [TokenScope.AUTH], clinicMembers: [membership]});
+        const token = tokenProvider.issue(userId, {
+            scope: [TokenScope.AUTH],
+            sessionId: UserSessionId.generate(),
+            clinicMembers: [membership],
+        });
         const {context, request} = setup({
             [authCookie]: token.toString(),
             [clinicMemberCookie]: membership.clinicMemberId.toString(),
@@ -111,10 +124,35 @@ describe('An auth guard', () => {
         });
     });
 
+    it('rejects a signed access token belonging to a revoked session', async () => {
+        const userId = UserId.generate();
+        const sessionId = UserSessionId.generate();
+        const token = tokenProvider.issue(userId, {scope: [TokenScope.AUTH], sessionId});
+        const {context} = setup({[authCookie]: token.toString()});
+
+        sessions.isActive.mockResolvedValueOnce(false);
+
+        await expect(guard.canActivate(context)).rejects.toThrow(UnauthenticatedException);
+        expect(sessions.isActive).toHaveBeenCalledWith(userId, sessionId);
+        expect(clinicMemberRepository.findById).not.toHaveBeenCalled();
+    });
+
+    it('rejects legacy access tokens without a session id', async () => {
+        const token = tokenProvider.issue(UserId.generate(), {scope: [TokenScope.AUTH]});
+        const {context} = setup({[authCookie]: token.toString()});
+
+        await expect(guard.canActivate(context)).rejects.toThrow(UnauthenticatedException);
+        expect(sessions.isActive).not.toHaveBeenCalled();
+    });
+
     it('should allow access to authorized routes', async () => {
         const membership = fakeMembership();
         const userId = UserId.generate();
-        const token = tokenProvider.issue(userId, {scope: [TokenScope.AUTH], clinicMembers: [membership]});
+        const token = tokenProvider.issue(userId, {
+            scope: [TokenScope.AUTH],
+            sessionId: UserSessionId.generate(),
+            clinicMembers: [membership],
+        });
         const {context, request} = setup({
             [authCookie]: token.toString(),
             [clinicMemberCookie]: membership.clinicMemberId.toString(),
@@ -138,7 +176,10 @@ describe('An auth guard', () => {
     });
 
     it('should bypass the clinic member validation', async () => {
-        const token = tokenProvider.issue(UserId.generate(), {scope: [TokenScope.AUTH]});
+        const token = tokenProvider.issue(UserId.generate(), {
+            scope: [TokenScope.AUTH],
+            sessionId: UserSessionId.generate(),
+        });
         const {context, request} = setup({[authCookie]: token.toString(), [clinicMemberCookie]: null});
 
         reflector.getAllAndOverride.mockReturnValueOnce(false).mockReturnValueOnce(true);
@@ -150,7 +191,10 @@ describe('An auth guard', () => {
     });
 
     it('should ignore malformed clinic member cookies when bypassing the clinic member validation', async () => {
-        const token = tokenProvider.issue(UserId.generate(), {scope: [TokenScope.AUTH]});
+        const token = tokenProvider.issue(UserId.generate(), {
+            scope: [TokenScope.AUTH],
+            sessionId: UserSessionId.generate(),
+        });
         const {context, request} = setup({[authCookie]: token.toString(), [clinicMemberCookie]: 'invalid'});
 
         reflector.getAllAndOverride.mockReturnValueOnce(false).mockReturnValueOnce(true);
@@ -210,6 +254,7 @@ describe('An auth guard', () => {
                 issueTime: new Date(2000),
                 expirationTime: new Date(1000),
                 scope: [TokenScope.AUTH],
+                sessionId: UserSessionId.generate(),
             },
             secret
         );
@@ -234,6 +279,7 @@ describe('An auth guard', () => {
                 issueTime: new Date(2000),
                 expirationTime: new Date(Date.now() + 10_000),
                 scope: [TokenScope.AUTH],
+                sessionId: UserSessionId.generate(),
             },
             'invalid-secret'
         );
@@ -268,6 +314,7 @@ describe('An auth guard', () => {
     it('should deny access when no clinic member is present', async () => {
         const token = tokenProvider.issue(UserId.generate(), {
             scope: [TokenScope.AUTH],
+            sessionId: UserSessionId.generate(),
             clinicMembers: [fakeMembership()],
         });
         const {context} = setup({[authCookie]: token.toString(), [clinicMemberCookie]: null});
@@ -287,6 +334,7 @@ describe('An auth guard', () => {
     it('should deny access when the token does not have access to the requested clinic member', async () => {
         const token = tokenProvider.issue(UserId.generate(), {
             scope: [TokenScope.AUTH],
+            sessionId: UserSessionId.generate(),
             clinicMembers: [fakeMembership()],
         });
         const {context} = setup({
@@ -321,7 +369,11 @@ describe('An auth guard', () => {
     ])('should deny access when the clinic member %s', async (_, member) => {
         const membership = fakeMembership();
         const userId = UserId.generate();
-        const token = tokenProvider.issue(userId, {scope: [TokenScope.AUTH], clinicMembers: [membership]});
+        const token = tokenProvider.issue(userId, {
+            scope: [TokenScope.AUTH],
+            sessionId: UserSessionId.generate(),
+            clinicMembers: [membership],
+        });
         const {context} = setup({
             [authCookie]: token.toString(),
             [clinicMemberCookie]: membership.clinicMemberId.toString(),
@@ -340,7 +392,11 @@ describe('An auth guard', () => {
     it('should deny access to unauthorized routes and audit the denial', async () => {
         const membership = fakeMembership();
         const userId = UserId.generate();
-        const token = tokenProvider.issue(userId, {scope: [TokenScope.AUTH], clinicMembers: [membership]});
+        const token = tokenProvider.issue(userId, {
+            scope: [TokenScope.AUTH],
+            sessionId: UserSessionId.generate(),
+            clinicMembers: [membership],
+        });
         const {context} = setup(
             {
                 [authCookie]: token.toString(),
@@ -390,7 +446,10 @@ describe('An auth guard', () => {
     });
 
     it('should deny access to unauthorized routes without auditing when there is no clinic member', async () => {
-        const token = tokenProvider.issue(UserId.generate(), {scope: [TokenScope.AUTH]});
+        const token = tokenProvider.issue(UserId.generate(), {
+            scope: [TokenScope.AUTH],
+            sessionId: UserSessionId.generate(),
+        });
         const {context} = setup({[authCookie]: token.toString()});
 
         reflector.getAllAndOverride.mockReturnValueOnce(false).mockReturnValueOnce(true);
@@ -418,6 +477,12 @@ describe('An auth guard with global support access', () => {
     const clinicMemberRepository = mock<ClinicMemberRepository>();
     const auditLogRepository = mock<AuditLogRepository>();
     const userRepository = mock<UserRepository>();
+    const sessions = mock<UserSessionRepository>();
+
+    beforeEach(() => {
+        sessions.isActive.mockResolvedValue(true);
+    });
+
     const guard = new AuthGuard(
         authCookie,
         clinicMemberCookie,
@@ -425,6 +490,7 @@ describe('An auth guard with global support access', () => {
         authorizer,
         reflector,
         clinicMemberRepository,
+        sessions,
         auditLogRepository,
         userRepository
     );
@@ -432,7 +498,11 @@ describe('An auth guard with global support access', () => {
     function supportSetup(method: string, globalRole: GlobalRole) {
         const user = fakeUser({globalRole, clinicMembers: []});
         // Support accesses never go in the token.
-        const token = tokenProvider.issue(user.id, {scope: [TokenScope.AUTH], clinicMembers: []});
+        const token = tokenProvider.issue(user.id, {
+            scope: [TokenScope.AUTH],
+            sessionId: UserSessionId.generate(),
+            clinicMembers: [],
+        });
         const member = ClinicMember.createSupportAccess({
             clinicId: ClinicId.generate(),
             userId: user.id,

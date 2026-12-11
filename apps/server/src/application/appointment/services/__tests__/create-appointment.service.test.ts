@@ -1,8 +1,10 @@
 import {mock} from 'jest-mock-extended';
 import {AppointmentFollowUpService} from '@application/appointment/services/appointment-follow-up.service';
+import {AppointmentScheduleService} from '@application/appointment/services/appointment-schedule.service';
 import {CreateAppointmentService} from '@application/appointment/services/create-appointment.service';
 import {ResolveScheduledProcedureService} from '@application/appointment/services/resolve-scheduled-procedure.service';
 import {PatientAccessChecker} from '@application/clinic-patient-access/services/patient-access-checker.service';
+import {HolidayCalendarService} from '@application/holiday/services/holiday-calendar.service';
 import {AgendaAccessChecker} from '@application/professional-agenda-access/services';
 import type {Actor} from '@domain/@shared/actor';
 import {AccessDeniedException, AccessDeniedReason} from '@domain/@shared/exceptions';
@@ -16,6 +18,7 @@ import {ClinicMemberId} from '@domain/clinic-member/entities';
 import {ClinicRepository} from '@domain/clinic/clinic.repository';
 import {ClinicId} from '@domain/clinic/entities';
 import {EventDispatcher} from '@domain/event';
+import {HolidaySource} from '@domain/holiday/national-holidays';
 import type {Patient} from '@domain/patient/entities';
 import {PatientId} from '@domain/patient/entities';
 import {PatientRepository} from '@domain/patient/patient.repository';
@@ -64,7 +67,11 @@ describe('CreateAppointmentService', () => {
         confirmOutsideAvailability: false,
     };
 
+    let holidayCalendar: ReturnType<typeof mock<HolidayCalendarService>>;
+
     beforeEach(() => {
+        holidayCalendar = mock<HolidayCalendarService>();
+        holidayCalendar.findBlockingOn.mockResolvedValue(null);
         appointmentRepository = mock<AppointmentRepository>();
         clinicMemberRepository = mock<ClinicMemberRepository>();
         clinicRepository = mock<ClinicRepository>();
@@ -85,7 +92,12 @@ describe('CreateAppointmentService', () => {
         workingHoursRepository.findByMemberAndDay.mockResolvedValue([]);
         memberBlockRepository.findOverlapping.mockResolvedValue([]);
         appointmentRepository.findConflicts.mockResolvedValue([]);
+        appointmentRepository.findPatientConflicts.mockResolvedValue([]);
         agendaAccessChecker.assertCanManage.mockResolvedValue(undefined);
+
+        const procedures = mock<ProcedureRepository>();
+
+        procedures.findCapacities.mockResolvedValue(new Map());
 
         service = new CreateAppointmentService(
             appointmentRepository,
@@ -95,12 +107,18 @@ describe('CreateAppointmentService', () => {
             patientRepository,
             professionalRepository,
             roomRepository,
-            workingHoursRepository,
-            memberBlockRepository,
+            new AppointmentScheduleService(
+                appointmentRepository,
+                procedures,
+                roomRepository,
+                workingHoursRepository,
+                memberBlockRepository
+            ),
             agendaAccessChecker,
-            new ResolveScheduledProcedureService(mock<ProcedureRepository>(), mock<Authorizer>()),
+            new ResolveScheduledProcedureService(procedures, mock<Authorizer>()),
             eventDispatcher,
-            followUps
+            followUps,
+            holidayCalendar
         );
         (service as unknown as {atomicExecutor: AtomicExecutor}).atomicExecutor = atomicExecutor;
     });
@@ -129,6 +147,20 @@ describe('CreateAppointmentService', () => {
         expect(appointmentRepository.save).toHaveBeenCalledWith(
             expect.objectContaining({followUpFromRecordId: recordId, type: AppointmentType.RETURN})
         );
+    });
+
+    it('asks for confirmation before booking on a holiday', async () => {
+        holidayCalendar.findBlockingOn.mockResolvedValue({
+            date: '2020-01-01',
+            name: 'Confraternização Universal',
+            source: HolidaySource.NATIONAL,
+            blocksAgenda: true,
+        });
+
+        await expect(service.execute({actor, payload})).rejects.toThrow('appointment.holiday');
+        await service.execute({actor, payload: {...payload, confirmOutsideAvailability: true}});
+
+        expect(appointmentRepository.save).toHaveBeenCalledTimes(1);
     });
 
     it('rejects an overlapping appointment even when availability was explicitly confirmed', async () => {

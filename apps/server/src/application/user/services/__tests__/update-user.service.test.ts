@@ -1,4 +1,5 @@
 import {mock} from 'jest-mock-extended';
+import {mockTransactional} from '@domain/@shared/repository/__tests__/mock-transactional';
 import type {Actor} from '../../../../domain/@shared/actor';
 import {
     AccessDeniedException,
@@ -34,6 +35,7 @@ describe('An update-user service', () => {
     const now = new Date();
 
     beforeEach(() => {
+        mockTransactional(updateUserService);
         jest.useFakeTimers({now});
     });
 

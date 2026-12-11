@@ -2,12 +2,13 @@ import {Injectable} from '@nestjs/common';
 import {ApplicationService, Command} from '@application/@shared/application.service';
 import {AppointmentDto, CreateAppointmentDto} from '@application/appointment/dtos';
 import {AppointmentFollowUpService} from '@application/appointment/services/appointment-follow-up.service';
+import {AppointmentScheduleService} from '@application/appointment/services/appointment-schedule.service';
 import {ResolveScheduledProcedureService} from '@application/appointment/services/resolve-scheduled-procedure.service';
 import {PatientAccessChecker} from '@application/clinic-patient-access/services/patient-access-checker.service';
+import {HolidayCalendarService} from '@application/holiday/services/holiday-calendar.service';
 import {AgendaAccessChecker} from '@application/professional-agenda-access/services';
 import {InvalidInputException, PreconditionException, ResourceNotFoundException} from '@domain/@shared/exceptions';
 import {Transactional} from '@domain/@shared/repository';
-import {toZonedParts} from '@domain/@shared/utils';
 import {AppointmentRepository} from '@domain/appointment/appointment.repository';
 import {Appointment} from '@domain/appointment/entities';
 import {ClinicMemberRepository} from '@domain/clinic-member/clinic-member.repository';
@@ -16,9 +17,7 @@ import {ClinicRepository} from '@domain/clinic/clinic.repository';
 import {ClinicId} from '@domain/clinic/entities';
 import {EventDispatcher} from '@domain/event';
 import {PatientRepository} from '@domain/patient/patient.repository';
-import {MemberBlockRepository} from '@domain/professional/member-block.repository';
 import {ProfessionalRepository} from '@domain/professional/professional.repository';
-import {WorkingHoursRepository} from '@domain/professional/working-hours.repository';
 import {RoomId} from '@domain/room/entities';
 import {RoomRepository} from '@domain/room/room.repository';
 
@@ -32,12 +31,12 @@ export class CreateAppointmentService implements ApplicationService<CreateAppoin
         private readonly patientRepository: PatientRepository,
         private readonly professionalRepository: ProfessionalRepository,
         private readonly roomRepository: RoomRepository,
-        private readonly workingHoursRepository: WorkingHoursRepository,
-        private readonly memberBlockRepository: MemberBlockRepository,
+        private readonly schedule: AppointmentScheduleService,
         private readonly agendaAccessChecker: AgendaAccessChecker,
         private readonly scheduledProcedure: ResolveScheduledProcedureService,
         private readonly eventDispatcher: EventDispatcher,
-        private readonly followUps: AppointmentFollowUpService
+        private readonly followUps: AppointmentFollowUpService,
+        private readonly holidayCalendar: HolidayCalendarService
     ) {}
 
     @Transactional()
@@ -90,53 +89,30 @@ export class CreateAppointmentService implements ApplicationService<CreateAppoin
             ]);
         }
 
-        // 5. Member should have working hours covering the interval (when defined).
-        // Advisory only: the caller can bypass with confirmOutsideAvailability after
-        // the user confirms the warning — see docs/frontend availability-warning flow.
-        // Dia da semana no fuso da clínica: às 21h30 em Brasília já é o dia seguinte em UTC.
-        const {dayOfWeek} = toZonedParts(startAt);
-        const workingHours = await this.workingHoursRepository.findByMemberAndDay(attendedByMemberId, dayOfWeek);
+        const slot = {startAt, endAt};
 
-        if (workingHours.length > 0) {
-            const coversInterval = workingHours.some((wh) => wh.coversInterval(startAt, endAt));
+        await this.schedule.assertAvailability(attendedByMemberId, slot, confirmOutsideAvailability);
 
-            if (!coversInterval && !confirmOutsideAvailability) {
-                throw new PreconditionException('appointment.outside_working_hours');
-            }
+        // Feriado nacional ou da clínica (F18) — advisory only, igual ao expediente.
+        const holiday = await this.holidayCalendar.findBlockingOn(actor.clinicId, startAt);
+
+        if (holiday !== null && !confirmOutsideAvailability) {
+            throw new PreconditionException('appointment.holiday');
         }
 
-        // 6. Member should not have a block overlapping the interval. Advisory only (see above).
-        const blocks = await this.memberBlockRepository.findOverlapping(attendedByMemberId, startAt, endAt);
-
-        if (blocks.length > 0 && !confirmOutsideAvailability) {
-            throw new PreconditionException('appointment.member_block');
-        }
-
-        // 7. No conflict with other active appointments for the same member. Hard block.
+        // No conflict with other active appointments for the same member. Hard block.
         // Acquire a transaction-scoped advisory lock first so two concurrent requests for the
         // same member can't both pass this check before either one saves (TOCTOU race).
         await this.appointmentRepository.lockMemberSchedule(attendedByMemberId);
+        await this.schedule.assertMemberAndPatients(actor.clinicId, attendedByMemberId, {
+            ...slot,
+            procedure,
+            patientIds: [patientId],
+        });
 
-        const conflicts = await this.appointmentRepository.findConflicts(attendedByMemberId, startAt, endAt);
-
-        if (conflicts.length > 0) {
-            throw new PreconditionException('appointment.member_conflict');
-        }
-
-        // 8. Resolve the room (only when the clinic uses room management) and hard-block
-        // on physical double-booking — unlike availability, two appointments genuinely
-        // cannot share the same room at the same time.
         const roomId = await this.resolveRoom(actor.clinicId, attendedByMemberId, payload.roomId ?? null);
 
-        if (roomId !== null) {
-            await this.appointmentRepository.lockRoomSchedule(roomId);
-
-            const roomConflicts = await this.appointmentRepository.findRoomConflicts(roomId, startAt, endAt);
-
-            if (roomConflicts.length > 0) {
-                throw new PreconditionException('appointment.room_conflict');
-            }
-        }
+        await this.schedule.assertRooms(actor.clinicId, slot, [roomId]);
 
         // 9. Compute durationMinutes and persist.
         const durationMinutes = Math.round((endAt.getTime() - startAt.getTime()) / 60_000);

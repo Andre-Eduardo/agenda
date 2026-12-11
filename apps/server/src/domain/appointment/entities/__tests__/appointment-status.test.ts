@@ -26,7 +26,13 @@ const allowed: Array<{from: AppointmentStatus; to: AppointmentStatus; act: (valu
     {from: AppointmentStatus.SCHEDULED, to: AppointmentStatus.CONFIRMED, act: (value) => value.confirm()},
     {from: AppointmentStatus.SCHEDULED, to: AppointmentStatus.ARRIVED, act: (value) => value.checkin()},
     {from: AppointmentStatus.CONFIRMED, to: AppointmentStatus.ARRIVED, act: (value) => value.checkin()},
-    {from: AppointmentStatus.ARRIVED, to: AppointmentStatus.IN_PROGRESS, act: (value) => value.call()},
+    {from: AppointmentStatus.ARRIVED, to: AppointmentStatus.CALLED, act: (value) => value.call()},
+    {from: AppointmentStatus.ARRIVED, to: AppointmentStatus.IN_PROGRESS, act: (value) => value.start()},
+    {from: AppointmentStatus.CALLED, to: AppointmentStatus.IN_PROGRESS, act: (value) => value.start()},
+    {from: AppointmentStatus.CALLED, to: AppointmentStatus.ARRIVED, act: (value) => value.returnToQueue()},
+    {from: AppointmentStatus.ARRIVED, to: AppointmentStatus.LEFT, act: (value) => value.markLeft('Desistiu')},
+    {from: AppointmentStatus.CALLED, to: AppointmentStatus.LEFT, act: (value) => value.markLeft(null)},
+    {from: AppointmentStatus.CALLED, to: AppointmentStatus.CANCELLED, act: (value) => value.cancel('Requested')},
     {from: AppointmentStatus.IN_PROGRESS, to: AppointmentStatus.COMPLETED, act: (value) => value.complete()},
     {from: AppointmentStatus.SCHEDULED, to: AppointmentStatus.NO_SHOW, act: (value) => value.noShow()},
     {from: AppointmentStatus.CONFIRMED, to: AppointmentStatus.NO_SHOW, act: (value) => value.noShow()},
@@ -45,8 +51,30 @@ describe('Appointment status transitions', () => {
         expect(value.events.length).toBeGreaterThan(0);
         expect(value.canceledReason).toBe(to === AppointmentStatus.CANCELLED ? 'Requested' : null);
         expect(value.canceledAt instanceof Date).toBe(to === AppointmentStatus.CANCELLED);
-        expect(value.arrivedAt instanceof Date).toBe(to === AppointmentStatus.ARRIVED);
-        expect(value.calledAt instanceof Date).toBe(to === AppointmentStatus.IN_PROGRESS);
+        expect(value.arrivedAt instanceof Date).toBe(
+            to === AppointmentStatus.ARRIVED && from !== AppointmentStatus.CALLED
+        );
+        expect(value.calledAt instanceof Date).toBe(
+            to === AppointmentStatus.CALLED || to === AppointmentStatus.IN_PROGRESS
+        );
+        expect(value.startedAt instanceof Date).toBe(to === AppointmentStatus.IN_PROGRESS);
+        expect(value.leftAt instanceof Date).toBe(to === AppointmentStatus.LEFT);
+    });
+
+    it('keeps the first call time and the reason when the patient leaves', () => {
+        const value = appointment(AppointmentStatus.ARRIVED);
+
+        value.call();
+        const firstCall = value.calledAt;
+
+        value.returnToQueue();
+        value.call();
+        expect(value.calledAt).toBe(firstCall);
+
+        value.markLeft('  Não quis esperar  ');
+        expect(value.status).toBe(AppointmentStatus.LEFT);
+        expect(value.leftReason).toBe('Não quis esperar');
+        expect(() => value.change({note: 'x'})).toThrow(PreconditionException);
     });
 
     it.each([
@@ -57,6 +85,11 @@ describe('Appointment status transitions', () => {
         {from: AppointmentStatus.COMPLETED, act: (value: Appointment) => value.confirm()},
         {from: AppointmentStatus.CANCELLED, act: (value: Appointment) => value.checkin()},
         {from: AppointmentStatus.NO_SHOW, act: (value: Appointment) => value.confirm()},
+        {from: AppointmentStatus.CALLED, act: (value: Appointment) => value.call()},
+        {from: AppointmentStatus.IN_PROGRESS, act: (value: Appointment) => value.markLeft(null)},
+        {from: AppointmentStatus.SCHEDULED, act: (value: Appointment) => value.markLeft(null)},
+        {from: AppointmentStatus.LEFT, act: (value: Appointment) => value.start()},
+        {from: AppointmentStatus.ARRIVED, act: (value: Appointment) => value.returnToQueue()},
     ])('rejects an invalid action from $from without changing state', ({from, act}) => {
         const value = appointment(from);
 

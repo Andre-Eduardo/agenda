@@ -10,10 +10,12 @@ export type AppointmentReportSummary = {
     completed: number;
     cancelled: number;
     noShow: number;
-    /** Scheduled, confirmed, arrived or in progress */
+    /** Arrived and left without care (counts as an absence) */
+    left: number;
+    /** Scheduled, confirmed, arrived, called or in progress */
     pending: number;
     /**
-     * completed / (completed + no-show)
+     * completed / (completed + no-show + left)
      * @nullable
      */
     attendanceRate: number | null;

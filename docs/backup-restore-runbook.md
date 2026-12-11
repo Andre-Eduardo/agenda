@@ -51,6 +51,14 @@ restauração; rotação exige ensaio de restore com a chave nova e as antigas.
 O script não imprime credenciais nem dados clínicos; o webhook de alerta recebe
 somente serviço, comando, status e horário.
 
+O texto clínico do prontuário fica cifrado no banco com a chave mestra
+`CLINICAL_DATA_KEK` da aplicação (F25). Um backup restaurado só é legível com
+essa chave e as KEKs antigas que ainda constem em `clinic_data_key.kek_id`.
+Guardar a KEK no gerenciador de segredos, separada da `BACKUP_KEY_FILE` e do
+destino dos backups, e incluir no ensaio de restauração a leitura de um registro
+clínico pela aplicação. Rotação e perda de chave:
+[`clinical-data-encryption.md`](clinical-data-encryption.md).
+
 Variáveis exigidas para `backup`:
 
 | Variável | Conteúdo |

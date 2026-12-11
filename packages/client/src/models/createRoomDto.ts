@@ -11,4 +11,9 @@ export type CreateRoomDto = {
      * @maxLength 255
      */
     name: string;
+    /**
+     * @minimum 1
+     * @maximum 2147483647
+     */
+    capacity?: number;
 };

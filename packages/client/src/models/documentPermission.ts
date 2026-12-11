@@ -5,7 +5,6 @@
  * OpenAPI spec version: 0.0.0
  */
 import type {DocumentPermissionEntityType} from './documentPermissionEntityType';
-import type {DocumentPermissionReason} from './documentPermissionReason';
 
 export type DocumentPermission = {
     /** The unique identifier of the entity */
@@ -22,5 +21,5 @@ export type DocumentPermission = {
     /** @nullable */
     grantedByMemberId: string | null;
     /** @nullable */
-    reason: DocumentPermissionReason;
+    reason: string | null;
 };

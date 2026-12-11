@@ -6,6 +6,8 @@ import {
     AttendanceType,
     ClinicalStatusTag,
     ConductTag,
+    RecordConfidentiality,
+    RecordKind,
     RecordSource,
 } from '@domain/record/entities';
 
@@ -59,6 +61,27 @@ export class RecordDto extends EntityDto {
 
     @ApiProperty({enum: AttendanceType, nullable: true, description: 'Attendance type'})
     attendanceType: AttendanceType | null;
+
+    @ApiProperty({
+        enum: RecordKind,
+        enumName: 'RecordKind',
+        nullable: true,
+        description: 'Record kind of the profession profile (CFP kinds for psychology)',
+    })
+    recordKind: RecordKind | null;
+
+    @ApiProperty({
+        enum: RecordConfidentiality,
+        enumName: 'RecordConfidentiality',
+        description: 'AUTHOR_ONLY records are readable only by the author or whom the author granted access',
+    })
+    confidentiality: RecordConfidentiality;
+
+    @ApiProperty({
+        description:
+            'True when the reader may only know the record exists: the content fields come empty and the title is a placeholder',
+    })
+    redacted: boolean;
 
     @ApiProperty({enum: ClinicalStatusTag, nullable: true, description: 'Clinical status'})
     clinicalStatus: ClinicalStatusTag | null;
@@ -118,7 +141,11 @@ export class RecordDto extends EntityDto {
     @ApiProperty({type: [FileDto], description: 'The attached files'})
     files: FileDto[];
 
-    constructor(record: Record) {
+    /**
+     * @param redactedTitle quando informado, devolve só a existência do registro sigiloso
+     *  (título-placeholder, sem texto clínico, anexos ou etiquetas).
+     */
+    constructor(record: Record, redactedTitle?: string) {
         super(record);
         this.clinicId = record.clinicId.toString();
         this.patientId = record.patientId.toString();
@@ -144,5 +171,24 @@ export class RecordDto extends EntityDto {
         this.signedAt = record.signedAt?.toISOString() ?? null;
         this.signedByMemberId = record.signedByMemberId?.toString() ?? null;
         this.files = record.files.map((f) => new FileDto(f));
+        this.recordKind = record.recordKind;
+        this.confidentiality = record.confidentiality;
+        this.redacted = redactedTitle !== undefined;
+
+        if (redactedTitle !== undefined) this.redact(redactedTitle);
+    }
+
+    private redact(title: string): void {
+        this.title = title;
+        this.description = null;
+        this.clinicalStatus = null;
+        this.conductTags = [];
+        this.subjective = null;
+        this.objective = null;
+        this.assessment = null;
+        this.plan = null;
+        this.freeNotes = null;
+        this.importedDocumentId = null;
+        this.files = [];
     }
 }

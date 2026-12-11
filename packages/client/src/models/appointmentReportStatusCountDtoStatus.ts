@@ -16,5 +16,7 @@ export const AppointmentReportStatusCountDtoStatus = {
     COMPLETED: 'COMPLETED',
     NO_SHOW: 'NO_SHOW',
     ARRIVED: 'ARRIVED',
+    CALLED: 'CALLED',
     IN_PROGRESS: 'IN_PROGRESS',
+    LEFT: 'LEFT',
 } as const;

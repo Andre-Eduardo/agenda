@@ -113,7 +113,12 @@
     "modalities": {
       "IN_PERSON": "Presencial",
       "REMOTE": "Remoto"
-    }
+    },
+    "returnCycleDays": "Retorno em (dias)",
+    "returnCyclePlaceholder": "Sem retorno",
+    "returnEvery": "retorno em {{days}} dias",
+    "maxConcurrentPatients": "Máximo de pacientes simultâneos",
+    "capacitySummary": "Até {{count}} pacientes simultâneos"
   },
   "appointmentRevenue": {
     "title": "Pagamento",
@@ -279,7 +284,11 @@
       "follow_up_type_required": "Um retorno vinculado à evolução deve manter o tipo Retorno.",
       "end_required": "Informe o horário de término do agendamento.",
       "member_conflict": "O profissional já tem uma consulta nesse horário. Escolha outro horário ou profissional.",
-      "room_conflict": "A sala já está reservada nesse horário. Escolha outra sala ou horário."
+      "room_conflict": "A sala atingiu a capacidade nesse horário. Escolha outra sala ou horário.",
+      "holiday": "Este dia é feriado.",
+      "group_full": "Este grupo atingiu o limite de pacientes. Escolha outro horário.",
+      "patient_conflict": "O paciente já tem uma consulta nesse horário.",
+      "schedule_changed": "A agenda mudou. Confira os agendamentos atualizados e tente novamente."
     },
     "patient_package": {
       "no_credits_left": "Este pacote não possui mais créditos disponíveis.",
@@ -383,6 +392,32 @@
       "period_not_over": "O repasse só pode ser fechado depois do fim do mês.",
       "rule_exists": "Já existe uma regra de repasse para este escopo.",
       "rule_not_found": "Regra de repasse não encontrada."
+    },
+    "appointment_series": {
+      "conflict": "Uma sessão da série tem conflito de horário. Pule a data na prévia.",
+      "availability_warning": "Há sessões em feriado ou fora do expediente. Confirme na prévia.",
+      "package_insufficient_credits": "A série tem mais sessões que os créditos livres do pacote.",
+      "package_inactive": "O pacote não está ativo.",
+      "empty": "A regra não gera nenhuma sessão."
+    },
+    "clinic_holiday": {
+      "not_found": "Feriado não encontrado."
+    },
+    "recovery": {
+      "not_in_queue": "O paciente não está mais nesta fila.",
+      "opted_out": "O paciente recusou mensagens por este canal.",
+      "no_contact": "O paciente não tem contato cadastrado para este canal.",
+      "channel_unavailable": "Este canal não está disponível.",
+      "send_failed": "O envio falhou. Tente de novo ou use outro canal."
+    },
+    "waitlist": {
+      "not_waiting": "O paciente não está mais aguardando na lista de espera.",
+      "slot_unavailable": "Este horário não está mais livre.",
+      "not_found": "Entrada da lista de espera não encontrada."
+    },
+    "waitlist_offer": {
+      "not_pending": "Esta oferta já foi respondida.",
+      "not_found": "Oferta não encontrada."
     }
   },
   "confirm": {
@@ -479,7 +514,8 @@
     "calendar": "Calendário",
     "reports": "Relatórios",
     "submenu": "Submenu {{label}}",
-    "cashier": "Caixa"
+    "cashier": "Caixa",
+    "recovery": "Recuperação"
   },
   "patientCall": {
     "settings": "Painel de chamada",
@@ -536,6 +572,11 @@
     "startConfirmation": "Confirme que o paciente já está com a equipe para iniciar o atendimento.",
     "started": "Atendimento iniciado.",
     "showRecentCalls": "Mostrar últimas chamadas",
+    "voice": "Falar o nome e o destino depois do aviso",
+    "voiceTemplate": "Frase falada",
+    "voiceTemplateHint": "Use {nome} e {destino}. A TV fala apenas o que já mostra na tela.",
+    "testVoice": "Ouvir exemplo",
+    "voiceUnsupported": "Este navegador não tem voz. A TV usada no painel precisa ter.",
     "recentCalls": "Últimas chamadas",
     "examplePatient": "Mariana Alves",
     "exampleRecentPatient": "Rafael Costa",
@@ -559,9 +600,11 @@
       "SCHEDULED": "Agendado",
       "CONFIRMED": "Confirmado",
       "ARRIVED": "Chegou",
+      "CALLED": "Chamado",
       "IN_PROGRESS": "Em atendimento",
       "COMPLETED": "Concluído",
       "NO_SHOW": "Faltou",
+      "LEFT": "Não aguardou",
       "CANCELLED": "Cancelado"
     },
     "accessDenied": "Acesso à agenda indisponível",
@@ -607,7 +650,47 @@
     "record": "Evolução",
     "noContent": "Sem conteúdo",
     "openRecord": "Abrir evolução de {{patient}} em {{date}}",
-    "openAppointment": "Abrir agendamento de {{patient}} em {{date}} às {{time}}"
+    "openAppointment": "Abrir agendamento de {{patient}} em {{date}} às {{time}}",
+    "today": {
+      "agenda": {
+        "title": "Agenda de hoje",
+        "detail": "{{waiting}} aguardando · {{inProgress}} em atendimento · {{completed}} finalizados · {{missed}} faltas · {{upcoming}} a chegar",
+        "openQueue": "Abrir fila",
+        "openAgenda": "Abrir agenda do dia"
+      },
+      "evolutions": {
+        "title": "Evoluções pendentes",
+        "item": "{{patient}} · {{date}}",
+        "openOldest": "Abrir evolução pendente",
+        "none": "Nenhuma evolução pendente."
+      },
+      "receptionTasks": {
+        "title": "Pendências da recepção",
+        "open": "Abrir pendências"
+      },
+      "confirmations": {
+        "title": "Sem confirmação (7 dias)",
+        "detail": "{{value}} em risco",
+        "open": "Abrir confirmações"
+      },
+      "money": {
+        "title": "Previsto hoje",
+        "detail": "Recebido {{received}} · pendente {{pending}}",
+        "open": "Abrir relatório"
+      },
+      "activity": {
+        "title": "Acontecendo agora",
+        "arrival": "{{patient}} chegou",
+        "payment": "{{patient}} pagou {{value}}",
+        "none": "Nenhuma chegada ainda hoje.",
+        "open": "Abrir fila do dia"
+      },
+      "recovery": {
+        "title": "Recuperação",
+        "detail": "{{noShow}} faltas · {{overdue}} retornos vencidos · {{unconfirmed}} sem confirmação",
+        "open": "Abrir recuperação"
+      }
+    }
   },
   "user": {
     "online": "Online"
@@ -643,6 +726,7 @@
         "credentials": {
           "invalid": "Usuário ou senha incorretos"
         },
+        "passwordResetRequired": "Redefina a senha em “Esqueci minha senha” para entrar de novo.",
         "rateLimited": "Muitas tentativas. Aguarde alguns minutos e tente de novo."
       },
       "panel": {
@@ -832,7 +916,9 @@
       "waitingTriage": "Aguardando triagem",
       "released": "Triagem concluída",
       "waiting": "Aguardando chamada",
-      "inProgress": "Em atendimento"
+      "inProgress": "Em atendimento",
+      "calledFor_one": "Chamado há {{count}} min",
+      "calledFor_other": "Chamado há {{count}} min"
     },
     "call": "Chamar",
     "recall": "Chamar novamente",
@@ -869,7 +955,53 @@
     "alreadyReleased": "Paciente já liberado para chamada.",
     "invalidFields": "Confira os valores informados.",
     "close": "Fechar",
-    "viewTriage": "Ver triagem"
+    "viewTriage": "Ver triagem",
+    "start": "Iniciar",
+    "requeue": "Voltar para a fila",
+    "left": "Não aguardou",
+    "started": "Atendimento iniciado.",
+    "requeued": "Paciente voltou para a fila.",
+    "leftDone": "Registrado: o paciente não aguardou.",
+    "leftTitle": "Paciente não aguardou",
+    "leftDescription": "Registre que {{name}} foi embora sem ser atendido. Isso não conta como falta.",
+    "leftReason": "Motivo (opcional)",
+    "leftHint": "Ex.: não quis esperar, passou mal, precisou sair.",
+    "leftConfirm": "Registrar",
+    "outcome": {
+      "label": "Desfecho",
+      "release": "Liberar",
+      "return": "Retorno",
+      "referral": "Encaminhar",
+      "returnInDays": "Retorno em quantos dias",
+      "days_one": "{{count}} dia",
+      "days_other": "{{count}} dias",
+      "referralTo": "Encaminhar para",
+      "message": "Recado para a recepção (opcional)",
+      "messageHint": "A recepção recebe o recado na lista de pendências.",
+      "daysRequired": "Informe um prazo de 1 a 365 dias.",
+      "referralRequired": "Informe para onde encaminhar."
+    }
+  },
+  "receptionTasks": {
+    "title": "Pendências",
+    "subtitle": "O que fazer depois do atendimento: retornos, cobranças, encaminhamentos e recados.",
+    "empty": "Nenhuma pendência agora.",
+    "loadError": "Não foi possível carregar as pendências.",
+    "actionError": "Não foi possível concluir a ação. A lista foi atualizada.",
+    "doneToast": "Pendência concluída.",
+    "cancelledToast": "Pendência cancelada.",
+    "dueOn": "até {{date}}",
+    "bookReturn": "Agendar retorno",
+    "openPayment": "Registrar pagamento",
+    "done": "Concluir",
+    "cancelLabel": "Cancelar pendência de {{name}}",
+    "returnUnavailable": "Não foi possível abrir a consulta de origem.",
+    "kind": {
+      "SCHEDULE_RETURN": "Agendar retorno",
+      "COLLECT_PAYMENT": "Cobrar",
+      "REFERRAL": "Encaminhar",
+      "MESSAGE": "Recado"
+    }
   },
   "agenda": {
     "openCalendar": "Ver calendário",
@@ -941,6 +1073,7 @@
       "newPatients": "Pacientes novos",
       "avgWait": "Espera média",
       "noShow": "Faltas",
+      "left": "Não aguardaram",
       "cancelled": "Cancelamentos",
       "bookedHours": "Horas agendadas",
       "pending": "Em aberto",
@@ -966,6 +1099,7 @@
       "completed": "Concluídas",
       "pending": "Em aberto",
       "noShow": "Faltas",
+      "left": "Não aguardaram",
       "cancelled": "Canceladas"
     },
     "columns": {
@@ -973,6 +1107,7 @@
       "total": "Total",
       "completed": "Concluídas",
       "noShow": "Faltas",
+      "left": "Não aguardaram",
       "cancelled": "Canceladas",
       "pending": "Em aberto",
       "attendanceRate": "Comparecimento",
@@ -1193,5 +1328,246 @@
         "CANCELED": "Cancelado"
       }
     }
+  },
+  "recordSharing": {
+    "title": "Quem pode ler este registro",
+    "intro": "Registro sigiloso: só você lê. Nem a gestão da clínica, nem o suporte, nem a IA. Libere a leitura a um colega quando precisar (supervisão, substituição).",
+    "empty": "Ninguém além de você.",
+    "member": "Colega",
+    "choose": "Escolha um colega",
+    "reason": "Motivo (opcional)",
+    "grant": "Liberar leitura",
+    "revoke": "Retirar acesso",
+    "granted": "Leitura liberada.",
+    "revoked": "Acesso retirado.",
+    "error": "Não foi possível alterar o acesso.",
+    "loadError": "Não foi possível carregar quem tem acesso.",
+    "since": "desde",
+    "unknownMember": "Membro removido da equipe"
+  },
+  "holidays": {
+    "title": "Feriados",
+    "description": "Feriados nacionais entram sozinhos. Cadastre feriados estaduais, municipais e recessos da clínica. Marcar consulta em feriado pede confirmação.",
+    "date": "Data",
+    "name": "Nome",
+    "namePlaceholder": "Ex.: Padroeira da cidade",
+    "blocksAgenda": "Pedir confirmação ao marcar",
+    "add": "Adicionar feriado",
+    "created": "Feriado adicionado",
+    "removed": "Feriado removido",
+    "remove": "Remover {{name}}",
+    "loading": "Carregando feriados…",
+    "loadError": "Não foi possível carregar os feriados.",
+    "saveError": "Não foi possível salvar o feriado.",
+    "informative": "só aviso na agenda",
+    "source": {
+      "NATIONAL": "Nacional",
+      "CLINIC": "Da clínica"
+    }
+  },
+  "series": {
+    "title": "Série",
+    "repeat": "Repetir (série de sessões)",
+    "weekdays": "Dias da semana",
+    "count": "Número de sessões",
+    "package": "Pacote",
+    "noPackage": "Sem pacote",
+    "packageOption": "{{name}} ({{count}} créditos)",
+    "skipHolidays": "Pular feriados e estender a série",
+    "preview": "Ver prévia",
+    "previewing": "Gerando prévia…",
+    "previewTitle": "Prévia da série",
+    "previewError": "Não foi possível gerar a prévia.",
+    "createError": "Não foi possível criar a série.",
+    "skip": "Pular",
+    "include": "Incluir",
+    "summary_one": "{{count}} sessão será criada.",
+    "summary_other": "{{count}} sessões serão criadas.",
+    "warnings_one": "{{count}} pede confirmação.",
+    "warnings_other": "{{count}} pedem confirmação.",
+    "blocking_one": "{{count}} tem conflito: pule a data para continuar.",
+    "blocking_other": "{{count}} têm conflito: pule as datas para continuar.",
+    "exceedsPackage_one": "O pacote só tem {{count}} crédito livre. Reduza o número de sessões.",
+    "exceedsPackage_other": "O pacote só tem {{count}} créditos livres. Reduza o número de sessões.",
+    "create_one": "Criar {{count}} sessão",
+    "create_other": "Criar {{count}} sessões",
+    "created_one": "{{count}} sessão agendada",
+    "created_other": "{{count}} sessões agendadas",
+    "cancelled": "Sessões canceladas",
+    "cancelScope": "Cancelar",
+    "scope": {
+      "ONE": "Só esta sessão",
+      "FOLLOWING": "Esta e as próximas",
+      "ALL": "Todas as sessões que faltam"
+    },
+    "session": "Sessão {{index}}",
+    "sessionOf": "Sessão {{index}} de {{total}}",
+    "weekday": {
+      "0": "Dom",
+      "1": "Seg",
+      "2": "Ter",
+      "3": "Qua",
+      "4": "Qui",
+      "5": "Sex",
+      "6": "Sáb"
+    },
+    "status": {
+      "OK": "OK",
+      "HOLIDAY": "Feriado",
+      "OUTSIDE_WORKING_HOURS": "Fora do expediente",
+      "MEMBER_BLOCK": "Bloqueio",
+      "CONFLICT": "Conflito",
+      "PAST": "Já passou",
+      "SKIPPED": "Pulada"
+    }
+  },
+  "recovery": {
+    "title": "Recuperação",
+    "subtitle": "Pacientes para trazer de volta",
+    "queues": "Filas de recuperação",
+    "queueNames": {
+      "NO_SHOW": "Faltas sem remarcação",
+      "OVERDUE_RETURN": "Retorno vencido",
+      "UNCONFIRMED": "Não confirmadas"
+    },
+    "queueHints": {
+      "NO_SHOW": "Faltaram nos últimos 60 dias e não marcaram de novo.",
+      "OVERDUE_RETURN": "Passaram do prazo de retorno do procedimento sem nada marcado.",
+      "UNCONFIRMED": "Consultas até depois de amanhã ainda sem confirmação."
+    },
+    "emptyHints": {
+      "NO_SHOW": "Ninguém faltou sem remarcar.",
+      "OVERDUE_RETURN": "Nenhum retorno vencido.",
+      "UNCONFIRMED": "Todas as consultas próximas estão confirmadas."
+    },
+    "reference": {
+      "NO_SHOW": "Faltou em {{date}}",
+      "OVERDUE_RETURN": "Retorno venceu em {{date}}",
+      "UNCONFIRMED": "Consulta em {{at}}"
+    },
+    "potential": "{{count}} pacientes · valor potencial {{value}}",
+    "empty": "Fila vazia",
+    "loadError": "Não foi possível carregar a fila.",
+    "accessDenied": "Sem acesso à recuperação",
+    "accessDeniedDescription": "Peça ao administrador da clínica a permissão de recuperação.",
+    "sendMessage": "Enviar mensagem",
+    "schedule": "Agendar",
+    "openAppointment": "Abrir consulta",
+    "recordContact": "Registrar contato",
+    "sendMessageTo": "Mensagem para {{patient}}",
+    "sendMessageHint": "Revise o texto antes de enviar. O envio fica registrado como contato.",
+    "channel": "Canal",
+    "message": "Mensagem",
+    "send": "Enviar",
+    "messageSent": "Mensagem enviada.",
+    "messageError": "Não foi possível enviar a mensagem.",
+    "recordContactFor": "Contato com {{patient}}",
+    "recordContactHint": "O paciente sai da fila por 7 dias depois do contato.",
+    "outcome": "Resultado",
+    "note": "Observação",
+    "contactSaved": "Contato registrado.",
+    "contactError": "Não foi possível registrar o contato.",
+    "channels": {
+      "PHONE": "Telefone",
+      "WHATSAPP": "WhatsApp",
+      "SMS": "SMS",
+      "EMAIL": "E-mail",
+      "IN_PERSON": "Pessoalmente"
+    },
+    "statuses": {
+      "CONTACTED": "Falei com o paciente",
+      "SCHEDULED": "Agendou",
+      "DECLINED": "Não quer voltar",
+      "NO_ANSWER": "Não atendeu"
+    }
+  },
+  "waitlist": {
+    "title": "Lista de espera",
+    "subtitle": "Horários liberados por cancelamento e os pacientes que aguardam uma vaga.",
+    "addButton": "Lista de espera",
+    "addTitle": "Colocar {{patient}} na lista de espera",
+    "addHint": "Quando um horário compatível for liberado, a recepção vê o paciente como candidato e pode oferecer a vaga.",
+    "professional": "Profissional",
+    "anyProfessional": "Qualquer profissional",
+    "weekdays": "Dias da semana",
+    "periods": "Períodos",
+    "emptyMeansAny": "Sem marcação, vale qualquer dia ou período.",
+    "earliestDate": "Não oferecer antes de",
+    "note": "Observação",
+    "add": "Adicionar",
+    "added": "Paciente adicionado à lista de espera.",
+    "addError": "Não foi possível adicionar à lista de espera.",
+    "period": {
+      "MORNING": "Manhã",
+      "AFTERNOON": "Tarde",
+      "EVENING": "Noite"
+    },
+    "channel": "Canal",
+    "channels": {
+      "WHATSAPP": "WhatsApp",
+      "SMS": "SMS",
+      "EMAIL": "E-mail"
+    },
+    "openings": "Horários liberados",
+    "noOpenings": "Nenhum horário liberado com candidatos.",
+    "openingLabel": "Horário liberado {{when}}",
+    "offersToday": "{{count}} oferta(s) hoje",
+    "limitReached": "Limite diário de ofertas atingido",
+    "outcome": {
+      "PENDING": "Oferta enviada, aguardando resposta",
+      "ACCEPTED": "Aceitou",
+      "DECLINED": "Recusou",
+      "EXPIRED": "Oferta expirada"
+    },
+    "status": {
+      "ACTIVE": "Aguardando",
+      "OFFERED": "Com oferta em aberto",
+      "BOOKED": "Agendado",
+      "REMOVED": "Removido"
+    },
+    "skipped": {
+      "NOT_WAITING": "O paciente não está mais aguardando.",
+      "NOT_MATCHING": "O horário não combina com as preferências do paciente.",
+      "ALREADY_OFFERED": "Este horário já foi oferecido ao paciente.",
+      "DAILY_LIMIT": "O paciente já recebeu o máximo de ofertas hoje.",
+      "OPTED_OUT": "O paciente não aceita mensagens por este canal.",
+      "NO_CONTACT": "O paciente não tem contato para este canal.",
+      "SEND_FAILED": "O envio da mensagem falhou."
+    },
+    "offer": "Oferecer",
+    "offerTo": "Oferecer horário a {{patient}}",
+    "offerSent": "Oferta enviada.",
+    "book": "Agendar",
+    "bookFor": "Agendar {{patient}} no horário",
+    "booked": "Consulta agendada pela lista de espera.",
+    "decline": "Recusou",
+    "declined": "Recusa registrada.",
+    "waiting": "Aguardando vaga",
+    "noEntries": "Ninguém na lista de espera.",
+    "any": "qualquer",
+    "remove": "Remover",
+    "removeFor": "Remover {{patient}} da lista de espera",
+    "removed": "Paciente removido da lista de espera.",
+    "actionError": "Não foi possível concluir a ação."
+  },
+  "roomCapacity": {
+    "label": "Capacidade",
+    "summary_one": "{{count}} paciente",
+    "summary_other": "{{count}} pacientes",
+    "editRoom": "Editar capacidade de {{name}}",
+    "invalid": "Informe um número inteiro entre 1 e 2.147.483.647.",
+    "saveError": "Não foi possível atualizar a capacidade.",
+    "description": "Configure quantos pacientes cada sala física pode receber ao mesmo tempo.",
+    "management": "Quando ativo, cada consulta pode ser vinculada a uma sala. A agenda verifica a capacidade da sala ao salvar."
+  },
+  "calendarGroup": {
+    "patients": "Pacientes do grupo",
+    "moveTitle": "Mover grupo",
+    "move": "Mover",
+    "professional": "o profissional selecionado",
+    "movePrompt_one": "Mover {{count}} paciente para {{time}} com {{member}}?",
+    "movePrompt_other": "Mover {{count}} pacientes para {{time}} com {{member}}?",
+    "moved": "Grupo movido.",
+    "moveError": "Não foi possível atualizar o agendamento."
   }
 }

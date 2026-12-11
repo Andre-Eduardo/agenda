@@ -9,6 +9,7 @@ import {
     type SaveTriageDto,
 } from '@application/attendance/dtos';
 import {AttendanceScope} from '@application/attendance/services/attendance-scope.service';
+import {ReceptionTaskGenerator} from '@application/reception-task/services/reception-task-generator.service';
 import type {Actor} from '@domain/@shared/actor';
 import {PreconditionException, ResourceNotFoundException} from '@domain/@shared/exceptions';
 import {AtomicExecutor} from '@domain/@shared/repository';
@@ -19,14 +20,16 @@ import {ClinicMemberRepository} from '@domain/clinic-member/clinic-member.reposi
 import {ClinicMemberId} from '@domain/clinic-member/entities';
 import {EventDispatcher} from '@domain/event';
 import {PatientCallRepository} from '@domain/patient-call/patient-call.repository';
+import type {AttendanceOutcome} from '@domain/reception-task/attendance-outcome';
 
 export const PATIENT_NOT_WAITING = 'The patient is not waiting to be called.';
 export const PATIENT_NOT_IN_ATTENDANCE = 'The patient is not in attendance.';
+export const PATIENT_NOT_CALLED = 'The patient has not been called.';
 
 /**
  * Fluxo de atendimento: a recepção registra a chegada (check-in), a triagem libera o paciente
- * quando a clínica exige, o profissional (ou a recepção) chama informando a sala e, no fim,
- * finaliza. O profissional opera só a própria agenda; a recepção, as agendas a que tem acesso.
+ * quando a clínica exige, o profissional (ou a recepção) chama informando a sala, o profissional
+ * inicia o atendimento e, no fim, finaliza. Quem foi embora sem ser atendido fica como LEFT. O profissional opera só a própria agenda; a recepção, as agendas a que tem acesso.
  */
 @Injectable()
 export class AttendanceService {
@@ -37,7 +40,8 @@ export class AttendanceService {
         private readonly members: ClinicMemberRepository,
         private readonly scope: AttendanceScope,
         private readonly atomic: AtomicExecutor,
-        private readonly eventDispatcher: EventDispatcher
+        private readonly eventDispatcher: EventDispatcher,
+        private readonly receptionTasks: ReceptionTaskGenerator
     ) {}
 
     async list(actor: Actor, {scope, dateFrom, dateTo}: ListAttendanceDto): Promise<AttendanceQueueDto> {
@@ -70,7 +74,10 @@ export class AttendanceService {
         );
     }
 
-    /** Chama o paciente (ARRIVED → IN_PROGRESS) ou repete a chamada de quem já está em atendimento. */
+    /**
+     * Chama o paciente para a sala (ARRIVED → CALLED). Chamar de novo quem já foi chamado ou está
+     * em atendimento só repete o anúncio na TV, sem nova transição (F06).
+     */
     call(actor: Actor, id: AppointmentId, destination: string): Promise<AttendanceCallResultDto> {
         return this.atomic.runAtomically(async () => {
             const appointment = await this.lockOperable(actor, id);
@@ -81,18 +88,19 @@ export class AttendanceService {
                 // Pacientes que chegaram antes de o painel existir entram na fila agora.
                 await this.patientCall.joinQueue(actor.clinicId, id, appointment.arrivedAt ?? new Date());
                 const announced = await this.announce(actor, id, destination);
-                const fromStatus = appointment.status;
 
-                appointment.call();
-                await this.appointments.saveStatusTransition(appointment, fromStatus, actor, null);
-                this.atomic.defer(() => this.eventDispatcher.dispatch(actor, appointment));
+                await this.transition(actor, appointment, () => appointment.call());
 
-                return new AttendanceCallResultDto(id.toString(), destination, announced);
+                return new AttendanceCallResultDto(id.toString(), AppointmentStatus.CALLED, destination, announced);
             }
 
-            if (appointment.status === AppointmentStatus.IN_PROGRESS) {
+            if (
+                appointment.status === AppointmentStatus.CALLED ||
+                appointment.status === AppointmentStatus.IN_PROGRESS
+            ) {
                 return new AttendanceCallResultDto(
                     id.toString(),
+                    appointment.status,
                     destination,
                     await this.announce(actor, id, destination)
                 );
@@ -102,7 +110,56 @@ export class AttendanceService {
         });
     }
 
-    finish(actor: Actor, id: AppointmentId): Promise<AppointmentDto> {
+    /** O profissional inicia o atendimento (ARRIVED | CALLED → IN_PROGRESS). */
+    start(actor: Actor, id: AppointmentId): Promise<AppointmentDto> {
+        return this.atomic.runAtomically(async () => {
+            const appointment = await this.lockOperable(actor, id);
+
+            if (appointment.status !== AppointmentStatus.ARRIVED && appointment.status !== AppointmentStatus.CALLED) {
+                throw new PreconditionException(PATIENT_NOT_WAITING);
+            }
+
+            if (appointment.status === AppointmentStatus.ARRIVED) await this.scope.assertCanCall(actor, appointment);
+
+            await this.transition(actor, appointment, () => appointment.start());
+
+            return new AppointmentDto(appointment);
+        });
+    }
+
+    /** O paciente chamado volta para a fila (CALLED → ARRIVED), ex.: não estava na recepção. */
+    requeue(actor: Actor, id: AppointmentId): Promise<AppointmentDto> {
+        return this.atomic.runAtomically(async () => {
+            const appointment = await this.lockOperable(actor, id);
+
+            if (appointment.status !== AppointmentStatus.CALLED) {
+                throw new PreconditionException(PATIENT_NOT_CALLED);
+            }
+
+            await this.transition(actor, appointment, () => appointment.returnToQueue());
+            await this.patientCall.reopenEntry(actor.clinicId, id);
+
+            return new AppointmentDto(appointment);
+        });
+    }
+
+    /** Registra que o paciente foi embora sem ser atendido (ARRIVED | CALLED → LEFT). */
+    markLeft(actor: Actor, id: AppointmentId, reason: string | null): Promise<AppointmentDto> {
+        return this.atomic.runAtomically(async () => {
+            const appointment = await this.lockOperable(actor, id);
+
+            if (appointment.status !== AppointmentStatus.ARRIVED && appointment.status !== AppointmentStatus.CALLED) {
+                throw new PreconditionException(PATIENT_NOT_WAITING);
+            }
+
+            await this.transition(actor, appointment, () => appointment.markLeft(reason), reason);
+
+            return new AppointmentDto(appointment);
+        });
+    }
+
+    /** Finaliza o atendimento e gera as pendências da recepção pelo desfecho (F05). */
+    finish(actor: Actor, id: AppointmentId, outcome: AttendanceOutcome | null = null): Promise<AppointmentDto> {
         return this.atomic.runAtomically(async () => {
             const appointment = await this.lockOperable(actor, id);
 
@@ -110,11 +167,8 @@ export class AttendanceService {
                 throw new PreconditionException(PATIENT_NOT_IN_ATTENDANCE);
             }
 
-            const fromStatus = appointment.status;
-
-            appointment.complete();
-            await this.appointments.saveStatusTransition(appointment, fromStatus, actor, null);
-            this.atomic.defer(() => this.eventDispatcher.dispatch(actor, appointment));
+            await this.transition(actor, appointment, () => appointment.complete());
+            await this.receptionTasks.onCompleted(actor, appointment, outcome);
 
             return new AppointmentDto(appointment);
         });
@@ -153,6 +207,19 @@ export class AttendanceService {
 
             return new AppointmentTriageDto(id.toString(), triage);
         });
+    }
+
+    private async transition(
+        actor: Actor,
+        appointment: Appointment,
+        change: () => void,
+        reason: string | null = null
+    ): Promise<void> {
+        const fromStatus = appointment.status;
+
+        change();
+        await this.appointments.saveStatusTransition(appointment, fromStatus, actor, reason);
+        this.atomic.defer(() => this.eventDispatcher.dispatch(actor, appointment));
     }
 
     private ownAgenda(actor: Actor, operable: ClinicMemberId[] | null): ClinicMemberId[] {

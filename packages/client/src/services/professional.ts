@@ -27,6 +27,14 @@ import type {RequestHandlerOptions} from 'msw';
 import {apiClient} from '../api-client';
 import type {ErrorType} from '../api-client';
 import type {CreateProfessionalInputDto, SearchProfessionalsParams, UpdateProfessionalInputDto} from '../models';
+import {
+    ConductTag,
+    CouncilKind,
+    EvolutionTemplateType,
+    ProfessionKind,
+    RecordKind,
+    RecordSectionField,
+} from '../models';
 import type {ApiProblem, Professional} from '../models';
 
 type SecondParameter<T extends (...args: never) => unknown> = Parameters<T>[1];
@@ -651,6 +659,68 @@ export const getCreateProfessionalResponseMock = (overrideResponse: Partial<Prof
         null,
     ]),
     defaultRoomId: faker.helpers.arrayElement([faker.string.uuid(), null]),
+    professionKind: faker.helpers.arrayElement(Object.values(ProfessionKind)),
+    council: faker.helpers.arrayElement(Object.values(CouncilKind)),
+    councilState: faker.helpers.arrayElement([faker.string.alpha({length: {min: 10, max: 20}}), null]),
+    professionProfile: {
+        ...{
+            kind: faker.helpers.arrayElement(Object.values(ProfessionKind)),
+            version: faker.number.float({min: undefined, max: undefined, fractionDigits: 2}),
+            label: faker.string.alpha({length: {min: 10, max: 20}}),
+            council: faker.helpers.arrayElement(Object.values(CouncilKind)),
+            registrationFormat: {
+                ...{
+                    pattern: faker.string.alpha({length: {min: 10, max: 20}}),
+                    example: faker.string.alpha({length: {min: 10, max: 20}}),
+                },
+            },
+            recordTemplate: faker.helpers.arrayElement(Object.values(EvolutionTemplateType)),
+            recordTitle: faker.string.alpha({length: {min: 10, max: 20}}),
+            recordSections: Array.from({length: faker.number.int({min: 1, max: 10})}, (_, i) => i + 1).map(() => ({
+                field: faker.helpers.arrayElement(Object.values(RecordSectionField)),
+                letter: faker.string.alpha({length: {min: 10, max: 20}}),
+                title: faker.string.alpha({length: {min: 10, max: 20}}),
+                hint: faker.string.alpha({length: {min: 10, max: 20}}),
+                placeholder: faker.string.alpha({length: {min: 10, max: 20}}),
+            })),
+            recordKinds: Array.from({length: faker.number.int({min: 1, max: 10})}, (_, i) => i + 1).map(() => ({
+                kind: faker.helpers.arrayElement(Object.values(RecordKind)),
+                label: faker.string.alpha({length: {min: 10, max: 20}}),
+            })),
+            conductTags: faker.helpers.arrayElements(Object.values(ConductTag)),
+            suggestedForms: Array.from({length: faker.number.int({min: 1, max: 10})}, (_, i) => i + 1).map(() =>
+                faker.string.alpha({length: {min: 10, max: 20}})
+            ),
+            documentTypes: faker.helpers.arrayElements([
+                'PRESCRIPTION',
+                'PRESCRIPTION_SPECIAL',
+                'MEDICAL_CERTIFICATE',
+                'REFERRAL',
+                'EXAM_REQUEST',
+                'PSY_DECLARATION',
+                'PSY_CERTIFICATE',
+                'PSY_REPORT',
+                'PSY_EXPERT_REPORT',
+                'PSY_OPINION',
+                'PHYSIO_REPORT',
+                'PHYSIO_CERTIFICATE',
+            ] as const),
+            confidentialByDefault: faker.datatype.boolean(),
+            confidentialRecordLabel: faker.helpers.arrayElement([
+                faker.string.alpha({length: {min: 10, max: 20}}),
+                null,
+            ]),
+            scheduleDefaults: {
+                durationMinutes: faker.number.float({min: undefined, max: undefined, fractionDigits: 2}),
+                seriesDefaults: {
+                    ...{
+                        sessions: faker.number.float({min: undefined, max: undefined, fractionDigits: 2}),
+                        intervalDays: faker.number.float({min: undefined, max: undefined, fractionDigits: 2}),
+                    },
+                },
+            },
+        },
+    },
     ...overrideResponse,
 });
 
@@ -674,6 +744,68 @@ export const getCreateProfessionalResponseMock201 = (overrideResponse: Partial<P
         null,
     ]),
     defaultRoomId: faker.helpers.arrayElement([faker.string.uuid(), null]),
+    professionKind: faker.helpers.arrayElement(Object.values(ProfessionKind)),
+    council: faker.helpers.arrayElement(Object.values(CouncilKind)),
+    councilState: faker.helpers.arrayElement([faker.string.alpha({length: {min: 10, max: 20}}), null]),
+    professionProfile: {
+        ...{
+            kind: faker.helpers.arrayElement(Object.values(ProfessionKind)),
+            version: faker.number.float({min: undefined, max: undefined, fractionDigits: 2}),
+            label: faker.string.alpha({length: {min: 10, max: 20}}),
+            council: faker.helpers.arrayElement(Object.values(CouncilKind)),
+            registrationFormat: {
+                ...{
+                    pattern: faker.string.alpha({length: {min: 10, max: 20}}),
+                    example: faker.string.alpha({length: {min: 10, max: 20}}),
+                },
+            },
+            recordTemplate: faker.helpers.arrayElement(Object.values(EvolutionTemplateType)),
+            recordTitle: faker.string.alpha({length: {min: 10, max: 20}}),
+            recordSections: Array.from({length: faker.number.int({min: 1, max: 10})}, (_, i) => i + 1).map(() => ({
+                field: faker.helpers.arrayElement(Object.values(RecordSectionField)),
+                letter: faker.string.alpha({length: {min: 10, max: 20}}),
+                title: faker.string.alpha({length: {min: 10, max: 20}}),
+                hint: faker.string.alpha({length: {min: 10, max: 20}}),
+                placeholder: faker.string.alpha({length: {min: 10, max: 20}}),
+            })),
+            recordKinds: Array.from({length: faker.number.int({min: 1, max: 10})}, (_, i) => i + 1).map(() => ({
+                kind: faker.helpers.arrayElement(Object.values(RecordKind)),
+                label: faker.string.alpha({length: {min: 10, max: 20}}),
+            })),
+            conductTags: faker.helpers.arrayElements(Object.values(ConductTag)),
+            suggestedForms: Array.from({length: faker.number.int({min: 1, max: 10})}, (_, i) => i + 1).map(() =>
+                faker.string.alpha({length: {min: 10, max: 20}})
+            ),
+            documentTypes: faker.helpers.arrayElements([
+                'PRESCRIPTION',
+                'PRESCRIPTION_SPECIAL',
+                'MEDICAL_CERTIFICATE',
+                'REFERRAL',
+                'EXAM_REQUEST',
+                'PSY_DECLARATION',
+                'PSY_CERTIFICATE',
+                'PSY_REPORT',
+                'PSY_EXPERT_REPORT',
+                'PSY_OPINION',
+                'PHYSIO_REPORT',
+                'PHYSIO_CERTIFICATE',
+            ] as const),
+            confidentialByDefault: faker.datatype.boolean(),
+            confidentialRecordLabel: faker.helpers.arrayElement([
+                faker.string.alpha({length: {min: 10, max: 20}}),
+                null,
+            ]),
+            scheduleDefaults: {
+                durationMinutes: faker.number.float({min: undefined, max: undefined, fractionDigits: 2}),
+                seriesDefaults: {
+                    ...{
+                        sessions: faker.number.float({min: undefined, max: undefined, fractionDigits: 2}),
+                        intervalDays: faker.number.float({min: undefined, max: undefined, fractionDigits: 2}),
+                    },
+                },
+            },
+        },
+    },
     ...overrideResponse,
 });
 
@@ -721,6 +853,68 @@ export const getGetProfessionalResponseMock = (overrideResponse: Partial<Profess
         null,
     ]),
     defaultRoomId: faker.helpers.arrayElement([faker.string.uuid(), null]),
+    professionKind: faker.helpers.arrayElement(Object.values(ProfessionKind)),
+    council: faker.helpers.arrayElement(Object.values(CouncilKind)),
+    councilState: faker.helpers.arrayElement([faker.string.alpha({length: {min: 10, max: 20}}), null]),
+    professionProfile: {
+        ...{
+            kind: faker.helpers.arrayElement(Object.values(ProfessionKind)),
+            version: faker.number.float({min: undefined, max: undefined, fractionDigits: 2}),
+            label: faker.string.alpha({length: {min: 10, max: 20}}),
+            council: faker.helpers.arrayElement(Object.values(CouncilKind)),
+            registrationFormat: {
+                ...{
+                    pattern: faker.string.alpha({length: {min: 10, max: 20}}),
+                    example: faker.string.alpha({length: {min: 10, max: 20}}),
+                },
+            },
+            recordTemplate: faker.helpers.arrayElement(Object.values(EvolutionTemplateType)),
+            recordTitle: faker.string.alpha({length: {min: 10, max: 20}}),
+            recordSections: Array.from({length: faker.number.int({min: 1, max: 10})}, (_, i) => i + 1).map(() => ({
+                field: faker.helpers.arrayElement(Object.values(RecordSectionField)),
+                letter: faker.string.alpha({length: {min: 10, max: 20}}),
+                title: faker.string.alpha({length: {min: 10, max: 20}}),
+                hint: faker.string.alpha({length: {min: 10, max: 20}}),
+                placeholder: faker.string.alpha({length: {min: 10, max: 20}}),
+            })),
+            recordKinds: Array.from({length: faker.number.int({min: 1, max: 10})}, (_, i) => i + 1).map(() => ({
+                kind: faker.helpers.arrayElement(Object.values(RecordKind)),
+                label: faker.string.alpha({length: {min: 10, max: 20}}),
+            })),
+            conductTags: faker.helpers.arrayElements(Object.values(ConductTag)),
+            suggestedForms: Array.from({length: faker.number.int({min: 1, max: 10})}, (_, i) => i + 1).map(() =>
+                faker.string.alpha({length: {min: 10, max: 20}})
+            ),
+            documentTypes: faker.helpers.arrayElements([
+                'PRESCRIPTION',
+                'PRESCRIPTION_SPECIAL',
+                'MEDICAL_CERTIFICATE',
+                'REFERRAL',
+                'EXAM_REQUEST',
+                'PSY_DECLARATION',
+                'PSY_CERTIFICATE',
+                'PSY_REPORT',
+                'PSY_EXPERT_REPORT',
+                'PSY_OPINION',
+                'PHYSIO_REPORT',
+                'PHYSIO_CERTIFICATE',
+            ] as const),
+            confidentialByDefault: faker.datatype.boolean(),
+            confidentialRecordLabel: faker.helpers.arrayElement([
+                faker.string.alpha({length: {min: 10, max: 20}}),
+                null,
+            ]),
+            scheduleDefaults: {
+                durationMinutes: faker.number.float({min: undefined, max: undefined, fractionDigits: 2}),
+                seriesDefaults: {
+                    ...{
+                        sessions: faker.number.float({min: undefined, max: undefined, fractionDigits: 2}),
+                        intervalDays: faker.number.float({min: undefined, max: undefined, fractionDigits: 2}),
+                    },
+                },
+            },
+        },
+    },
     ...overrideResponse,
 });
 
@@ -744,6 +938,68 @@ export const getGetProfessionalResponseMock200 = (overrideResponse: Partial<Prof
         null,
     ]),
     defaultRoomId: faker.helpers.arrayElement([faker.string.uuid(), null]),
+    professionKind: faker.helpers.arrayElement(Object.values(ProfessionKind)),
+    council: faker.helpers.arrayElement(Object.values(CouncilKind)),
+    councilState: faker.helpers.arrayElement([faker.string.alpha({length: {min: 10, max: 20}}), null]),
+    professionProfile: {
+        ...{
+            kind: faker.helpers.arrayElement(Object.values(ProfessionKind)),
+            version: faker.number.float({min: undefined, max: undefined, fractionDigits: 2}),
+            label: faker.string.alpha({length: {min: 10, max: 20}}),
+            council: faker.helpers.arrayElement(Object.values(CouncilKind)),
+            registrationFormat: {
+                ...{
+                    pattern: faker.string.alpha({length: {min: 10, max: 20}}),
+                    example: faker.string.alpha({length: {min: 10, max: 20}}),
+                },
+            },
+            recordTemplate: faker.helpers.arrayElement(Object.values(EvolutionTemplateType)),
+            recordTitle: faker.string.alpha({length: {min: 10, max: 20}}),
+            recordSections: Array.from({length: faker.number.int({min: 1, max: 10})}, (_, i) => i + 1).map(() => ({
+                field: faker.helpers.arrayElement(Object.values(RecordSectionField)),
+                letter: faker.string.alpha({length: {min: 10, max: 20}}),
+                title: faker.string.alpha({length: {min: 10, max: 20}}),
+                hint: faker.string.alpha({length: {min: 10, max: 20}}),
+                placeholder: faker.string.alpha({length: {min: 10, max: 20}}),
+            })),
+            recordKinds: Array.from({length: faker.number.int({min: 1, max: 10})}, (_, i) => i + 1).map(() => ({
+                kind: faker.helpers.arrayElement(Object.values(RecordKind)),
+                label: faker.string.alpha({length: {min: 10, max: 20}}),
+            })),
+            conductTags: faker.helpers.arrayElements(Object.values(ConductTag)),
+            suggestedForms: Array.from({length: faker.number.int({min: 1, max: 10})}, (_, i) => i + 1).map(() =>
+                faker.string.alpha({length: {min: 10, max: 20}})
+            ),
+            documentTypes: faker.helpers.arrayElements([
+                'PRESCRIPTION',
+                'PRESCRIPTION_SPECIAL',
+                'MEDICAL_CERTIFICATE',
+                'REFERRAL',
+                'EXAM_REQUEST',
+                'PSY_DECLARATION',
+                'PSY_CERTIFICATE',
+                'PSY_REPORT',
+                'PSY_EXPERT_REPORT',
+                'PSY_OPINION',
+                'PHYSIO_REPORT',
+                'PHYSIO_CERTIFICATE',
+            ] as const),
+            confidentialByDefault: faker.datatype.boolean(),
+            confidentialRecordLabel: faker.helpers.arrayElement([
+                faker.string.alpha({length: {min: 10, max: 20}}),
+                null,
+            ]),
+            scheduleDefaults: {
+                durationMinutes: faker.number.float({min: undefined, max: undefined, fractionDigits: 2}),
+                seriesDefaults: {
+                    ...{
+                        sessions: faker.number.float({min: undefined, max: undefined, fractionDigits: 2}),
+                        intervalDays: faker.number.float({min: undefined, max: undefined, fractionDigits: 2}),
+                    },
+                },
+            },
+        },
+    },
     ...overrideResponse,
 });
 
@@ -779,6 +1035,68 @@ export const getUpdateProfessionalResponseMock = (overrideResponse: Partial<Prof
         null,
     ]),
     defaultRoomId: faker.helpers.arrayElement([faker.string.uuid(), null]),
+    professionKind: faker.helpers.arrayElement(Object.values(ProfessionKind)),
+    council: faker.helpers.arrayElement(Object.values(CouncilKind)),
+    councilState: faker.helpers.arrayElement([faker.string.alpha({length: {min: 10, max: 20}}), null]),
+    professionProfile: {
+        ...{
+            kind: faker.helpers.arrayElement(Object.values(ProfessionKind)),
+            version: faker.number.float({min: undefined, max: undefined, fractionDigits: 2}),
+            label: faker.string.alpha({length: {min: 10, max: 20}}),
+            council: faker.helpers.arrayElement(Object.values(CouncilKind)),
+            registrationFormat: {
+                ...{
+                    pattern: faker.string.alpha({length: {min: 10, max: 20}}),
+                    example: faker.string.alpha({length: {min: 10, max: 20}}),
+                },
+            },
+            recordTemplate: faker.helpers.arrayElement(Object.values(EvolutionTemplateType)),
+            recordTitle: faker.string.alpha({length: {min: 10, max: 20}}),
+            recordSections: Array.from({length: faker.number.int({min: 1, max: 10})}, (_, i) => i + 1).map(() => ({
+                field: faker.helpers.arrayElement(Object.values(RecordSectionField)),
+                letter: faker.string.alpha({length: {min: 10, max: 20}}),
+                title: faker.string.alpha({length: {min: 10, max: 20}}),
+                hint: faker.string.alpha({length: {min: 10, max: 20}}),
+                placeholder: faker.string.alpha({length: {min: 10, max: 20}}),
+            })),
+            recordKinds: Array.from({length: faker.number.int({min: 1, max: 10})}, (_, i) => i + 1).map(() => ({
+                kind: faker.helpers.arrayElement(Object.values(RecordKind)),
+                label: faker.string.alpha({length: {min: 10, max: 20}}),
+            })),
+            conductTags: faker.helpers.arrayElements(Object.values(ConductTag)),
+            suggestedForms: Array.from({length: faker.number.int({min: 1, max: 10})}, (_, i) => i + 1).map(() =>
+                faker.string.alpha({length: {min: 10, max: 20}})
+            ),
+            documentTypes: faker.helpers.arrayElements([
+                'PRESCRIPTION',
+                'PRESCRIPTION_SPECIAL',
+                'MEDICAL_CERTIFICATE',
+                'REFERRAL',
+                'EXAM_REQUEST',
+                'PSY_DECLARATION',
+                'PSY_CERTIFICATE',
+                'PSY_REPORT',
+                'PSY_EXPERT_REPORT',
+                'PSY_OPINION',
+                'PHYSIO_REPORT',
+                'PHYSIO_CERTIFICATE',
+            ] as const),
+            confidentialByDefault: faker.datatype.boolean(),
+            confidentialRecordLabel: faker.helpers.arrayElement([
+                faker.string.alpha({length: {min: 10, max: 20}}),
+                null,
+            ]),
+            scheduleDefaults: {
+                durationMinutes: faker.number.float({min: undefined, max: undefined, fractionDigits: 2}),
+                seriesDefaults: {
+                    ...{
+                        sessions: faker.number.float({min: undefined, max: undefined, fractionDigits: 2}),
+                        intervalDays: faker.number.float({min: undefined, max: undefined, fractionDigits: 2}),
+                    },
+                },
+            },
+        },
+    },
     ...overrideResponse,
 });
 
@@ -802,6 +1120,68 @@ export const getUpdateProfessionalResponseMock200 = (overrideResponse: Partial<P
         null,
     ]),
     defaultRoomId: faker.helpers.arrayElement([faker.string.uuid(), null]),
+    professionKind: faker.helpers.arrayElement(Object.values(ProfessionKind)),
+    council: faker.helpers.arrayElement(Object.values(CouncilKind)),
+    councilState: faker.helpers.arrayElement([faker.string.alpha({length: {min: 10, max: 20}}), null]),
+    professionProfile: {
+        ...{
+            kind: faker.helpers.arrayElement(Object.values(ProfessionKind)),
+            version: faker.number.float({min: undefined, max: undefined, fractionDigits: 2}),
+            label: faker.string.alpha({length: {min: 10, max: 20}}),
+            council: faker.helpers.arrayElement(Object.values(CouncilKind)),
+            registrationFormat: {
+                ...{
+                    pattern: faker.string.alpha({length: {min: 10, max: 20}}),
+                    example: faker.string.alpha({length: {min: 10, max: 20}}),
+                },
+            },
+            recordTemplate: faker.helpers.arrayElement(Object.values(EvolutionTemplateType)),
+            recordTitle: faker.string.alpha({length: {min: 10, max: 20}}),
+            recordSections: Array.from({length: faker.number.int({min: 1, max: 10})}, (_, i) => i + 1).map(() => ({
+                field: faker.helpers.arrayElement(Object.values(RecordSectionField)),
+                letter: faker.string.alpha({length: {min: 10, max: 20}}),
+                title: faker.string.alpha({length: {min: 10, max: 20}}),
+                hint: faker.string.alpha({length: {min: 10, max: 20}}),
+                placeholder: faker.string.alpha({length: {min: 10, max: 20}}),
+            })),
+            recordKinds: Array.from({length: faker.number.int({min: 1, max: 10})}, (_, i) => i + 1).map(() => ({
+                kind: faker.helpers.arrayElement(Object.values(RecordKind)),
+                label: faker.string.alpha({length: {min: 10, max: 20}}),
+            })),
+            conductTags: faker.helpers.arrayElements(Object.values(ConductTag)),
+            suggestedForms: Array.from({length: faker.number.int({min: 1, max: 10})}, (_, i) => i + 1).map(() =>
+                faker.string.alpha({length: {min: 10, max: 20}})
+            ),
+            documentTypes: faker.helpers.arrayElements([
+                'PRESCRIPTION',
+                'PRESCRIPTION_SPECIAL',
+                'MEDICAL_CERTIFICATE',
+                'REFERRAL',
+                'EXAM_REQUEST',
+                'PSY_DECLARATION',
+                'PSY_CERTIFICATE',
+                'PSY_REPORT',
+                'PSY_EXPERT_REPORT',
+                'PSY_OPINION',
+                'PHYSIO_REPORT',
+                'PHYSIO_CERTIFICATE',
+            ] as const),
+            confidentialByDefault: faker.datatype.boolean(),
+            confidentialRecordLabel: faker.helpers.arrayElement([
+                faker.string.alpha({length: {min: 10, max: 20}}),
+                null,
+            ]),
+            scheduleDefaults: {
+                durationMinutes: faker.number.float({min: undefined, max: undefined, fractionDigits: 2}),
+                seriesDefaults: {
+                    ...{
+                        sessions: faker.number.float({min: undefined, max: undefined, fractionDigits: 2}),
+                        intervalDays: faker.number.float({min: undefined, max: undefined, fractionDigits: 2}),
+                    },
+                },
+            },
+        },
+    },
     ...overrideResponse,
 });
 

@@ -44,6 +44,9 @@ export type Variables = {
     contextId: string;
     /** Body of the most recent HTTP response — useful for response assertions. */
     lastResponse?: unknown;
+    /** Reception task noted by a step, to act on it again (F05). */
+    lastReceptionTaskId?: string;
+    lastSeriesId?: string;
     /** Named entity IDs collected during a scenario (e.g., after a POST /user/sign-up). */
     ids: {
         user: Record<string, string>;

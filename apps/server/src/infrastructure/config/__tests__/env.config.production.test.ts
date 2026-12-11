@@ -30,7 +30,28 @@ describe('Environment configuration in production', () => {
             SIGN_UP_INVITE_CODE: undefined,
             SWAGGER_ENABLED: undefined,
             RATE_LIMIT_ENABLED: undefined,
+            CLINICAL_DATA_KEK: Buffer.alloc(32, 7).toString('base64'),
+            CLINICAL_DATA_KEK_ID: undefined,
+            CLINICAL_DATA_PREVIOUS_KEKS: undefined,
         });
+    });
+
+    it('requires the clinical data master key', () => {
+        delete process.env.CLINICAL_DATA_KEK;
+
+        expect(() => EnvConfigService.load()).toThrow('CLINICAL_DATA_KEK must be set in production');
+    });
+
+    it('rejects a clinical data master key that is not 32 bytes', () => {
+        process.env.CLINICAL_DATA_KEK = Buffer.alloc(16, 1).toString('base64');
+
+        expect(() => EnvConfigService.load()).toThrow('CLINICAL_DATA_KEK must be 32 random bytes');
+    });
+
+    it('rejects malformed previous master keys', () => {
+        process.env.CLINICAL_DATA_PREVIOUS_KEKS = 'old=not-a-key';
+
+        expect(() => EnvConfigService.load()).toThrow('CLINICAL_DATA_PREVIOUS_KEKS');
     });
 
     it('loads with strong secrets and safe defaults', () => {
@@ -106,6 +127,20 @@ describe('Environment configuration outside production', () => {
         expect(config.auth.token.secret).toBe('super-secret');
         expect(config.signUp.mode).toBe(SignUpMode.OPEN);
         expect(config.http.swaggerEnabled).toBe(true);
+    });
+
+    it('loads both session lifetimes in seconds', () => {
+        setEnv({AUTH_ACCESS_TTL: undefined, AUTH_REFRESH_TTL: undefined});
+        const defaults = EnvConfigService.load();
+
+        expect(defaults.auth.token.expiration).toBe(900);
+        expect(defaults.auth.refreshTtl).toBe(1209600);
+
+        setEnv({AUTH_ACCESS_TTL: '120', AUTH_REFRESH_TTL: '3600'});
+        const configured = EnvConfigService.load();
+
+        expect(configured.auth.token.expiration).toBe(120);
+        expect(configured.auth.refreshTtl).toBe(3600);
     });
 
     it('turns rate limits off in the test env by default', () => {

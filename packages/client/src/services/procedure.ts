@@ -559,10 +559,15 @@ export const getListActiveProceduresResponseMock = (): Procedure[] =>
         id: faker.string.uuid(),
         name: faker.string.alpha({length: {min: 10, max: 20}}),
         durationMinutes: faker.number.float({min: undefined, max: undefined, fractionDigits: 2}),
+        maxConcurrentPatients: faker.number.int({min: 1, max: undefined}),
         color: faker.helpers.arrayElement(Object.values(ProcedureColor)),
         priceInCents: faker.number.float({min: undefined, max: undefined, fractionDigits: 2}),
         modality: faker.helpers.arrayElement(Object.values(ProcedureModality)),
         active: faker.datatype.boolean(),
+        returnCycleDays: faker.helpers.arrayElement([
+            faker.number.float({min: undefined, max: undefined, fractionDigits: 2}),
+            null,
+        ]),
     }));
 
 export const getListActiveProceduresResponseMock200 = (): Procedure[] =>
@@ -570,10 +575,15 @@ export const getListActiveProceduresResponseMock200 = (): Procedure[] =>
         id: faker.string.uuid(),
         name: faker.string.alpha({length: {min: 10, max: 20}}),
         durationMinutes: faker.number.float({min: undefined, max: undefined, fractionDigits: 2}),
+        maxConcurrentPatients: faker.number.int({min: 1, max: undefined}),
         color: faker.helpers.arrayElement(Object.values(ProcedureColor)),
         priceInCents: faker.number.float({min: undefined, max: undefined, fractionDigits: 2}),
         modality: faker.helpers.arrayElement(Object.values(ProcedureModality)),
         active: faker.datatype.boolean(),
+        returnCycleDays: faker.helpers.arrayElement([
+            faker.number.float({min: undefined, max: undefined, fractionDigits: 2}),
+            null,
+        ]),
     }));
 
 export const getListActiveProceduresResponseMockDefault = (overrideResponse: Partial<ApiProblem> = {}): ApiProblem => ({
@@ -592,10 +602,15 @@ export const getCreateProcedureResponseMock = (overrideResponse: Partial<Procedu
     id: faker.string.uuid(),
     name: faker.string.alpha({length: {min: 10, max: 20}}),
     durationMinutes: faker.number.float({min: undefined, max: undefined, fractionDigits: 2}),
+    maxConcurrentPatients: faker.number.int({min: 1, max: undefined}),
     color: faker.helpers.arrayElement(Object.values(ProcedureColor)),
     priceInCents: faker.number.float({min: undefined, max: undefined, fractionDigits: 2}),
     modality: faker.helpers.arrayElement(Object.values(ProcedureModality)),
     active: faker.datatype.boolean(),
+    returnCycleDays: faker.helpers.arrayElement([
+        faker.number.float({min: undefined, max: undefined, fractionDigits: 2}),
+        null,
+    ]),
     ...overrideResponse,
 });
 
@@ -603,10 +618,15 @@ export const getCreateProcedureResponseMock201 = (overrideResponse: Partial<Proc
     id: faker.string.uuid(),
     name: faker.string.alpha({length: {min: 10, max: 20}}),
     durationMinutes: faker.number.float({min: undefined, max: undefined, fractionDigits: 2}),
+    maxConcurrentPatients: faker.number.int({min: 1, max: undefined}),
     color: faker.helpers.arrayElement(Object.values(ProcedureColor)),
     priceInCents: faker.number.float({min: undefined, max: undefined, fractionDigits: 2}),
     modality: faker.helpers.arrayElement(Object.values(ProcedureModality)),
     active: faker.datatype.boolean(),
+    returnCycleDays: faker.helpers.arrayElement([
+        faker.number.float({min: undefined, max: undefined, fractionDigits: 2}),
+        null,
+    ]),
     ...overrideResponse,
 });
 
@@ -627,10 +647,15 @@ export const getListProcedureCatalogResponseMock = (): Procedure[] =>
         id: faker.string.uuid(),
         name: faker.string.alpha({length: {min: 10, max: 20}}),
         durationMinutes: faker.number.float({min: undefined, max: undefined, fractionDigits: 2}),
+        maxConcurrentPatients: faker.number.int({min: 1, max: undefined}),
         color: faker.helpers.arrayElement(Object.values(ProcedureColor)),
         priceInCents: faker.number.float({min: undefined, max: undefined, fractionDigits: 2}),
         modality: faker.helpers.arrayElement(Object.values(ProcedureModality)),
         active: faker.datatype.boolean(),
+        returnCycleDays: faker.helpers.arrayElement([
+            faker.number.float({min: undefined, max: undefined, fractionDigits: 2}),
+            null,
+        ]),
     }));
 
 export const getListProcedureCatalogResponseMock200 = (): Procedure[] =>
@@ -638,10 +663,15 @@ export const getListProcedureCatalogResponseMock200 = (): Procedure[] =>
         id: faker.string.uuid(),
         name: faker.string.alpha({length: {min: 10, max: 20}}),
         durationMinutes: faker.number.float({min: undefined, max: undefined, fractionDigits: 2}),
+        maxConcurrentPatients: faker.number.int({min: 1, max: undefined}),
         color: faker.helpers.arrayElement(Object.values(ProcedureColor)),
         priceInCents: faker.number.float({min: undefined, max: undefined, fractionDigits: 2}),
         modality: faker.helpers.arrayElement(Object.values(ProcedureModality)),
         active: faker.datatype.boolean(),
+        returnCycleDays: faker.helpers.arrayElement([
+            faker.number.float({min: undefined, max: undefined, fractionDigits: 2}),
+            null,
+        ]),
     }));
 
 export const getListProcedureCatalogResponseMockDefault = (overrideResponse: Partial<ApiProblem> = {}): ApiProblem => ({
@@ -660,10 +690,15 @@ export const getUpdateProcedureResponseMock = (overrideResponse: Partial<Procedu
     id: faker.string.uuid(),
     name: faker.string.alpha({length: {min: 10, max: 20}}),
     durationMinutes: faker.number.float({min: undefined, max: undefined, fractionDigits: 2}),
+    maxConcurrentPatients: faker.number.int({min: 1, max: undefined}),
     color: faker.helpers.arrayElement(Object.values(ProcedureColor)),
     priceInCents: faker.number.float({min: undefined, max: undefined, fractionDigits: 2}),
     modality: faker.helpers.arrayElement(Object.values(ProcedureModality)),
     active: faker.datatype.boolean(),
+    returnCycleDays: faker.helpers.arrayElement([
+        faker.number.float({min: undefined, max: undefined, fractionDigits: 2}),
+        null,
+    ]),
     ...overrideResponse,
 });
 
@@ -671,10 +706,15 @@ export const getUpdateProcedureResponseMock200 = (overrideResponse: Partial<Proc
     id: faker.string.uuid(),
     name: faker.string.alpha({length: {min: 10, max: 20}}),
     durationMinutes: faker.number.float({min: undefined, max: undefined, fractionDigits: 2}),
+    maxConcurrentPatients: faker.number.int({min: 1, max: undefined}),
     color: faker.helpers.arrayElement(Object.values(ProcedureColor)),
     priceInCents: faker.number.float({min: undefined, max: undefined, fractionDigits: 2}),
     modality: faker.helpers.arrayElement(Object.values(ProcedureModality)),
     active: faker.datatype.boolean(),
+    returnCycleDays: faker.helpers.arrayElement([
+        faker.number.float({min: undefined, max: undefined, fractionDigits: 2}),
+        null,
+    ]),
     ...overrideResponse,
 });
 

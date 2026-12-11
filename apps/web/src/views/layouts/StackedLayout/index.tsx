@@ -1,6 +1,7 @@
 import {useRef, useState, type PointerEvent} from 'react';
-import type {ModuleType, OperationalModuleType} from '@agenda-app/client';
-import {Outlet, Link, useRouterState, useNavigate, createFileRoute, redirect} from '@tanstack/react-router';
+import {useSignOut, type ModuleType, type OperationalModuleType} from '@agenda-app/client';
+import {useQueryClient} from '@tanstack/react-query';
+import {Outlet, Link, useRouterState, createFileRoute, redirect} from '@tanstack/react-router';
 import {
     BarChart3,
     Building2,
@@ -9,6 +10,7 @@ import {
     ChevronRight,
     ClipboardList,
     List,
+    HeartHandshake,
     Home,
     LifeBuoy,
     LogOut,
@@ -84,6 +86,7 @@ const NAV_GROUPS: NavGroup[] = [
                 permission: 'appointment:view',
                 clinicModule: 'RECEPTION',
             },
+            {icon: HeartHandshake, labelKey: 'nav.recovery', path: '/recovery', permission: 'recovery:view'},
             {
                 icon: Calendar,
                 labelKey: 'nav.agenda',
@@ -405,20 +408,22 @@ function SidebarContent({onNavigate, inline = false}: {onNavigate?: () => void; 
     const routerState = useRouterState();
     const currentPath = routerState.location.pathname;
     const currentSearch = routerState.location.search;
-    const navigate = useNavigate();
     const setAuth = useAppStore((s) => s.setAuth);
     const colorMode = useAppStore((s) => s.colorMode);
     const setColorMode = useAppStore((s) => s.setColorMode);
     const {isSolo} = useAccount();
 
-    const handleLogout = () => {
-        setAuth(false, null);
-        onNavigate?.();
-        navigate({to: '/auth/login'}).catch((error: unknown) => {
-            // eslint-disable-next-line no-console -- defensive logging; navigate rejection here means the router is in an unrecoverable state
-            console.error('Logout navigation failed', error);
-        });
-    };
+    const queryClient = useQueryClient();
+    const signOut = useSignOut({
+        mutation: {
+            onSuccess: () => {
+                setAuth(false);
+                queryClient.clear();
+                onNavigate?.();
+                window.location.replace('/auth/login');
+            },
+        },
+    });
 
     return (
         <div className={styles.sidebarInner}>
@@ -461,7 +466,13 @@ function SidebarContent({onNavigate, inline = false}: {onNavigate?: () => void; 
                     )}
                     {colorMode === 'dark' ? t('theme.light') : t('theme.dark')}
                 </Button>
-                <Button type="button" variant="ghost" className={styles.sidebarAction} onClick={handleLogout}>
+                <Button
+                    type="button"
+                    variant="ghost"
+                    className={styles.sidebarAction}
+                    disabled={signOut.isPending}
+                    onClick={() => signOut.mutate()}
+                >
                     <LogOut aria-hidden className={icon} />
                     {t('nav.logout')}
                 </Button>

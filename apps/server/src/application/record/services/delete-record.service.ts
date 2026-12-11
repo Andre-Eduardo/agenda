@@ -3,6 +3,7 @@ import {z} from 'zod';
 import {ApplicationService, Command} from '@application/@shared/application.service';
 import {assertEntityBelongsToClinic} from '@application/@shared/validators/cross-tenant.validator';
 import {PatientAccessChecker} from '@application/clinic-patient-access/services/patient-access-checker.service';
+import {RecordAuthorAccess} from '@application/clinic-patient-access/services/record-author-access.service';
 import {getRecordSchema} from '@application/record/dtos';
 import {ResourceNotFoundException} from '@domain/@shared/exceptions';
 import {Transactional} from '@domain/@shared/repository';
@@ -17,6 +18,7 @@ export class DeleteRecordService implements ApplicationService<DeleteRecordDto> 
     constructor(
         private readonly patientAccessChecker: PatientAccessChecker,
         private readonly recordRepository: RecordRepository,
+        private readonly recordAuthorAccess: RecordAuthorAccess,
         private readonly eventDispatcher: EventDispatcher
     ) {}
 
@@ -32,6 +34,9 @@ export class DeleteRecordService implements ApplicationService<DeleteRecordDto> 
 
         assertEntityBelongsToClinic(record.clinicId, actor.clinicId);
         await this.patientAccessChecker.assertCanAccess(actor, PatientId.from(record.patientId.toString()), 'write');
+
+        // Registro sigiloso (F22): só o autor apaga o rascunho; o gestor não vê nem remove.
+        if (record.isAuthorOnly()) await this.recordAuthorAccess.assertCanWrite(actor, record);
 
         record.delete();
 

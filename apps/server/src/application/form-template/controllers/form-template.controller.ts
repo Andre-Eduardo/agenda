@@ -10,6 +10,7 @@ import {ValidatedParam, ZodValidationPipe} from '@application/@shared/validation
 import {entityId} from '@application/@shared/validation/schemas';
 import {
     FormTemplateDto,
+    PhysiotherapyPresetsDto,
     FormTemplateVersionDto,
     CreateFormTemplateInputDto,
     SearchFormTemplatesDto,
@@ -65,6 +66,17 @@ export class FormTemplateController {
         @Query(new ZodValidationPipe(searchFormTemplatesSchema)) query: SearchFormTemplatesDto
     ): Promise<PaginatedDto<FormTemplateDto>> {
         return this.searchService.execute({actor, payload: query});
+    }
+
+    @ApiOperation({
+        summary: 'Presets of the structured physiotherapy fields (goniometry, MRC, special tests, body map)',
+        operationId: 'getPhysiotherapyPresets',
+        responses: [{status: 200, description: 'Physiotherapy presets', type: PhysiotherapyPresetsDto}],
+    })
+    @Authorize(FormTemplatePermission.VIEW)
+    @Get('physiotherapy-presets')
+    getPhysiotherapyPresets(): PhysiotherapyPresetsDto {
+        return new PhysiotherapyPresetsDto();
     }
 
     @ApiOperation({
@@ -130,7 +142,7 @@ export class FormTemplateController {
     @ApiOperation({
         summary: 'List all versions of a template',
         parameters: [entityIdParam('Template ID', 'templateId')],
-        responses: [{status: 200, description: 'List of versions'}],
+        responses: [{status: 200, description: 'List of versions', type: FormTemplateVersionDto, isArray: true}],
     })
     @Authorize(FormTemplatePermission.VIEW)
     @Get(':templateId/versions')

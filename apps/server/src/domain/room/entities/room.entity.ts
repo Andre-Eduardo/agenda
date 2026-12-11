@@ -11,7 +11,7 @@ import type {ClinicId} from '@domain/clinic/entities';
 import {RoomChangedEvent, RoomCreatedEvent, RoomDeletedEvent} from '@domain/room/events';
 
 export type RoomProps = EntityProps<Room>;
-export type CreateRoom = CreateEntity<Room>;
+export type CreateRoom = Omit<CreateEntity<Room>, 'capacity'> & {capacity?: number};
 export type UpdateRoom = Partial<RoomProps>;
 
 /**
@@ -22,12 +22,14 @@ export class Room extends AggregateRoot<RoomId> {
     clinicId: ClinicId;
     name: string;
     active: boolean;
+    capacity: number;
 
     constructor(props: AllEntityProps<Room>) {
         super(props);
         this.clinicId = props.clinicId;
         this.name = props.name;
         this.active = props.active ?? true;
+        this.capacity = props.capacity;
         this.validate();
     }
 
@@ -38,6 +40,7 @@ export class Room extends AggregateRoot<RoomId> {
             ...props,
             id: RoomId.generate(),
             active: props.active ?? true,
+            capacity: props.capacity ?? 1,
             createdAt: now,
             updatedAt: now,
             deletedAt: null,
@@ -54,6 +57,8 @@ export class Room extends AggregateRoot<RoomId> {
         if (props.name !== undefined) this.name = props.name;
 
         if (props.active !== undefined) this.active = props.active;
+
+        if (props.capacity !== undefined) this.capacity = props.capacity;
 
         this.validate();
         this.addEvent(new RoomChangedEvent({oldState, newState: this}));
@@ -76,6 +81,7 @@ export class Room extends AggregateRoot<RoomId> {
             clinicId: this.clinicId.toJSON(),
             name: this.name,
             active: this.active,
+            capacity: this.capacity,
             createdAt: this.createdAt.toJSON(),
             updatedAt: this.updatedAt.toJSON(),
             deletedAt: this.deletedAt?.toJSON() ?? null,

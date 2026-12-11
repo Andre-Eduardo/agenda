@@ -25,6 +25,9 @@ export type Procedure = ProcedureDetails & {
     id: ProcedureId;
     clinicId: ClinicId;
     active: boolean;
+    /** Dias até o retorno esperado depois do atendimento (F10). Null = sem retorno esperado. */
+    returnCycleDays: number | null;
+    maxConcurrentPatients: number;
 };
 
 export type ScheduledProcedure = Readonly<Omit<ProcedureDetails, 'durationMinutes'> & {id: string}>;

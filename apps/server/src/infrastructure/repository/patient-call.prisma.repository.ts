@@ -90,6 +90,8 @@ export class PatientCallPrismaRepository extends PrismaRepository implements Pat
             soundEnabled: identity.soundEnabled,
             showRecentCalls: identity.showRecentCalls,
             displaySeconds: identity.displaySeconds,
+            voiceEnabled: identity.voiceEnabled,
+            voiceTemplate: identity.voiceTemplate,
             clinicLogoUrl: publicLogo(clinic?.logoUrl ?? null),
             enabled: panel !== null && panel.enabledAt !== null,
             publicToken: panel?.publicToken ?? null,
@@ -143,6 +145,8 @@ export class PatientCallPrismaRepository extends PrismaRepository implements Pat
                 useClinicLogo: true,
                 soundEnabled: true,
                 showRecentCalls: true,
+                voiceEnabled: true,
+                voiceTemplate: true,
                 clinic: {select: {logoUrl: true}},
             },
         });
@@ -159,7 +163,7 @@ export class PatientCallPrismaRepository extends PrismaRepository implements Pat
                 appointment: {
                     clinicId: panel.clinicId,
                     deletedAt: null,
-                    status: {notIn: ['CANCELLED', 'NO_SHOW']},
+                    status: {notIn: ['CANCELLED', 'NO_SHOW', 'LEFT']},
                     patient: {clinicId: panel.clinicId, deletedAt: null, person: {deletedAt: null}},
                 },
             },
@@ -189,6 +193,8 @@ export class PatientCallPrismaRepository extends PrismaRepository implements Pat
             foregroundColor: panel.foregroundColor,
             backgroundColor: panel.backgroundColor,
             soundEnabled: panel.soundEnabled,
+            voiceEnabled: panel.voiceEnabled,
+            voiceTemplate: panel.voiceTemplate,
             logoUrl: panel.useClinicLogo ? publicLogo(panel.clinic.logoUrl) : null,
             call: announcement && {
                 ...toPublicCall(announcement),
@@ -235,6 +241,13 @@ export class PatientCallPrismaRepository extends PrismaRepository implements Pat
         });
 
         return entry.closedAt === null;
+    }
+
+    async reopenEntry(clinicId: ClinicId, appointmentId: AppointmentId): Promise<void> {
+        await this.prisma.patientCallEntry.updateMany({
+            where: {clinicId: clinicId.toString(), appointmentId: appointmentId.toString(), removalReason: null},
+            data: {closedAt: null},
+        });
     }
 
     async findEntry(clinicId: ClinicId, appointmentId: AppointmentId): Promise<PatientCallEntry | null> {

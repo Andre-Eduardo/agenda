@@ -23,10 +23,14 @@ export class GetRecordTool implements AgentTool<Input, Output> {
 
     constructor(private readonly recordRepository: RecordRepository) {}
 
-    async execute(input: Input, _context: ToolContext): Promise<Output> {
+    async execute(input: Input, context: ToolContext): Promise<Output> {
         const record = await this.recordRepository.findById(RecordId.from(input.recordId));
+        const clinicId = context.clinicId ?? context.actor.clinicId;
 
-        return {record: record ? toRecordView(record) : null};
+        // Outra clínica ou registro sigiloso (F22): para a IA, o registro não existe.
+        if (record === null || !record.clinicId.equals(clinicId) || record.isAuthorOnly()) return {record: null};
+
+        return {record: toRecordView(record)};
     }
 }
 

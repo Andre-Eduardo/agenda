@@ -65,6 +65,21 @@ export type CheckinAppointmentResult = {
      */
     calledAt: string | null;
     /**
+     * When the professional started care
+     * @nullable
+     */
+    startedAt: string | null;
+    /**
+     * When the patient left without care
+     * @nullable
+     */
+    leftAt: string | null;
+    /**
+     * Why the patient left without care
+     * @nullable
+     */
+    leftReason: string | null;
+    /**
      * Financial status of the appointment payment, null if no payment registered
      * @nullable
      */
@@ -76,5 +91,15 @@ export type CheckinAppointmentResult = {
      * @nullable
      */
     roomId: string | null;
+    /**
+     * Session series this appointment belongs to
+     * @nullable
+     */
+    seriesId: string | null;
+    /**
+     * Position in the series, starting at 1
+     * @nullable
+     */
+    seriesIndex: number | null;
     inPatientCallQueue: boolean;
 };

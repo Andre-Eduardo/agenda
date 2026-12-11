@@ -3,7 +3,7 @@ import {ApplicationService, Command} from '@application/@shared/application.serv
 import {assertEntityBelongsToClinic} from '@application/@shared/validators/cross-tenant.validator';
 import {PatientAccessChecker} from '@application/clinic-patient-access/services/patient-access-checker.service';
 import {ClinicalDocumentDto} from '@application/clinical-document/dtos';
-import {ResourceNotFoundException} from '@domain/@shared/exceptions';
+import {AccessDeniedException, AccessDeniedReason, ResourceNotFoundException} from '@domain/@shared/exceptions';
 import {ClinicalDocumentRepository} from '@domain/clinical-document/clinical-document.repository';
 import {ClinicalDocumentId} from '@domain/clinical-document/entities';
 import {EventDispatcher} from '@domain/event';
@@ -27,6 +27,10 @@ export class CancelDocumentService implements ApplicationService<CancelDocumentD
 
         assertEntityBelongsToClinic(document.clinicId, actor.clinicId);
         await this.patientAccessChecker.assertCanAccess(actor, document.patientId, 'write');
+
+        if (document.isConfidential() && !document.createdByMemberId.equals(actor.clinicMemberId)) {
+            throw new AccessDeniedException('Confidential document access denied.', AccessDeniedReason.NOT_ALLOWED);
+        }
 
         document.cancel();
 

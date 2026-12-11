@@ -37,8 +37,10 @@ import {
     Download,
     Printer,
     Archive,
+    Lock,
     Sparkles,
     TriangleAlert,
+    Hourglass,
 } from 'lucide-react';
 import {useTranslation} from 'react-i18next';
 import {AvatarInitials, avatarColorVariants} from '@/components/ui/componentes/avatar';
@@ -77,6 +79,12 @@ import {PatientAlertsSection} from '@/views/modules/patients/components/Clinical
 import {PROFILE_FIELDS} from '@/views/modules/patients/components/ClinicalData/PatientClinicalPreview';
 import {CommunicationPreferencesSection} from '@/views/modules/patients/components/CommunicationPreferencesSection';
 import {PatientPlansSection} from '@/views/modules/patients/components/PatientPlansSection';
+import {
+    CONFIDENTIAL_HINT,
+    CONFIDENTIAL_LABEL,
+    recordKindLabel,
+} from '@/views/modules/patients/components/records/recordConfidentiality';
+import {AddToWaitlistDialog} from '@/views/modules/waitlist/components/AddToWaitlistDialog';
 import {
     emptySectionPy,
     errorText,
@@ -236,6 +244,8 @@ const recordRow = css({
     _last: {borderBottomWidth: '0', pb: '0'},
 });
 
+const recordRowRedacted = css({cursor: 'default', opacity: '0.8'});
+
 const recordDateText = css({fontSize: 'sm', fontWeight: 'medium', lineHeight: '[1.2]', color: 'text.primary'});
 const recordTime = css({
     mt: '[2px]',
@@ -273,6 +283,21 @@ const recordAiTag = css({
     py: '[1px]',
     fontSize: 'xs',
     color: 'ai.text',
+});
+
+const recordConfidentialTag = css({
+    display: 'inline-flex',
+    alignItems: 'center',
+    gap: '1',
+    rounded: 'badge',
+    borderWidth: '1px',
+    borderStyle: 'solid',
+    borderColor: 'border',
+    bg: 'bg.page',
+    px: '2',
+    py: '[1px]',
+    fontSize: 'xs',
+    color: 'text.secondary',
 });
 
 const recordSummary = css({
@@ -643,18 +668,26 @@ function RecordsContent({
                 const description = asDisplayStr(r.description);
                 const title = asDisplayStr(r.title);
                 const isAI = r.source === 'IMPORT';
+                const isConfidential = r.confidentiality === 'AUTHOR_ONLY';
+                const typeLabel =
+                    recordKindLabel(r.recordKind) ??
+                    (r.attendanceType ? attendanceTypeLabel(r.attendanceType) : 'Consulta');
 
                 return (
                     <div
                         key={r.id}
                         data-record-row
-                        className={recordRow}
-                        onClick={() =>
-                            navigate({
+                        aria-disabled={r.redacted || undefined}
+                        className={cx(recordRow, r.redacted && recordRowRedacted)}
+                        onClick={() => {
+                            // Registro sigiloso de outro autor: só se sabe que houve atendimento.
+                            if (r.redacted) return;
+
+                            void navigate({
                                 to: '/patients/$patientId/records/$recordId',
                                 params: {patientId, recordId: r.id},
-                            })
-                        }
+                            });
+                        }}
                     >
                         <div className={textRight}>
                             <div className={recordDateText}>{formatDateShort(eventDate)}</div>
@@ -663,9 +696,13 @@ function RecordsContent({
                         <div className={recordDotBase} style={{boxShadow: '0 0 0 3px var(--color-primary-surface)'}} />
                         <div className={minW0}>
                             <div className={recordTags}>
-                                <span className={recordTypeTag}>
-                                    {r.attendanceType ? attendanceTypeLabel(r.attendanceType) : 'Consulta'}
-                                </span>
+                                <span className={recordTypeTag}>{typeLabel}</span>
+                                {isConfidential && (
+                                    <span className={recordConfidentialTag} title={CONFIDENTIAL_HINT}>
+                                        <Lock className={icon11} />
+                                        {CONFIDENTIAL_LABEL}
+                                    </span>
+                                )}
                                 {isAI && (
                                     <span className={recordAiTag}>
                                         <Sparkles className={icon11} />
@@ -675,7 +712,7 @@ function RecordsContent({
                             </div>
                             <p className={recordSummary}>{title ?? description ?? 'Sem descrição'}</p>
                         </div>
-                        <ChevronRight className={recordChevron} />
+                        {!r.redacted && <ChevronRight className={recordChevron} />}
                     </div>
                 );
             })}
@@ -815,6 +852,8 @@ function PatientProfile({patient}: {patient: Patient}) {
     const canEditProfile = useCan({has: 'clinical-profile:update'}) && canWriteClinicalData;
     const canReadAlerts = useCan({has: 'patient-alert:view'}) && canReadClinicalData;
     const [profileDialogOpen, setProfileDialogOpen] = useState(false);
+    const canManageWaitlist = useCan({has: 'waitlist:manage'});
+    const [waitlistDialogOpen, setWaitlistDialogOpen] = useState(false);
     const clinicalProfile = useGetClinicalProfile(patient.id, {query: {enabled: canReadProfile}});
     const alertsQuery = useSearchPatientAlerts(
         patient.id,
@@ -931,6 +970,12 @@ function PatientProfile({patient}: {patient: Patient}) {
                             <Pencil className={icon4} />
                             Editar cadastro
                         </Button>
+                        {canManageWaitlist && (
+                            <Button variant="outline" size="sm" onClick={() => setWaitlistDialogOpen(true)}>
+                                <Hourglass className={icon4} />
+                                {t('waitlist.addButton')}
+                            </Button>
+                        )}
                         <MoreMenu />
                     </>
                 }
@@ -1091,6 +1136,14 @@ function PatientProfile({patient}: {patient: Patient}) {
                 />
             )}
 
+            {waitlistDialogOpen && (
+                <AddToWaitlistDialog
+                    patientId={patient.id}
+                    patientName={patient.name}
+                    onClose={() => setWaitlistDialogOpen(false)}
+                />
+            )}
+
             {canReadAlerts && (
                 <SectionCard title={t('clinicalData.alerts')}>
                     <PatientAlertsSection key={patient.id} patientId={patient.id} canWrite={canWriteClinicalData} />
@@ -1107,7 +1160,16 @@ function PatientProfile({patient}: {patient: Patient}) {
             </SectionCard>
 
             {/* Formulários clínicos */}
-            <SectionCard title="Formulários clínicos">
+            <SectionCard
+                title="Formulários clínicos"
+                action={
+                    <Button variant="outline" size="sm" asChild>
+                        <Link to="/patients/$patientId/forms" params={{patientId: patient.id}}>
+                            Formulários e escalas
+                        </Link>
+                    </Button>
+                }
+            >
                 <FormsContent isLoading={formsQuery.isLoading} forms={forms} />
             </SectionCard>
 

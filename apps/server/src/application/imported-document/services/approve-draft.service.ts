@@ -5,6 +5,7 @@ import {SubscriptionService} from '@application/subscription/subscription.servic
 import {PreconditionException, ResourceNotFoundException} from '@domain/@shared/exceptions';
 import {DraftEvolutionRepository} from '@domain/draft-evolution/draft-evolution.repository';
 import {EventDispatcher} from '@domain/event';
+import {recordConfidentialityFor} from '@domain/professional-profile/entities';
 import {ProfessionalRepository} from '@domain/professional/professional.repository';
 import {Record, RecordSource} from '@domain/record/entities';
 import {ImportStatus} from '@domain/record/entities/imported-document.entity';
@@ -59,6 +60,7 @@ export class ApproveDraftService implements ApplicationService<GetDraftDto, Draf
             plan: draft.plan,
             freeNotes: draft.freeNotes,
             eventDate: draft.eventDate,
+            confidentiality: recordConfidentialityFor(professional.professionKind),
             source: RecordSource.IMPORT,
             importedDocumentId: draft.importedDocumentId,
             wasHumanEdited: draft.wasHumanEdited,

@@ -1,6 +1,6 @@
 # F25 — Criptografia do texto clínico em repouso
 
-**Status:** ⏳ Pendente · **Esforço:** alto · **Referência:** SensPsi (prontuário com AES-256-GCM e chave própria `RECORDS_ENCRYPTION_KEY`; adulteração detectada pela tag do GCM)
+**Status:** 🚧 Em andamento (fase 1: [#50](https://github.com/Andre-Eduardo/agenda/pull/50)) · **Esforço:** alto · **Referência:** SensPsi (prontuário com AES-256-GCM e chave própria `RECORDS_ENCRYPTION_KEY`; adulteração detectada pela tag do GCM)
 
 ## Objetivo
 Mesmo com acesso ao banco ou a um backup, o texto clínico não pode ser lido sem a chave.
@@ -49,3 +49,37 @@ Mesmo com acesso ao banco ou a um backup, o texto clínico não pode ser lido se
 ## Riscos
 Perda da chave = perda do prontuário. Implementar depois de F22, para definir junto quais campos
 são sigilosos e quais podem ficar indexáveis.
+
+## Como ficou (fase 1, PR #50)
+
+Detalhes de operação em [`docs/clinical-data-encryption.md`](../clinical-data-encryption.md).
+
+- **Chaves:** tabela `clinic_data_key` (migration `20261211140000_clinic_data_key`) com uma DEK
+  por clínica, versionada e cifrada pela KEK `CLINICAL_DATA_KEK` (`CLINICAL_DATA_KEK_ID`,
+  `CLINICAL_DATA_PREVIOUS_KEKS` para rotação). Produção não sobe sem a KEK (`EnvConfigService`).
+- **Cifra:** AES-256-GCM, formato `v1:<dek>:<iv>:<ct>:<tag>`, AAD
+  `clinicId:tabela:id:campo`. Port `ClinicalCipher` no domínio; `AesGcmClinicalCipher`,
+  `ClinicDataKeyStore` e `transformClinicalFields` em `infrastructure/crypto`.
+- **Prontuário:** `RecordPrismaRepository` cifra `title`, `description`, `subjective`,
+  `objective`, `assessment`, `plan` e `freeNotes` ao gravar e decifra ao ler. Valores antigos em
+  claro continuam legíveis.
+- **Busca por termo:** feita na aplicação sobre os 2000 registros mais recentes que passam pelos
+  outros filtros.
+- **Migração e rotação:** `clinical-data:encrypt` (lotes, idempotente, retomável, `--dry-run`),
+  `clinical-data:verify` (amostra) e `clinical-data:rewrap-keys`.
+- **Testes:** unitários da cifra (ida e volta, adulteração, AAD errado, outra clínica, rotação,
+  KEK errada, valor legado) e da configuração de produção; BDD
+  `test/features/record/encryption.feature` (banco só com texto cifrado, atualização, busca por
+  termo, registro legado).
+- Runbooks: `docs/backup-restore-runbook.md` e `docs/deploy-producao.md` citam a KEK.
+
+## Desvios e pendências
+
+- Esta fase cobre só a tabela `record`. Ficam para as próximas fases: rascunhos de IA
+  (`DraftEvolution`), formulários (`PatientForm`, `FormFieldIndex`), documentos clínicos,
+  trechos da IA (`KnowledgeChunk`, `PatientContextChunk`) e triagem. Por isso a feature segue
+  "em andamento" no roadmap.
+- A KEK vem de variável de ambiente; KMS ficou para depois.
+- Sem coluna `encryptionVersion`: o prefixo `v1:` marca o que já foi cifrado.
+- Teste de carga de listagem e troca das DEKs (recifrar dados) não foram feitos.
+

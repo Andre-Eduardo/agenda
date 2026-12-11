@@ -23,4 +23,8 @@ export const CreateFormTemplateVersionInputDtoDefinitionJsonSectionsItemFieldsIt
     file: 'file',
     score: 'score',
     computed: 'computed',
+    goniometry: 'goniometry',
+    muscle_strength: 'muscle_strength',
+    special_tests: 'special_tests',
+    body_map: 'body_map',
 } as const;

@@ -12,6 +12,8 @@ export type AppointmentReportByProfessional = {
     completed: number;
     cancelled: number;
     noShow: number;
+    /** Arrived and left without care (counts as an absence) */
+    left: number;
     pending: number;
     /** @nullable */
     attendanceRate: number | null;

@@ -3,13 +3,17 @@ import {
     CreateRecordDtoAttendanceType,
     CreateRecordDtoClinicalStatus,
     CreateRecordDtoConductTagsItem,
+    CreateRecordDtoConfidentiality,
+    type CreateRecordDtoRecordKind,
     CreateRecordDtoTemplateType,
     useCreateRecord,
     useGetAppointment,
     useGetPatient,
     useSearchProfessionals,
     type Patient,
+    type ProfessionRecordSection,
     type Professional,
+    type RecordSectionField,
 } from '@agenda-app/client';
 import type {UseQueryResult} from '@tanstack/react-query';
 import {createFileRoute, useNavigate, Link} from '@tanstack/react-router';
@@ -53,8 +57,10 @@ import {NativeSelect} from '@/components/ui/componentes/native-select';
 import {PageHeader} from '@/components/ui/componentes/page-header';
 import {Skeleton} from '@/components/ui/componentes/skeleton';
 import {Textarea} from '@/components/ui/componentes/textarea';
+import {useProfessionProfile} from '@/hooks/useProfessionProfile';
 import {cx} from '@/styled-system/css';
 import {PatientClinicalPreview} from '@/views/modules/patients/components/ClinicalData/PatientClinicalPreview';
+import {CONFIDENTIAL_HINT} from '@/views/modules/patients/components/records/recordConfidentiality';
 import {
     ConductGrid,
     FooterBar,
@@ -151,7 +157,122 @@ const CONDUCT_TAGS: Array<{value: CreateRecordDtoConductTagsItem; label: string;
         label: 'Retorno agendado',
         icon: <CalendarClock className={icon13} />,
     },
+    // Condutas da fisioterapia (F20): aparecem só quando o perfil da profissão as oferece.
+    {
+        value: CreateRecordDtoConductTagsItem.KINESIOTHERAPY,
+        label: 'Cinesioterapia',
+        icon: <Activity className={icon13} />,
+    },
+    {
+        value: CreateRecordDtoConductTagsItem.MANUAL_THERAPY,
+        label: 'Terapia manual',
+        icon: <Activity className={icon13} />,
+    },
+    {
+        value: CreateRecordDtoConductTagsItem.MYOFASCIAL_RELEASE,
+        label: 'Liberação miofascial',
+        icon: <Activity className={icon13} />,
+    },
+    {
+        value: CreateRecordDtoConductTagsItem.ELECTROTHERAPY,
+        label: 'Eletroterapia/TENS',
+        icon: <Activity className={icon13} />,
+    },
+    {
+        value: CreateRecordDtoConductTagsItem.THERAPEUTIC_ULTRASOUND,
+        label: 'Ultrassom terapêutico',
+        icon: <Activity className={icon13} />,
+    },
+    {
+        value: CreateRecordDtoConductTagsItem.LASER_THERAPY,
+        label: 'Laserterapia',
+        icon: <Activity className={icon13} />,
+    },
+    {
+        value: CreateRecordDtoConductTagsItem.CRYOTHERAPY,
+        label: 'Crioterapia',
+        icon: <Activity className={icon13} />,
+    },
+    {
+        value: CreateRecordDtoConductTagsItem.THERMOTHERAPY,
+        label: 'Termoterapia',
+        icon: <Activity className={icon13} />,
+    },
+    {
+        value: CreateRecordDtoConductTagsItem.TAPING,
+        label: 'Bandagem',
+        icon: <Activity className={icon13} />,
+    },
+    {
+        value: CreateRecordDtoConductTagsItem.CLINICAL_PILATES,
+        label: 'Pilates clínico',
+        icon: <Activity className={icon13} />,
+    },
+    {
+        value: CreateRecordDtoConductTagsItem.PROPRIOCEPTIVE_TRAINING,
+        label: 'Treino proprioceptivo',
+        icon: <Activity className={icon13} />,
+    },
+    {
+        value: CreateRecordDtoConductTagsItem.NEURAL_MOBILIZATION,
+        label: 'Mobilização neural',
+        icon: <Activity className={icon13} />,
+    },
+    {
+        value: CreateRecordDtoConductTagsItem.HOME_EXERCISES,
+        label: 'Exercícios domiciliares',
+        icon: <Activity className={icon13} />,
+    },
 ];
+
+/** Seções usadas enquanto o perfil da profissão carrega (perfil de medicina). */
+const DEFAULT_RECORD_SECTIONS: ProfessionRecordSection[] = [
+    {
+        field: 'subjective',
+        letter: 's',
+        title: 'Subjetivo',
+        hint: 'O que o paciente diz.',
+        placeholder: 'Queixa principal, história da doença atual, sintomas relatados pelo paciente…',
+    },
+    {
+        field: 'objective',
+        letter: 'o',
+        title: 'Objetivo',
+        hint: 'O que você observa e examina.',
+        placeholder: 'Exame físico, achados clínicos, resultados de exames…',
+    },
+    {
+        field: 'assessment',
+        letter: 'a',
+        title: 'Avaliação',
+        hint: 'Sua interpretação clínica.',
+        placeholder: 'Hipóteses diagnósticas, diagnóstico principal, diagnósticos diferenciais…',
+    },
+    {
+        field: 'plan',
+        letter: 'p',
+        title: 'Plano',
+        hint: 'Conduta definida.',
+        placeholder: 'Tratamento, medicações, encaminhamentos, orientações, retorno…',
+    },
+];
+
+type SoapLetter = 's' | 'o' | 'a' | 'p' | 'd';
+
+function toSoapLetter(letter: string): SoapLetter {
+    switch (letter.toLowerCase()) {
+        case 'o':
+            return 'o';
+        case 'a':
+            return 'a';
+        case 'p':
+            return 'p';
+        case 'd':
+            return 'd';
+        default:
+            return 's';
+    }
+}
 
 const VITALS_RANGES = {
     sys: {min: 70, max: 220, label: 'Sistólica (mmHg)'},
@@ -297,6 +418,40 @@ interface PublishSummary {
 
 // ── Sub-components ────────────────────────────────────────────────────────────
 
+function VitalsReference({vitals}: {vitals: VitalsState}) {
+    return (
+        <div className="vitals-ref">
+            <Activity className={icon12} />
+            <span>Vitais aferidos:</span>
+            {vitals.sys && vitals.dia && (
+                <span>
+                    <strong>PA</strong> {vitals.sys}/{vitals.dia}
+                </span>
+            )}
+            {vitals.hr && (
+                <span>
+                    <strong>FC</strong> {vitals.hr} bpm
+                </span>
+            )}
+            {vitals.spo2 && (
+                <span>
+                    <strong>SpO₂</strong> {vitals.spo2}%
+                </span>
+            )}
+            {vitals.temp && (
+                <span>
+                    <strong>T</strong> {vitals.temp}°C
+                </span>
+            )}
+            {vitals.weight && (
+                <span>
+                    <strong>Peso</strong> {vitals.weight} kg
+                </span>
+            )}
+        </div>
+    );
+}
+
 function SoapField({
     letter,
     title,
@@ -306,7 +461,7 @@ function SoapField({
     placeholder,
     children,
 }: {
-    letter: 's' | 'o' | 'a' | 'p';
+    letter: SoapLetter;
     title: string;
     hint: string;
     value: string;
@@ -542,7 +697,14 @@ export function NewEvolutionPage() {
         );
     }
 
-    return <NewEvolutionForm key={appointmentId ?? patientId} patient={patient} appointmentId={appointmentId} />;
+    return (
+        <NewEvolutionForm
+            key={appointmentId ?? patientId}
+            patient={patient}
+            appointmentId={appointmentId}
+            attendedByMemberId={appointment.data?.attendedByMemberId}
+        />
+    );
 }
 
 function PageSkeleton() {
@@ -567,7 +729,15 @@ function PageSkeleton() {
     );
 }
 
-function NewEvolutionForm({patient, appointmentId}: {patient: Patient; appointmentId?: string}) {
+function NewEvolutionForm({
+    patient,
+    appointmentId,
+    attendedByMemberId,
+}: {
+    patient: Patient;
+    appointmentId?: string;
+    attendedByMemberId?: string;
+}) {
     const navigate = useNavigate();
     const professionalsQuery = useSearchProfessionals(
         {
@@ -579,6 +749,9 @@ function NewEvolutionForm({patient, appointmentId}: {patient: Patient; appointme
         {query: {enabled: !appointmentId}}
     ) as unknown as UseQueryResult<{data: Professional[]; totalCount: number}>;
     const currentProfessional = professionalsQuery.data?.data?.[0];
+    const {profile} = useProfessionProfile(attendedByMemberId ?? currentProfessional?.clinicMemberId);
+    const recordSections = profile?.recordSections ?? DEFAULT_RECORD_SECTIONS;
+    const conductOptions = profile ? CONDUCT_TAGS.filter((t) => profile.conductTags.includes(t.value)) : CONDUCT_TAGS;
 
     // ── Form state ─────────────────────────────────────────────────────────────
     const today = new Date();
@@ -591,6 +764,19 @@ function NewEvolutionForm({patient, appointmentId}: {patient: Patient; appointme
     const [attendanceType, setAttendanceType] = useState<CreateRecordDtoAttendanceType>(
         CreateRecordDtoAttendanceType.FOLLOW_UP
     );
+    // Tipos de registro e sigilo vêm do perfil da profissão (F22).
+    const recordKinds = profile?.recordKinds ?? [];
+    const [chosenRecordKind, setChosenRecordKind] = useState<CreateRecordDtoRecordKind | null>(null);
+    const recordKind =
+        chosenRecordKind ??
+        recordKinds.find((option) => option.kind === 'SESSION_EVOLUTION')?.kind ??
+        recordKinds[0]?.kind ??
+        null;
+    const confidentialByDefault = profile?.confidentialByDefault ?? false;
+    const [chosenConfidentiality, setChosenConfidentiality] = useState<CreateRecordDtoConfidentiality>(
+        CreateRecordDtoConfidentiality.STANDARD
+    );
+    const confidentiality = confidentialByDefault ? CreateRecordDtoConfidentiality.AUTHOR_ONLY : chosenConfidentiality;
 
     const [vitals, setVitals] = useState<VitalsState>({
         sys: '',
@@ -607,6 +793,13 @@ function NewEvolutionForm({patient, appointmentId}: {patient: Patient; appointme
     const [objective, setObjective] = useState('');
     const [assessment, setAssessment] = useState('');
     const [plan, setPlan] = useState('');
+    const sectionValues: Record<RecordSectionField, string> = {subjective, objective, assessment, plan};
+    const sectionSetters: Record<RecordSectionField, (v: string) => void> = {
+        subjective: setSubjective,
+        objective: setObjective,
+        assessment: setAssessment,
+        plan: setPlan,
+    };
 
     const [clinicalStatus, setClinicalStatus] = useState<CreateRecordDtoClinicalStatus>(
         CreateRecordDtoClinicalStatus.STABLE
@@ -722,8 +915,10 @@ function NewEvolutionForm({patient, appointmentId}: {patient: Patient; appointme
                 patientId: patient.id,
                 responsibleProfessionalId,
                 appointmentId,
-                templateType: CreateRecordDtoTemplateType.SOAP,
+                templateType: profile?.recordTemplate ?? CreateRecordDtoTemplateType.SOAP,
                 attendanceType,
+                recordKind: recordKind ?? undefined,
+                confidentiality,
                 clinicalStatus,
                 conductTags: conductTags.length > 0 ? conductTags : undefined,
                 subjective: subjective || undefined,
@@ -874,6 +1069,46 @@ function NewEvolutionForm({patient, appointmentId}: {patient: Patient; appointme
                                     ))}
                                 </NativeSelect>
                             </Field>
+                            {recordKinds.length > 0 && (
+                                <Field label="Tipo de registro" required cols={6}>
+                                    <NativeSelect
+                                        aria-label="Tipo de registro"
+                                        value={recordKind ?? ''}
+                                        onChange={(e) => {
+                                            const option = recordKinds.find((o) => o.kind === e.target.value);
+
+                                            if (option) setChosenRecordKind(option.kind);
+                                        }}
+                                    >
+                                        {recordKinds.map((o) => (
+                                            <option key={o.kind} value={o.kind}>
+                                                {o.label}
+                                            </option>
+                                        ))}
+                                    </NativeSelect>
+                                </Field>
+                            )}
+                            <Field
+                                label="Sigilo"
+                                cols={6}
+                                hint={confidentiality === 'AUTHOR_ONLY' ? CONFIDENTIAL_HINT : undefined}
+                            >
+                                <NativeSelect
+                                    aria-label="Sigilo"
+                                    value={confidentiality}
+                                    disabled={confidentialByDefault}
+                                    onChange={(e) =>
+                                        setChosenConfidentiality(
+                                            e.target.value === 'AUTHOR_ONLY'
+                                                ? CreateRecordDtoConfidentiality.AUTHOR_ONLY
+                                                : CreateRecordDtoConfidentiality.STANDARD
+                                        )
+                                    }
+                                >
+                                    <option value="STANDARD">Padrão</option>
+                                    <option value="AUTHOR_ONLY">Sigiloso (só eu leio)</option>
+                                </NativeSelect>
+                            </Field>
                         </FormGrid>
                     </SectionCard>
 
@@ -1014,81 +1249,30 @@ function NewEvolutionForm({patient, appointmentId}: {patient: Patient; appointme
                                 <FileText className={icon14} />
                             </span>
                             <div className="right">
-                                <h2 className="title">Evolução clínica · SOAP</h2>
+                                <h2 className="title">{profile?.recordTitle ?? 'Evolução clínica (SOAP)'}</h2>
                                 <div className="sub">
-                                    Subjetivo, Objetivo, Avaliação, Plano. Os campos crescem conforme você escreve.
+                                    {recordSections.map((section) => section.title).join(', ')}. Os campos crescem
+                                    conforme você escreve.
                                 </div>
                             </div>
                         </div>
 
                         <SoapStack>
-                            <SoapField
-                                letter="s"
-                                title="Subjetivo"
-                                hint="O que o paciente diz."
-                                value={subjective}
-                                onChange={setSubjective}
-                                placeholder="Queixa principal, história da doença atual, sintomas relatados pelo paciente…"
-                            />
-
-                            <SoapField
-                                letter="o"
-                                title="Objetivo"
-                                hint="O que você observa e examina."
-                                value={objective}
-                                onChange={setObjective}
-                                placeholder="Exame físico, achados clínicos, resultados de exames…"
-                            >
-                                {vitalsCount > 0 && (
-                                    <div className="vitals-ref">
-                                        <Activity className={icon12} />
-                                        <span>Vitais aferidos:</span>
-                                        {vitals.sys && vitals.dia && (
-                                            <span>
-                                                <strong>PA</strong> {vitals.sys}/{vitals.dia}
-                                            </span>
-                                        )}
-                                        {vitals.hr && (
-                                            <span>
-                                                <strong>FC</strong> {vitals.hr} bpm
-                                            </span>
-                                        )}
-                                        {vitals.spo2 && (
-                                            <span>
-                                                <strong>SpO₂</strong> {vitals.spo2}%
-                                            </span>
-                                        )}
-                                        {vitals.temp && (
-                                            <span>
-                                                <strong>T</strong> {vitals.temp}°C
-                                            </span>
-                                        )}
-                                        {vitals.weight && (
-                                            <span>
-                                                <strong>Peso</strong> {vitals.weight} kg
-                                            </span>
-                                        )}
-                                    </div>
-                                )}
-                            </SoapField>
-
-                            <SoapField
-                                letter="a"
-                                title="Avaliação"
-                                hint="Sua interpretação clínica."
-                                value={assessment}
-                                onChange={setAssessment}
-                                placeholder="Hipóteses diagnósticas, diagnóstico principal, diagnósticos diferenciais…"
-                            />
-
-                            <SoapField
-                                letter="p"
-                                title="Plano"
-                                hint="Conduta definida."
-                                value={plan}
-                                onChange={setPlan}
-                                placeholder="Tratamento, medicações, encaminhamentos, orientações, retorno…"
-                            />
+                            {recordSections.map((section) => (
+                                <SoapField
+                                    key={section.field}
+                                    letter={toSoapLetter(section.letter)}
+                                    title={section.title}
+                                    hint={section.hint}
+                                    value={sectionValues[section.field]}
+                                    onChange={sectionSetters[section.field]}
+                                    placeholder={section.placeholder}
+                                >
+                                    {section.field === 'objective' && vitalsCount > 0 && (
+                                        <VitalsReference vitals={vitals} />
+                                    )}
+                                </SoapField>
+                            ))}
                         </SoapStack>
                     </SectionCard>
 
@@ -1120,7 +1304,7 @@ function NewEvolutionForm({patient, appointmentId}: {patient: Patient; appointme
 
                             <Field label="Conduta" optional cols={12}>
                                 <ConductGrid>
-                                    {CONDUCT_TAGS.map((t) => {
+                                    {conductOptions.map((t) => {
                                         const on = conductTags.includes(t.value);
 
                                         return (

@@ -6,15 +6,19 @@ import type {
     CreateAppointmentDtoType,
     Patient,
     UpdateAppointmentInputDtoType,
+    CancelAppointmentSeriesDtoScope,
 } from '@agenda-app/client';
 import {
     getListAppointmentFollowUpsQueryKey,
     useCallAppointment,
     useCancelAppointment,
+    useCancelAppointmentSeries,
+    useGetAppointmentSeries,
     useCheckinAppointment,
     useCompleteAppointment,
     useConfirmAppointment,
     useCreateAppointment,
+    useGetAppointment,
     useGetClinic,
     useGetCurrentClinicMember,
     RegisterPaymentDtoPaymentMethod,
@@ -36,7 +40,7 @@ import {
 } from '@agenda-app/client';
 import {useQueryClient, type UseQueryResult} from '@tanstack/react-query';
 import {Link, useNavigate} from '@tanstack/react-router';
-import {X, ArrowUpRight, Pencil, Trash2, CircleCheck, CheckCheck, DoorOpen, PhoneCall, UserX} from 'lucide-react';
+import {X, ArrowUpRight, Pencil, Trash2, CircleCheck, CheckCheck, DoorOpen, PhoneCall, Play, UserX} from 'lucide-react';
 import {useTranslation} from 'react-i18next';
 import {toast} from 'sonner';
 import {Badge} from '@/components/ui/componentes/badge';
@@ -98,6 +102,7 @@ import {
 } from '../PaymentLedger';
 import {ProcedureColorDot} from '../ProcedureFields';
 import {useAppointmentProcedure} from '../ProcedureFields/useAppointmentProcedure';
+import {SeriesPanel, type SeriesBase} from './SeriesPanel';
 
 // ─────────────────────────────────────────────────────────────────
 //   Appointment Detail Sheet
@@ -124,13 +129,15 @@ export function AppointmentDetailSheet({
     const {t} = useTranslation();
     const {procedure} = apt.raw;
     const canViewPayment = useCan({has: 'appointment-payment:view'});
+    const {seriesId, seriesIndex} = apt.raw;
+    const series = useGetAppointmentSeries(seriesId ?? '', {query: {enabled: !!seriesId}});
     const patient = patients.find((p) => p.id === apt.patientId);
     const durMin = apt.raw.durationMinutes;
     const durLabel =
         durMin >= 60 ? `${Math.floor(durMin / 60)}h${durMin % 60 ? ` ${durMin % 60}min` : ''}` : `${durMin} min`;
     const [y, mo, da] = apt.date.split('-').map(Number);
     const date = new Date(y, mo - 1, da);
-    const isDone = ['COMPLETED', 'CANCELLED', 'NO_SHOW'].includes(apt.status);
+    const isDone = ['COMPLETED', 'CANCELLED', 'NO_SHOW', 'LEFT'].includes(apt.status);
     const mayViewClinical = useCan({hasAny: ['clinical-profile:view', 'patient-alert:view']});
     const mayCreateRecord = useCan({has: 'record:create'});
     const canCompleteAppointment = useCan({has: 'appointment:update'});
@@ -232,6 +239,19 @@ export function AppointmentDetailSheet({
                                 <span className={styles.sheetKvKey}>Tipo</span>
                                 <span className={styles.sheetKvText}>{TYPE_LABELS[apt.type]}</span>
                             </div>
+                            {seriesId && seriesIndex !== null && (
+                                <div className={styles.sheetKv}>
+                                    <span className={styles.sheetKvKey}>{t('series.title')}</span>
+                                    <span className={styles.sheetKvText}>
+                                        {series.data
+                                            ? t('series.sessionOf', {
+                                                  index: seriesIndex,
+                                                  total: series.data.totalSessions,
+                                              })
+                                            : t('series.session', {index: seriesIndex})}
+                                    </span>
+                                </div>
+                            )}
                         </div>
                     </div>
 
@@ -326,6 +346,17 @@ export function AppointmentDetailSheet({
                                     <PhoneCall className={icon35} /> Chamar
                                 </Button>
                             )}
+                            {apt.status === 'CALLED' && (
+                                <Button
+                                    size="sm"
+                                    variant="outline"
+                                    className={gap1_5}
+                                    disabled={transitionPending}
+                                    onClick={() => runTransition(call, t('attendance.started'))}
+                                >
+                                    <Play className={icon35} /> {t('attendance.start')}
+                                </Button>
+                            )}
                             {apt.status === 'IN_PROGRESS' && canCompleteAppointment && (
                                 <Button
                                     size="sm"
@@ -353,7 +384,10 @@ export function AppointmentDetailSheet({
                                     <Pencil className={icon35} /> Editar
                                 </Button>
                             )}
-                            {(apt.status === 'SCHEDULED' || apt.status === 'CONFIRMED' || apt.status === 'ARRIVED') && (
+                            {(apt.status === 'SCHEDULED' ||
+                                apt.status === 'CONFIRMED' ||
+                                apt.status === 'ARRIVED' ||
+                                apt.status === 'CALLED') && (
                                 <Button size="sm" variant="outline" className={styles.cancelBtn} onClick={onCancel}>
                                     <Trash2 className={icon35} /> Cancelar consulta
                                 </Button>
@@ -941,6 +975,7 @@ export function EditAppointmentDialog({apt, onClose, onSaved}: EditDialogProps) 
 // ─────────────────────────────────────────────────────────────────
 //   New Appointment Dialog
 // ─────────────────────────────────────────────────────────────────
+const repeatToggle = css({display: 'flex', alignItems: 'center', gap: '2', fontSize: 'sm'});
 const followUpPlan = css({whiteSpace: 'pre-wrap', overflowWrap: 'anywhere', fontSize: 'sm', mt: '1'});
 
 interface AppointmentFollowUpContext {
@@ -962,7 +997,9 @@ export function NewAppointmentDialog({prefill, defaultMemberId, followUp, onClos
     const {t} = useTranslation();
     const today = fmtDate(new Date());
     const [patientSearch, setPatientSearch] = useState('');
-    const [selectedPatient, setSelectedPatient] = useState<Patient | null>(followUp?.patient ?? null);
+    const [selectedPatient, setSelectedPatient] = useState<Patient | null>(
+        followUp?.patient ?? prefill?.patient ?? null
+    );
     const [date, setDate] = useState(prefill?.date ?? today);
     const [startTime, setStartTime] = useState(prefill?.start ?? '09:00');
     const [durMin, setDurMin] = useState(60);
@@ -971,6 +1008,7 @@ export function NewAppointmentDialog({prefill, defaultMemberId, followUp, onClos
     const requiresProcedure = type === 'PROCEDURE';
     const [note, setNote] = useState('');
     const [showDrop, setShowDrop] = useState(false);
+    const [repeat, setRepeat] = useState(false);
 
     const patientsQ = useSearchPatients(
         {
@@ -1068,6 +1106,29 @@ export function NewAppointmentDialog({prefill, defaultMemberId, followUp, onClos
 
     const handleSave = () => submit(false);
     const submitLabel = followUp ? t('followUp.schedule') : 'Agendar consulta';
+
+    const seriesBase = ((): SeriesBase | null => {
+        if (!repeat || !selectedPatient || !attendedByMemberId || !date || !startTime || !procedure.valid) return null;
+
+        if (requiresProcedure && !procedure.hasProcedure) return null;
+
+        const startAt = localDateTimeToISO(date, startTime);
+        const fields = procedure.buildFields(startAt, durMin);
+
+        return {
+            patientId: selectedPatient.id,
+            attendedByMemberId,
+            type,
+            startDate: date,
+            time: startTime,
+            procedureId: fields.procedureId,
+            durationMinutes: fields.endAt
+                ? Math.round((new Date(fields.endAt).getTime() - new Date(startAt).getTime()) / 60_000)
+                : undefined,
+            note: note || null,
+            roomId: roomManagementEnabled && roomId ? roomId : undefined,
+        };
+    })();
 
     return (
         <>
@@ -1258,12 +1319,32 @@ export function NewAppointmentDialog({prefill, defaultMemberId, followUp, onClos
                                 onChange={(e) => setNote(e.target.value)}
                             />
                         </div>
+
+                        {!followUp && (
+                            <label className={repeatToggle}>
+                                <input
+                                    type="checkbox"
+                                    aria-label={t('series.repeat')}
+                                    checked={repeat}
+                                    onChange={(event) => setRepeat(event.target.checked)}
+                                />
+                                {t('series.repeat')}
+                            </label>
+                        )}
+                        {repeat && (
+                            <SeriesPanel
+                                key={`${date}-${startTime}-${durMin}-${type}-${selectedPatient?.id ?? ''}-${attendedByMemberId}`}
+                                base={seriesBase}
+                                onCreated={onSaved}
+                            />
+                        )}
                     </div>
                     <div className={styles.formFooter}>
                         <Button variant="outline" onClick={onClose} disabled={create.isPending}>
                             Cancelar
                         </Button>
                         <Button
+                            hidden={repeat}
                             onClick={handleSave}
                             disabled={
                                 create.isPending ||
@@ -1367,6 +1448,61 @@ export function RecordFollowUpDialog({recordId, onDismiss}: {recordId: string; o
     );
 }
 
+/**
+ * Agenda o retorno pedido no desfecho do atendimento (pendência da recepção, F05): mesmo paciente e
+ * mesmo profissional, na data prevista.
+ */
+export function TaskReturnDialog({
+    appointmentId,
+    date,
+    onDismiss,
+    onSaved,
+}: {
+    appointmentId: string;
+    date: string | undefined;
+    onDismiss: () => void;
+    onSaved: () => void;
+}) {
+    const {t} = useTranslation();
+    const appointmentQuery = useGetAppointment(appointmentId);
+    const appointment = appointmentQuery.data;
+    const patientQuery = useGetPatient(appointment?.patientId ?? '', {query: {enabled: !!appointment}});
+
+    if (!appointment || !patientQuery.data) {
+        const failed = appointmentQuery.isError || patientQuery.isError;
+
+        return (
+            <Dialog open onOpenChange={(open) => !open && onDismiss()}>
+                <DialogContent>
+                    <DialogHeader>
+                        <DialogTitle>{t('receptionTasks.bookReturn')}</DialogTitle>
+                        <DialogDescription role="status">
+                            {failed ? t('receptionTasks.returnUnavailable') : t('states.loading')}
+                        </DialogDescription>
+                    </DialogHeader>
+                    <Button variant="outline" onClick={onDismiss}>
+                        {t('actions.close')}
+                    </Button>
+                </DialogContent>
+            </Dialog>
+        );
+    }
+
+    return (
+        <NewAppointmentDialog
+            prefill={{
+                date: date ?? fmtDate(addDays(new Date(), 1)),
+                start: '09:00',
+                attendedByMemberId: appointment.attendedByMemberId,
+                patient: patientQuery.data,
+            }}
+            defaultMemberId={appointment.attendedByMemberId}
+            onClose={onDismiss}
+            onSaved={onSaved}
+        />
+    );
+}
+
 // ─────────────────────────────────────────────────────────────────
 //   Cancel Confirm Dialog
 // ─────────────────────────────────────────────────────────────────
@@ -1377,20 +1513,38 @@ interface CancelDialogProps {
 }
 
 export function CancelDialog({apt, onClose, onCancelled}: CancelDialogProps) {
+    const {t} = useTranslation();
     const [reason, setReason] = useState('');
+    const [scope, setScope] = useState<CancelAppointmentSeriesDtoScope>('ONE');
     const cancel = useCancelAppointment();
+    const cancelSeries = useCancelAppointmentSeries();
+    const {seriesId} = apt.raw;
+    const isPending = cancel.isPending || cancelSeries.isPending;
+
+    const done = () => {
+        toast.success(scope === 'ONE' ? 'Consulta cancelada' : t('series.cancelled'));
+        onCancelled();
+        onClose();
+    };
 
     const handleConfirm = () => {
+        const finalReason = reason || 'Cancelado pelo profissional';
+
+        if (seriesId && scope !== 'ONE') {
+            cancelSeries.mutate(
+                {id: seriesId, data: {scope, appointmentId: apt.id, reason: finalReason}},
+                {
+                    onSuccess: done,
+                    onError: (error) => toast.error(getApiErrorDetail(error) ?? 'Erro ao cancelar consulta'),
+                }
+            );
+
+            return;
+        }
+
         cancel.mutate(
-            {id: apt.id, data: {reason: reason || 'Cancelado pelo profissional'}},
-            {
-                onSuccess: () => {
-                    toast.success('Consulta cancelada');
-                    onCancelled();
-                    onClose();
-                },
-                onError: () => toast.error('Erro ao cancelar consulta'),
-            }
+            {id: apt.id, data: {reason: finalReason}},
+            {onSuccess: done, onError: () => toast.error('Erro ao cancelar consulta')}
         );
     };
 
@@ -1401,6 +1555,24 @@ export function CancelDialog({apt, onClose, onCancelled}: CancelDialogProps) {
                     <DialogTitle>Cancelar consulta</DialogTitle>
                 </DialogHeader>
                 <p className={styles.cancelDialogText}>Tem certeza que deseja cancelar esta consulta?</p>
+                {seriesId && (
+                    <fieldset className={cx(styles.formField, mt2)}>
+                        <legend>{t('series.cancelScope')}</legend>
+                        {(['ONE', 'FOLLOWING', 'ALL'] as const).map((option) => (
+                            <label key={option} className={repeatToggle}>
+                                <input
+                                    type="radio"
+                                    aria-label={t(`series.scope.${option}`)}
+                                    name="series-cancel-scope"
+                                    value={option}
+                                    checked={scope === option}
+                                    onChange={() => setScope(option)}
+                                />
+                                {t(`series.scope.${option}`)}
+                            </label>
+                        ))}
+                    </fieldset>
+                )}
                 <div className={cx(styles.formField, mt2)}>
                     <Label>
                         Motivo <span className={styles.optionalLabel}>opcional</span>
@@ -1416,8 +1588,8 @@ export function CancelDialog({apt, onClose, onCancelled}: CancelDialogProps) {
                     <Button variant="outline" onClick={onClose}>
                         Voltar
                     </Button>
-                    <Button variant="destructive" onClick={handleConfirm} disabled={cancel.isPending}>
-                        {cancel.isPending ? 'Cancelando…' : 'Confirmar cancelamento'}
+                    <Button variant="destructive" onClick={handleConfirm} disabled={isPending}>
+                        {isPending ? 'Cancelando…' : 'Confirmar cancelamento'}
                     </Button>
                 </div>
             </DialogContent>

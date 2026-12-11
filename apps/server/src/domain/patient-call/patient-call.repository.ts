@@ -12,6 +12,10 @@ export type PatientCallIdentity = {
     soundEnabled: boolean;
     showRecentCalls: boolean;
     displaySeconds: number;
+    /** Falar o nome e o destino depois do som (F07). */
+    voiceEnabled: boolean;
+    /** Frase falada; {nome} e {destino} viram o que a TV mostra. null = padrão. */
+    voiceTemplate: string | null;
 };
 
 export const defaultPatientCallIdentity: PatientCallIdentity = {
@@ -23,6 +27,8 @@ export const defaultPatientCallIdentity: PatientCallIdentity = {
     soundEnabled: false,
     showRecentCalls: false,
     displaySeconds: 15,
+    voiceEnabled: false,
+    voiceTemplate: null,
 };
 
 export type PatientCallPanel = PatientCallIdentity & {
@@ -66,6 +72,8 @@ export interface PatientCallRepository {
     listQueue(clinicId: ClinicId, patientIds: PatientId[] | null): Promise<PatientCallQueueItem[]>;
     lockAppointment(clinicId: ClinicId, appointmentId: AppointmentId): Promise<void>;
     joinQueue(clinicId: ClinicId, appointmentId: AppointmentId, arrivedAt: Date): Promise<boolean>;
+    /** Reabre a entrada fechada pela chamada, quando o paciente volta para a fila (F06). */
+    reopenEntry(clinicId: ClinicId, appointmentId: AppointmentId): Promise<void>;
     findEntry(clinicId: ClinicId, appointmentId: AppointmentId): Promise<PatientCallEntry | null>;
     /** Entrada existe e não foi retirada da fila (pode estar fechada por já estar em atendimento). */
     isAnnounceable(clinicId: ClinicId, appointmentId: AppointmentId): Promise<boolean>;

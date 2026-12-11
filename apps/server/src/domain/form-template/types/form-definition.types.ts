@@ -16,7 +16,12 @@ export type FormFieldType =
     | 'boolean'
     | 'file'
     | 'score'
-    | 'computed';
+    | 'computed'
+    // Fisioterapia estruturada (F20): respostas em valueJson como lista de linhas.
+    | 'goniometry'
+    | 'muscle_strength'
+    | 'special_tests'
+    | 'body_map';
 
 export type FormFieldOption = {
     value: string;
@@ -66,6 +71,11 @@ export type FormFieldDefinition = {
     scoring?: {
         weight?: number;
         reverseScore?: boolean;
+        /**
+         * Sinaliza o formulário quando a pontuação deste campo atinge `min` (ex.: item 9 do PHQ-9,
+         * ideação suicida, com qualquer resposta acima de zero).
+         */
+        flagIfAtLeast?: {min: number; flag: string};
     };
     ui?: {
         width?: 'full' | 'half' | 'third';

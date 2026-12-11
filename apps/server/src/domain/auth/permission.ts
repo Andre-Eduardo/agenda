@@ -34,6 +34,24 @@ export enum AppointmentPermission {
     TRIAGE = 'appointment:triage',
 }
 
+/** Pendências da recepção geradas pelo desfecho do atendimento (F05). */
+export enum ReceptionTaskPermission {
+    VIEW = 'reception-task:view',
+    UPDATE = 'reception-task:update',
+}
+
+/** Filas de recuperação: faltas, retornos vencidos e não confirmadas (F10). */
+export enum RecoveryPermission {
+    VIEW = 'recovery:view',
+    MANAGE = 'recovery:manage',
+}
+
+/** Lista de espera e ofertas de horário liberado (F09). */
+export enum WaitlistPermission {
+    VIEW = 'waitlist:view',
+    MANAGE = 'waitlist:manage',
+}
+
 export enum PatientCallPermission {
     OPERATE = 'patient-call:operate',
     CONFIGURE = 'patient-call:configure',
@@ -324,6 +342,9 @@ const PERMISSIONS = [
     ...Object.values(PatientPermission),
     ...Object.values(AppointmentPermission),
     ...Object.values(PatientCallPermission),
+    ...Object.values(ReceptionTaskPermission),
+    ...Object.values(RecoveryPermission),
+    ...Object.values(WaitlistPermission),
     ...Object.values(ProcedurePermission),
     ...Object.values(RecordPermission),
     ...Object.values(ImportedDocumentPermission),

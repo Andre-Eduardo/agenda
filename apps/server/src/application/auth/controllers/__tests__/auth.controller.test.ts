@@ -1,4 +1,4 @@
-import type {Response} from 'express';
+import type {Request, Response} from 'express';
 import {mock, mockDeep} from 'jest-mock-extended';
 import type {Actor, UnauthenticatedActor} from '../../../../domain/@shared/actor';
 import {Email} from '../../../../domain/@shared/value-objects';
@@ -9,7 +9,14 @@ import {TokenScope} from '../../../../domain/user/token';
 import {Username} from '../../../../domain/user/value-objects';
 import {JsonWebToken} from '../../../../infrastructure/auth/jwt';
 import type {RequestPasswordResetDto, ResetPasswordDto, SignInDto} from '../../dtos';
-import type {RequestPasswordResetService, ResetPasswordService, SignInService, SignOutService} from '../../services';
+import type {
+    ManageSessionsService,
+    RefreshSessionService,
+    RequestPasswordResetService,
+    ResetPasswordService,
+    SignInService,
+    SignOutService,
+} from '../../services';
 import {AuthController} from '../auth.controller';
 
 describe('A auth controller', () => {
@@ -21,7 +28,11 @@ describe('A auth controller', () => {
         signInServiceMock,
         signOutServiceMock,
         requestPasswordResetServiceMock,
-        resetPasswordServiceMock
+        resetPasswordServiceMock,
+        mock<RefreshSessionService>(),
+        mock<ManageSessionsService>(),
+        'session.token',
+        'current.clinic_member'
     );
 
     const unauthenticatedActor: UnauthenticatedActor = {
@@ -37,6 +48,8 @@ describe('A auth controller', () => {
             password: '@SecurePassword123',
         };
 
+        const refresh = {value: 'refresh-cookie', expiresAt: new Date()};
+        const request = mock<Request>();
         const token = JsonWebToken.signed(
             {
                 userId: UserId.generate(),
@@ -53,25 +66,30 @@ describe('A auth controller', () => {
             const response = mockDeep<Response>();
             const clinicMemberId = ClinicMemberId.generate();
 
-            signInServiceMock.execute.mockResolvedValue({token, clinicMemberId});
+            signInServiceMock.execute.mockResolvedValue({token, refresh, clinicMemberId});
 
-            await authController.signIn(unauthenticatedActor, payload, response);
+            await authController.signIn(unauthenticatedActor, payload, response, request);
 
-            expect(signInServiceMock.execute).toHaveBeenCalledWith({actor: unauthenticatedActor, payload});
+            expect(signInServiceMock.execute).toHaveBeenCalledWith({
+                actor: unauthenticatedActor,
+                payload: {...payload, userAgent: null},
+            });
 
             expect(response.actions.setToken).toHaveBeenCalledWith(token);
+            expect(response.actions.setRefreshToken).toHaveBeenCalledWith(refresh);
             expect(response.actions.setClinicMember).toHaveBeenCalledWith(clinicMemberId);
         });
 
-        it('should not set the clinic member when none is selected', async () => {
+        it('should clear an existing clinic member cookie when none is selected', async () => {
             const response = mockDeep<Response>();
 
-            signInServiceMock.execute.mockResolvedValue({token, clinicMemberId: undefined});
+            signInServiceMock.execute.mockResolvedValue({token, refresh, clinicMemberId: null});
 
-            await authController.signIn(unauthenticatedActor, payload, response);
+            await authController.signIn(unauthenticatedActor, payload, response, request);
 
             expect(response.actions.setToken).toHaveBeenCalledWith(token);
-            expect(response.actions.setClinicMember).not.toHaveBeenCalled();
+            expect(response.actions.setRefreshToken).toHaveBeenCalledWith(refresh);
+            expect(response.actions.setClinicMember).toHaveBeenCalledWith(null);
         });
     });
 
@@ -91,6 +109,7 @@ describe('A auth controller', () => {
             expect(signOutServiceMock.execute).toHaveBeenCalledWith({actor, payload: undefined});
 
             expect(response.actions.setToken).toHaveBeenCalledWith(null);
+            expect(response.actions.setRefreshToken).toHaveBeenCalledWith(null);
         });
     });
 

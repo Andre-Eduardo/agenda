@@ -2,14 +2,14 @@ import {Injectable} from '@nestjs/common';
 import * as PrismaClient from '@prisma/client';
 import {Prisma} from '@prisma/client';
 import {PaginatedList, Pagination} from '@domain/@shared/repository';
-import {toEnumOrNull} from '@domain/@shared/utils';
+import {toEnum, toEnumOrNull} from '@domain/@shared/utils';
 import {
     ClinicalDocumentRepository,
     ClinicalDocumentSearchFilter,
     ClinicalDocumentSortOptions,
     GeneratedFileData,
 } from '@domain/clinical-document/clinical-document.repository';
-import {ClinicalDocument, ClinicalDocumentId} from '@domain/clinical-document/entities';
+import {ClinicalDocument, ClinicalDocumentId, confidentialDocumentTypes} from '@domain/clinical-document/entities';
 import {ClinicalDocumentMapper} from '@infrastructure/mappers/clinical-document.mapper';
 import {PrismaRepository} from '@infrastructure/repository/prisma.repository';
 import {PrismaProvider} from '@infrastructure/repository/prisma/prisma.provider';
@@ -42,6 +42,22 @@ export class ClinicalDocumentPrismaRepository extends PrismaRepository implement
             type: toEnumOrNull(PrismaClient.ClinicalDocumentType, filter.type) ?? undefined,
             status: toEnumOrNull(PrismaClient.ClinicalDocumentStatus, filter.status) ?? undefined,
             deletedAt: null,
+            ...(filter.confidentialVisibleTo === undefined
+                ? {}
+                : {
+                      OR: [
+                          {
+                              type: {
+                                  notIn: confidentialDocumentTypes().map((type) =>
+                                      toEnum(PrismaClient.ClinicalDocumentType, type)
+                                  ),
+                              },
+                          },
+                          ...(filter.confidentialVisibleTo === null
+                              ? []
+                              : [{createdByMemberId: filter.confidentialVisibleTo.toString()}]),
+                      ],
+                  }),
         };
 
         const [data, totalCount] = await Promise.all([

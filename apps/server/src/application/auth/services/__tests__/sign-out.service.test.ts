@@ -1,4 +1,6 @@
 import {mock} from 'jest-mock-extended';
+import {UserSessionId} from '@domain/auth/entities/user-session';
+import type {UserSessionRepository} from '@domain/auth/user-session.repository';
 import type {Actor} from '../../../../domain/@shared/actor';
 import {ResourceNotFoundException} from '../../../../domain/@shared/exceptions';
 import {Email} from '../../../../domain/@shared/value-objects';
@@ -15,14 +17,16 @@ import {SignOutService} from '../index';
 
 describe('A sign-out service', () => {
     const userRepository = mock<UserRepository>();
+    const sessions = mock<UserSessionRepository>();
     const eventDispatcher = mock<EventDispatcher>();
-    const signOutService = new SignOutService(userRepository, eventDispatcher);
+    const signOutService = new SignOutService(userRepository, sessions, eventDispatcher);
 
     const actor: Actor = {
         userId: UserId.generate(),
         clinicId: ClinicId.generate(),
         clinicMemberId: ClinicMemberId.generate(),
         ip: '127.0.0.1',
+        sessionId: UserSessionId.generate(),
     };
 
     const now = new Date();
@@ -66,6 +70,7 @@ describe('A sign-out service', () => {
         ]);
 
         expect(eventDispatcher.dispatch).toHaveBeenCalledWith(actor, existingUser);
+        expect(sessions.revoke).toHaveBeenCalledWith({id: actor.sessionId, userId: actor.userId}, 'SIGN_OUT');
     });
 
     it('should fail to sign out a non-existing user', async () => {

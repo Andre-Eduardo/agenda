@@ -46,12 +46,74 @@ const examRequestContentSchema = z.object({
     priority: z.string().optional(),
 });
 
+const isoDate = z.string().regex(/^\d{4}-\d{2}-\d{2}$/, 'Must be YYYY-MM-DD');
+
+// Psicologia — Resolução CFP nº 06/2019. Todo documento identifica o solicitante e a finalidade.
+const psyIdentificationSchema = z.object({
+    requester: z.string().min(1),
+    purpose: z.string().min(1),
+});
+
+const psyDeclarationContentSchema = psyIdentificationSchema.extend({
+    attendance: z.string().min(1),
+});
+
+const psyCertificateContentSchema = psyIdentificationSchema.extend({
+    condition: z.string().min(1),
+    daysOff: z.coerce.number().int().positive().optional(),
+    startDate: isoDate.optional(),
+    cid: z.string().optional(),
+});
+
+const psyReportBaseSchema = psyIdentificationSchema.extend({
+    demand: z.string().min(1),
+    analysis: z.string().min(1),
+    conclusion: z.string().min(1),
+});
+
+const psyReportContentSchema = psyReportBaseSchema.extend({
+    procedure: z.string().min(1),
+    references: z.string().optional(),
+});
+
+const psyExpertReportContentSchema = psyReportBaseSchema.extend({
+    procedure: z.string().min(1),
+    references: z.string().min(1),
+});
+
+const psyOpinionContentSchema = psyReportBaseSchema.extend({
+    references: z.string().min(1),
+});
+
+const physioReportContentSchema = z.object({
+    purpose: z.string().min(1),
+    periodStart: isoDate,
+    periodEnd: isoDate,
+    sessions: z.coerce.number().int().positive().optional(),
+    diagnosis: z.string().min(1),
+    treatment: z.string().min(1),
+    evolution: z.string().min(1),
+    conclusion: z.string().min(1),
+});
+
+const physioCertificateContentSchema = z.object({
+    purpose: z.string().min(1),
+    attendance: z.string().min(1),
+});
+
 export const contentJsonSchema = z.discriminatedUnion('__type', [
     prescriptionContentSchema.extend({__type: z.literal('PRESCRIPTION')}),
     prescriptionContentSchema.extend({__type: z.literal('PRESCRIPTION_SPECIAL')}),
     medicalCertificateContentSchema.extend({__type: z.literal('MEDICAL_CERTIFICATE')}),
     referralContentSchema.extend({__type: z.literal('REFERRAL')}),
     examRequestContentSchema.extend({__type: z.literal('EXAM_REQUEST')}),
+    psyDeclarationContentSchema.extend({__type: z.literal('PSY_DECLARATION')}),
+    psyCertificateContentSchema.extend({__type: z.literal('PSY_CERTIFICATE')}),
+    psyReportContentSchema.extend({__type: z.literal('PSY_REPORT')}),
+    psyExpertReportContentSchema.extend({__type: z.literal('PSY_EXPERT_REPORT')}),
+    psyOpinionContentSchema.extend({__type: z.literal('PSY_OPINION')}),
+    physioReportContentSchema.extend({__type: z.literal('PHYSIO_REPORT')}),
+    physioCertificateContentSchema.extend({__type: z.literal('PHYSIO_CERTIFICATE')}),
 ]);
 
 export const createDraftSchema = z.object({

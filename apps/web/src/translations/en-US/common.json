@@ -113,7 +113,12 @@
     "modalities": {
       "IN_PERSON": "In person",
       "REMOTE": "Remote"
-    }
+    },
+    "returnCycleDays": "Return in (days)",
+    "returnCyclePlaceholder": "No return",
+    "returnEvery": "return in {{days}} days",
+    "maxConcurrentPatients": "Maximum concurrent patients",
+    "capacitySummary": "Up to {{count}} patients at a time"
   },
   "appointmentRevenue": {
     "title": "Payment",
@@ -279,7 +284,11 @@
       "follow_up_type_required": "A follow-up linked to a note must stay a follow-up visit.",
       "end_required": "Enter the appointment end time.",
       "member_conflict": "The professional already has an appointment at this time. Choose another time or professional.",
-      "room_conflict": "The room is already booked at this time. Choose another room or time."
+      "room_conflict": "This room is at capacity at this time. Choose another room or time.",
+      "holiday": "This day is a holiday.",
+      "group_full": "This group is full. Choose another time.",
+      "patient_conflict": "The patient already has an appointment at this time.",
+      "schedule_changed": "The schedule changed. Review the updated appointments and try again."
     },
     "patient_package": {
       "no_credits_left": "This package has no credits left.",
@@ -383,6 +392,32 @@
       "period_not_over": "A payout can only be closed after the month ends.",
       "rule_exists": "A payout rule already exists for this scope.",
       "rule_not_found": "Payout rule not found."
+    },
+    "appointment_series": {
+      "conflict": "A session of the series has a time conflict. Skip the date in the preview.",
+      "availability_warning": "Some sessions fall on holidays or outside working hours. Confirm in the preview.",
+      "package_insufficient_credits": "The series has more sessions than the free package credits.",
+      "package_inactive": "The package is not active.",
+      "empty": "The rule does not produce any session."
+    },
+    "clinic_holiday": {
+      "not_found": "Holiday not found."
+    },
+    "recovery": {
+      "not_in_queue": "The patient is no longer in this queue.",
+      "opted_out": "The patient refused messages on this channel.",
+      "no_contact": "The patient has no contact for this channel.",
+      "channel_unavailable": "This channel is not available.",
+      "send_failed": "Sending failed. Try again or use another channel."
+    },
+    "waitlist": {
+      "not_waiting": "The patient is no longer on the waitlist.",
+      "slot_unavailable": "This slot is no longer free.",
+      "not_found": "Waitlist entry not found."
+    },
+    "waitlist_offer": {
+      "not_pending": "This offer was already answered.",
+      "not_found": "Offer not found."
     }
   },
   "confirm": {
@@ -479,7 +514,8 @@
     "calendar": "Calendar",
     "reports": "Reports",
     "submenu": "{{label}} submenu",
-    "cashier": "Cashier"
+    "cashier": "Cashier",
+    "recovery": "Recovery"
   },
   "patientCall": {
     "settings": "Call panel",
@@ -536,6 +572,11 @@
     "startConfirmation": "Confirm that the patient is with the care team and ready to begin.",
     "started": "Care started.",
     "showRecentCalls": "Show recent calls",
+    "voice": "Speak the name and destination after the chime",
+    "voiceTemplate": "Spoken sentence",
+    "voiceTemplateHint": "Use {nome} (name) and {destino} (destination). The TV only speaks what it already shows.",
+    "testVoice": "Play example",
+    "voiceUnsupported": "This browser has no voice. The TV running the panel needs one.",
     "recentCalls": "Recent calls",
     "examplePatient": "Morgan Adams",
     "exampleRecentPatient": "Riley Carter",
@@ -559,9 +600,11 @@
       "SCHEDULED": "Scheduled",
       "CONFIRMED": "Confirmed",
       "ARRIVED": "Arrived",
+      "CALLED": "Called",
       "IN_PROGRESS": "In progress",
       "COMPLETED": "Completed",
       "NO_SHOW": "No-show",
+      "LEFT": "Left without being seen",
       "CANCELLED": "Cancelled"
     },
     "accessDenied": "Schedule access unavailable",
@@ -607,7 +650,47 @@
     "record": "Clinical record",
     "noContent": "No content",
     "openRecord": "Open {{patient}}'s clinical record from {{date}}",
-    "openAppointment": "Open {{patient}}'s appointment on {{date}} at {{time}}"
+    "openAppointment": "Open {{patient}}'s appointment on {{date}} at {{time}}",
+    "today": {
+      "agenda": {
+        "title": "Today's schedule",
+        "detail": "{{waiting}} waiting · {{inProgress}} in session · {{completed}} finished · {{missed}} no-shows · {{upcoming}} still to come",
+        "openQueue": "Open queue",
+        "openAgenda": "Open today's schedule"
+      },
+      "evolutions": {
+        "title": "Pending notes",
+        "item": "{{patient}} · {{date}}",
+        "openOldest": "Open pending note",
+        "none": "No pending notes."
+      },
+      "receptionTasks": {
+        "title": "Front desk tasks",
+        "open": "Open tasks"
+      },
+      "confirmations": {
+        "title": "Unconfirmed (7 days)",
+        "detail": "{{value}} at risk",
+        "open": "Open confirmations"
+      },
+      "money": {
+        "title": "Expected today",
+        "detail": "Received {{received}} · pending {{pending}}",
+        "open": "Open report"
+      },
+      "activity": {
+        "title": "Happening now",
+        "arrival": "{{patient}} arrived",
+        "payment": "{{patient}} paid {{value}}",
+        "none": "No arrivals yet today.",
+        "open": "Open today's queue"
+      },
+      "recovery": {
+        "title": "Recovery",
+        "detail": "{{noShow}} no-shows · {{overdue}} overdue returns · {{unconfirmed}} unconfirmed",
+        "open": "Open recovery"
+      }
+    }
   },
   "user": {
     "online": "Online"
@@ -643,6 +726,7 @@
         "credentials": {
           "invalid": "Invalid email or password"
         },
+        "passwordResetRequired": "Reset your password using “Forgot password” to sign in again.",
         "rateLimited": "Too many attempts. Wait a few minutes and try again."
       },
       "panel": {
@@ -832,7 +916,9 @@
       "waitingTriage": "Waiting for triage",
       "released": "Triage done",
       "waiting": "Waiting to be called",
-      "inProgress": "In attendance"
+      "inProgress": "In attendance",
+      "calledFor_one": "Called {{count}} min ago",
+      "calledFor_other": "Called {{count}} min ago"
     },
     "call": "Call",
     "recall": "Call again",
@@ -869,7 +955,53 @@
     "alreadyReleased": "Patient already released to be called.",
     "invalidFields": "Check the values entered.",
     "close": "Close",
-    "viewTriage": "View triage"
+    "viewTriage": "View triage",
+    "start": "Start",
+    "requeue": "Back to queue",
+    "left": "Left without being seen",
+    "started": "Visit started.",
+    "requeued": "Patient is back in the queue.",
+    "leftDone": "Recorded: the patient left without being seen.",
+    "leftTitle": "Patient left",
+    "leftDescription": "Record that {{name}} left without being seen. This is not counted as a no-show.",
+    "leftReason": "Reason (optional)",
+    "leftHint": "E.g.: did not want to wait, felt unwell, had to leave.",
+    "leftConfirm": "Record",
+    "outcome": {
+      "label": "Outcome",
+      "release": "Release",
+      "return": "Return",
+      "referral": "Refer",
+      "returnInDays": "Return in how many days",
+      "days_one": "{{count}} day",
+      "days_other": "{{count}} days",
+      "referralTo": "Refer to",
+      "message": "Note for the reception (optional)",
+      "messageHint": "The reception gets the note in the to-do list.",
+      "daysRequired": "Enter 1 to 365 days.",
+      "referralRequired": "Enter where to refer the patient."
+    }
+  },
+  "receptionTasks": {
+    "title": "To-do",
+    "subtitle": "What to do after the visit: returns, payments, referrals and notes.",
+    "empty": "Nothing to do right now.",
+    "loadError": "Could not load the to-do list.",
+    "actionError": "Could not complete the action. The list was refreshed.",
+    "doneToast": "Task done.",
+    "cancelledToast": "Task cancelled.",
+    "dueOn": "by {{date}}",
+    "bookReturn": "Book return",
+    "openPayment": "Register payment",
+    "done": "Done",
+    "cancelLabel": "Cancel task for {{name}}",
+    "returnUnavailable": "Could not open the original visit.",
+    "kind": {
+      "SCHEDULE_RETURN": "Book return",
+      "COLLECT_PAYMENT": "Collect",
+      "REFERRAL": "Refer",
+      "MESSAGE": "Note"
+    }
   },
   "agenda": {
     "openCalendar": "Open calendar",
@@ -941,6 +1073,7 @@
       "newPatients": "New patients",
       "avgWait": "Average wait",
       "noShow": "No-shows",
+      "left": "Left without being seen",
       "cancelled": "Cancellations",
       "bookedHours": "Booked hours",
       "pending": "Open",
@@ -966,6 +1099,7 @@
       "completed": "Completed",
       "pending": "Open",
       "noShow": "No-shows",
+      "left": "Left without being seen",
       "cancelled": "Cancelled"
     },
     "columns": {
@@ -973,6 +1107,7 @@
       "total": "Total",
       "completed": "Completed",
       "noShow": "No-shows",
+      "left": "Left without being seen",
       "cancelled": "Cancelled",
       "pending": "Open",
       "attendanceRate": "Attendance",
@@ -1193,5 +1328,246 @@
         "CANCELED": "Canceled"
       }
     }
+  },
+  "recordSharing": {
+    "title": "Who can read this record",
+    "intro": "Confidential record: only you can read it. Not the clinic management, support or the AI. Grant read access to a colleague when needed (supervision, cover).",
+    "empty": "Nobody but you.",
+    "member": "Colleague",
+    "choose": "Choose a colleague",
+    "reason": "Reason (optional)",
+    "grant": "Grant read access",
+    "revoke": "Remove access",
+    "granted": "Read access granted.",
+    "revoked": "Access removed.",
+    "error": "Could not change the access.",
+    "loadError": "Could not load who has access.",
+    "since": "since",
+    "unknownMember": "Former team member"
+  },
+  "holidays": {
+    "title": "Holidays",
+    "description": "National holidays are added automatically. Add state and city holidays and clinic breaks. Booking on a holiday asks for confirmation.",
+    "date": "Date",
+    "name": "Name",
+    "namePlaceholder": "E.g.: City patron saint",
+    "blocksAgenda": "Ask for confirmation when booking",
+    "add": "Add holiday",
+    "created": "Holiday added",
+    "removed": "Holiday removed",
+    "remove": "Remove {{name}}",
+    "loading": "Loading holidays…",
+    "loadError": "Could not load the holidays.",
+    "saveError": "Could not save the holiday.",
+    "informative": "calendar notice only",
+    "source": {
+      "NATIONAL": "National",
+      "CLINIC": "Clinic"
+    }
+  },
+  "series": {
+    "title": "Series",
+    "repeat": "Repeat (session series)",
+    "weekdays": "Days of the week",
+    "count": "Number of sessions",
+    "package": "Package",
+    "noPackage": "No package",
+    "packageOption": "{{name}} ({{count}} credits)",
+    "skipHolidays": "Skip holidays and extend the series",
+    "preview": "Preview",
+    "previewing": "Building preview…",
+    "previewTitle": "Series preview",
+    "previewError": "Could not build the preview.",
+    "createError": "Could not create the series.",
+    "skip": "Skip",
+    "include": "Include",
+    "summary_one": "{{count}} session will be created.",
+    "summary_other": "{{count}} sessions will be created.",
+    "warnings_one": "{{count}} needs confirmation.",
+    "warnings_other": "{{count}} need confirmation.",
+    "blocking_one": "{{count}} has a conflict: skip the date to continue.",
+    "blocking_other": "{{count}} have conflicts: skip the dates to continue.",
+    "exceedsPackage_one": "The package has only {{count}} free credit. Reduce the number of sessions.",
+    "exceedsPackage_other": "The package has only {{count}} free credits. Reduce the number of sessions.",
+    "create_one": "Create {{count}} session",
+    "create_other": "Create {{count}} sessions",
+    "created_one": "{{count}} session booked",
+    "created_other": "{{count}} sessions booked",
+    "cancelled": "Sessions cancelled",
+    "cancelScope": "Cancel",
+    "scope": {
+      "ONE": "Only this session",
+      "FOLLOWING": "This and the next ones",
+      "ALL": "All remaining sessions"
+    },
+    "session": "Session {{index}}",
+    "sessionOf": "Session {{index}} of {{total}}",
+    "weekday": {
+      "0": "Sun",
+      "1": "Mon",
+      "2": "Tue",
+      "3": "Wed",
+      "4": "Thu",
+      "5": "Fri",
+      "6": "Sat"
+    },
+    "status": {
+      "OK": "OK",
+      "HOLIDAY": "Holiday",
+      "OUTSIDE_WORKING_HOURS": "Outside working hours",
+      "MEMBER_BLOCK": "Block",
+      "CONFLICT": "Conflict",
+      "PAST": "In the past",
+      "SKIPPED": "Skipped"
+    }
+  },
+  "recovery": {
+    "title": "Recovery",
+    "subtitle": "Patients to bring back",
+    "queues": "Recovery queues",
+    "queueNames": {
+      "NO_SHOW": "No-shows not rebooked",
+      "OVERDUE_RETURN": "Overdue return",
+      "UNCONFIRMED": "Unconfirmed"
+    },
+    "queueHints": {
+      "NO_SHOW": "Missed a visit in the last 60 days and did not book again.",
+      "OVERDUE_RETURN": "Past the return date of the procedure with nothing booked.",
+      "UNCONFIRMED": "Visits up to the day after tomorrow not yet confirmed."
+    },
+    "emptyHints": {
+      "NO_SHOW": "Nobody missed a visit without rebooking.",
+      "OVERDUE_RETURN": "No overdue returns.",
+      "UNCONFIRMED": "All upcoming visits are confirmed."
+    },
+    "reference": {
+      "NO_SHOW": "Missed on {{date}}",
+      "OVERDUE_RETURN": "Return due on {{date}}",
+      "UNCONFIRMED": "Visit on {{at}}"
+    },
+    "potential": "{{count}} patients · potential value {{value}}",
+    "empty": "Empty queue",
+    "loadError": "Could not load the queue.",
+    "accessDenied": "No access to recovery",
+    "accessDeniedDescription": "Ask the clinic administrator for the recovery permission.",
+    "sendMessage": "Send message",
+    "schedule": "Book",
+    "openAppointment": "Open visit",
+    "recordContact": "Record contact",
+    "sendMessageTo": "Message to {{patient}}",
+    "sendMessageHint": "Review the text before sending. Sending is recorded as a contact.",
+    "channel": "Channel",
+    "message": "Message",
+    "send": "Send",
+    "messageSent": "Message sent.",
+    "messageError": "Could not send the message.",
+    "recordContactFor": "Contact with {{patient}}",
+    "recordContactHint": "The patient leaves the queue for 7 days after the contact.",
+    "outcome": "Outcome",
+    "note": "Note",
+    "contactSaved": "Contact recorded.",
+    "contactError": "Could not record the contact.",
+    "channels": {
+      "PHONE": "Phone",
+      "WHATSAPP": "WhatsApp",
+      "SMS": "SMS",
+      "EMAIL": "E-mail",
+      "IN_PERSON": "In person"
+    },
+    "statuses": {
+      "CONTACTED": "Talked to the patient",
+      "SCHEDULED": "Booked",
+      "DECLINED": "Does not want to come back",
+      "NO_ANSWER": "No answer"
+    }
+  },
+  "waitlist": {
+    "title": "Waitlist",
+    "subtitle": "Slots freed by cancellations and the patients waiting for one.",
+    "addButton": "Waitlist",
+    "addTitle": "Add {{patient}} to the waitlist",
+    "addHint": "When a matching slot is freed, the front desk sees the patient as a candidate and can offer it.",
+    "professional": "Professional",
+    "anyProfessional": "Any professional",
+    "weekdays": "Weekdays",
+    "periods": "Periods",
+    "emptyMeansAny": "Leave empty for any day or period.",
+    "earliestDate": "Do not offer before",
+    "note": "Note",
+    "add": "Add",
+    "added": "Patient added to the waitlist.",
+    "addError": "Could not add to the waitlist.",
+    "period": {
+      "MORNING": "Morning",
+      "AFTERNOON": "Afternoon",
+      "EVENING": "Evening"
+    },
+    "channel": "Channel",
+    "channels": {
+      "WHATSAPP": "WhatsApp",
+      "SMS": "SMS",
+      "EMAIL": "Email"
+    },
+    "openings": "Freed slots",
+    "noOpenings": "No freed slots with candidates.",
+    "openingLabel": "Freed slot {{when}}",
+    "offersToday": "{{count}} offer(s) today",
+    "limitReached": "Daily offer limit reached",
+    "outcome": {
+      "PENDING": "Offer sent, waiting for an answer",
+      "ACCEPTED": "Accepted",
+      "DECLINED": "Declined",
+      "EXPIRED": "Offer expired"
+    },
+    "status": {
+      "ACTIVE": "Waiting",
+      "OFFERED": "Has an open offer",
+      "BOOKED": "Booked",
+      "REMOVED": "Removed"
+    },
+    "skipped": {
+      "NOT_WAITING": "The patient is no longer waiting.",
+      "NOT_MATCHING": "The slot does not match the patient preferences.",
+      "ALREADY_OFFERED": "This slot was already offered to the patient.",
+      "DAILY_LIMIT": "The patient already got the maximum offers today.",
+      "OPTED_OUT": "The patient does not accept messages on this channel.",
+      "NO_CONTACT": "The patient has no contact for this channel.",
+      "SEND_FAILED": "Sending the message failed."
+    },
+    "offer": "Offer",
+    "offerTo": "Offer slot to {{patient}}",
+    "offerSent": "Offer sent.",
+    "book": "Book",
+    "bookFor": "Book {{patient}} in the slot",
+    "booked": "Appointment booked from the waitlist.",
+    "decline": "Declined",
+    "declined": "Decline recorded.",
+    "waiting": "Waiting for a slot",
+    "noEntries": "Nobody on the waitlist.",
+    "any": "any",
+    "remove": "Remove",
+    "removeFor": "Remove {{patient}} from the waitlist",
+    "removed": "Patient removed from the waitlist.",
+    "actionError": "Could not complete the action."
+  },
+  "roomCapacity": {
+    "label": "Capacity",
+    "summary_one": "{{count}} patient",
+    "summary_other": "{{count}} patients",
+    "editRoom": "Edit capacity for {{name}}",
+    "invalid": "Enter a whole number between 1 and 2,147,483,647.",
+    "saveError": "Could not update the capacity.",
+    "description": "Set how many patients each room can accommodate at the same time.",
+    "management": "When enabled, each appointment can be assigned to a room. The calendar checks room capacity when you save."
+  },
+  "calendarGroup": {
+    "patients": "Group patients",
+    "moveTitle": "Move group",
+    "move": "Move",
+    "professional": "the selected professional",
+    "movePrompt_one": "Move {{count}} patient to {{time}} with {{member}}?",
+    "movePrompt_other": "Move {{count}} patients to {{time}} with {{member}}?",
+    "moved": "Group moved.",
+    "moveError": "Could not update the appointment."
   }
 }

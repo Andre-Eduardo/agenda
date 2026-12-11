@@ -1,6 +1,6 @@
 # F14 — Sessão mais segura: refresh rotativo, revogação, bloqueio por e-mail e IP
 
-**Status:** ⏳ Pendente · **Esforço:** médio · **Referência:** SensPsi (README, seção "Segurança": token de acesso de 15 min, refresh rotativo com detecção de reuso, bloqueio por e-mail + IP) e Pulse (`server/security.mjs`: auditoria encadeada por hash)
+**Status:** ✅ Concluída em 11/12/2026 · **Esforço:** médio · **Referência:** SensPsi (README, seção "Segurança": token de acesso de 15 min, refresh rotativo com detecção de reuso, bloqueio por e-mail + IP) e Pulse (`server/security.mjs`: auditoria encadeada por hash)
 
 ## Objetivo
 Hoje a sessão é um JWT de 24 h num cookie assinado, sem registro no servidor
@@ -46,3 +46,10 @@ Atualizar `docs/auth-security.md` e `.env.example` (`AUTH_ACCESS_TTL`, `AUTH_REF
 ## Critérios de aceite
 - Sessão encerrada no servidor perde acesso em até 60 s.
 - Nenhum refresh é aceito duas vezes.
+
+## Notas da implementação
+- A auditoria encadeada por hash (seção opcional) ficou de fora desta entrega.
+- O `AuthGuard` consulta a sessão no banco a cada requisição em vez de um cache de 60 s:
+  a revogação vale na hora, ao custo de uma leitura por requisição autenticada.
+- Sessões emitidas antes da F14 (JWT sem `sid`) exigem novo login.
+- O teste Playwright de refresh transparente foi listado, mas não rodou ponta a ponta.

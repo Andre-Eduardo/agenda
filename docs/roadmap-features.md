@@ -25,21 +25,21 @@ F18 → F19 (agenda), F11 → F10 → F09 (gestão), F14 e F25 (segurança) em p
 
 | ✓ | ID | Feature | Esforço | Depende de | Status | Plano |
 | --- | --- | --- | --- | --- | --- | --- |
-| [ ] | F05 | Tarefas da recepção geradas pelo desfecho | Baixo | F06 (recomendado) | ⏳ Pendente | [F05](plans/F05-tarefas-recepcao.md) |
-| [ ] | F06 | Estado Chamado separado de Em atendimento, e "não aguardou" | Baixo | — | ⏳ Pendente | [F06](plans/F06-chamado-e-nao-aguardou.md) |
-| [ ] | F07 | Voz na TV de chamada | Baixo | — | ⏳ Pendente | [F07](plans/F07-voz-na-tv.md) |
-| [ ] | F09 | Lista de espera com aviso no cancelamento | Médio | F02 (depois) | ⏳ Pendente | [F09](plans/F09-lista-de-espera.md) |
-| [ ] | F10 | Filas de recuperação: faltas e retorno vencido | Médio | — | ⏳ Pendente | [F10](plans/F10-filas-de-recuperacao.md) |
-| [ ] | F11 | Painel do dia com ações | Médio | F05, F10 (parcial) | ⏳ Pendente | [F11](plans/F11-painel-do-dia.md) |
-| [ ] | F14 | Sessão mais segura: refresh rotativo, revogação, bloqueio por e-mail e IP | Médio | — | ⏳ Pendente | [F14](plans/F14-sessao-segura.md) |
-| [ ] | F15 | Perfil por profissão | Médio | — | ⏳ Pendente | [F15](plans/F15-perfil-por-profissao.md) |
-| [ ] | F16 | Tela de formulários, escalas prontas e gráfico de evolução | Médio | F15 | ⏳ Pendente | [F16](plans/F16-formularios-e-escalas.md) |
-| [ ] | F18 | Série de sessões com feriados, ligada a pacote e assinatura | Médio | — | ⏳ Pendente | [F18](plans/F18-serie-de-sessoes-e-feriados.md) |
-| [ ] | F19 | Atendimento simultâneo (grupo, pilates) | Médio | — | ⏳ Pendente | [F19](plans/F19-atendimento-simultaneo.md) |
-| [ ] | F20 | Fisioterapia estruturada | Médio | F15, F16 | ⏳ Pendente | [F20](plans/F20-fisioterapia-estruturada.md) |
-| [ ] | F21 | Documentos do CFP e do CREFITO, conselho por profissional | Médio | F15 | ⏳ Pendente | [F21](plans/F21-documentos-cfp-crefito.md) |
-| [ ] | F22 | Sigilo por autor e tipos de registro do CFP na psicologia | Médio | F15 | ⏳ Pendente | [F22](plans/F22-sigilo-psicologia.md) |
-| [ ] | F25 | Criptografia do texto clínico em repouso | Alto | — | ⏳ Pendente | [F25](plans/F25-criptografia-prontuario.md) |
+| [x] | F05 | Tarefas da recepção geradas pelo desfecho | Baixo | F06 (recomendado) | ✅ Concluída (11/12/2026, [#44](https://github.com/Andre-Eduardo/agenda/pull/44)) | [F05](plans/F05-tarefas-recepcao.md) |
+| [x] | F06 | Estado Chamado separado de Em atendimento, e "não aguardou" | Baixo | — | ✅ Concluída (11/12/2026, [#43](https://github.com/Andre-Eduardo/agenda/pull/43)) | [F06](plans/F06-chamado-e-nao-aguardou.md) |
+| [x] | F07 | Voz na TV de chamada | Baixo | — | ✅ Concluída (11/12/2026, [#45](https://github.com/Andre-Eduardo/agenda/pull/45)) | [F07](plans/F07-voz-na-tv.md) |
+| [x] | F09 | Lista de espera com aviso no cancelamento | Médio | F02 (depois) | ✅ Concluída (11/12/2026, [#49](https://github.com/Andre-Eduardo/agenda/pull/49)) | [F09](plans/F09-lista-de-espera.md) |
+| [x] | F10 | Filas de recuperação: faltas e retorno vencido | Médio | — | ✅ Concluída (11/12/2026, [#48](https://github.com/Andre-Eduardo/agenda/pull/48)) | [F10](plans/F10-filas-de-recuperacao.md) |
+| [x] | F11 | Painel do dia com ações | Médio | F05, F10 (parcial) | ✅ Concluída (11/12/2026, [#47](https://github.com/Andre-Eduardo/agenda/pull/47)) | [F11](plans/F11-painel-do-dia.md) |
+| [x] | F14 | Sessão mais segura: refresh rotativo, revogação, bloqueio por e-mail e IP | Médio | — | ✅ Concluída (11/12/2026, [#38](https://github.com/Andre-Eduardo/agenda/pull/38)) | [F14](plans/F14-sessao-segura.md) |
+| [x] | F15 | Perfil por profissão | Médio | — | ✅ Concluída (11/12/2026, [#37](https://github.com/Andre-Eduardo/agenda/pull/37)) | [F15](plans/F15-perfil-por-profissao.md) |
+| [x] | F16 | Tela de formulários, escalas prontas e gráfico de evolução | Médio | F15 | ✅ Concluída (11/12/2026, [#39](https://github.com/Andre-Eduardo/agenda/pull/39)) | [F16](plans/F16-formularios-e-escalas.md) |
+| [x] | F18 | Série de sessões com feriados, ligada a pacote e assinatura | Médio | — | ✅ Concluída (11/12/2026, [#46](https://github.com/Andre-Eduardo/agenda/pull/46)) | [F18](plans/F18-serie-de-sessoes-e-feriados.md) |
+| [x] | F19 | Atendimento simultâneo (grupo, pilates) | Médio | — | ✅ Concluída (11/12/2026, [#51](https://github.com/Andre-Eduardo/agenda/pull/51)) | [F19](plans/F19-atendimento-simultaneo.md) |
+| [x] | F20 | Fisioterapia estruturada | Médio | F15, F16 | ✅ Concluída (11/12/2026, [#42](https://github.com/Andre-Eduardo/agenda/pull/42)) | [F20](plans/F20-fisioterapia-estruturada.md) |
+| [x] | F21 | Documentos do CFP e do CREFITO, conselho por profissional | Médio | F15 | ✅ Concluída (11/12/2026, [#41](https://github.com/Andre-Eduardo/agenda/pull/41)) | [F21](plans/F21-documentos-cfp-crefito.md) |
+| [x] | F22 | Sigilo por autor e tipos de registro do CFP na psicologia | Médio | F15 | ✅ Concluída (11/12/2026, [#40](https://github.com/Andre-Eduardo/agenda/pull/40)) | [F22](plans/F22-sigilo-psicologia.md) |
+| [ ] | F25 | Criptografia do texto clínico em repouso | Alto | — | 🟡 Fase 1 concluída (11/12/2026, [#50](https://github.com/Andre-Eduardo/agenda/pull/50)) | [F25](plans/F25-criptografia-prontuario.md) |
 
 ## Para analisar depois
 

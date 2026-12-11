@@ -385,6 +385,7 @@ export const getCreateRoomResponseMock = (overrideResponse: Partial<Room> = {}):
     clinicId: faker.string.uuid(),
     name: faker.string.alpha({length: {min: 10, max: 20}}),
     active: faker.datatype.boolean(),
+    capacity: faker.number.int({min: 1, max: undefined}),
     ...overrideResponse,
 });
 
@@ -395,6 +396,7 @@ export const getCreateRoomResponseMock201 = (overrideResponse: Partial<Room> = {
     clinicId: faker.string.uuid(),
     name: faker.string.alpha({length: {min: 10, max: 20}}),
     active: faker.datatype.boolean(),
+    capacity: faker.number.int({min: 1, max: undefined}),
     ...overrideResponse,
 });
 
@@ -418,6 +420,7 @@ export const getListRoomsResponseMock = (): Room[] =>
         clinicId: faker.string.uuid(),
         name: faker.string.alpha({length: {min: 10, max: 20}}),
         active: faker.datatype.boolean(),
+        capacity: faker.number.int({min: 1, max: undefined}),
     }));
 
 export const getListRoomsResponseMock200 = (): Room[] =>
@@ -428,6 +431,7 @@ export const getListRoomsResponseMock200 = (): Room[] =>
         clinicId: faker.string.uuid(),
         name: faker.string.alpha({length: {min: 10, max: 20}}),
         active: faker.datatype.boolean(),
+        capacity: faker.number.int({min: 1, max: undefined}),
     }));
 
 export const getListRoomsResponseMockDefault = (overrideResponse: Partial<ApiProblem> = {}): ApiProblem => ({
@@ -449,6 +453,7 @@ export const getUpdateRoomResponseMock = (overrideResponse: Partial<Room> = {}):
     clinicId: faker.string.uuid(),
     name: faker.string.alpha({length: {min: 10, max: 20}}),
     active: faker.datatype.boolean(),
+    capacity: faker.number.int({min: 1, max: undefined}),
     ...overrideResponse,
 });
 
@@ -459,6 +464,7 @@ export const getUpdateRoomResponseMock200 = (overrideResponse: Partial<Room> = {
     clinicId: faker.string.uuid(),
     name: faker.string.alpha({length: {min: 10, max: 20}}),
     active: faker.datatype.boolean(),
+    capacity: faker.number.int({min: 1, max: undefined}),
     ...overrideResponse,
 });
 

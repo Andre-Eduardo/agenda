@@ -52,11 +52,43 @@ export enum ConductTag {
     REFERRAL = 'REFERRAL',
     FOLLOW_UP_SCHEDULED = 'FOLLOW_UP_SCHEDULED',
     THERAPY_ADJUSTMENT = 'THERAPY_ADJUSTMENT',
+    // Fisioterapia (F20)
+    KINESIOTHERAPY = 'KINESIOTHERAPY',
+    MANUAL_THERAPY = 'MANUAL_THERAPY',
+    MYOFASCIAL_RELEASE = 'MYOFASCIAL_RELEASE',
+    ELECTROTHERAPY = 'ELECTROTHERAPY',
+    THERAPEUTIC_ULTRASOUND = 'THERAPEUTIC_ULTRASOUND',
+    LASER_THERAPY = 'LASER_THERAPY',
+    CRYOTHERAPY = 'CRYOTHERAPY',
+    THERMOTHERAPY = 'THERMOTHERAPY',
+    TAPING = 'TAPING',
+    CLINICAL_PILATES = 'CLINICAL_PILATES',
+    PROPRIOCEPTIVE_TRAINING = 'PROPRIOCEPTIVE_TRAINING',
+    NEURAL_MOBILIZATION = 'NEURAL_MOBILIZATION',
+    HOME_EXERCISES = 'HOME_EXERCISES',
 }
 
 export enum RecordSource {
     MANUAL = 'MANUAL',
     IMPORT = 'IMPORT',
+}
+
+/**
+ * Sigilo do registro (F22). `AUTHOR_ONLY` só é lido pelo autor (`createdByMemberId`) ou por quem
+ * recebeu do próprio autor uma concessão de leitura; nem OWNER, ADMIN, SUPER_ADMIN, suporte ou IA leem.
+ */
+export enum RecordConfidentiality {
+    STANDARD = 'STANDARD',
+    AUTHOR_ONLY = 'AUTHOR_ONLY',
+}
+
+/** Tipos de registro documental do CFP (Resolução CFP nº 01/2009, art. 2º). */
+export enum RecordKind {
+    ANAMNESIS = 'ANAMNESIS',
+    SESSION_EVOLUTION = 'SESSION_EVOLUTION',
+    REFERRAL_OR_CLOSURE = 'REFERRAL_OR_CLOSURE',
+    ISSUED_DOCUMENT = 'ISSUED_DOCUMENT',
+    OTHER = 'OTHER',
 }
 
 export type RecordProps = EntityProps<Record>;
@@ -74,6 +106,9 @@ export class Record extends AggregateRoot<RecordId> {
     templateType: EvolutionTemplateType | null;
     title: string | null;
     attendanceType: AttendanceType | null;
+    /** Tipo de registro do perfil da profissão (ex.: tipos do CFP na psicologia). */
+    recordKind: RecordKind | null;
+    confidentiality: RecordConfidentiality;
     clinicalStatus: ClinicalStatusTag | null;
     conductTags: ConductTag[];
     subjective: string | null;
@@ -102,6 +137,8 @@ export class Record extends AggregateRoot<RecordId> {
         this.templateType = props.templateType ?? null;
         this.title = props.title ?? null;
         this.attendanceType = props.attendanceType ?? null;
+        this.recordKind = props.recordKind ?? null;
+        this.confidentiality = props.confidentiality ?? RecordConfidentiality.STANDARD;
         this.clinicalStatus = props.clinicalStatus ?? null;
         this.conductTags = props.conductTags ?? [];
         this.subjective = props.subjective ?? null;
@@ -132,6 +169,8 @@ export class Record extends AggregateRoot<RecordId> {
             templateType: props.templateType ?? null,
             title: props.title ?? null,
             attendanceType: props.attendanceType ?? null,
+            recordKind: props.recordKind ?? null,
+            confidentiality: props.confidentiality ?? RecordConfidentiality.STANDARD,
             clinicalStatus: props.clinicalStatus ?? null,
             conductTags: props.conductTags ?? [],
             subjective: props.subjective ?? null,
@@ -229,6 +268,10 @@ export class Record extends AggregateRoot<RecordId> {
             this.attendanceType = props.attendanceType;
         }
 
+        if (props.recordKind !== undefined) {
+            this.recordKind = props.recordKind;
+        }
+
         if (props.clinicalStatus !== undefined) {
             this.clinicalStatus = props.clinicalStatus;
         }
@@ -295,6 +338,14 @@ export class Record extends AggregateRoot<RecordId> {
         // Validation
     }
 
+    isAuthorOnly(): boolean {
+        return this.confidentiality === RecordConfidentiality.AUTHOR_ONLY;
+    }
+
+    isAuthoredBy(memberId: ClinicMemberId): boolean {
+        return this.createdByMemberId.equals(memberId);
+    }
+
     toJSON(): EntityJson<Record> {
         return {
             id: this.id.toJSON(),
@@ -306,6 +357,8 @@ export class Record extends AggregateRoot<RecordId> {
             templateType: this.templateType,
             title: this.title,
             attendanceType: this.attendanceType,
+            recordKind: this.recordKind,
+            confidentiality: this.confidentiality,
             clinicalStatus: this.clinicalStatus,
             conductTags: this.conductTags,
             subjective: this.subjective,

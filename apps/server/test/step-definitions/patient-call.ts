@@ -85,6 +85,8 @@ Then(
             'foregroundColor',
             'backgroundColor',
             'soundEnabled',
+            'voiceEnabled',
+            'voiceTemplate',
             'logoUrl',
             'call',
             'recentCalls',
@@ -110,6 +112,36 @@ Then('appointment {string} was withdrawn for {string}', async function (this: Co
     chai.expect(entry.removalReason).to.equal(reason);
     chai.expect(entry.removedByMemberId).to.equal(this.getVariableId('clinicMember', 'dr_house'));
 });
+
+/**
+ * Turns the spoken announcement on or off with a sentence ("" = default sentence).
+ *
+ * Example:
+ *   When I turn the TV voice "on" with the sentence "{nome}, dirija-se à {destino}"
+ */
+When(
+    'I turn the TV voice {string} with the sentence {string}',
+    async function (this: Context, setting: string, sentence: string) {
+        const response = await this.agent.put('/api/v1/patient-call/settings').send({
+            title: 'Painel de chamada',
+            message: 'Dirija-se ao local indicado',
+            foregroundColor: '#FFFFFF',
+            backgroundColor: '#17324D',
+            useClinicLogo: true,
+            soundEnabled: true,
+            displaySeconds: 15,
+            showRecentCalls: false,
+            voiceEnabled: setting === 'on',
+            voiceTemplate: sentence,
+        });
+
+        chai.expect(response.status, JSON.stringify(response.body)).to.equal(200);
+        chai.expect(response.body).to.include({
+            voiceEnabled: setting === 'on',
+            voiceTemplate: sentence === '' ? null : sentence,
+        });
+    }
+);
 
 When('I turn the public call history {string}', async function (this: Context, setting: string) {
     const response = await this.agent.put('/api/v1/patient-call/settings').send({

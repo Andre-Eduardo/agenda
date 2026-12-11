@@ -3,6 +3,7 @@ import {Injectable} from '@nestjs/common';
 import {ConfigService} from '@nestjs/config';
 import {z} from 'zod';
 import {FileStorageType} from '@domain/file/entities';
+import {KEK_ID_PATTERN, keyringProblems} from '@infrastructure/crypto/keyring';
 import {getLocalIPAddress} from '@infrastructure/network';
 
 export enum Env {
@@ -39,8 +40,17 @@ const envConfigShape = z.object({
     cookieSecret: z.string().min(1).optional(),
     auth: z.object({
         cookieName: z.string().default('session.token'),
+        refreshTtl: z.coerce
+            .number()
+            .int()
+            .positive()
+            .default(14 * 24 * 3600),
         token: z.object({
-            expiration: z.coerce.number().default(24 * 3600), // 1 day in seconds
+            expiration: z.coerce
+                .number()
+                .int()
+                .positive()
+                .default(15 * 60),
             secret: z.string().min(1).optional(),
         }),
     }),
@@ -129,6 +139,14 @@ const envConfigShape = z.object({
             webhookBaseUrl: z.string().optional(),
         })
         .default({timeoutMs: 10_000}),
+    /** Cifra do texto clínico em repouso (F25). Ver `docs/clinical-data-encryption.md`. */
+    clinicalData: z.object({
+        /** KEK atual: 32 bytes em base64. Obrigatória em produção. */
+        kek: z.string().min(1).optional(),
+        kekId: z.string().regex(KEK_ID_PATTERN).default('k1'),
+        /** KEKs antigas, para ler chaves ainda não recifradas: `id=base64,id=base64`. */
+        previousKeks: z.string().optional(),
+    }),
 });
 
 /**
@@ -152,6 +170,10 @@ const envConfig = envConfigShape
                     message: `${name} must be set to a random value of at least ${MIN_PRODUCTION_SECRET_LENGTH} characters in production.`,
                 });
             }
+        }
+
+        for (const message of keyringProblems(config.clinicalData, true)) {
+            ctx.addIssue({code: z.ZodIssueCode.custom, path: ['clinicalData'], message});
         }
 
         const soloInvite = config.signUp.soloMode === SignUpMode.INVITE;
@@ -250,6 +272,10 @@ export class EnvConfigService {
         return this.configService.getOrThrow('evolutionApi', {infer: true});
     }
 
+    get clinicalData(): EnvConfig['clinicalData'] {
+        return this.configService.getOrThrow('clinicalData', {infer: true});
+    }
+
     get isProd(): boolean {
         return this.env === Env.PRODUCTION;
     }
@@ -270,8 +296,9 @@ export class EnvConfigService {
             cookieSecret: process.env.COOKIE_SECRET,
             auth: {
                 cookieName: process.env.AUTH_COOKIE_NAME,
+                refreshTtl: process.env.AUTH_REFRESH_TTL,
                 token: {
-                    expiration: process.env.AUTH_TOKEN_EXPIRATION,
+                    expiration: process.env.AUTH_ACCESS_TTL,
                     secret: process.env.AUTH_TOKEN_SECRET,
                 },
             },
@@ -332,6 +359,11 @@ export class EnvConfigService {
                 timeoutMs: process.env.EVOLUTION_TIMEOUT_MS,
                 webhookSecret: process.env.EVOLUTION_WEBHOOK_SECRET,
                 webhookBaseUrl: process.env.EVOLUTION_WEBHOOK_BASE_URL,
+            },
+            clinicalData: {
+                kek: process.env.CLINICAL_DATA_KEK || undefined,
+                kekId: process.env.CLINICAL_DATA_KEK_ID || undefined,
+                previousKeks: process.env.CLINICAL_DATA_PREVIOUS_KEKS || undefined,
             },
         } satisfies EnvParse);
     }

@@ -5,6 +5,7 @@ import {AGENT_TOOL_TOKEN} from '@application/agent/interfaces';
 import {PreconditionException} from '@domain/@shared/exceptions';
 import {EventDispatcher} from '@domain/event';
 import {PatientId} from '@domain/patient/entities';
+import {recordConfidentialityFor} from '@domain/professional-profile/entities';
 import {ProfessionalRepository} from '@domain/professional/professional.repository';
 import {Record, RecordSource} from '@domain/record/entities';
 import {RecordRepository} from '@domain/record/record.repository';
@@ -69,6 +70,7 @@ export class DraftRecordEvolutionTool implements AgentTool<Input, Output> {
             freeNotes: input.freeNotes ?? null,
             conductTags: [],
             files: [],
+            confidentiality: recordConfidentialityFor(professional.professionKind),
             source: RecordSource.IMPORT,
             wasHumanEdited: false,
             isLocked: false,

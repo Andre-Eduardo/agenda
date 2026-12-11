@@ -46,7 +46,7 @@ export class ReopenRecordService implements ApplicationService<ReopenRecordDto, 
             throw new ResourceNotFoundException('Record not found.', payload.id.toString());
         }
 
-        await this.recordAuthorAccess.assertCanRead(actor, record);
+        await this.recordAuthorAccess.assertCanWrite(actor, record);
         await this.patientAccessChecker.assertCanAccess(actor, PatientId.from(record.patientId.toString()), 'write');
 
         record.unlock(actor.clinicMemberId);

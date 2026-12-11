@@ -3,6 +3,7 @@ import {useSignIn} from '@agenda-app/client';
 import {zodResolver} from '@hookform/resolvers/zod';
 import {useQueryClient} from '@tanstack/react-query';
 import {createFileRoute, Link, useNavigate, useRouter} from '@tanstack/react-router';
+import {isAxiosError} from 'axios';
 import {Eye, EyeOff, FileText, Lock, Mail, ShieldCheck, Stethoscope} from 'lucide-react';
 import {useForm} from 'react-hook-form';
 import {useTranslation} from 'react-i18next';
@@ -342,14 +343,24 @@ export function LoginPage() {
                 await router.invalidate();
                 await navigate({to: redirectTo ?? '/', replace: true});
             },
-            onError: (error: {status?: number}) => {
-                if (error.status === 429) {
+            onError: (error) => {
+                if (!isAxiosError<{reason?: string}>(error)) return;
+
+                const status = error.response?.status;
+
+                if (status === 429) {
                     setError('username', {message: t('auth.login.validation.rateLimited')});
 
                     return;
                 }
 
-                if (error.status === 400 || error.status === 401 || error.status === 403) {
+                if (error.response?.data?.reason === 'PASSWORD_RESET_REQUIRED') {
+                    setError('username', {message: t('auth.login.validation.passwordResetRequired')});
+
+                    return;
+                }
+
+                if (status === 400 || status === 401 || status === 403) {
                     setError('username', {
                         message: t('auth.login.validation.credentials.invalid'),
                     });

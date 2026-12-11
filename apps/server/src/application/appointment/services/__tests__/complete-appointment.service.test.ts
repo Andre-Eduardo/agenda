@@ -1,8 +1,10 @@
 import {mock} from 'jest-mock-extended';
 import {CompleteAppointmentService} from '@application/appointment/services/complete-appointment.service';
 import {PatientAccessChecker} from '@application/clinic-patient-access/services/patient-access-checker.service';
+import {ReceptionTaskGenerator} from '@application/reception-task/services/reception-task-generator.service';
 import type {Actor} from '@domain/@shared/actor';
 import {PreconditionException, ResourceNotFoundException} from '@domain/@shared/exceptions';
+import {AtomicExecutor} from '@domain/@shared/repository';
 import {AppointmentRepository} from '@domain/appointment/appointment.repository';
 import {Appointment, AppointmentId, AppointmentStatus, AppointmentType} from '@domain/appointment/entities';
 import {ClinicMemberId} from '@domain/clinic-member/entities';
@@ -20,6 +22,7 @@ describe('CompleteAppointmentService', () => {
 
     let appointmentRepository: ReturnType<typeof mock<AppointmentRepository>>;
     let eventDispatcher: ReturnType<typeof mock<EventDispatcher>>;
+    let receptionTasks: ReturnType<typeof mock<ReceptionTaskGenerator>>;
     let service: CompleteAppointmentService;
 
     function createAppointment(status: AppointmentStatus): Appointment {
@@ -39,7 +42,17 @@ describe('CompleteAppointmentService', () => {
     beforeEach(() => {
         appointmentRepository = mock<AppointmentRepository>();
         eventDispatcher = mock<EventDispatcher>();
-        service = new CompleteAppointmentService(mock<PatientAccessChecker>(), appointmentRepository, eventDispatcher);
+        receptionTasks = mock<ReceptionTaskGenerator>();
+        const atomic = mock<AtomicExecutor>();
+
+        atomic.runAtomically.mockImplementation((callback) => callback());
+        service = new CompleteAppointmentService(
+            mock<PatientAccessChecker>(),
+            appointmentRepository,
+            eventDispatcher,
+            receptionTasks,
+            atomic
+        );
     });
 
     it('should complete an in-progress appointment', async () => {
@@ -57,6 +70,7 @@ describe('CompleteAppointmentService', () => {
             null
         );
         expect(eventDispatcher.dispatch).toHaveBeenCalledWith(actor, appointment);
+        expect(receptionTasks.onCompleted).toHaveBeenCalledWith(actor, appointment, null);
     });
 
     it('should throw when the appointment does not exist', async () => {

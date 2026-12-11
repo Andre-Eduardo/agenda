@@ -4,9 +4,11 @@ import {AiAgentProfileMapper} from '@infrastructure/mappers/ai-agent-profile.map
 import {AppointmentPaymentMapper} from '@infrastructure/mappers/appointment-payment.mapper';
 import {AppointmentReminderEventMapper} from '@infrastructure/mappers/appointment-reminder-event.mapper';
 import {AppointmentReminderMapper} from '@infrastructure/mappers/appointment-reminder.mapper';
+import {AppointmentSeriesMapper} from '@infrastructure/mappers/appointment-series.mapper';
 import {AppointmentMapper} from '@infrastructure/mappers/appointment.mapper';
 import {CardMapper} from '@infrastructure/mappers/card.mapper';
 import {CashierMapper} from '@infrastructure/mappers/cashier.mapper';
+import {ClinicHolidayMapper} from '@infrastructure/mappers/clinic-holiday.mapper';
 import {ClinicLicenseMapper} from '@infrastructure/mappers/clinic-license.mapper';
 import {ClinicMemberMapper} from '@infrastructure/mappers/clinic-member.mapper';
 import {ClinicPatientAccessMapper} from '@infrastructure/mappers/clinic-patient-access.mapper';
@@ -49,6 +51,7 @@ import {PayoutMapper} from '@infrastructure/mappers/payout.mapper';
 import {PersonMapper} from '@infrastructure/mappers/person.mapper';
 import {ProfessionalAgendaAccessMapper} from '@infrastructure/mappers/professional-agenda-access.mapper';
 import {ProfessionalMapper} from '@infrastructure/mappers/professional.mapper';
+import {ReceptionTaskMapper} from '@infrastructure/mappers/reception-task.mapper';
 import {RecordAmendmentMapper} from '@infrastructure/mappers/record-amendment.mapper';
 import {RecordMapper} from '@infrastructure/mappers/record.mapper';
 import {RoomMapper} from '@infrastructure/mappers/room.mapper';
@@ -90,6 +93,9 @@ const mappers = [
     WorkingHoursMapper,
     MemberBlockMapper,
     RoomMapper,
+    ReceptionTaskMapper,
+    AppointmentSeriesMapper,
+    ClinicHolidayMapper,
     ClinicLicenseMapper,
     // Clinical
     RecordMapper,

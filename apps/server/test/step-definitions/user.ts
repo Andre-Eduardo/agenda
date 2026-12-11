@@ -226,3 +226,11 @@ Then('I should be signed out', async function (this: Context) {
 
     chai.expect(response.status).to.equal(401);
 });
+
+Then('refresh reuse should be audited for {string}', async function (this: Context, username: string) {
+    const actorUserId = this.getVariableId('user', username);
+    const entry = await this.prisma.auditLog.findFirst({where: {action: 'AUTH:REFRESH_REUSE', actorUserId}});
+
+    chai.expect(entry?.result).to.equal('DENIED');
+    chai.expect(entry?.statusCode).to.equal(401);
+});

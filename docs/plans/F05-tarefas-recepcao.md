@@ -1,6 +1,6 @@
 # F05 — Tarefas da recepção geradas pelo desfecho
 
-**Status:** ⏳ Pendente · **Esforço:** baixo · **Depende de:** F06 (recomendado) · **Referência:** Pulse (`server/fila.mjs`: `POST /fila/:id/finalizar`, tabela `recepcao_tarefas`, `GET /tarefas`)
+**Status:** ✅ Concluída (11/12/2026, [#44](https://github.com/Andre-Eduardo/agenda/pull/44)) · **Esforço:** baixo · **Depende de:** F06 (recomendado) · **Referência:** Pulse (`server/fila.mjs`: `POST /fila/:id/finalizar`, tabela `recepcao_tarefas`, `GET /tarefas`)
 
 ## Objetivo
 
@@ -59,3 +59,44 @@ caixa da recepção, que somem quando a ação é feita (ex.: o pagamento fecha 
 
 ## Fora do escopo
 Mensagem automática ao paciente sobre o retorno (fica com F10).
+
+## Como ficou
+
+- **Domínio** (`domain/reception-task`): agregado `ReceptionTask` com `kind`, `detail` (para onde encaminhar),
+  `note` (recado), `dueDate`, `amountCents` e resolução `DONE | AUTO_DONE | CANCELLED` com `resolvedAt` e
+  `resolvedByMemberId`. Concluir é idempotente; cancelar uma tarefa concluída (ou concluir uma cancelada) dá 409.
+  `receptionTasksForOutcome` decide as tarefas pelo desfecho e pelo saldo (testes em `__tests__`).
+- **Banco** (`20261211060000_reception_tasks`): tabelas `reception_task` e `attendance_outcome`, índice
+  `(clinic_id, resolved_at, due_date)` e índice único parcial que garante uma tarefa aberta por `(appointment_id, kind)`.
+- **Finalizar:** `POST /attendance/:id/finish` aceita `{outcome: {type, returnInDays, referralTo, message}}`.
+  O corpo continua opcional. Retorno exige 1 a 365 dias; encaminhamento exige o destino (400 se faltar).
+  A conclusão pela agenda (`PATCH /appointments/:id/complete`) também gera a cobrança pendente.
+- **Cobrança:** usa a mesma projeção de receita da agenda (`projectAppointmentRevenue`). Pacote, assinatura e
+  convênio não geram cobrança. Consulta com preço e sem pagamento gera cobrança do valor do procedimento.
+- **Fechamento automático:** ao listar as tarefas abertas, o servidor fecha como `AUTO_DONE` a cobrança já quitada
+  e o retorno já agendado (novo agendamento não cancelado do mesmo paciente com o mesmo profissional, criado depois
+  da tarefa). Fazer isso na leitura cobre todos os caminhos de pagamento (registro, quitação no livro-caixa, convênio)
+  sem ouvir cada evento.
+- **API:** `GET /reception-tasks?status=open|resolved&dueUntil=&limit=`, `POST /reception-tasks/:id/done` e
+  `/cancel`. Permissões `reception-task:view|update` para OWNER, ADMIN e SECRETARY (`docs/rbac-matrix.md`).
+  Escopo por agenda igual ao da fila (`AttendanceScope`).
+- **Web:** o botão **Finalizar** da fila abre o desfecho (Liberar, Retorno com atalhos de 7, 15, 30 e 90 dias,
+  Encaminhar) com recado opcional. A recepção ganhou o painel **Pendências**: **Agendar retorno** abre o novo
+  agendamento com paciente, profissional e data preenchidos (`/appointments?returnFor=`), **Registrar pagamento**
+  abre a consulta, e **Concluir** e cancelar resolvem à mão.
+- **Testes:** unitários do agregado e do gerador; BDD `reception-task/reception-tasks.feature` (retorno fecha ao
+  agendar, encaminhamento concluído à mão e idempotente, cobrança fecha ao pagar, recado, desfecho incompleto,
+  recepção fora da agenda e profissional sem permissão); Playwright `tests/appointments/reception-tasks.test.ts`.
+
+### Desvios do plano
+
+- O desfecho fica na tabela `attendance_outcome` (colunas tipadas) e não num JSON no agendamento, para não precisar
+  de cast de JSON (`docs/type-safety-patterns.md`).
+- `title` não é gravado: a tela monta o texto pelo `kind`, nos três idiomas.
+- O fechamento automático acontece ao listar as pendências, não por evento (ver acima).
+
+### Pendências
+
+- O prazo do retorno é calculado em UTC. Perto da meia-noite pode cair um dia antes ou depois do horário local.
+- O retorno agendado só fecha a tarefa quando é com o mesmo profissional. Retorno com outro profissional precisa
+  ser concluído à mão.

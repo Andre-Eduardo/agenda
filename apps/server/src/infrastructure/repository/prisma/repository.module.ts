@@ -1,12 +1,15 @@
 import {Module, Provider} from '@nestjs/common';
+import {ClinicalCipher} from '@domain/@shared/crypto/clinical-cipher';
 import {AtomicExecutor} from '@domain/@shared/repository';
 import {AgentProposalRepository} from '@domain/agent-proposal/agent-proposal.repository';
 import {AppointmentPaymentRepository} from '@domain/appointment-payment/appointment-payment.repository';
 import {AppointmentReminderEventRepository} from '@domain/appointment-reminder/appointment-reminder-event.repository';
 import {AppointmentReminderRepository} from '@domain/appointment-reminder/appointment-reminder.repository';
+import {AppointmentSeriesRepository} from '@domain/appointment-series/appointment-series.repository';
 import {AppointmentRepository} from '@domain/appointment/appointment.repository';
 import {AttendanceRepository} from '@domain/attendance/attendance.repository';
 import {AuditLogRepository} from '@domain/audit/audit-log.repository';
+import {UserSessionRepository} from '@domain/auth/user-session.repository';
 import {CashierRepository} from '@domain/cashier/cashier.repository';
 import {ClinicLicenseRepository} from '@domain/clinic-license/clinic-license.repository';
 import {ClinicMemberRepository} from '@domain/clinic-member/clinic-member.repository';
@@ -22,6 +25,7 @@ import {PatientContextSnapshotRepository} from '@domain/clinical-chat/patient-co
 import {ClinicalDocumentTemplateRepository} from '@domain/clinical-document/clinical-document-template.repository';
 import {ClinicalDocumentRepository} from '@domain/clinical-document/clinical-document.repository';
 import {ClinicalProfileRepository} from '@domain/clinical-profile/clinical-profile.repository';
+import {DashboardRepository} from '@domain/dashboard/dashboard.repository';
 import {DocumentPermissionRepository} from '@domain/document-permission/document-permission.repository';
 import {DraftEvolutionRepository} from '@domain/draft-evolution/draft-evolution.repository';
 import {EventRepository} from '@domain/event/event.repository';
@@ -33,6 +37,7 @@ import {FinancialEntryRepository} from '@domain/financial-entry/financial-entry.
 import {FormFieldIndexRepository} from '@domain/form-field-index/form-field-index.repository';
 import {FormTemplateVersionRepository} from '@domain/form-template-version/form-template-version.repository';
 import {FormTemplateRepository} from '@domain/form-template/form-template.repository';
+import {ClinicHolidayRepository} from '@domain/holiday/clinic-holiday.repository';
 import {InsuranceClaimRepository} from '@domain/insurance-claim/insurance-claim.repository';
 import {InsurancePlanRepository} from '@domain/insurance-plan/insurance-plan.repository';
 import {KnowledgeChunkRepository} from '@domain/knowledge-base/knowledge-chunk.repository';
@@ -55,22 +60,31 @@ import {ProfessionalAgendaAccessRepository} from '@domain/professional-agenda-ac
 import {MemberBlockRepository} from '@domain/professional/member-block.repository';
 import {ProfessionalRepository} from '@domain/professional/professional.repository';
 import {WorkingHoursRepository} from '@domain/professional/working-hours.repository';
+import {ReceptionTaskRepository} from '@domain/reception-task/reception-task.repository';
 import {ImportedDocumentRepository} from '@domain/record/imported-document.repository';
 import {RecordAmendmentRepository} from '@domain/record/record-amendment.repository';
 import {RecordRepository} from '@domain/record/record.repository';
+import {RecoveryRepository} from '@domain/recovery/recovery.repository';
 import {RoomRepository} from '@domain/room/room.repository';
 import {UserRepository} from '@domain/user/user.repository';
+import {WaitlistRepository} from '@domain/waitlist/waitlist.repository';
+import {ConfigModule, EnvConfigService} from '@infrastructure/config';
+import {AesGcmClinicalCipher} from '@infrastructure/crypto/aes-gcm-clinical.cipher';
+import {ClinicDataKeyStore} from '@infrastructure/crypto/clinic-data-key.store';
+import {buildKeyring} from '@infrastructure/crypto/keyring';
 import {MapperModule} from '@infrastructure/mappers';
 import {AgentProposalPrismaRepository} from '@infrastructure/repository/agent-proposal.prisma.repository';
 import {AiAgentProfilePrismaRepository} from '@infrastructure/repository/ai-agent-profile.prisma.repository';
 import {AppointmentPaymentPrismaRepository} from '@infrastructure/repository/appointment-payment.prisma.repository';
 import {AppointmentReminderEventPrismaRepository} from '@infrastructure/repository/appointment-reminder-event.prisma.repository';
 import {AppointmentReminderPrismaRepository} from '@infrastructure/repository/appointment-reminder.prisma.repository';
+import {AppointmentSeriesPrismaRepository} from '@infrastructure/repository/appointment-series.prisma.repository';
 import {AppointmentPrismaRepository} from '@infrastructure/repository/appointment.prisma.repository';
 import {AttendancePrismaRepository} from '@infrastructure/repository/attendance.prisma.repository';
 import {AuditLogPrismaRepository} from '@infrastructure/repository/audit-log.prisma.repository';
 import {CardPrismaRepository} from '@infrastructure/repository/card.prisma.repository';
 import {CashierPrismaRepository} from '@infrastructure/repository/cashier.prisma.repository';
+import {ClinicHolidayPrismaRepository} from '@infrastructure/repository/clinic-holiday.prisma.repository';
 import {ClinicLicensePrismaRepository} from '@infrastructure/repository/clinic-license.prisma.repository';
 import {ClinicMemberPrismaRepository} from '@infrastructure/repository/clinic-member.prisma.repository';
 import {ClinicPatientAccessPrismaRepository} from '@infrastructure/repository/clinic-patient-access.prisma.repository';
@@ -80,6 +94,7 @@ import {ClinicalChatInteractionLogPrismaRepository} from '@infrastructure/reposi
 import {ClinicalDocumentTemplatePrismaRepository} from '@infrastructure/repository/clinical-document-template.prisma.repository';
 import {ClinicalDocumentPrismaRepository} from '@infrastructure/repository/clinical-document.prisma.repository';
 import {ClinicalProfilePrismaRepository} from '@infrastructure/repository/clinical-profile.prisma.repository';
+import {DashboardPrismaRepository} from '@infrastructure/repository/dashboard.prisma.repository';
 import {DocumentPermissionPrismaRepository} from '@infrastructure/repository/document-permission.prisma.repository';
 import {DraftEvolutionPrismaRepository} from '@infrastructure/repository/draft-evolution.prisma.repository';
 import {EventPrismaRepository} from '@infrastructure/repository/event.prisma.repository';
@@ -116,11 +131,15 @@ import {PrismaProvider} from '@infrastructure/repository/prisma/prisma.provider'
 import {ProcedurePrismaRepository} from '@infrastructure/repository/procedure.prisma.repository';
 import {ProfessionalAgendaAccessPrismaRepository} from '@infrastructure/repository/professional-agenda-access.prisma.repository';
 import {ProfessionalPrismaRepository} from '@infrastructure/repository/professional.prisma.repository';
+import {ReceptionTaskPrismaRepository} from '@infrastructure/repository/reception-task.prisma.repository';
 import {RecordAmendmentPrismaRepository} from '@infrastructure/repository/record-amendment.prisma.repository';
 import {RecordPrismaRepository} from '@infrastructure/repository/record.prisma.repository';
+import {RecoveryPrismaRepository} from '@infrastructure/repository/recovery.prisma.repository';
 import {RoomPrismaRepository} from '@infrastructure/repository/room.prisma.repository';
 import {UploadFilePrismaRepository} from '@infrastructure/repository/upload-file.prisma.repository';
+import {UserSessionPrismaRepository} from '@infrastructure/repository/user-session.prisma.repository';
 import {UserPrismaRepository} from '@infrastructure/repository/user.prisma.repository';
+import {WaitlistPrismaRepository} from '@infrastructure/repository/waitlist.prisma.repository';
 import {WorkingHoursPrismaRepository} from '@infrastructure/repository/working-hours.prisma.repository';
 import {PrismaService} from '.';
 
@@ -135,6 +154,7 @@ const repositories: Provider[] = [
     // Misc
     {provide: EventRepository, useClass: EventPrismaRepository},
     {provide: UserRepository, useClass: UserPrismaRepository},
+    {provide: UserSessionRepository, useClass: UserSessionPrismaRepository},
     {provide: PersonRepository, useClass: PersonPrismaRepository},
     // People
     {provide: ProfessionalRepository, useClass: ProfessionalPrismaRepository},
@@ -170,6 +190,12 @@ const repositories: Provider[] = [
     {provide: WorkingHoursRepository, useClass: WorkingHoursPrismaRepository},
     {provide: MemberBlockRepository, useClass: MemberBlockPrismaRepository},
     {provide: RoomRepository, useClass: RoomPrismaRepository},
+    {provide: ReceptionTaskRepository, useClass: ReceptionTaskPrismaRepository},
+    {provide: AppointmentSeriesRepository, useClass: AppointmentSeriesPrismaRepository},
+    {provide: ClinicHolidayRepository, useClass: ClinicHolidayPrismaRepository},
+    {provide: DashboardRepository, useClass: DashboardPrismaRepository},
+    {provide: RecoveryRepository, useClass: RecoveryPrismaRepository},
+    {provide: WaitlistRepository, useClass: WaitlistPrismaRepository},
     {provide: ClinicLicenseRepository, useClass: ClinicLicensePrismaRepository},
     // Clinical
     {provide: RecordRepository, useClass: RecordPrismaRepository},
@@ -206,9 +232,29 @@ const repositories: Provider[] = [
     },
 ];
 
+const crypto: Provider[] = [
+    {
+        provide: ClinicDataKeyStore,
+        useFactory: (prisma: PrismaService, env: EnvConfigService) =>
+            new ClinicDataKeyStore(prisma, buildKeyring(env.clinicalData)),
+        inject: [PrismaService, EnvConfigService],
+    },
+    {
+        provide: ClinicalCipher,
+        useFactory: (keys: ClinicDataKeyStore) => new AesGcmClinicalCipher(keys),
+        inject: [ClinicDataKeyStore],
+    },
+];
+
 @Module({
-    imports: [MapperModule],
-    providers: [PrismaService, PrismaProvider, {provide: AtomicExecutor, useExisting: PrismaProvider}, ...repositories],
-    exports: [PrismaProvider, AtomicExecutor, ...repositories],
+    imports: [MapperModule, ConfigModule],
+    providers: [
+        PrismaService,
+        PrismaProvider,
+        {provide: AtomicExecutor, useExisting: PrismaProvider},
+        ...crypto,
+        ...repositories,
+    ],
+    exports: [PrismaProvider, AtomicExecutor, ClinicalCipher, ...repositories],
 })
 export class RepositoryModule {}

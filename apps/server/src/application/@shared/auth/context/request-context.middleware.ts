@@ -3,6 +3,7 @@ import {CookieOptions, NextFunction, Request, Response} from 'express';
 import {unknownActor} from '@domain/@shared/actor';
 import {ExpressContextActions} from '@infrastructure/auth';
 import {AUTH_COOKIE, CLINIC_MEMBER_COOKIE, COOKIE_OPTIONS} from '@infrastructure/auth/auth.module';
+import {readSignedCookie} from '@infrastructure/auth/signed-cookie';
 
 @Injectable()
 export class RequestContextMiddleware implements NestMiddleware {
@@ -39,8 +40,6 @@ export class RequestContextMiddleware implements NestMiddleware {
     }
 
     private getClinicMemberFromRequest(request: Request): string | undefined {
-        const signedCookies = request.signedCookies as Record<string, string> | undefined;
-
-        return signedCookies?.[this.clinicMemberCookie];
+        return readSignedCookie(request, this.clinicMemberCookie);
     }
 }

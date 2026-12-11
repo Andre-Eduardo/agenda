@@ -4,8 +4,9 @@
  * Automo API
  * OpenAPI spec version: 0.0.0
  */
+import type {CouncilKind} from './councilKind';
 
 /**
  * @nullable
  */
-export type DocumentPermissionReason = {[key: string]: unknown} | null;
+export type ProfessionProfileCouncil = CouncilKind | null;

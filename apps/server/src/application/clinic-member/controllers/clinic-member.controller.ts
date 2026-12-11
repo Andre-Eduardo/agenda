@@ -5,6 +5,7 @@ import {BypassClinicMember} from '@application/@shared/auth/bypass-clinic-member
 import {RequestActor} from '@application/@shared/auth/request-actor.decorator';
 import {ApiOperation} from '@application/@shared/openapi/decorators';
 import {
+    ClinicMemberDirectoryEntryDto,
     ClinicMemberDto,
     ClinicMemberPermissionsDto,
     CreateClinicMemberAccountDto,
@@ -18,10 +19,11 @@ import {
     CreateClinicMemberService,
     GetCurrentClinicMemberPermissionsService,
     GetCurrentClinicMemberService,
+    ListClinicMemberDirectoryService,
     ListClinicMembersService,
 } from '@application/clinic-member/services';
 import {Actor} from '@domain/@shared/actor';
-import {ClinicMemberPermission} from '@domain/auth';
+import {ClinicMemberPermission, ProfessionalPermission} from '@domain/auth';
 import {ClinicId} from '@domain/clinic/entities';
 
 @ApiTags('ClinicMember')
@@ -32,7 +34,8 @@ export class ClinicMemberController {
         private readonly listClinicMembersService: ListClinicMembersService,
         private readonly getCurrentClinicMemberService: GetCurrentClinicMemberService,
         private readonly getCurrentClinicMemberPermissionsService: GetCurrentClinicMemberPermissionsService,
-        private readonly createClinicMemberAccountService: CreateClinicMemberAccountService
+        private readonly createClinicMemberAccountService: CreateClinicMemberAccountService,
+        private readonly listClinicMemberDirectoryService: ListClinicMemberDirectoryService
     ) {}
 
     @ApiOperation({
@@ -98,6 +101,16 @@ export class ClinicMemberController {
     @Get('me')
     getCurrentClinicMember(@RequestActor() actor: Actor): Promise<ClinicMemberDto> {
         return this.getCurrentClinicMemberService.execute({actor, payload: undefined});
+    }
+
+    @ApiOperation({
+        summary: 'Lists the active colleagues of the current clinic (name and roles only)',
+        responses: [{status: 200, description: 'Clinic directory', type: ClinicMemberDirectoryEntryDto, isArray: true}],
+    })
+    @Authorize(ProfessionalPermission.VIEW)
+    @Get('directory')
+    listClinicMemberDirectory(@RequestActor() actor: Actor): Promise<ClinicMemberDirectoryEntryDto[]> {
+        return this.listClinicMemberDirectoryService.execute({actor, payload: undefined});
     }
 
     @ApiOperation({

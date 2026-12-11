@@ -34,12 +34,8 @@ export class SearchFormTemplatesService implements ApplicationService<
      * Resolve scope to a repository filter:
      *  - public → only system templates (clinicId=null, isPublic=true)
      *  - mine   → only the actor's clinic
-     *  - all    → repository returns both via `clinicId=actor.clinicId` since
-     *             system templates are also visible to everyone (but the
-     *             current repository contract only supports a single clinicId
-     *             filter — `all` therefore degrades to the actor's clinic
-     *             only, with public templates fetched separately by the caller
-     *             when needed).
+     *  - all    → system templates plus the actor's clinic templates (never
+     *             other clinics' templates)
      */
     private buildFilter(
         payload: SearchFormTemplatesPayload,
@@ -54,6 +50,11 @@ export class SearchFormTemplatesService implements ApplicationService<
             filter.clinicId = null;
         } else if (payload.scope === 'mine') {
             filter.clinicId = actor.clinicId;
+        } else if (actor.clinicId === null) {
+            filter.isPublic = true;
+            filter.clinicId = null;
+        } else {
+            filter.visibleToClinicId = actor.clinicId;
         }
 
         return filter;

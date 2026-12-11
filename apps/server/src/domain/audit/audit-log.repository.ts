@@ -12,7 +12,10 @@ export type AuditLogEntry = {
     occurredAt: Date;
 };
 
-export type NewAuditLogEntry = Omit<AuditLogEntry, 'id' | 'occurredAt'>;
+export type NewAuditLogEntry = Omit<AuditLogEntry, 'id' | 'occurredAt' | 'clinicId' | 'actorMemberId'> & {
+    clinicId: string | null;
+    actorMemberId: string | null;
+};
 
 export interface AuditLogRepository {
     append(entry: NewAuditLogEntry): Promise<void>;

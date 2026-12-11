@@ -27,7 +27,9 @@ export const statusChip = cva({
             COMPLETED: {borderColor: 'border', color: 'text.secondary'},
             CANCELLED: {borderColor: 'danger/30', color: 'danger'},
             NO_SHOW: {borderColor: 'warning/30', color: 'warning'},
+            LEFT: {borderColor: 'warning/30', color: 'warning'},
             ARRIVED: {borderColor: 'primary.border', color: 'primary.text'},
+            CALLED: {borderColor: 'info/30', color: 'info'},
             IN_PROGRESS: {borderColor: 'info/30', color: 'info'},
         },
         active: {true: {}, false: {opacity: '0.4'}},
@@ -44,7 +46,9 @@ export const statusDot = cva({
             COMPLETED: {bg: 'text.tertiary'},
             CANCELLED: {bg: 'danger'},
             NO_SHOW: {bg: 'warning'},
+            LEFT: {bg: 'warning'},
             ARRIVED: {bg: 'primary'},
+            CALLED: {bg: 'info'},
             IN_PROGRESS: {bg: 'info'},
         },
     },
@@ -158,7 +162,9 @@ export const apptBlock = cva({
             COMPLETED: {bg: 'bg.surface', borderColor: 'border'},
             CANCELLED: {bg: 'danger.surface', borderColor: 'danger/30', opacity: '0.6'},
             NO_SHOW: {bg: 'warning.surface', borderColor: 'warning/30', opacity: '0.6'},
+            LEFT: {bg: 'warning.surface', borderColor: 'warning/30', opacity: '0.6'},
             ARRIVED: {bg: 'primary.surface', borderColor: 'primary.border'},
+            CALLED: {bg: 'info.surface', borderColor: 'info/30'},
             IN_PROGRESS: {bg: 'info.surface', borderColor: 'info/30'},
         },
         highlight: {true: {boxShadow: 'focus'}, false: {}},
@@ -174,7 +180,9 @@ export const apptBar = cva({
             COMPLETED: {bg: 'text.tertiary'},
             CANCELLED: {bg: 'danger'},
             NO_SHOW: {bg: 'warning'},
+            LEFT: {bg: 'warning'},
             ARRIVED: {bg: 'primary'},
+            CALLED: {bg: 'info'},
             IN_PROGRESS: {bg: 'info'},
         },
     },
@@ -242,7 +250,9 @@ export const monthGridEvt = cva({
             COMPLETED: {bg: 'bg.surface', color: 'text.secondary'},
             CANCELLED: {bg: 'danger.surface', color: 'danger', opacity: '0.6'},
             NO_SHOW: {bg: 'warning.surface', color: 'warning'},
+            LEFT: {bg: 'warning.surface', color: 'warning'},
             ARRIVED: {bg: 'primary.surface', color: 'primary.text'},
+            CALLED: {bg: 'info.surface', color: 'info'},
             IN_PROGRESS: {bg: 'info.surface', color: 'info'},
         },
     },
@@ -266,7 +276,9 @@ export const sheetStatusBadge = cva({
             COMPLETED: {bg: 'bg.surface', color: 'text.secondary'},
             CANCELLED: {bg: 'danger.surface', color: 'danger'},
             NO_SHOW: {bg: 'warning.surface', color: 'warning'},
+            LEFT: {bg: 'warning.surface', color: 'warning'},
             ARRIVED: {bg: 'primary.surface', color: 'primary.text'},
+            CALLED: {bg: 'info.surface', color: 'info'},
             IN_PROGRESS: {bg: 'info.surface', color: 'info'},
         },
     },
@@ -764,7 +776,7 @@ export const emptyDayCalIcon = css({w: '7', h: '7', color: 'text.tertiary'});
 export const cancelDialogText = css({fontSize: 'sm', color: 'text.secondary'});
 export const detailSheetPanel = css({w: '[400px]', overflowY: 'auto'});
 export const editDialogWidth = css({maxWidth: '[480px]'});
-export const newApptDialogWidth = css({maxWidth: '[520px]'});
+export const newApptDialogWidth = css({maxWidth: '[520px]', maxHeight: '[90dvh]', overflowY: 'auto'});
 export const cancelDialogWidth = css({maxWidth: '[400px]'});
 
 // ── Inline Tailwind migrations ────────────────────────────────────────────────

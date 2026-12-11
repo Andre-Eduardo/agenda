@@ -1,17 +1,24 @@
 import {Injectable} from '@nestjs/common';
 import type {TDocumentDefinitions, Content} from 'pdfmake/interfaces';
+import {contentJsonSchema} from '@application/clinical-document/dtos/create-draft.dto';
 import type {
     ClinicalDocument,
     PrescriptionContent,
     MedicalCertificateContent,
     ReferralContent,
     ExamRequestContent,
+    PhysioCertificateContent,
+    PhysioReportContent,
+    PsyCertificateContent,
+    PsyDeclarationContent,
+    PsyReportContent,
 } from '@domain/clinical-document/entities';
 import {ClinicalDocumentType} from '@domain/clinical-document/entities';
 import type {LayoutJson} from '@domain/clinical-document/entities/clinical-document-template.entity';
 
 type ClinicContext = {
     name: string;
+    city?: string;
     address?: string;
     phone?: string;
     email?: string;
@@ -20,6 +27,9 @@ type ClinicContext = {
 
 type ProfessionalContext = {
     name: string;
+    /** Conselho formatado ("CRP 06/123456"); sem ele o documento não é gerado (F21). */
+    council: string;
+    profession?: string;
     registrationNumber?: string;
     specialty?: string;
 };
@@ -37,6 +47,13 @@ export type PdfBuildContext = {
     document: ClinicalDocument;
     layoutJson: LayoutJson;
 };
+
+/** "2026-12-05" → "05/12/2026", sem passar por fuso horário. */
+function formatIsoDate(value: string): string {
+    const [year, month, day] = value.split('-');
+
+    return `${day}/${month}/${year}`;
+}
 
 @Injectable()
 export class PdfBuilderService {
@@ -91,12 +108,7 @@ export class PdfBuilderService {
                         {
                             stack: [
                                 {text: professional.name, style: 'footerProfessional'},
-                                professional.registrationNumber
-                                    ? {
-                                          text: professional.registrationNumber,
-                                          style: 'footerDetail',
-                                      }
-                                    : '',
+                                {text: professional.council, style: 'footerDetail'},
                                 professional.specialty ? {text: professional.specialty, style: 'footerDetail'} : '',
                             ],
                         },
@@ -136,11 +148,14 @@ export class PdfBuilderService {
         };
 
         const documentTitle = this.getDocumentTitle(document.type);
-        const documentDate = new Date().toLocaleDateString('pt-BR', {
-            day: '2-digit',
+        // Local e data por extenso, como pedem os documentos do CFP.
+        const longDate = new Date().toLocaleDateString('pt-BR', {
+            day: 'numeric',
             month: 'long',
             year: 'numeric',
+            timeZone: 'America/Sao_Paulo',
         });
+        const documentDate = clinic.city ? `${clinic.city}, ${longDate}` : longDate;
 
         const titleSection: Content = {
             stack: [
@@ -168,9 +183,10 @@ export class PdfBuilderService {
                     ],
                 },
                 {text: professional.name, style: 'signatureName', alignment: 'center'},
-                professional.registrationNumber
-                    ? {text: professional.registrationNumber, style: 'signatureDetail', alignment: 'center'}
+                professional.profession
+                    ? {text: professional.profession, style: 'signatureDetail', alignment: 'center'}
                     : '',
+                {text: professional.council, style: 'signatureDetail', alignment: 'center'},
             ],
             margin: [0, 40, 0, 0],
         };
@@ -217,31 +233,155 @@ export class PdfBuilderService {
             [ClinicalDocumentType.MEDICAL_CERTIFICATE]: 'ATESTADO MÉDICO',
             [ClinicalDocumentType.REFERRAL]: 'ENCAMINHAMENTO',
             [ClinicalDocumentType.EXAM_REQUEST]: 'SOLICITAÇÃO DE EXAMES',
+            [ClinicalDocumentType.PSY_DECLARATION]: 'DECLARAÇÃO',
+            [ClinicalDocumentType.PSY_CERTIFICATE]: 'ATESTADO PSICOLÓGICO',
+            [ClinicalDocumentType.PSY_REPORT]: 'RELATÓRIO PSICOLÓGICO',
+            [ClinicalDocumentType.PSY_EXPERT_REPORT]: 'LAUDO PSICOLÓGICO',
+            [ClinicalDocumentType.PSY_OPINION]: 'PARECER PSICOLÓGICO',
+            [ClinicalDocumentType.PHYSIO_REPORT]: 'RELATÓRIO FISIOTERAPÊUTICO',
+            [ClinicalDocumentType.PHYSIO_CERTIFICATE]: 'DECLARAÇÃO DE COMPARECIMENTO',
         };
 
         return titles[type];
     }
 
     private buildContentSection(document: ClinicalDocument): Content {
-        switch (document.type) {
-            case ClinicalDocumentType.PRESCRIPTION:
-            case ClinicalDocumentType.PRESCRIPTION_SPECIAL: {
-                return this.buildPrescriptionContent(document.contentJson as PrescriptionContent);
+        const content = contentJsonSchema.parse({...document.contentJson, __type: document.type});
+
+        switch (content.__type) {
+            case 'PRESCRIPTION':
+            case 'PRESCRIPTION_SPECIAL': {
+                return this.buildPrescriptionContent(content);
             }
-            case ClinicalDocumentType.MEDICAL_CERTIFICATE: {
-                return this.buildCertificateContent(document.contentJson as MedicalCertificateContent);
+            case 'MEDICAL_CERTIFICATE': {
+                return this.buildCertificateContent(content);
             }
-            case ClinicalDocumentType.REFERRAL: {
-                return this.buildReferralContent(document.contentJson as ReferralContent);
+            case 'REFERRAL': {
+                return this.buildReferralContent(content);
             }
-            case ClinicalDocumentType.EXAM_REQUEST: {
-                return this.buildExamRequestContent(document.contentJson as ExamRequestContent);
+            case 'EXAM_REQUEST': {
+                return this.buildExamRequestContent(content);
+            }
+            case 'PSY_DECLARATION': {
+                return this.buildPsyDeclarationContent(content);
+            }
+            case 'PSY_CERTIFICATE': {
+                return this.buildPsyCertificateContent(content);
+            }
+            case 'PSY_REPORT':
+            case 'PSY_EXPERT_REPORT':
+            case 'PSY_OPINION': {
+                return this.buildPsyReportContent(content);
+            }
+            case 'PHYSIO_REPORT': {
+                return this.buildPhysioReportContent(content);
+            }
+            case 'PHYSIO_CERTIFICATE': {
+                return this.buildPhysioCertificateContent(content);
             }
 
             default: {
-                throw new Error(`Unsupported document type: ${String(document.type)}`);
+                const unknownType: never = content;
+
+                throw new Error(`Unsupported document type: ${JSON.stringify(unknownType)}`);
             }
         }
+    }
+
+    /** Seção numerada dos documentos do CFP ("1. Identificação"). */
+    private section(title: string, text: string): Content[] {
+        return [
+            {text: title, style: 'sectionHeader'},
+            {text, style: 'bodyText'},
+        ];
+    }
+
+    private psyIdentification(content: {requester: string; purpose: string}): Content[] {
+        return [
+            {text: `Solicitante: ${content.requester}`, style: 'bodyText'},
+            {text: `Finalidade: ${content.purpose}`, style: 'bodyText'},
+        ];
+    }
+
+    private buildPsyDeclarationContent(content: PsyDeclarationContent): Content {
+        return {
+            stack: [
+                ...this.psyIdentification(content),
+                {
+                    text: `Declaro, para os devidos fins, que ${content.attendance}`,
+                    style: 'bodyText',
+                    margin: [0, 12, 0, 0],
+                },
+            ],
+        };
+    }
+
+    private buildPsyCertificateContent(content: PsyCertificateContent): Content {
+        const leave =
+            content.daysOff && content.startDate
+                ? ` Recomenda-se afastamento de ${content.daysOff} dia(s), a partir de ${formatIsoDate(content.startDate)}.`
+                : '';
+
+        return {
+            stack: [
+                ...this.psyIdentification(content),
+                {
+                    text: `Atesto, para os devidos fins, que ${content.condition}.${leave}`,
+                    style: 'bodyText',
+                    margin: [0, 12, 0, 0],
+                },
+                content.cid ? {text: `CID: ${content.cid}`, style: 'bodyText', margin: [0, 8, 0, 0]} : '',
+            ],
+        };
+    }
+
+    /** Relatório, laudo e parecer: itens da Resolução CFP nº 06/2019, numerados na ordem dela. */
+    private buildPsyReportContent(content: PsyReportContent): Content {
+        const sections: Array<[string, string | undefined]> = [
+            ['Descrição da demanda', content.demand],
+            ['Procedimento', content.procedure],
+            ['Análise', content.analysis],
+            ['Conclusão', content.conclusion],
+            ['Referências', content.references],
+        ];
+        const filled = sections.filter((entry): entry is [string, string] => Boolean(entry[1]));
+
+        return {
+            stack: [
+                {text: '1. Identificação', style: 'sectionHeader'},
+                ...this.psyIdentification(content),
+                ...filled.flatMap(([title, text], index) => this.section(`${index + 2}. ${title}`, text)),
+            ],
+        };
+    }
+
+    private buildPhysioReportContent(content: PhysioReportContent): Content {
+        const period = `${formatIsoDate(content.periodStart)} a ${formatIsoDate(content.periodEnd)}`;
+        const sessions = content.sessions ? `, ${content.sessions} sessões` : '';
+
+        return {
+            stack: [
+                {text: `Finalidade: ${content.purpose}`, style: 'bodyText'},
+                {text: `Período de atendimento: ${period}${sessions}`, style: 'bodyText'},
+                ...this.section('Diagnóstico cinético-funcional', content.diagnosis),
+                ...this.section('Tratamento realizado', content.treatment),
+                ...this.section('Evolução', content.evolution),
+                ...this.section('Conclusão e orientações', content.conclusion),
+            ],
+        };
+    }
+
+    private buildPhysioCertificateContent(content: PhysioCertificateContent): Content {
+        return {
+            stack: [
+                {text: `Finalidade: ${content.purpose}`, style: 'bodyText'},
+                {
+                    text: `Declaro, para os devidos fins, que ${content.attendance}`,
+                    style: 'bodyText',
+                    margin: [0, 12, 0, 0],
+                },
+            ],
+        };
     }
 
     private buildPrescriptionContent(content: PrescriptionContent): Content {
@@ -280,8 +420,7 @@ export class PdfBuilderService {
     }
 
     private buildCertificateContent(content: MedicalCertificateContent): Content {
-        const [year, month, day] = content.startDate.split('-');
-        const startDate = new Date(Number(year), Number(month) - 1, Number(day)).toLocaleDateString('pt-BR');
+        const startDate = formatIsoDate(content.startDate);
 
         return {
             stack: [

@@ -9,9 +9,11 @@ import {
     AttendanceQueueDto,
     CallAttendanceDto,
     ListAttendanceDto,
+    MarkAttendanceLeftDto,
     SaveTriageDto,
 } from '@application/attendance/dtos';
 import {AttendanceService} from '@application/attendance/services';
+import {FinishAttendanceDto} from '@application/reception-task/dtos';
 import {Actor} from '@domain/@shared/actor';
 import {AppointmentId} from '@domain/appointment/entities';
 import {AppointmentPermission} from '@domain/auth';
@@ -44,6 +46,43 @@ export class AttendanceController {
         return this.attendance.call(actor, id, destination);
     }
 
+    @Authorize(AppointmentPermission.START)
+    @Post(':id/start')
+    @ApiParam({name: 'id', type: String, format: 'uuid'})
+    @HttpCode(200)
+    @ApiOkResponse({type: AppointmentDto, description: 'Care started (ARRIVED or CALLED → IN_PROGRESS)'})
+    startAttendance(
+        @RequestActor() actor: Actor,
+        @ValidatedParam('id', appointmentIdParam) id: AppointmentId
+    ): Promise<AppointmentDto> {
+        return this.attendance.start(actor, id);
+    }
+
+    @Authorize(AppointmentPermission.CALL)
+    @Post(':id/requeue')
+    @ApiParam({name: 'id', type: String, format: 'uuid'})
+    @HttpCode(200)
+    @ApiOkResponse({type: AppointmentDto, description: 'Called patient back to the queue (CALLED → ARRIVED)'})
+    requeueAttendance(
+        @RequestActor() actor: Actor,
+        @ValidatedParam('id', appointmentIdParam) id: AppointmentId
+    ): Promise<AppointmentDto> {
+        return this.attendance.requeue(actor, id);
+    }
+
+    @Authorize(AppointmentPermission.CHECKIN)
+    @Post(':id/left')
+    @ApiParam({name: 'id', type: String, format: 'uuid'})
+    @HttpCode(200)
+    @ApiOkResponse({type: AppointmentDto, description: 'Patient left without care (ARRIVED or CALLED → LEFT)'})
+    markAttendanceLeft(
+        @RequestActor() actor: Actor,
+        @ValidatedParam('id', appointmentIdParam) id: AppointmentId,
+        @Body() {reason}: MarkAttendanceLeftDto
+    ): Promise<AppointmentDto> {
+        return this.attendance.markLeft(actor, id, reason ?? null);
+    }
+
     @Authorize(AppointmentPermission.UPDATE)
     @Post(':id/finish')
     @ApiParam({name: 'id', type: String, format: 'uuid'})
@@ -51,9 +90,21 @@ export class AttendanceController {
     @ApiOkResponse({type: AppointmentDto})
     finishAttendance(
         @RequestActor() actor: Actor,
-        @ValidatedParam('id', appointmentIdParam) id: AppointmentId
+        @ValidatedParam('id', appointmentIdParam) id: AppointmentId,
+        @Body() {outcome}: FinishAttendanceDto
     ): Promise<AppointmentDto> {
-        return this.attendance.finish(actor, id);
+        return this.attendance.finish(
+            actor,
+            id,
+            outcome == null
+                ? null
+                : {
+                      type: outcome.type,
+                      returnInDays: outcome.returnInDays ?? null,
+                      referralTo: outcome.referralTo ?? null,
+                      message: outcome.message ?? null,
+                  }
+        );
     }
 
     @Authorize(AppointmentPermission.VIEW)

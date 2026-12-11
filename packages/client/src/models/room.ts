@@ -18,4 +18,6 @@ export type Room = {
     name: string;
     /** Whether this room is available for scheduling */
     active: boolean;
+    /** @minimum 1 */
+    capacity: number;
 };

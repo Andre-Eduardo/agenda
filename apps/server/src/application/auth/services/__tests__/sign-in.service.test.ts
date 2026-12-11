@@ -1,4 +1,13 @@
+import {ConfigService} from '@nestjs/config';
 import {mock} from 'jest-mock-extended';
+import {InMemoryRateLimitStore} from '@application/@shared/rate-limit/rate-limit.store';
+import {LoginAttempts} from '@application/auth/services/login-attempts';
+import {hashRefreshToken} from '@application/auth/services/refresh-token';
+import {SessionAccess} from '@application/auth/services/session-access';
+import type {AtomicExecutor} from '@domain/@shared/repository';
+import {UserSession, UserSessionId} from '@domain/auth/entities/user-session';
+import type {UserSessionRepository} from '@domain/auth/user-session.repository';
+import {EnvConfigService} from '@infrastructure/config';
 import type {UnauthenticatedActor} from '../../../../domain/@shared/actor';
 import {AccessDeniedException, AccessDeniedReason} from '../../../../domain/@shared/exceptions';
 import {GlobalRole} from '../../../../domain/auth';
@@ -47,7 +56,21 @@ describe('A sign-in service', () => {
     const clinicMemberRepository = mock<ClinicMemberRepository>();
     const eventDispatcher = mock<EventDispatcher>();
     const tokenProvider = mock<TokenProvider>();
-    const signInService = new SignInService(userRepository, clinicMemberRepository, tokenProvider, eventDispatcher);
+    const sessions = mock<UserSessionRepository>();
+    const atomics = mock<AtomicExecutor>();
+    const config = new EnvConfigService(new ConfigService());
+    const store = new InMemoryRateLimitStore();
+    const attempts = new LoginAttempts(store, config);
+    const refreshTtl = 14 * 24 * 3600;
+    const signInService = new SignInService(
+        userRepository,
+        sessions,
+        new SessionAccess(clinicMemberRepository, tokenProvider),
+        attempts,
+        config,
+        atomics,
+        eventDispatcher
+    );
 
     const actor: UnauthenticatedActor = {
         userId: null,
@@ -60,6 +83,12 @@ describe('A sign-in service', () => {
 
     beforeEach(() => {
         jest.useFakeTimers({now});
+        store.reset();
+        atomics.runAtomically.mockImplementation((callback) => callback());
+        Object.defineProperties(config, {
+            auth: {value: {refreshTtl}, configurable: true},
+            http: {value: {rateLimitEnabled: true}, configurable: true},
+        });
     });
 
     afterEach(() => {
@@ -111,23 +140,56 @@ describe('A sign-in service', () => {
 
         jest.spyOn(existingUser, 'signIn');
         userRepository.findByUsername.mockResolvedValueOnce(existingUser);
+        userRepository.findById.mockResolvedValueOnce(existingUser);
         clinicMemberRepository.findById.mockResolvedValueOnce(member);
         tokenProvider.issue.mockReturnValue(token);
 
-        await expect(signInService.execute({actor, payload})).resolves.toEqual({
+        const credentials = await signInService.execute({actor, payload});
+
+        expect(credentials).toMatchObject({
             token,
+            refresh: {value: expect.any(String), expiresAt: new Date(now.getTime() + refreshTtl * 1000)},
             clinicMemberId: memberId,
         });
+        expect(sessions.create).toHaveBeenCalledWith(
+            expect.any(UserSession),
+            hashRefreshToken(credentials.refresh.value)
+        );
 
         expect(userRepository.findByUsername).toHaveBeenCalledWith(payload.username);
         expect(clinicMemberRepository.findById).toHaveBeenCalledWith(memberId);
         expect(tokenProvider.issue).toHaveBeenCalledWith(existingUser.id, {
             scope: [TokenScope.AUTH],
+            sessionId: expect.any(UserSessionId),
             clinicMembers,
             clinicMemberId: memberId,
         });
 
         expectSignedIn(existingUser, payload);
+    });
+
+    it('persists the reset requirement after 100 failures from different IPs', async () => {
+        const user = await existingUserWith([], GlobalRole.OWNER);
+        const {username} = user;
+        const version = user.password.fingerprint();
+
+        for (let n = 1; n < 100; n++) {
+            attempts.recordFailure(username, `192.0.2.${n}`, version);
+        }
+
+        userRepository.findByUsername.mockResolvedValue(user);
+        userRepository.findById.mockResolvedValue(user);
+
+        await expect(signInService.execute({actor, payload: {username, password: 'wrong'}})).rejects.toMatchObject({
+            reason: AccessDeniedReason.PASSWORD_RESET_REQUIRED,
+        });
+        expect(userRepository.setPasswordResetRequired).toHaveBeenCalledWith(user.id, true);
+
+        userRepository.isPasswordResetRequired.mockResolvedValue(true);
+        await expect(
+            signInService.execute({actor, payload: {username, password: '@SecurePassword123'}})
+        ).rejects.toMatchObject({reason: AccessDeniedReason.PASSWORD_RESET_REQUIRED});
+        expect(sessions.create).not.toHaveBeenCalled();
     });
 
     it('should keep support accesses out of the token so a support user enters clinics explicitly', async () => {
@@ -148,13 +210,15 @@ describe('A sign-in service', () => {
         const token = tokenFor(existingUser, []);
 
         userRepository.findByUsername.mockResolvedValueOnce(existingUser);
+        userRepository.findById.mockResolvedValueOnce(existingUser);
         clinicMemberRepository.findById.mockResolvedValueOnce(supportMember);
         tokenProvider.issue.mockReturnValue(token);
 
-        await expect(signInService.execute({actor, payload})).resolves.toEqual({token, clinicMemberId: undefined});
+        await expect(signInService.execute({actor, payload})).resolves.toMatchObject({token, clinicMemberId: null});
 
         expect(tokenProvider.issue).toHaveBeenCalledWith(existingUser.id, {
             scope: [TokenScope.AUTH],
+            sessionId: expect.any(UserSessionId),
             clinicMembers: [],
             clinicMemberId: undefined,
         });
@@ -177,16 +241,18 @@ describe('A sign-in service', () => {
 
         jest.spyOn(existingUser, 'signIn');
         userRepository.findByUsername.mockResolvedValueOnce(existingUser);
+        userRepository.findById.mockResolvedValueOnce(existingUser);
         clinicMemberRepository.findById.mockResolvedValueOnce(firstMember).mockResolvedValueOnce(requestedMember);
         tokenProvider.issue.mockReturnValue(token);
 
-        await expect(signInService.execute({actor, payload})).resolves.toEqual({
+        await expect(signInService.execute({actor, payload})).resolves.toMatchObject({
             token,
             clinicMemberId: requestedMemberId,
         });
 
         expect(tokenProvider.issue).toHaveBeenCalledWith(existingUser.id, {
             scope: [TokenScope.AUTH],
+            sessionId: expect.any(UserSessionId),
             clinicMembers: [
                 {clinicMemberId: firstMemberId, clinicId: firstMember.clinicId},
                 {clinicMemberId: requestedMemberId, clinicId: requestedMember.clinicId},
@@ -209,16 +275,18 @@ describe('A sign-in service', () => {
 
         jest.spyOn(existingUser, 'signIn');
         userRepository.findByUsername.mockResolvedValueOnce(existingUser);
+        userRepository.findById.mockResolvedValueOnce(existingUser);
         tokenProvider.issue.mockReturnValue(token);
 
-        await expect(signInService.execute({actor, payload})).resolves.toEqual({
+        await expect(signInService.execute({actor, payload})).resolves.toMatchObject({
             token,
-            clinicMemberId: undefined,
+            clinicMemberId: null,
         });
 
         expect(clinicMemberRepository.findById).not.toHaveBeenCalled();
         expect(tokenProvider.issue).toHaveBeenCalledWith(existingUser.id, {
             scope: [TokenScope.AUTH],
+            sessionId: expect.any(UserSessionId),
             clinicMembers: [],
             clinicMemberId: undefined,
         });
@@ -242,10 +310,11 @@ describe('A sign-in service', () => {
 
             jest.spyOn(existingUser, 'signIn');
             userRepository.findByUsername.mockResolvedValueOnce(existingUser);
+            userRepository.findById.mockResolvedValueOnce(existingUser);
             clinicMemberRepository.findById.mockImplementation((id) => Promise.resolve(memberOf(existingUser, id)));
             tokenProvider.issue.mockReturnValue(token);
 
-            await expect(signInService.execute({actor, payload})).resolves.toEqual({
+            await expect(signInService.execute({actor, payload})).resolves.toMatchObject({
                 token,
                 clinicMemberId: memberIds[0],
             });
@@ -269,16 +338,18 @@ describe('A sign-in service', () => {
 
         jest.spyOn(existingUser, 'signIn');
         userRepository.findByUsername.mockResolvedValueOnce(existingUser);
+        userRepository.findById.mockResolvedValueOnce(existingUser);
         clinicMemberRepository.findById.mockResolvedValueOnce(null).mockResolvedValueOnce(member);
         tokenProvider.issue.mockReturnValue(token);
 
-        await expect(signInService.execute({actor, payload})).resolves.toEqual({
+        await expect(signInService.execute({actor, payload})).resolves.toMatchObject({
             token,
             clinicMemberId: memberId,
         });
 
         expect(tokenProvider.issue).toHaveBeenCalledWith(existingUser.id, {
             scope: [TokenScope.AUTH],
+            sessionId: expect.any(UserSessionId),
             clinicMembers: [{clinicMemberId: memberId, clinicId: member.clinicId}],
             clinicMemberId: memberId,
         });
@@ -302,16 +373,18 @@ describe('A sign-in service', () => {
 
         jest.spyOn(existingUser, 'signIn');
         userRepository.findByUsername.mockResolvedValueOnce(existingUser);
+        userRepository.findById.mockResolvedValueOnce(existingUser);
         clinicMemberRepository.findById.mockResolvedValueOnce(null).mockResolvedValueOnce(member);
         tokenProvider.issue.mockReturnValue(token);
 
-        await expect(signInService.execute({actor, payload})).resolves.toEqual({
+        await expect(signInService.execute({actor, payload})).resolves.toMatchObject({
             token,
             clinicMemberId: memberId,
         });
 
         expect(tokenProvider.issue).toHaveBeenCalledWith(existingUser.id, {
             scope: [TokenScope.AUTH],
+            sessionId: expect.any(UserSessionId),
             clinicMembers: [{clinicMemberId: memberId, clinicId: member.clinicId}],
             clinicMemberId: memberId,
         });
@@ -330,10 +403,7 @@ describe('A sign-in service', () => {
         // eslint-disable-next-line jest/valid-expect -- To allow multiple assertions
         const expectation = expect(signInService.execute({actor, payload}));
 
-        await expectation.rejects.toThrowWithMessage(
-            AccessDeniedException,
-            `No user found with username "${payload.username}".`
-        );
+        await expectation.rejects.toThrowWithMessage(AccessDeniedException, 'Incorrect username or password.');
         await expectation.rejects.toContainEntry(['reason', AccessDeniedReason.UNKNOWN_USER]);
 
         expect(eventDispatcher.dispatch).not.toHaveBeenCalled();
@@ -348,13 +418,14 @@ describe('A sign-in service', () => {
         };
 
         userRepository.findByUsername.mockResolvedValueOnce(existingUser);
+        userRepository.findById.mockResolvedValueOnce(existingUser);
 
         // eslint-disable-next-line jest/valid-expect -- To allow multiple assertions
         const expectation = expect(signInService.execute({actor, payload}));
 
         await expectation.rejects.toThrowWithMessage(
             AccessDeniedException,
-            `The user "${payload.username}" is not allowed to access the system.`
+            'The user is not allowed to access the system.'
         );
         await expectation.rejects.toContainEntry(['reason', AccessDeniedReason.NOT_ALLOWED]);
 
@@ -370,6 +441,7 @@ describe('A sign-in service', () => {
         };
 
         userRepository.findByUsername.mockResolvedValueOnce(existingUser);
+        userRepository.findById.mockResolvedValueOnce(existingUser);
 
         // eslint-disable-next-line jest/valid-expect -- To allow multiple assertions
         const expectation = expect(signInService.execute({actor, payload}));

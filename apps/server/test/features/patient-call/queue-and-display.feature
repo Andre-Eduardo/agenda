@@ -84,6 +84,20 @@ Feature: Patient call queue and reception display
         Then the request should succeed with a 200 status code
         And the public panel shows no recent calls
 
+    Scenario: The TV receives the voice setting and the sentence to speak
+        When I turn the TV voice "on" with the sentence "{nome}, dirija-se à {destino}"
+        Given I set the header "x-patient-call-token" to "${ref:id:panel:house}"
+        When I send a "GET" request to "/api/v1/patient-call/display"
+        Then the request should succeed with a 200 status code
+        And the response should contain:
+            | voiceEnabled  | true                           |
+            | voiceTemplate | {nome}, dirija-se à {destino}  |
+        When I turn the TV voice "off" with the sentence ""
+        And I send a "GET" request to "/api/v1/patient-call/display"
+        Then the response should contain:
+            | voiceEnabled  | false |
+            | voiceTemplate | null  |
+
     Scenario: The history excludes announcements older than thirty minutes
         Given appointment "waiting" is checked in and announced to room 3
         When I turn the public call history "on"

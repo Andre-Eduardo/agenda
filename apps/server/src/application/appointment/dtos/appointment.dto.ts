@@ -98,6 +98,15 @@ export class AppointmentDto extends EntityDto {
     })
     calledAt: string | null;
 
+    @ApiProperty({type: String, format: 'date-time', nullable: true, description: 'When the professional started care'})
+    startedAt: string | null;
+
+    @ApiProperty({type: String, format: 'date-time', nullable: true, description: 'When the patient left without care'})
+    leftAt: string | null;
+
+    @ApiProperty({type: String, nullable: true, description: 'Why the patient left without care'})
+    leftReason: string | null;
+
     @ApiProperty({
         enum: AppointmentPaymentStatus,
         enumName: 'AppointmentPaymentStatus',
@@ -117,6 +126,17 @@ export class AppointmentDto extends EntityDto {
     })
     roomId: string | null;
 
+    @ApiProperty({
+        type: String,
+        format: 'uuid',
+        nullable: true,
+        description: 'Session series this appointment belongs to',
+    })
+    seriesId: string | null;
+
+    @ApiProperty({type: Number, nullable: true, description: 'Position in the series, starting at 1'})
+    seriesIndex: number | null;
+
     constructor(appointment: Appointment, revenue: AppointmentRevenue | null = null) {
         super(appointment);
         this.clinicId = appointment.clinicId.toString();
@@ -134,9 +154,14 @@ export class AppointmentDto extends EntityDto {
         this.note = appointment.note;
         this.arrivedAt = appointment.arrivedAt?.toISOString() ?? null;
         this.calledAt = appointment.calledAt?.toISOString() ?? null;
+        this.startedAt = appointment.startedAt?.toISOString() ?? null;
+        this.leftAt = appointment.leftAt?.toISOString() ?? null;
+        this.leftReason = appointment.leftReason;
         this.paymentStatus = revenue?.status ?? null;
         this.revenue = revenue === null ? null : new AppointmentRevenueDto(revenue);
         this.roomId = appointment.roomId?.toString() ?? null;
+        this.seriesId = appointment.seriesId?.toString() ?? null;
+        this.seriesIndex = appointment.seriesIndex;
     }
 }
 
@@ -148,15 +173,20 @@ export class AppointmentListItemDto extends AppointmentDto {
     @ApiProperty({type: String, nullable: true, description: 'Patient name, for the reception day list'})
     patientName: string | null;
 
+    @ApiProperty({type: 'integer', minimum: 1, description: 'Current procedure capacity, or 1 without a procedure'})
+    maxConcurrentPatients: number;
+
     constructor(
         appointment: Appointment,
         revenue: AppointmentRevenue | null,
         attendedByName: string | null,
-        patientName: string | null = null
+        patientName: string | null = null,
+        maxConcurrentPatients = 1
     ) {
         super(appointment, revenue);
         this.attendedByName = attendedByName;
         this.patientName = patientName;
+        this.maxConcurrentPatients = maxConcurrentPatients;
     }
 }
 

@@ -1,7 +1,10 @@
 import {useState} from 'react';
 import {
     AxiosError,
+    CouncilKind,
+    ProfessionKind,
     useCreateProfessional,
+    useListProfessionProfiles,
     useUpdateProfessional,
     type ApiProblem,
     type ClinicMember,
@@ -24,6 +27,16 @@ interface ProfessionalDetailsDialogProps {
 }
 
 const NO_SPECIALTY = '__none__';
+const NO_COUNCIL = '__none__';
+const COUNCIL_OPTIONS = Object.values(CouncilKind);
+
+function isProfessionKind(value: string): value is ProfessionKind {
+    return Object.values<string>(ProfessionKind).includes(value);
+}
+
+function isCouncilKind(value: string): value is CouncilKind {
+    return Object.values<string>(CouncilKind).includes(value);
+}
 
 const SPECIALTY_OPTIONS: Array<{value: ProfessionalSpecialtyNormalized; label: string}> = [
     {value: 'SAUDE_MENTAL', label: 'Saúde Mental'},
@@ -48,6 +61,15 @@ export function ProfessionalDetailsDialog({member, professional, onClose, onSave
         professional?.specialtyNormalized ?? null
     );
 
+    const [professionKind, setProfessionKind] = useState<ProfessionKind>(
+        professional?.professionKind ?? ProfessionKind.MEDICINE
+    );
+    const [council, setCouncil] = useState<CouncilKind | null>(professional?.council ?? CouncilKind.CRM);
+    const [councilState, setCouncilState] = useState(professional?.councilState ?? '');
+
+    const {data: profiles = []} = useListProfessionProfiles({query: {staleTime: Infinity}});
+    const selectedProfile = profiles.find((p) => p.kind === professionKind);
+
     const createProfessional = useCreateProfessional();
     const updateProfessional = useUpdateProfessional();
 
@@ -58,6 +80,9 @@ export function ProfessionalDetailsDialog({member, professional, onClose, onSave
             registrationNumber: registrationNumber || null,
             specialty: specialty || null,
             specialtyNormalized,
+            professionKind,
+            council,
+            councilState: councilState.trim().toUpperCase() || null,
         };
 
         const onSuccess = () => {
@@ -87,11 +112,61 @@ export function ProfessionalDetailsDialog({member, professional, onClose, onSave
                 </DialogHeader>
                 <div className={formBody}>
                     <div className={formField}>
+                        <Label>Profissão</Label>
+                        <Select
+                            value={professionKind}
+                            onValueChange={(v) => {
+                                if (!isProfessionKind(v)) return;
+                                setProfessionKind(v);
+                                setCouncil(profiles.find((p) => p.kind === v)?.council ?? null);
+                            }}
+                        >
+                            <SelectTrigger aria-label="Profissão">
+                                <SelectValue />
+                            </SelectTrigger>
+                            <SelectContent>
+                                {profiles.map((p) => (
+                                    <SelectItem key={p.kind} value={p.kind}>
+                                        {p.label}
+                                    </SelectItem>
+                                ))}
+                            </SelectContent>
+                        </Select>
+                    </div>
+                    <div className={formField}>
+                        <Label>Conselho</Label>
+                        <Select
+                            value={council ?? NO_COUNCIL}
+                            onValueChange={(v) => setCouncil(isCouncilKind(v) ? v : null)}
+                        >
+                            <SelectTrigger aria-label="Conselho">
+                                <SelectValue />
+                            </SelectTrigger>
+                            <SelectContent>
+                                <SelectItem value={NO_COUNCIL}>Sem conselho</SelectItem>
+                                {COUNCIL_OPTIONS.map((c) => (
+                                    <SelectItem key={c} value={c}>
+                                        {c}
+                                    </SelectItem>
+                                ))}
+                            </SelectContent>
+                        </Select>
+                    </div>
+                    <div className={formField}>
+                        <Label>UF do conselho</Label>
+                        <Input
+                            value={councilState}
+                            onChange={(e) => setCouncilState(e.target.value.toUpperCase().slice(0, 2))}
+                            placeholder="SP"
+                            maxLength={2}
+                        />
+                    </div>
+                    <div className={formField}>
                         <Label>Número de registro</Label>
                         <Input
                             value={registrationNumber}
                             onChange={(e) => setRegistrationNumber(e.target.value)}
-                            placeholder="CRM-SP 12345"
+                            placeholder={selectedProfile?.registrationFormat?.example ?? 'CRM-SP 12345'}
                         />
                     </div>
                     <div className={formField}>

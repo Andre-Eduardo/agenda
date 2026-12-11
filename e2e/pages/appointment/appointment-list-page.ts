@@ -80,6 +80,14 @@ export class AppointmentListPage extends BasePage {
         return this.page.getByRole('button', {name: new RegExp(this.escapeRegExp(patientName))});
     }
 
+    groupBlock(label: string): Locator {
+        return this.page.getByRole('button', {name: label, exact: true});
+    }
+
+    groupPatients(label: string): Locator {
+        return this.page.getByRole('dialog', {name: label, exact: true});
+    }
+
     async startNewAppointment(patientName: string) {
         await this.newAppointmentButton.click();
         await this.patientSearchInput.fill(patientName);

@@ -15,6 +15,10 @@ export type SearchPatientFormsParams = {
     specialty?: SearchPatientFormsSpecialty;
     status?: SearchPatientFormsStatus;
     /**
+     * Only forms of this template
+     */
+    templateId?: string;
+    /**
      * The cursor to start from
      * @nullable
      */

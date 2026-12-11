@@ -27,7 +27,8 @@ import type {RequestHandlerOptions} from 'msw';
 import {apiClient} from '../api-client';
 import type {ErrorType} from '../api-client';
 import type {CreateFormTemplateInputDto, CreateFormTemplateVersionInputDto, SearchFormTemplatesParams} from '../models';
-import type {ApiProblem, FormTemplate, FormTemplateVersion} from '../models';
+import {BodyView} from '../models';
+import type {ApiProblem, FormTemplate, FormTemplateVersion, PhysiotherapyPresets} from '../models';
 
 type SecondParameter<T extends (...args: never) => unknown> = Parameters<T>[1];
 
@@ -306,6 +307,196 @@ export const useCreate = <TError = ErrorType<ApiProblem>, TContext = unknown>(
 };
 
 /**
+ * @summary Presets of the structured physiotherapy fields (goniometry, MRC, special tests, body map)
+ */
+export const getPhysiotherapyPresets = (options?: SecondParameter<typeof apiClient>, signal?: AbortSignal) => {
+    return apiClient<PhysiotherapyPresets>(
+        {url: `/api/v1/form-templates/physiotherapy-presets`, method: 'GET', signal},
+        options
+    );
+};
+
+export const getGetPhysiotherapyPresetsQueryKey = () => {
+    return [`/api/v1/form-templates/physiotherapy-presets`] as const;
+};
+
+export const getGetPhysiotherapyPresetsQueryOptions = <
+    TData = Awaited<ReturnType<typeof getPhysiotherapyPresets>>,
+    TError = ErrorType<ApiProblem>,
+>(options?: {
+    query?: Partial<UseQueryOptions<Awaited<ReturnType<typeof getPhysiotherapyPresets>>, TError, TData>>;
+    request?: SecondParameter<typeof apiClient>;
+}) => {
+    const {query: queryOptions, request: requestOptions} = options ?? {};
+
+    const queryKey = queryOptions?.queryKey ?? getGetPhysiotherapyPresetsQueryKey();
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof getPhysiotherapyPresets>>> = ({signal}) =>
+        getPhysiotherapyPresets(requestOptions, signal);
+
+    return {queryKey, queryFn, ...queryOptions} as UseQueryOptions<
+        Awaited<ReturnType<typeof getPhysiotherapyPresets>>,
+        TError,
+        TData
+    > & {queryKey: DataTag<QueryKey, TData, TError>};
+};
+
+export type GetPhysiotherapyPresetsQueryResult = NonNullable<Awaited<ReturnType<typeof getPhysiotherapyPresets>>>;
+export type GetPhysiotherapyPresetsQueryError = ErrorType<ApiProblem>;
+
+export function useGetPhysiotherapyPresets<
+    TData = Awaited<ReturnType<typeof getPhysiotherapyPresets>>,
+    TError = ErrorType<ApiProblem>,
+>(
+    options: {
+        query: Partial<UseQueryOptions<Awaited<ReturnType<typeof getPhysiotherapyPresets>>, TError, TData>> &
+            Pick<
+                DefinedInitialDataOptions<
+                    Awaited<ReturnType<typeof getPhysiotherapyPresets>>,
+                    TError,
+                    Awaited<ReturnType<typeof getPhysiotherapyPresets>>
+                >,
+                'initialData'
+            >;
+        request?: SecondParameter<typeof apiClient>;
+    },
+    queryClient?: QueryClient
+): DefinedUseQueryResult<TData, TError> & {queryKey: DataTag<QueryKey, TData, TError>};
+export function useGetPhysiotherapyPresets<
+    TData = Awaited<ReturnType<typeof getPhysiotherapyPresets>>,
+    TError = ErrorType<ApiProblem>,
+>(
+    options?: {
+        query?: Partial<UseQueryOptions<Awaited<ReturnType<typeof getPhysiotherapyPresets>>, TError, TData>> &
+            Pick<
+                UndefinedInitialDataOptions<
+                    Awaited<ReturnType<typeof getPhysiotherapyPresets>>,
+                    TError,
+                    Awaited<ReturnType<typeof getPhysiotherapyPresets>>
+                >,
+                'initialData'
+            >;
+        request?: SecondParameter<typeof apiClient>;
+    },
+    queryClient?: QueryClient
+): UseQueryResult<TData, TError> & {queryKey: DataTag<QueryKey, TData, TError>};
+export function useGetPhysiotherapyPresets<
+    TData = Awaited<ReturnType<typeof getPhysiotherapyPresets>>,
+    TError = ErrorType<ApiProblem>,
+>(
+    options?: {
+        query?: Partial<UseQueryOptions<Awaited<ReturnType<typeof getPhysiotherapyPresets>>, TError, TData>>;
+        request?: SecondParameter<typeof apiClient>;
+    },
+    queryClient?: QueryClient
+): UseQueryResult<TData, TError> & {queryKey: DataTag<QueryKey, TData, TError>};
+/**
+ * @summary Presets of the structured physiotherapy fields (goniometry, MRC, special tests, body map)
+ */
+
+export function useGetPhysiotherapyPresets<
+    TData = Awaited<ReturnType<typeof getPhysiotherapyPresets>>,
+    TError = ErrorType<ApiProblem>,
+>(
+    options?: {
+        query?: Partial<UseQueryOptions<Awaited<ReturnType<typeof getPhysiotherapyPresets>>, TError, TData>>;
+        request?: SecondParameter<typeof apiClient>;
+    },
+    queryClient?: QueryClient
+): UseQueryResult<TData, TError> & {queryKey: DataTag<QueryKey, TData, TError>} {
+    const queryOptions = getGetPhysiotherapyPresetsQueryOptions(options);
+
+    const query = useQuery(queryOptions, queryClient) as UseQueryResult<TData, TError> & {
+        queryKey: DataTag<QueryKey, TData, TError>;
+    };
+
+    query.queryKey = queryOptions.queryKey;
+
+    return query;
+}
+
+export const getGetPhysiotherapyPresetsSuspenseQueryOptions = <
+    TData = Awaited<ReturnType<typeof getPhysiotherapyPresets>>,
+    TError = ErrorType<ApiProblem>,
+>(options?: {
+    query?: Partial<UseSuspenseQueryOptions<Awaited<ReturnType<typeof getPhysiotherapyPresets>>, TError, TData>>;
+    request?: SecondParameter<typeof apiClient>;
+}) => {
+    const {query: queryOptions, request: requestOptions} = options ?? {};
+
+    const queryKey = queryOptions?.queryKey ?? getGetPhysiotherapyPresetsQueryKey();
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof getPhysiotherapyPresets>>> = ({signal}) =>
+        getPhysiotherapyPresets(requestOptions, signal);
+
+    return {queryKey, queryFn, ...queryOptions} as UseSuspenseQueryOptions<
+        Awaited<ReturnType<typeof getPhysiotherapyPresets>>,
+        TError,
+        TData
+    > & {queryKey: DataTag<QueryKey, TData, TError>};
+};
+
+export type GetPhysiotherapyPresetsSuspenseQueryResult = NonNullable<
+    Awaited<ReturnType<typeof getPhysiotherapyPresets>>
+>;
+export type GetPhysiotherapyPresetsSuspenseQueryError = ErrorType<ApiProblem>;
+
+export function useGetPhysiotherapyPresetsSuspense<
+    TData = Awaited<ReturnType<typeof getPhysiotherapyPresets>>,
+    TError = ErrorType<ApiProblem>,
+>(
+    options: {
+        query: Partial<UseSuspenseQueryOptions<Awaited<ReturnType<typeof getPhysiotherapyPresets>>, TError, TData>>;
+        request?: SecondParameter<typeof apiClient>;
+    },
+    queryClient?: QueryClient
+): UseSuspenseQueryResult<TData, TError> & {queryKey: DataTag<QueryKey, TData, TError>};
+export function useGetPhysiotherapyPresetsSuspense<
+    TData = Awaited<ReturnType<typeof getPhysiotherapyPresets>>,
+    TError = ErrorType<ApiProblem>,
+>(
+    options?: {
+        query?: Partial<UseSuspenseQueryOptions<Awaited<ReturnType<typeof getPhysiotherapyPresets>>, TError, TData>>;
+        request?: SecondParameter<typeof apiClient>;
+    },
+    queryClient?: QueryClient
+): UseSuspenseQueryResult<TData, TError> & {queryKey: DataTag<QueryKey, TData, TError>};
+export function useGetPhysiotherapyPresetsSuspense<
+    TData = Awaited<ReturnType<typeof getPhysiotherapyPresets>>,
+    TError = ErrorType<ApiProblem>,
+>(
+    options?: {
+        query?: Partial<UseSuspenseQueryOptions<Awaited<ReturnType<typeof getPhysiotherapyPresets>>, TError, TData>>;
+        request?: SecondParameter<typeof apiClient>;
+    },
+    queryClient?: QueryClient
+): UseSuspenseQueryResult<TData, TError> & {queryKey: DataTag<QueryKey, TData, TError>};
+/**
+ * @summary Presets of the structured physiotherapy fields (goniometry, MRC, special tests, body map)
+ */
+
+export function useGetPhysiotherapyPresetsSuspense<
+    TData = Awaited<ReturnType<typeof getPhysiotherapyPresets>>,
+    TError = ErrorType<ApiProblem>,
+>(
+    options?: {
+        query?: Partial<UseSuspenseQueryOptions<Awaited<ReturnType<typeof getPhysiotherapyPresets>>, TError, TData>>;
+        request?: SecondParameter<typeof apiClient>;
+    },
+    queryClient?: QueryClient
+): UseSuspenseQueryResult<TData, TError> & {queryKey: DataTag<QueryKey, TData, TError>} {
+    const queryOptions = getGetPhysiotherapyPresetsSuspenseQueryOptions(options);
+
+    const query = useSuspenseQuery(queryOptions, queryClient) as UseSuspenseQueryResult<TData, TError> & {
+        queryKey: DataTag<QueryKey, TData, TError>;
+    };
+
+    query.queryKey = queryOptions.queryKey;
+
+    return query;
+}
+
+/**
  * @summary Soft-delete a form template
  */
 export const _delete = (templateId: string, options?: SecondParameter<typeof apiClient>) => {
@@ -404,7 +595,10 @@ export const useClone = <TError = ErrorType<ApiProblem>, TContext = unknown>(
  * @summary List all versions of a template
  */
 export const listVersions = (templateId: string, options?: SecondParameter<typeof apiClient>, signal?: AbortSignal) => {
-    return apiClient<void>({url: `/api/v1/form-templates/${templateId}/versions`, method: 'GET', signal}, options);
+    return apiClient<FormTemplateVersion[]>(
+        {url: `/api/v1/form-templates/${templateId}/versions`, method: 'GET', signal},
+        options
+    );
 };
 
 export const getListVersionsQueryKey = (templateId?: string) => {
@@ -838,6 +1032,92 @@ export const getCreateResponseMockDefault = (overrideResponse: Partial<ApiProble
     ...overrideResponse,
 });
 
+export const getGetPhysiotherapyPresetsResponseMock = (
+    overrideResponse: Partial<PhysiotherapyPresets> = {}
+): PhysiotherapyPresets => ({
+    goniometry: Array.from({length: faker.number.int({min: 1, max: 10})}, (_, i) => i + 1).map(() => ({
+        id: faker.string.alpha({length: {min: 10, max: 20}}),
+        label: faker.string.alpha({length: {min: 10, max: 20}}),
+        bilateral: faker.datatype.boolean(),
+        movements: Array.from({length: faker.number.int({min: 1, max: 10})}, (_, i) => i + 1).map(() => ({
+            id: faker.string.alpha({length: {min: 10, max: 20}}),
+            label: faker.string.alpha({length: {min: 10, max: 20}}),
+            reference: faker.number.float({min: undefined, max: undefined, fractionDigits: 2}),
+        })),
+    })),
+    muscleGroups: Array.from({length: faker.number.int({min: 1, max: 10})}, (_, i) => i + 1).map(() => ({
+        id: faker.string.alpha({length: {min: 10, max: 20}}),
+        label: faker.string.alpha({length: {min: 10, max: 20}}),
+    })),
+    specialTests: Array.from({length: faker.number.int({min: 1, max: 10})}, (_, i) => i + 1).map(() => ({
+        region: faker.string.alpha({length: {min: 10, max: 20}}),
+        label: faker.string.alpha({length: {min: 10, max: 20}}),
+        tests: Array.from({length: faker.number.int({min: 1, max: 10})}, (_, i) => i + 1).map(() =>
+            faker.string.alpha({length: {min: 10, max: 20}})
+        ),
+    })),
+    bodyRegions: Array.from({length: faker.number.int({min: 1, max: 10})}, (_, i) => i + 1).map(() => ({
+        id: faker.string.alpha({length: {min: 10, max: 20}}),
+        label: faker.string.alpha({length: {min: 10, max: 20}}),
+        view: faker.helpers.arrayElement(Object.values(BodyView)),
+    })),
+    painTypes: Array.from({length: faker.number.int({min: 1, max: 10})}, (_, i) => i + 1).map(() => ({
+        id: faker.string.alpha({length: {min: 10, max: 20}}),
+        label: faker.string.alpha({length: {min: 10, max: 20}}),
+    })),
+    ...overrideResponse,
+});
+
+export const getGetPhysiotherapyPresetsResponseMock200 = (
+    overrideResponse: Partial<PhysiotherapyPresets> = {}
+): PhysiotherapyPresets => ({
+    goniometry: Array.from({length: faker.number.int({min: 1, max: 10})}, (_, i) => i + 1).map(() => ({
+        id: faker.string.alpha({length: {min: 10, max: 20}}),
+        label: faker.string.alpha({length: {min: 10, max: 20}}),
+        bilateral: faker.datatype.boolean(),
+        movements: Array.from({length: faker.number.int({min: 1, max: 10})}, (_, i) => i + 1).map(() => ({
+            id: faker.string.alpha({length: {min: 10, max: 20}}),
+            label: faker.string.alpha({length: {min: 10, max: 20}}),
+            reference: faker.number.float({min: undefined, max: undefined, fractionDigits: 2}),
+        })),
+    })),
+    muscleGroups: Array.from({length: faker.number.int({min: 1, max: 10})}, (_, i) => i + 1).map(() => ({
+        id: faker.string.alpha({length: {min: 10, max: 20}}),
+        label: faker.string.alpha({length: {min: 10, max: 20}}),
+    })),
+    specialTests: Array.from({length: faker.number.int({min: 1, max: 10})}, (_, i) => i + 1).map(() => ({
+        region: faker.string.alpha({length: {min: 10, max: 20}}),
+        label: faker.string.alpha({length: {min: 10, max: 20}}),
+        tests: Array.from({length: faker.number.int({min: 1, max: 10})}, (_, i) => i + 1).map(() =>
+            faker.string.alpha({length: {min: 10, max: 20}})
+        ),
+    })),
+    bodyRegions: Array.from({length: faker.number.int({min: 1, max: 10})}, (_, i) => i + 1).map(() => ({
+        id: faker.string.alpha({length: {min: 10, max: 20}}),
+        label: faker.string.alpha({length: {min: 10, max: 20}}),
+        view: faker.helpers.arrayElement(Object.values(BodyView)),
+    })),
+    painTypes: Array.from({length: faker.number.int({min: 1, max: 10})}, (_, i) => i + 1).map(() => ({
+        id: faker.string.alpha({length: {min: 10, max: 20}}),
+        label: faker.string.alpha({length: {min: 10, max: 20}}),
+    })),
+    ...overrideResponse,
+});
+
+export const getGetPhysiotherapyPresetsResponseMockDefault = (
+    overrideResponse: Partial<ApiProblem> = {}
+): ApiProblem => ({
+    title: faker.string.alpha({length: {min: 10, max: 20}}),
+    type: faker.internet.url(),
+    detail: faker.string.alpha({length: {min: 10, max: 20}}),
+    status: faker.helpers.arrayElement([
+        400, 401, 402, 403, 404, 405, 406, 407, 408, 409, 410, 411, 412, 413, 414, 415, 416, 417, 418, 421, 422, 423,
+        424, 428, 429, 456, 500, 501, 502, 503, 504, 505, 507, 508,
+    ] as const),
+    instance: faker.string.alpha({length: {min: 10, max: 20}}),
+    ...overrideResponse,
+});
+
 export const getDeleteResponseMockDefault = (overrideResponse: Partial<ApiProblem> = {}): ApiProblem => ({
     title: faker.string.alpha({length: {min: 10, max: 20}}),
     type: faker.internet.url(),
@@ -889,6 +1169,32 @@ export const getCloneResponseMockDefault = (overrideResponse: Partial<ApiProblem
     instance: faker.string.alpha({length: {min: 10, max: 20}}),
     ...overrideResponse,
 });
+
+export const getListVersionsResponseMock = (): FormTemplateVersion[] =>
+    Array.from({length: faker.number.int({min: 1, max: 10})}, (_, i) => i + 1).map(() => ({
+        id: faker.string.uuid(),
+        createdAt: `${faker.date.past().toISOString().split('.')[0]}Z`,
+        updatedAt: `${faker.date.past().toISOString().split('.')[0]}Z`,
+        templateId: faker.string.uuid(),
+        versionNumber: faker.number.float({min: undefined, max: undefined, fractionDigits: 2}),
+        status: faker.helpers.arrayElement(['DRAFT', 'PUBLISHED', 'DEPRECATED'] as const),
+        definitionJson: {},
+        schemaJson: {},
+        publishedAt: faker.helpers.arrayElement([`${faker.date.past().toISOString().split('.')[0]}Z`, null]),
+    }));
+
+export const getListVersionsResponseMock200 = (): FormTemplateVersion[] =>
+    Array.from({length: faker.number.int({min: 1, max: 10})}, (_, i) => i + 1).map(() => ({
+        id: faker.string.uuid(),
+        createdAt: `${faker.date.past().toISOString().split('.')[0]}Z`,
+        updatedAt: `${faker.date.past().toISOString().split('.')[0]}Z`,
+        templateId: faker.string.uuid(),
+        versionNumber: faker.number.float({min: undefined, max: undefined, fractionDigits: 2}),
+        status: faker.helpers.arrayElement(['DRAFT', 'PUBLISHED', 'DEPRECATED'] as const),
+        definitionJson: {},
+        schemaJson: {},
+        publishedAt: faker.helpers.arrayElement([`${faker.date.past().toISOString().split('.')[0]}Z`, null]),
+    }));
 
 export const getListVersionsResponseMockDefault = (overrideResponse: Partial<ApiProblem> = {}): ApiProblem => ({
     title: faker.string.alpha({length: {min: 10, max: 20}}),
@@ -1158,6 +1464,82 @@ export const getCreateMockHandlerDefault = (
     );
 };
 
+export const getGetPhysiotherapyPresetsMockHandler = (
+    overrideResponse?:
+        | PhysiotherapyPresets
+        | ((
+              info: Parameters<Parameters<typeof http.get>[1]>[0]
+          ) => Promise<PhysiotherapyPresets> | PhysiotherapyPresets),
+    options?: RequestHandlerOptions
+) => {
+    return http.get(
+        '*/api/v1/form-templates/physiotherapy-presets',
+        async (info) => {
+            return new HttpResponse(
+                JSON.stringify(
+                    overrideResponse !== undefined
+                        ? typeof overrideResponse === 'function'
+                            ? await overrideResponse(info)
+                            : overrideResponse
+                        : getGetPhysiotherapyPresetsResponseMock()
+                ),
+                {status: 200, headers: {'Content-Type': 'application/json'}}
+            );
+        },
+        options
+    );
+};
+
+export const getGetPhysiotherapyPresetsMockHandler200 = (
+    overrideResponse?:
+        | PhysiotherapyPresets
+        | ((
+              info: Parameters<Parameters<typeof http.get>[1]>[0]
+          ) => Promise<PhysiotherapyPresets> | PhysiotherapyPresets),
+    options?: RequestHandlerOptions
+) => {
+    return http.get(
+        '*/api/v1/form-templates/physiotherapy-presets',
+        async (info) => {
+            return new HttpResponse(
+                JSON.stringify(
+                    overrideResponse !== undefined
+                        ? typeof overrideResponse === 'function'
+                            ? await overrideResponse(info)
+                            : overrideResponse
+                        : getGetPhysiotherapyPresetsResponseMock200()
+                ),
+                {status: 200, headers: {'Content-Type': 'application/json'}}
+            );
+        },
+        options
+    );
+};
+
+export const getGetPhysiotherapyPresetsMockHandlerDefault = (
+    overrideResponse?:
+        | ApiProblem
+        | ((info: Parameters<Parameters<typeof http.get>[1]>[0]) => Promise<ApiProblem> | ApiProblem),
+    options?: RequestHandlerOptions
+) => {
+    return http.get(
+        '*/api/v1/form-templates/physiotherapy-presets',
+        async (info) => {
+            return new HttpResponse(
+                JSON.stringify(
+                    overrideResponse !== undefined
+                        ? typeof overrideResponse === 'function'
+                            ? await overrideResponse(info)
+                            : overrideResponse
+                        : getGetPhysiotherapyPresetsResponseMockDefault()
+                ),
+                {status: 200, headers: {'Content-Type': 'application/json'}}
+            );
+        },
+        options
+    );
+};
+
 export const getDeleteMockHandler = (
     overrideResponse?: void | ((info: Parameters<Parameters<typeof http.delete>[1]>[0]) => Promise<void> | void),
     options?: RequestHandlerOptions
@@ -1289,34 +1671,52 @@ export const getCloneMockHandlerDefault = (
 };
 
 export const getListVersionsMockHandler = (
-    overrideResponse?: void | ((info: Parameters<Parameters<typeof http.get>[1]>[0]) => Promise<void> | void),
+    overrideResponse?:
+        | FormTemplateVersion[]
+        | ((
+              info: Parameters<Parameters<typeof http.get>[1]>[0]
+          ) => Promise<FormTemplateVersion[]> | FormTemplateVersion[]),
     options?: RequestHandlerOptions
 ) => {
     return http.get(
         '*/api/v1/form-templates/:templateId/versions',
         async (info) => {
-            if (typeof overrideResponse === 'function') {
-                await overrideResponse(info);
-            }
-
-            return new HttpResponse(null, {status: 200});
+            return new HttpResponse(
+                JSON.stringify(
+                    overrideResponse !== undefined
+                        ? typeof overrideResponse === 'function'
+                            ? await overrideResponse(info)
+                            : overrideResponse
+                        : getListVersionsResponseMock()
+                ),
+                {status: 200, headers: {'Content-Type': 'application/json'}}
+            );
         },
         options
     );
 };
 
 export const getListVersionsMockHandler200 = (
-    overrideResponse?: void | ((info: Parameters<Parameters<typeof http.get>[1]>[0]) => Promise<void> | void),
+    overrideResponse?:
+        | FormTemplateVersion[]
+        | ((
+              info: Parameters<Parameters<typeof http.get>[1]>[0]
+          ) => Promise<FormTemplateVersion[]> | FormTemplateVersion[]),
     options?: RequestHandlerOptions
 ) => {
     return http.get(
         '*/api/v1/form-templates/:templateId/versions',
         async (info) => {
-            if (typeof overrideResponse === 'function') {
-                await overrideResponse(info);
-            }
-
-            return new HttpResponse(null, {status: 200});
+            return new HttpResponse(
+                JSON.stringify(
+                    overrideResponse !== undefined
+                        ? typeof overrideResponse === 'function'
+                            ? await overrideResponse(info)
+                            : overrideResponse
+                        : getListVersionsResponseMock200()
+                ),
+                {status: 200, headers: {'Content-Type': 'application/json'}}
+            );
         },
         options
     );
@@ -1577,6 +1977,7 @@ export const getDeprecateVersionMockHandlerDefault = (
 export const getFormTemplateMock = () => [
     getSearchFormTemplatesMockHandler(),
     getCreateMockHandler(),
+    getGetPhysiotherapyPresetsMockHandler(),
     getDeleteMockHandler(),
     getCloneMockHandler(),
     getListVersionsMockHandler(),

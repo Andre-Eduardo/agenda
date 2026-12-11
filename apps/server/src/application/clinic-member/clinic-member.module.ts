@@ -5,6 +5,7 @@ import {
     CreateClinicMemberService,
     GetCurrentClinicMemberPermissionsService,
     GetCurrentClinicMemberService,
+    ListClinicMemberDirectoryService,
     ListClinicMembersService,
 } from '@application/clinic-member/services';
 import {Authorizer, createAuthorizer} from '@domain/auth/authorizer';
@@ -21,6 +22,7 @@ import {InfrastructureModule} from '@infrastructure/infrastructure.module';
         CreateClinicMemberService,
         CreateClinicMemberAccountService,
         ListClinicMembersService,
+        ListClinicMemberDirectoryService,
         GetCurrentClinicMemberService,
         GetCurrentClinicMemberPermissionsService,
         {

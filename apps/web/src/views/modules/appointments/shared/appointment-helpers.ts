@@ -41,7 +41,9 @@ export const STATUS_LABELS: Record<AppointmentStatus, string> = {
     CANCELLED: 'Cancelado',
     NO_SHOW: 'Faltou',
     ARRIVED: 'Chegou',
+    CALLED: 'Chamado',
     IN_PROGRESS: 'Em atendimento',
+    LEFT: 'Não aguardou',
 };
 
 export const TYPE_LABELS: Record<AppointmentType, string> = {
@@ -60,6 +62,7 @@ export const AVAILABILITY_WARNING_MESSAGES: Record<string, string> = {
         'Este horário está fora do expediente cadastrado do profissional. Deseja agendar mesmo assim?',
     'appointment.member_block':
         'O profissional tem um bloqueio de agenda cadastrado nesse período. Deseja agendar mesmo assim?',
+    'appointment.holiday': 'Este dia é feriado. Deseja agendar mesmo assim?',
 };
 
 /** Detecta o aviso confirmável de disponibilidade (409) vindo do backend, sem tratá-lo como erro fatal. */
@@ -106,6 +109,8 @@ export interface NewAppointmentPrefill {
     start: string;
     roomId?: string | null;
     attendedByMemberId?: string;
+    /** Paciente já escolhido (ex.: retorno pedido pela pendência da recepção). */
+    patient?: Patient;
 }
 
 // ── Date helpers ──────────────────────────────────────────────────
