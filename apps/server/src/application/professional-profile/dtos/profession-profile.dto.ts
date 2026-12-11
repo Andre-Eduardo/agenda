@@ -4,13 +4,14 @@ import {
     CouncilKind,
     ProfessionKind,
     type ProfessionProfile,
+    type RecordKindOption,
     type RecordSectionDefinition,
     type RecordSectionField,
     type RegistrationFormat,
     type ScheduleDefaults,
     type SeriesDefaults,
 } from '@domain/professional-profile/entities';
-import {ConductTag, EvolutionTemplateType} from '@domain/record/entities';
+import {ConductTag, EvolutionTemplateType, RecordKind} from '@domain/record/entities';
 
 const RECORD_SECTION_FIELDS: RecordSectionField[] = ['subjective', 'objective', 'assessment', 'plan'];
 
@@ -37,6 +38,20 @@ export class ProfessionRecordSectionDto {
         this.title = section.title;
         this.hint = section.hint;
         this.placeholder = section.placeholder;
+    }
+}
+
+@ApiSchema({name: 'ProfessionRecordKind'})
+export class ProfessionRecordKindDto {
+    @ApiProperty({enum: RecordKind, enumName: 'RecordKind'})
+    kind: RecordKind;
+
+    @ApiProperty({example: 'Anamnese'})
+    label: string;
+
+    constructor(option: RecordKindOption) {
+        this.kind = option.kind;
+        this.label = option.label;
     }
 }
 
@@ -109,8 +124,11 @@ export class ProfessionProfileDto {
     @ApiProperty({type: [ProfessionRecordSectionDto]})
     recordSections: ProfessionRecordSectionDto[];
 
-    @ApiProperty({type: [String], description: 'Record kinds allowed for the profession'})
-    recordKinds: string[];
+    @ApiProperty({
+        type: [ProfessionRecordKindDto],
+        description: 'Record kinds of the profession (CFP kinds for psychology). Empty: use attendance type.',
+    })
+    recordKinds: ProfessionRecordKindDto[];
 
     @ApiProperty({enum: ConductTag, enumName: 'ConductTag', isArray: true})
     conductTags: ConductTag[];
@@ -123,6 +141,14 @@ export class ProfessionProfileDto {
 
     @ApiProperty({description: 'Records of this profession are confidential by default'})
     confidentialByDefault: boolean;
+
+    @ApiProperty({
+        type: String,
+        nullable: true,
+        description: 'How a confidential record is shown to whoever cannot read it',
+        example: 'Sessão de psicologia',
+    })
+    confidentialRecordLabel: string | null;
 
     @ApiProperty({type: ProfessionScheduleDefaultsDto})
     scheduleDefaults: ProfessionScheduleDefaultsDto;
@@ -139,11 +165,12 @@ export class ProfessionProfileDto {
         this.recordTemplate = profile.recordTemplate;
         this.recordTitle = profile.recordTitle;
         this.recordSections = profile.recordSections.map((s) => new ProfessionRecordSectionDto(s));
-        this.recordKinds = [...profile.recordKinds];
+        this.recordKinds = profile.recordKinds.map((option) => new ProfessionRecordKindDto(option));
         this.conductTags = [...profile.conductTags];
         this.suggestedForms = [...profile.suggestedForms];
         this.documentTypes = [...profile.documentTypes];
         this.confidentialByDefault = profile.confidentialByDefault;
+        this.confidentialRecordLabel = profile.confidentialRecordLabel;
         this.scheduleDefaults = new ProfessionScheduleDefaultsDto(profile.scheduleDefaults);
     }
 }

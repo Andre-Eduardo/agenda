@@ -1193,5 +1193,21 @@
         "CANCELED": "Canceled"
       }
     }
+  },
+  "recordSharing": {
+    "title": "Who can read this record",
+    "intro": "Confidential record: only you can read it. Not the clinic management, support or the AI. Grant read access to a colleague when needed (supervision, cover).",
+    "empty": "Nobody but you.",
+    "member": "Colleague",
+    "choose": "Choose a colleague",
+    "reason": "Reason (optional)",
+    "grant": "Grant read access",
+    "revoke": "Remove access",
+    "granted": "Read access granted.",
+    "revoked": "Access removed.",
+    "error": "Could not change the access.",
+    "loadError": "Could not load who has access.",
+    "since": "since",
+    "unknownMember": "Former team member"
   }
 }

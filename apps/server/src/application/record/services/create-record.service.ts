@@ -3,13 +3,14 @@ import {ApplicationService, Command} from '@application/@shared/application.serv
 import {assertEntityBelongsToClinic} from '@application/@shared/validators/cross-tenant.validator';
 import {PatientAccessChecker} from '@application/clinic-patient-access/services/patient-access-checker.service';
 import {CreateRecordDto, RecordDto} from '@application/record/dtos';
-import {ResourceNotFoundException} from '@domain/@shared/exceptions';
+import {InvalidInputException, ResourceNotFoundException} from '@domain/@shared/exceptions';
 import {AppointmentRepository} from '@domain/appointment/appointment.repository';
 import {ClinicMemberRepository} from '@domain/clinic-member/clinic-member.repository';
 import {EventDispatcher} from '@domain/event';
 import {PatientRepository} from '@domain/patient/patient.repository';
+import {getProfessionProfile, recordConfidentialityFor} from '@domain/professional-profile/entities';
 import {ProfessionalRepository} from '@domain/professional/professional.repository';
-import {File, FileId, Record, ImportedDocumentId, RecordSource} from '@domain/record/entities';
+import {File, FileId, Record, ImportedDocumentId, RecordConfidentiality, RecordSource} from '@domain/record/entities';
 import {ImportedDocumentRepository} from '@domain/record/imported-document.repository';
 import {RecordRepository} from '@domain/record/record.repository';
 
@@ -85,6 +86,18 @@ export class CreateRecordService implements ApplicationService<CreateRecordDto, 
             }
         }
 
+        const profile = getProfessionProfile(professional.professionKind);
+
+        if (payload.recordKind && !profile.recordKinds.some((option) => option.kind === payload.recordKind)) {
+            throw new InvalidInputException('RECORD_KIND_NOT_ALLOWED_FOR_PROFESSION');
+        }
+
+        // A profissão sigilosa (psicologia) sempre cria AUTHOR_ONLY; os demais podem optar pelo sigilo.
+        const confidentiality =
+            recordConfidentialityFor(professional.professionKind) === RecordConfidentiality.AUTHOR_ONLY
+                ? RecordConfidentiality.AUTHOR_ONLY
+                : (payload.confidentiality ?? RecordConfidentiality.STANDARD);
+
         const now = new Date();
 
         const record = Record.create({
@@ -96,6 +109,8 @@ export class CreateRecordService implements ApplicationService<CreateRecordDto, 
             templateType: payload.templateType ?? null,
             title: payload.title ?? null,
             attendanceType: payload.attendanceType ?? null,
+            recordKind: payload.recordKind ?? null,
+            confidentiality,
             clinicalStatus: payload.clinicalStatus ?? null,
             conductTags: payload.conductTags ?? [],
             subjective: payload.subjective ?? null,

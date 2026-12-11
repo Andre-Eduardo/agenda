@@ -225,6 +225,22 @@ OpenRouter (INT-01) ──▶ provedor do modelo (OpenAI / Anthropic / ...)
 Resposta ──▶ PatientChatMessage + ClinicalChatInteractionLog  (local)
 ```
 
+### 5.1 Registros sigilosos (F22)
+
+Registro `AUTHOR_ONLY` (padrão da psicologia) nunca entra no contexto da IA: nem no snapshot, nem
+nos chunks enviados ao provedor de embeddings (INT-02), nem nas ferramentas do agente. Só o autor o
+lê, ou quem o autor liberou; cada leitura e cada liberação fica no audit log
+(`ConfidentialRecord`).
+
+**Decisão de migração (proposta de engenharia, para o DPO validar).** A migration
+`20261211020000_record_confidentiality` marca como `AUTHOR_ONLY` todos os registros existentes cujo
+profissional responsável é da psicologia, apaga os chunks já indexados desses registros e marca o
+snapshot dos pacientes afetados como `STALE`. Motivo: o sigilo do prontuário psicológico (Código de
+Ética do psicólogo e Resolução CFP nº 01/2009) vale para todo o prontuário, não só para o que for
+escrito depois. O efeito para a clínica é que OWNER, ADMIN e SUPER_ADMIN deixam de ler esses
+registros. Se o DPO decidir o contrário, basta uma migration que volte esses registros a `STANDARD`.
+O texto continua no `Event.payload` (F-11) e nos backups anteriores.
+
 ## 6. Retenção e eliminação locais
 
 | Mecanismo                         | O que faz                                                                     |
@@ -337,7 +353,8 @@ leituras, mas o texto clínico e a identificação do paciente continuam legíve
 4. Confirmar DPA, retenção de entradas e uso para treinamento em OpenRouter, provedores de
    modelo, OpenAI, Asaas e AWS; registrar região de cada um.
 5. Decidir se o envio de prontuário a modelos de IA de terceiros exige consentimento ou aviso
-   específico ao paciente, e se há restrição por especialidade (por exemplo, saúde mental).
+   específico ao paciente, e se há restrição por especialidade (por exemplo, saúde mental). Desde o
+   F22 o prontuário psicológico (`AUTHOR_ONLY`) já não vai para a IA.
 6. Definir o canal e o prazo para atender solicitações do titular (L3-05).
 7. Definir por quanto tempo o paciente e o prontuário excluídos logicamente são guardados
    (deveres de guarda do prontuário) e quando passam a ser anonimizados ou eliminados, inclusive
@@ -345,6 +362,7 @@ leituras, mas o texto clínico e a identificação do paciente continuam legíve
 8. Definir o que o `Event.payload` pode conter (minimização) e por quanto tempo a tabela `Event`
    é guardada, e decidir o destino dos backups anteriores à migration do F-11, que ainda contêm
    hash de senha (7.1).
+9. Validar a migração dos registros antigos da psicologia para `AUTHOR_ONLY` (5.1).
 
 ## 9. Manutenção
 

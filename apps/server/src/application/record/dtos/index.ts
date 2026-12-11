@@ -1,6 +1,7 @@
 export * from '@application/record/dtos/create-record.dto';
 export * from '@application/record/dtos/get-record.dto';
 export * from '@application/record/dtos/pre-evolution.dto';
+export * from '@application/record/dtos/record-access-grant.dto';
 export * from '@application/record/dtos/record-amendment.dto';
 export * from '@application/record/dtos/record.dto';
 export * from '@application/record/dtos/reopen-record.dto';

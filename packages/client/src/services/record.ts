@@ -26,8 +26,15 @@ import {HttpResponse, http} from 'msw';
 import type {RequestHandlerOptions} from 'msw';
 import {apiClient} from '../api-client';
 import type {ErrorType} from '../api-client';
-import type {CreateRecordDto, ReopenRecordBodyDto, SearchRecordsParams, UpdateRecordInputDto} from '../models';
-import type {ApiProblem, Record, RecordAmendment} from '../models';
+import type {
+    CreateRecordDto,
+    RecordAccessGrantBodyDto,
+    ReopenRecordBodyDto,
+    SearchRecordsParams,
+    UpdateRecordInputDto,
+} from '../models';
+import {RecordConfidentiality, RecordKind} from '../models';
+import type {ApiProblem, DocumentPermission, Record, RecordAmendment} from '../models';
 
 type SecondParameter<T extends (...args: never) => unknown> = Parameters<T>[1];
 
@@ -913,6 +920,295 @@ export function useGetRecordAmendmentsSuspense<
     return query;
 }
 
+/**
+ * @summary Lists who the author allowed to read the record
+ */
+export const listRecordAccessGrants = (
+    id: string,
+    options?: SecondParameter<typeof apiClient>,
+    signal?: AbortSignal
+) => {
+    return apiClient<DocumentPermission[]>(
+        {url: `/api/v1/records/${id}/access-grants`, method: 'GET', signal},
+        options
+    );
+};
+
+export const getListRecordAccessGrantsQueryKey = (id?: string) => {
+    return [`/api/v1/records/${id}/access-grants`] as const;
+};
+
+export const getListRecordAccessGrantsQueryOptions = <
+    TData = Awaited<ReturnType<typeof listRecordAccessGrants>>,
+    TError = ErrorType<ApiProblem>,
+>(
+    id: string,
+    options?: {
+        query?: Partial<UseQueryOptions<Awaited<ReturnType<typeof listRecordAccessGrants>>, TError, TData>>;
+        request?: SecondParameter<typeof apiClient>;
+    }
+) => {
+    const {query: queryOptions, request: requestOptions} = options ?? {};
+
+    const queryKey = queryOptions?.queryKey ?? getListRecordAccessGrantsQueryKey(id);
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof listRecordAccessGrants>>> = ({signal}) =>
+        listRecordAccessGrants(id, requestOptions, signal);
+
+    return {queryKey, queryFn, enabled: !!id, ...queryOptions} as UseQueryOptions<
+        Awaited<ReturnType<typeof listRecordAccessGrants>>,
+        TError,
+        TData
+    > & {queryKey: DataTag<QueryKey, TData, TError>};
+};
+
+export type ListRecordAccessGrantsQueryResult = NonNullable<Awaited<ReturnType<typeof listRecordAccessGrants>>>;
+export type ListRecordAccessGrantsQueryError = ErrorType<ApiProblem>;
+
+export function useListRecordAccessGrants<
+    TData = Awaited<ReturnType<typeof listRecordAccessGrants>>,
+    TError = ErrorType<ApiProblem>,
+>(
+    id: string,
+    options: {
+        query: Partial<UseQueryOptions<Awaited<ReturnType<typeof listRecordAccessGrants>>, TError, TData>> &
+            Pick<
+                DefinedInitialDataOptions<
+                    Awaited<ReturnType<typeof listRecordAccessGrants>>,
+                    TError,
+                    Awaited<ReturnType<typeof listRecordAccessGrants>>
+                >,
+                'initialData'
+            >;
+        request?: SecondParameter<typeof apiClient>;
+    },
+    queryClient?: QueryClient
+): DefinedUseQueryResult<TData, TError> & {queryKey: DataTag<QueryKey, TData, TError>};
+export function useListRecordAccessGrants<
+    TData = Awaited<ReturnType<typeof listRecordAccessGrants>>,
+    TError = ErrorType<ApiProblem>,
+>(
+    id: string,
+    options?: {
+        query?: Partial<UseQueryOptions<Awaited<ReturnType<typeof listRecordAccessGrants>>, TError, TData>> &
+            Pick<
+                UndefinedInitialDataOptions<
+                    Awaited<ReturnType<typeof listRecordAccessGrants>>,
+                    TError,
+                    Awaited<ReturnType<typeof listRecordAccessGrants>>
+                >,
+                'initialData'
+            >;
+        request?: SecondParameter<typeof apiClient>;
+    },
+    queryClient?: QueryClient
+): UseQueryResult<TData, TError> & {queryKey: DataTag<QueryKey, TData, TError>};
+export function useListRecordAccessGrants<
+    TData = Awaited<ReturnType<typeof listRecordAccessGrants>>,
+    TError = ErrorType<ApiProblem>,
+>(
+    id: string,
+    options?: {
+        query?: Partial<UseQueryOptions<Awaited<ReturnType<typeof listRecordAccessGrants>>, TError, TData>>;
+        request?: SecondParameter<typeof apiClient>;
+    },
+    queryClient?: QueryClient
+): UseQueryResult<TData, TError> & {queryKey: DataTag<QueryKey, TData, TError>};
+/**
+ * @summary Lists who the author allowed to read the record
+ */
+
+export function useListRecordAccessGrants<
+    TData = Awaited<ReturnType<typeof listRecordAccessGrants>>,
+    TError = ErrorType<ApiProblem>,
+>(
+    id: string,
+    options?: {
+        query?: Partial<UseQueryOptions<Awaited<ReturnType<typeof listRecordAccessGrants>>, TError, TData>>;
+        request?: SecondParameter<typeof apiClient>;
+    },
+    queryClient?: QueryClient
+): UseQueryResult<TData, TError> & {queryKey: DataTag<QueryKey, TData, TError>} {
+    const queryOptions = getListRecordAccessGrantsQueryOptions(id, options);
+
+    const query = useQuery(queryOptions, queryClient) as UseQueryResult<TData, TError> & {
+        queryKey: DataTag<QueryKey, TData, TError>;
+    };
+
+    query.queryKey = queryOptions.queryKey;
+
+    return query;
+}
+
+export const getListRecordAccessGrantsSuspenseQueryOptions = <
+    TData = Awaited<ReturnType<typeof listRecordAccessGrants>>,
+    TError = ErrorType<ApiProblem>,
+>(
+    id: string,
+    options?: {
+        query?: Partial<UseSuspenseQueryOptions<Awaited<ReturnType<typeof listRecordAccessGrants>>, TError, TData>>;
+        request?: SecondParameter<typeof apiClient>;
+    }
+) => {
+    const {query: queryOptions, request: requestOptions} = options ?? {};
+
+    const queryKey = queryOptions?.queryKey ?? getListRecordAccessGrantsQueryKey(id);
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof listRecordAccessGrants>>> = ({signal}) =>
+        listRecordAccessGrants(id, requestOptions, signal);
+
+    return {queryKey, queryFn, ...queryOptions} as UseSuspenseQueryOptions<
+        Awaited<ReturnType<typeof listRecordAccessGrants>>,
+        TError,
+        TData
+    > & {queryKey: DataTag<QueryKey, TData, TError>};
+};
+
+export type ListRecordAccessGrantsSuspenseQueryResult = NonNullable<Awaited<ReturnType<typeof listRecordAccessGrants>>>;
+export type ListRecordAccessGrantsSuspenseQueryError = ErrorType<ApiProblem>;
+
+export function useListRecordAccessGrantsSuspense<
+    TData = Awaited<ReturnType<typeof listRecordAccessGrants>>,
+    TError = ErrorType<ApiProblem>,
+>(
+    id: string,
+    options: {
+        query: Partial<UseSuspenseQueryOptions<Awaited<ReturnType<typeof listRecordAccessGrants>>, TError, TData>>;
+        request?: SecondParameter<typeof apiClient>;
+    },
+    queryClient?: QueryClient
+): UseSuspenseQueryResult<TData, TError> & {queryKey: DataTag<QueryKey, TData, TError>};
+export function useListRecordAccessGrantsSuspense<
+    TData = Awaited<ReturnType<typeof listRecordAccessGrants>>,
+    TError = ErrorType<ApiProblem>,
+>(
+    id: string,
+    options?: {
+        query?: Partial<UseSuspenseQueryOptions<Awaited<ReturnType<typeof listRecordAccessGrants>>, TError, TData>>;
+        request?: SecondParameter<typeof apiClient>;
+    },
+    queryClient?: QueryClient
+): UseSuspenseQueryResult<TData, TError> & {queryKey: DataTag<QueryKey, TData, TError>};
+export function useListRecordAccessGrantsSuspense<
+    TData = Awaited<ReturnType<typeof listRecordAccessGrants>>,
+    TError = ErrorType<ApiProblem>,
+>(
+    id: string,
+    options?: {
+        query?: Partial<UseSuspenseQueryOptions<Awaited<ReturnType<typeof listRecordAccessGrants>>, TError, TData>>;
+        request?: SecondParameter<typeof apiClient>;
+    },
+    queryClient?: QueryClient
+): UseSuspenseQueryResult<TData, TError> & {queryKey: DataTag<QueryKey, TData, TError>};
+/**
+ * @summary Lists who the author allowed to read the record
+ */
+
+export function useListRecordAccessGrantsSuspense<
+    TData = Awaited<ReturnType<typeof listRecordAccessGrants>>,
+    TError = ErrorType<ApiProblem>,
+>(
+    id: string,
+    options?: {
+        query?: Partial<UseSuspenseQueryOptions<Awaited<ReturnType<typeof listRecordAccessGrants>>, TError, TData>>;
+        request?: SecondParameter<typeof apiClient>;
+    },
+    queryClient?: QueryClient
+): UseSuspenseQueryResult<TData, TError> & {queryKey: DataTag<QueryKey, TData, TError>} {
+    const queryOptions = getListRecordAccessGrantsSuspenseQueryOptions(id, options);
+
+    const query = useSuspenseQuery(queryOptions, queryClient) as UseSuspenseQueryResult<TData, TError> & {
+        queryKey: DataTag<QueryKey, TData, TError>;
+    };
+
+    query.queryKey = queryOptions.queryKey;
+
+    return query;
+}
+
+/**
+ * @summary Grants or revokes read access to a record (author only)
+ */
+export const shareRecordAccess = (
+    id: string,
+    recordAccessGrantBodyDto: RecordAccessGrantBodyDto,
+    options?: SecondParameter<typeof apiClient>,
+    signal?: AbortSignal
+) => {
+    return apiClient<DocumentPermission>(
+        {
+            url: `/api/v1/records/${id}/access-grants`,
+            method: 'POST',
+            headers: {'Content-Type': 'application/json'},
+            data: recordAccessGrantBodyDto,
+            signal,
+        },
+        options
+    );
+};
+
+export const getShareRecordAccessMutationOptions = <TError = ErrorType<ApiProblem>, TContext = unknown>(options?: {
+    mutation?: UseMutationOptions<
+        Awaited<ReturnType<typeof shareRecordAccess>>,
+        TError,
+        {id: string; data: RecordAccessGrantBodyDto},
+        TContext
+    >;
+    request?: SecondParameter<typeof apiClient>;
+}): UseMutationOptions<
+    Awaited<ReturnType<typeof shareRecordAccess>>,
+    TError,
+    {id: string; data: RecordAccessGrantBodyDto},
+    TContext
+> => {
+    const mutationKey = ['shareRecordAccess'];
+    const {mutation: mutationOptions, request: requestOptions} = options
+        ? options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey
+            ? options
+            : {...options, mutation: {...options.mutation, mutationKey}}
+        : {mutation: {mutationKey}, request: undefined};
+
+    const mutationFn: MutationFunction<
+        Awaited<ReturnType<typeof shareRecordAccess>>,
+        {id: string; data: RecordAccessGrantBodyDto}
+    > = (props) => {
+        const {id, data} = props ?? {};
+
+        return shareRecordAccess(id, data, requestOptions);
+    };
+
+    return {mutationFn, ...mutationOptions};
+};
+
+export type ShareRecordAccessMutationResult = NonNullable<Awaited<ReturnType<typeof shareRecordAccess>>>;
+export type ShareRecordAccessMutationBody = RecordAccessGrantBodyDto;
+export type ShareRecordAccessMutationError = ErrorType<ApiProblem>;
+
+/**
+ * @summary Grants or revokes read access to a record (author only)
+ */
+export const useShareRecordAccess = <TError = ErrorType<ApiProblem>, TContext = unknown>(
+    options?: {
+        mutation?: UseMutationOptions<
+            Awaited<ReturnType<typeof shareRecordAccess>>,
+            TError,
+            {id: string; data: RecordAccessGrantBodyDto},
+            TContext
+        >;
+        request?: SecondParameter<typeof apiClient>;
+    },
+    queryClient?: QueryClient
+): UseMutationResult<
+    Awaited<ReturnType<typeof shareRecordAccess>>,
+    TError,
+    {id: string; data: RecordAccessGrantBodyDto},
+    TContext
+> => {
+    const mutationOptions = getShareRecordAccessMutationOptions(options);
+
+    return useMutation(mutationOptions, queryClient);
+};
+
 export const getCreateRecordResponseMock = (overrideResponse: Partial<Record> = {}): Record => ({
     id: faker.string.uuid(),
     createdAt: `${faker.date.past().toISOString().split('.')[0]}Z`,
@@ -935,6 +1231,9 @@ export const getCreateRecordResponseMock = (overrideResponse: Partial<Record> = 
         ] as const),
         null,
     ]),
+    recordKind: faker.helpers.arrayElement(Object.values(RecordKind)),
+    confidentiality: faker.helpers.arrayElement(Object.values(RecordConfidentiality)),
+    redacted: faker.datatype.boolean(),
     clinicalStatus: faker.helpers.arrayElement([
         faker.helpers.arrayElement(['STABLE', 'IMPROVING', 'WORSENING', 'UNCHANGED', 'UNDER_OBSERVATION'] as const),
         null,
@@ -991,6 +1290,9 @@ export const getCreateRecordResponseMock201 = (overrideResponse: Partial<Record>
         ] as const),
         null,
     ]),
+    recordKind: faker.helpers.arrayElement(Object.values(RecordKind)),
+    confidentiality: faker.helpers.arrayElement(Object.values(RecordConfidentiality)),
+    redacted: faker.datatype.boolean(),
     clinicalStatus: faker.helpers.arrayElement([
         faker.helpers.arrayElement(['STABLE', 'IMPROVING', 'WORSENING', 'UNCHANGED', 'UNDER_OBSERVATION'] as const),
         null,
@@ -1071,6 +1373,9 @@ export const getGetRecordResponseMock = (overrideResponse: Partial<Record> = {})
         ] as const),
         null,
     ]),
+    recordKind: faker.helpers.arrayElement(Object.values(RecordKind)),
+    confidentiality: faker.helpers.arrayElement(Object.values(RecordConfidentiality)),
+    redacted: faker.datatype.boolean(),
     clinicalStatus: faker.helpers.arrayElement([
         faker.helpers.arrayElement(['STABLE', 'IMPROVING', 'WORSENING', 'UNCHANGED', 'UNDER_OBSERVATION'] as const),
         null,
@@ -1127,6 +1432,9 @@ export const getGetRecordResponseMock200 = (overrideResponse: Partial<Record> = 
         ] as const),
         null,
     ]),
+    recordKind: faker.helpers.arrayElement(Object.values(RecordKind)),
+    confidentiality: faker.helpers.arrayElement(Object.values(RecordConfidentiality)),
+    redacted: faker.datatype.boolean(),
     clinicalStatus: faker.helpers.arrayElement([
         faker.helpers.arrayElement(['STABLE', 'IMPROVING', 'WORSENING', 'UNCHANGED', 'UNDER_OBSERVATION'] as const),
         null,
@@ -1195,6 +1503,9 @@ export const getUpdateRecordResponseMock = (overrideResponse: Partial<Record> = 
         ] as const),
         null,
     ]),
+    recordKind: faker.helpers.arrayElement(Object.values(RecordKind)),
+    confidentiality: faker.helpers.arrayElement(Object.values(RecordConfidentiality)),
+    redacted: faker.datatype.boolean(),
     clinicalStatus: faker.helpers.arrayElement([
         faker.helpers.arrayElement(['STABLE', 'IMPROVING', 'WORSENING', 'UNCHANGED', 'UNDER_OBSERVATION'] as const),
         null,
@@ -1251,6 +1562,9 @@ export const getUpdateRecordResponseMock200 = (overrideResponse: Partial<Record>
         ] as const),
         null,
     ]),
+    recordKind: faker.helpers.arrayElement(Object.values(RecordKind)),
+    confidentiality: faker.helpers.arrayElement(Object.values(RecordConfidentiality)),
+    redacted: faker.datatype.boolean(),
     clinicalStatus: faker.helpers.arrayElement([
         faker.helpers.arrayElement(['STABLE', 'IMPROVING', 'WORSENING', 'UNCHANGED', 'UNDER_OBSERVATION'] as const),
         null,
@@ -1331,6 +1645,9 @@ export const getSignRecordResponseMock = (overrideResponse: Partial<Record> = {}
         ] as const),
         null,
     ]),
+    recordKind: faker.helpers.arrayElement(Object.values(RecordKind)),
+    confidentiality: faker.helpers.arrayElement(Object.values(RecordConfidentiality)),
+    redacted: faker.datatype.boolean(),
     clinicalStatus: faker.helpers.arrayElement([
         faker.helpers.arrayElement(['STABLE', 'IMPROVING', 'WORSENING', 'UNCHANGED', 'UNDER_OBSERVATION'] as const),
         null,
@@ -1387,6 +1704,9 @@ export const getSignRecordResponseMock200 = (overrideResponse: Partial<Record> =
         ] as const),
         null,
     ]),
+    recordKind: faker.helpers.arrayElement(Object.values(RecordKind)),
+    confidentiality: faker.helpers.arrayElement(Object.values(RecordConfidentiality)),
+    redacted: faker.datatype.boolean(),
     clinicalStatus: faker.helpers.arrayElement([
         faker.helpers.arrayElement(['STABLE', 'IMPROVING', 'WORSENING', 'UNCHANGED', 'UNDER_OBSERVATION'] as const),
         null,
@@ -1455,6 +1775,9 @@ export const getReopenRecordResponseMock = (overrideResponse: Partial<Record> = 
         ] as const),
         null,
     ]),
+    recordKind: faker.helpers.arrayElement(Object.values(RecordKind)),
+    confidentiality: faker.helpers.arrayElement(Object.values(RecordConfidentiality)),
+    redacted: faker.datatype.boolean(),
     clinicalStatus: faker.helpers.arrayElement([
         faker.helpers.arrayElement(['STABLE', 'IMPROVING', 'WORSENING', 'UNCHANGED', 'UNDER_OBSERVATION'] as const),
         null,
@@ -1511,6 +1834,9 @@ export const getReopenRecordResponseMock200 = (overrideResponse: Partial<Record>
         ] as const),
         null,
     ]),
+    recordKind: faker.helpers.arrayElement(Object.values(RecordKind)),
+    confidentiality: faker.helpers.arrayElement(Object.values(RecordConfidentiality)),
+    redacted: faker.datatype.boolean(),
     clinicalStatus: faker.helpers.arrayElement([
         faker.helpers.arrayElement(['STABLE', 'IMPROVING', 'WORSENING', 'UNCHANGED', 'UNDER_OBSERVATION'] as const),
         null,
@@ -1586,6 +1912,120 @@ export const getGetRecordAmendmentsResponseMock200 = (): RecordAmendment[] =>
     }));
 
 export const getGetRecordAmendmentsResponseMockDefault = (overrideResponse: Partial<ApiProblem> = {}): ApiProblem => ({
+    title: faker.string.alpha({length: {min: 10, max: 20}}),
+    type: faker.internet.url(),
+    detail: faker.string.alpha({length: {min: 10, max: 20}}),
+    status: faker.helpers.arrayElement([
+        400, 401, 402, 403, 404, 405, 406, 407, 408, 409, 410, 411, 412, 413, 414, 415, 416, 417, 418, 421, 422, 423,
+        424, 428, 429, 456, 500, 501, 502, 503, 504, 505, 507, 508,
+    ] as const),
+    instance: faker.string.alpha({length: {min: 10, max: 20}}),
+    ...overrideResponse,
+});
+
+export const getListRecordAccessGrantsResponseMock = (): DocumentPermission[] =>
+    Array.from({length: faker.number.int({min: 1, max: 10})}, (_, i) => i + 1).map(() => ({
+        id: faker.string.uuid(),
+        createdAt: `${faker.date.past().toISOString().split('.')[0]}Z`,
+        updatedAt: `${faker.date.past().toISOString().split('.')[0]}Z`,
+        clinicId: faker.string.uuid(),
+        memberId: faker.string.uuid(),
+        entityType: faker.helpers.arrayElement([
+            'RECORD',
+            'FILE',
+            'IMPORTED_DOCUMENT',
+            'PATIENT_FORM',
+            'CLINICAL_PROFILE',
+            'PATIENT_ALERT',
+        ] as const),
+        entityId: faker.string.uuid(),
+        canView: faker.datatype.boolean(),
+        grantedByMemberId: faker.helpers.arrayElement([faker.string.uuid(), null]),
+        reason: faker.helpers.arrayElement([faker.string.alpha({length: {min: 10, max: 20}}), null]),
+    }));
+
+export const getListRecordAccessGrantsResponseMock200 = (): DocumentPermission[] =>
+    Array.from({length: faker.number.int({min: 1, max: 10})}, (_, i) => i + 1).map(() => ({
+        id: faker.string.uuid(),
+        createdAt: `${faker.date.past().toISOString().split('.')[0]}Z`,
+        updatedAt: `${faker.date.past().toISOString().split('.')[0]}Z`,
+        clinicId: faker.string.uuid(),
+        memberId: faker.string.uuid(),
+        entityType: faker.helpers.arrayElement([
+            'RECORD',
+            'FILE',
+            'IMPORTED_DOCUMENT',
+            'PATIENT_FORM',
+            'CLINICAL_PROFILE',
+            'PATIENT_ALERT',
+        ] as const),
+        entityId: faker.string.uuid(),
+        canView: faker.datatype.boolean(),
+        grantedByMemberId: faker.helpers.arrayElement([faker.string.uuid(), null]),
+        reason: faker.helpers.arrayElement([faker.string.alpha({length: {min: 10, max: 20}}), null]),
+    }));
+
+export const getListRecordAccessGrantsResponseMockDefault = (
+    overrideResponse: Partial<ApiProblem> = {}
+): ApiProblem => ({
+    title: faker.string.alpha({length: {min: 10, max: 20}}),
+    type: faker.internet.url(),
+    detail: faker.string.alpha({length: {min: 10, max: 20}}),
+    status: faker.helpers.arrayElement([
+        400, 401, 402, 403, 404, 405, 406, 407, 408, 409, 410, 411, 412, 413, 414, 415, 416, 417, 418, 421, 422, 423,
+        424, 428, 429, 456, 500, 501, 502, 503, 504, 505, 507, 508,
+    ] as const),
+    instance: faker.string.alpha({length: {min: 10, max: 20}}),
+    ...overrideResponse,
+});
+
+export const getShareRecordAccessResponseMock = (
+    overrideResponse: Partial<DocumentPermission> = {}
+): DocumentPermission => ({
+    id: faker.string.uuid(),
+    createdAt: `${faker.date.past().toISOString().split('.')[0]}Z`,
+    updatedAt: `${faker.date.past().toISOString().split('.')[0]}Z`,
+    clinicId: faker.string.uuid(),
+    memberId: faker.string.uuid(),
+    entityType: faker.helpers.arrayElement([
+        'RECORD',
+        'FILE',
+        'IMPORTED_DOCUMENT',
+        'PATIENT_FORM',
+        'CLINICAL_PROFILE',
+        'PATIENT_ALERT',
+    ] as const),
+    entityId: faker.string.uuid(),
+    canView: faker.datatype.boolean(),
+    grantedByMemberId: faker.helpers.arrayElement([faker.string.uuid(), null]),
+    reason: faker.helpers.arrayElement([faker.string.alpha({length: {min: 10, max: 20}}), null]),
+    ...overrideResponse,
+});
+
+export const getShareRecordAccessResponseMock200 = (
+    overrideResponse: Partial<DocumentPermission> = {}
+): DocumentPermission => ({
+    id: faker.string.uuid(),
+    createdAt: `${faker.date.past().toISOString().split('.')[0]}Z`,
+    updatedAt: `${faker.date.past().toISOString().split('.')[0]}Z`,
+    clinicId: faker.string.uuid(),
+    memberId: faker.string.uuid(),
+    entityType: faker.helpers.arrayElement([
+        'RECORD',
+        'FILE',
+        'IMPORTED_DOCUMENT',
+        'PATIENT_FORM',
+        'CLINICAL_PROFILE',
+        'PATIENT_ALERT',
+    ] as const),
+    entityId: faker.string.uuid(),
+    canView: faker.datatype.boolean(),
+    grantedByMemberId: faker.helpers.arrayElement([faker.string.uuid(), null]),
+    reason: faker.helpers.arrayElement([faker.string.alpha({length: {min: 10, max: 20}}), null]),
+    ...overrideResponse,
+});
+
+export const getShareRecordAccessResponseMockDefault = (overrideResponse: Partial<ApiProblem> = {}): ApiProblem => ({
     title: faker.string.alpha({length: {min: 10, max: 20}}),
     type: faker.internet.url(),
     detail: faker.string.alpha({length: {min: 10, max: 20}}),
@@ -2125,6 +2565,154 @@ export const getGetRecordAmendmentsMockHandlerDefault = (
     );
 };
 
+export const getListRecordAccessGrantsMockHandler = (
+    overrideResponse?:
+        | DocumentPermission[]
+        | ((
+              info: Parameters<Parameters<typeof http.get>[1]>[0]
+          ) => Promise<DocumentPermission[]> | DocumentPermission[]),
+    options?: RequestHandlerOptions
+) => {
+    return http.get(
+        '*/api/v1/records/:id/access-grants',
+        async (info) => {
+            return new HttpResponse(
+                JSON.stringify(
+                    overrideResponse !== undefined
+                        ? typeof overrideResponse === 'function'
+                            ? await overrideResponse(info)
+                            : overrideResponse
+                        : getListRecordAccessGrantsResponseMock()
+                ),
+                {status: 200, headers: {'Content-Type': 'application/json'}}
+            );
+        },
+        options
+    );
+};
+
+export const getListRecordAccessGrantsMockHandler200 = (
+    overrideResponse?:
+        | DocumentPermission[]
+        | ((
+              info: Parameters<Parameters<typeof http.get>[1]>[0]
+          ) => Promise<DocumentPermission[]> | DocumentPermission[]),
+    options?: RequestHandlerOptions
+) => {
+    return http.get(
+        '*/api/v1/records/:id/access-grants',
+        async (info) => {
+            return new HttpResponse(
+                JSON.stringify(
+                    overrideResponse !== undefined
+                        ? typeof overrideResponse === 'function'
+                            ? await overrideResponse(info)
+                            : overrideResponse
+                        : getListRecordAccessGrantsResponseMock200()
+                ),
+                {status: 200, headers: {'Content-Type': 'application/json'}}
+            );
+        },
+        options
+    );
+};
+
+export const getListRecordAccessGrantsMockHandlerDefault = (
+    overrideResponse?:
+        | ApiProblem
+        | ((info: Parameters<Parameters<typeof http.get>[1]>[0]) => Promise<ApiProblem> | ApiProblem),
+    options?: RequestHandlerOptions
+) => {
+    return http.get(
+        '*/api/v1/records/:id/access-grants',
+        async (info) => {
+            return new HttpResponse(
+                JSON.stringify(
+                    overrideResponse !== undefined
+                        ? typeof overrideResponse === 'function'
+                            ? await overrideResponse(info)
+                            : overrideResponse
+                        : getListRecordAccessGrantsResponseMockDefault()
+                ),
+                {status: 200, headers: {'Content-Type': 'application/json'}}
+            );
+        },
+        options
+    );
+};
+
+export const getShareRecordAccessMockHandler = (
+    overrideResponse?:
+        | DocumentPermission
+        | ((info: Parameters<Parameters<typeof http.post>[1]>[0]) => Promise<DocumentPermission> | DocumentPermission),
+    options?: RequestHandlerOptions
+) => {
+    return http.post(
+        '*/api/v1/records/:id/access-grants',
+        async (info) => {
+            return new HttpResponse(
+                JSON.stringify(
+                    overrideResponse !== undefined
+                        ? typeof overrideResponse === 'function'
+                            ? await overrideResponse(info)
+                            : overrideResponse
+                        : getShareRecordAccessResponseMock()
+                ),
+                {status: 200, headers: {'Content-Type': 'application/json'}}
+            );
+        },
+        options
+    );
+};
+
+export const getShareRecordAccessMockHandler200 = (
+    overrideResponse?:
+        | DocumentPermission
+        | ((info: Parameters<Parameters<typeof http.post>[1]>[0]) => Promise<DocumentPermission> | DocumentPermission),
+    options?: RequestHandlerOptions
+) => {
+    return http.post(
+        '*/api/v1/records/:id/access-grants',
+        async (info) => {
+            return new HttpResponse(
+                JSON.stringify(
+                    overrideResponse !== undefined
+                        ? typeof overrideResponse === 'function'
+                            ? await overrideResponse(info)
+                            : overrideResponse
+                        : getShareRecordAccessResponseMock200()
+                ),
+                {status: 200, headers: {'Content-Type': 'application/json'}}
+            );
+        },
+        options
+    );
+};
+
+export const getShareRecordAccessMockHandlerDefault = (
+    overrideResponse?:
+        | ApiProblem
+        | ((info: Parameters<Parameters<typeof http.post>[1]>[0]) => Promise<ApiProblem> | ApiProblem),
+    options?: RequestHandlerOptions
+) => {
+    return http.post(
+        '*/api/v1/records/:id/access-grants',
+        async (info) => {
+            return new HttpResponse(
+                JSON.stringify(
+                    overrideResponse !== undefined
+                        ? typeof overrideResponse === 'function'
+                            ? await overrideResponse(info)
+                            : overrideResponse
+                        : getShareRecordAccessResponseMockDefault()
+                ),
+                {status: 200, headers: {'Content-Type': 'application/json'}}
+            );
+        },
+        options
+    );
+};
+
 export const getRecordMock = () => [
     getCreateRecordMockHandler(),
     getSearchRecordsMockHandler(),
@@ -2134,4 +2722,6 @@ export const getRecordMock = () => [
     getSignRecordMockHandler(),
     getReopenRecordMockHandler(),
     getGetRecordAmendmentsMockHandler(),
+    getListRecordAccessGrantsMockHandler(),
+    getShareRecordAccessMockHandler(),
 ];

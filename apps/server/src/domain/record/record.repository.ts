@@ -4,7 +4,14 @@ import type {ClinicMemberId} from '@domain/clinic-member/entities';
 import type {ClinicId} from '@domain/clinic/entities';
 import type {PatientId} from '@domain/patient/entities';
 import type {ProfessionalId} from '@domain/professional/entities';
-import type {Record, RecordId, AttendanceType, ClinicalStatusTag, RecordSource} from '@domain/record/entities';
+import type {
+    Record,
+    RecordId,
+    AttendanceType,
+    ClinicalStatusTag,
+    RecordConfidentiality,
+    RecordSource,
+} from '@domain/record/entities';
 
 export type RecordSearchFilter = {
     ids?: RecordId[];
@@ -16,6 +23,10 @@ export type RecordSearchFilter = {
     clinicId?: ClinicId;
     patientId?: PatientId;
     createdByMemberId?: ClinicMemberId;
+    /** Registros do autor (`memberId`) ou sigilosos liberados a ele pelo autor (`recordIds`). */
+    readableBy?: {memberId: ClinicMemberId | null; recordIds: RecordId[]};
+    /** Contexto de IA e exportações: só registros com este sigilo. */
+    confidentiality?: RecordConfidentiality;
     responsibleProfessionalId?: ProfessionalId;
     appointmentId?: AppointmentId;
     attendanceType?: AttendanceType;

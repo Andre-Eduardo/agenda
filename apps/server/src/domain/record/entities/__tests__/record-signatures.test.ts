@@ -3,7 +3,7 @@ import {ClinicMemberId} from '@domain/clinic-member/entities';
 import {ClinicId} from '@domain/clinic/entities';
 import {PatientId} from '@domain/patient/entities';
 import {ProfessionalId} from '@domain/professional/entities';
-import {Record, RecordAmendment, RecordSource} from '@domain/record/entities';
+import {Record, RecordAmendment, RecordConfidentiality, RecordSource} from '@domain/record/entities';
 
 const clinicId = ClinicId.generate();
 const memberId = ClinicMemberId.generate();
@@ -17,6 +17,7 @@ function createNote(): Record {
         patientId: PatientId.generate(),
         description: 'Initial note',
         conductTags: [],
+        confidentiality: RecordConfidentiality.STANDARD,
         source: RecordSource.MANUAL,
         files: [],
         wasHumanEdited: false,

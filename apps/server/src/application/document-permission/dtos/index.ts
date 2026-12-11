@@ -23,7 +23,7 @@ export class DocumentPermissionDto extends EntityDto {
     @ApiProperty({format: 'uuid'}) entityId: string;
     @ApiProperty() canView: boolean;
     @ApiProperty({type: 'string', format: 'uuid', nullable: true}) grantedByMemberId: string | null;
-    @ApiProperty({nullable: true}) reason: string | null;
+    @ApiProperty({type: String, nullable: true}) reason: string | null;
 
     constructor(permission: DocumentPermission) {
         super(permission);

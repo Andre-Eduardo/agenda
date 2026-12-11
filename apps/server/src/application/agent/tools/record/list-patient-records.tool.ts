@@ -5,6 +5,7 @@ import {AGENT_TOOL_TOKEN} from '@application/agent/interfaces';
 import type {RecordView} from '@application/agent/mappers/record-view.mapper';
 import {toRecordView} from '@application/agent/mappers/record-view.mapper';
 import {PatientId} from '@domain/patient/entities';
+import {RecordConfidentiality} from '@domain/record/entities';
 import {RecordRepository} from '@domain/record/record.repository';
 
 const schema = z.object({
@@ -31,7 +32,9 @@ export class ListPatientRecordsTool implements AgentTool<Input, Output> {
             {page: 1, limit: input.limit ?? 10, sort: [{key: 'eventDate', direction: 'desc'}]},
             {
                 patientId: PatientId.from(input.patientId),
-                clinicId: context.clinicId,
+                clinicId: context.clinicId ?? context.actor.clinicId,
+                // Registro sigiloso (F22) não entra no contexto da IA.
+                confidentiality: RecordConfidentiality.STANDARD,
                 dateStart: input.dateStart ? new Date(input.dateStart) : undefined,
                 dateEnd: input.dateEnd ? new Date(input.dateEnd) : undefined,
             }

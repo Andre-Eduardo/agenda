@@ -1193,5 +1193,21 @@
         "CANCELED": "Cancelado"
       }
     }
+  },
+  "recordSharing": {
+    "title": "Quem pode ler este registro",
+    "intro": "Registro sigiloso: só você lê. Nem a gestão da clínica, nem o suporte, nem a IA. Libere a leitura a um colega quando precisar (supervisão, substituição).",
+    "empty": "Ninguém além de você.",
+    "member": "Colega",
+    "choose": "Escolha um colega",
+    "reason": "Motivo (opcional)",
+    "grant": "Liberar leitura",
+    "revoke": "Retirar acesso",
+    "granted": "Leitura liberada.",
+    "revoked": "Acesso retirado.",
+    "error": "Não foi possível alterar o acesso.",
+    "loadError": "Não foi possível carregar quem tem acesso.",
+    "since": "desde",
+    "unknownMember": "Membro removido da equipe"
   }
 }

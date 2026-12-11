@@ -4,10 +4,12 @@ import {assertEntityBelongsToClinic} from '@application/@shared/validators/cross
 import {PatientAccessChecker} from '@application/clinic-patient-access/services/patient-access-checker.service';
 import {RecordAuthorAccess} from '@application/clinic-patient-access/services/record-author-access.service';
 import {RecordDto, UpdateRecordDto} from '@application/record/dtos';
-import {ResourceNotFoundException} from '@domain/@shared/exceptions';
+import {InvalidInputException, ResourceNotFoundException} from '@domain/@shared/exceptions';
 import {Transactional} from '@domain/@shared/repository';
 import {EventDispatcher} from '@domain/event';
 import {PatientId} from '@domain/patient/entities';
+import {getProfessionProfile} from '@domain/professional-profile/entities';
+import {ProfessionalRepository} from '@domain/professional/professional.repository';
 import {ImportedDocumentId} from '@domain/record/entities';
 import {ImportedDocumentRepository} from '@domain/record/imported-document.repository';
 import {RecordRepository} from '@domain/record/record.repository';
@@ -19,6 +21,7 @@ export class UpdateRecordService implements ApplicationService<UpdateRecordDto, 
         private readonly recordRepository: RecordRepository,
         private readonly importedDocumentRepository: ImportedDocumentRepository,
         private readonly recordAuthorAccess: RecordAuthorAccess,
+        private readonly professionalRepository: ProfessionalRepository,
         private readonly eventDispatcher: EventDispatcher
     ) {}
 
@@ -32,10 +35,19 @@ export class UpdateRecordService implements ApplicationService<UpdateRecordDto, 
             throw new ResourceNotFoundException('Record not found.', id.toString());
         }
 
-        await this.recordAuthorAccess.assertCanRead(actor, record);
+        await this.recordAuthorAccess.assertCanWrite(actor, record);
         await this.patientAccessChecker.assertCanAccess(actor, PatientId.from(record.patientId.toString()), 'write');
 
         record.assertEditable();
+
+        if (props.recordKind) {
+            const professional = await this.professionalRepository.findById(record.responsibleProfessionalId);
+            const kinds = professional ? getProfessionProfile(professional.professionKind).recordKinds : [];
+
+            if (!kinds.some((option) => option.kind === props.recordKind)) {
+                throw new InvalidInputException('RECORD_KIND_NOT_ALLOWED_FOR_PROFESSION');
+            }
+        }
 
         let importedDocumentId;
 

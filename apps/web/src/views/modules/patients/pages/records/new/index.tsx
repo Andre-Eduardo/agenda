@@ -3,6 +3,8 @@ import {
     CreateRecordDtoAttendanceType,
     CreateRecordDtoClinicalStatus,
     CreateRecordDtoConductTagsItem,
+    CreateRecordDtoConfidentiality,
+    type CreateRecordDtoRecordKind,
     CreateRecordDtoTemplateType,
     useCreateRecord,
     useGetAppointment,
@@ -58,6 +60,7 @@ import {Textarea} from '@/components/ui/componentes/textarea';
 import {useProfessionProfile} from '@/hooks/useProfessionProfile';
 import {cx} from '@/styled-system/css';
 import {PatientClinicalPreview} from '@/views/modules/patients/components/ClinicalData/PatientClinicalPreview';
+import {CONFIDENTIAL_HINT} from '@/views/modules/patients/components/records/recordConfidentiality';
 import {
     ConductGrid,
     FooterBar,
@@ -695,6 +698,19 @@ function NewEvolutionForm({
     const [attendanceType, setAttendanceType] = useState<CreateRecordDtoAttendanceType>(
         CreateRecordDtoAttendanceType.FOLLOW_UP
     );
+    // Tipos de registro e sigilo vêm do perfil da profissão (F22).
+    const recordKinds = profile?.recordKinds ?? [];
+    const [chosenRecordKind, setChosenRecordKind] = useState<CreateRecordDtoRecordKind | null>(null);
+    const recordKind =
+        chosenRecordKind ??
+        recordKinds.find((option) => option.kind === 'SESSION_EVOLUTION')?.kind ??
+        recordKinds[0]?.kind ??
+        null;
+    const confidentialByDefault = profile?.confidentialByDefault ?? false;
+    const [chosenConfidentiality, setChosenConfidentiality] = useState<CreateRecordDtoConfidentiality>(
+        CreateRecordDtoConfidentiality.STANDARD
+    );
+    const confidentiality = confidentialByDefault ? CreateRecordDtoConfidentiality.AUTHOR_ONLY : chosenConfidentiality;
 
     const [vitals, setVitals] = useState<VitalsState>({
         sys: '',
@@ -835,6 +851,8 @@ function NewEvolutionForm({
                 appointmentId,
                 templateType: profile?.recordTemplate ?? CreateRecordDtoTemplateType.SOAP,
                 attendanceType,
+                recordKind: recordKind ?? undefined,
+                confidentiality,
                 clinicalStatus,
                 conductTags: conductTags.length > 0 ? conductTags : undefined,
                 subjective: subjective || undefined,
@@ -983,6 +1001,46 @@ function NewEvolutionForm({
                                             {o.label}
                                         </option>
                                     ))}
+                                </NativeSelect>
+                            </Field>
+                            {recordKinds.length > 0 && (
+                                <Field label="Tipo de registro" required cols={6}>
+                                    <NativeSelect
+                                        aria-label="Tipo de registro"
+                                        value={recordKind ?? ''}
+                                        onChange={(e) => {
+                                            const option = recordKinds.find((o) => o.kind === e.target.value);
+
+                                            if (option) setChosenRecordKind(option.kind);
+                                        }}
+                                    >
+                                        {recordKinds.map((o) => (
+                                            <option key={o.kind} value={o.kind}>
+                                                {o.label}
+                                            </option>
+                                        ))}
+                                    </NativeSelect>
+                                </Field>
+                            )}
+                            <Field
+                                label="Sigilo"
+                                cols={6}
+                                hint={confidentiality === 'AUTHOR_ONLY' ? CONFIDENTIAL_HINT : undefined}
+                            >
+                                <NativeSelect
+                                    aria-label="Sigilo"
+                                    value={confidentiality}
+                                    disabled={confidentialByDefault}
+                                    onChange={(e) =>
+                                        setChosenConfidentiality(
+                                            e.target.value === 'AUTHOR_ONLY'
+                                                ? CreateRecordDtoConfidentiality.AUTHOR_ONLY
+                                                : CreateRecordDtoConfidentiality.STANDARD
+                                        )
+                                    }
+                                >
+                                    <option value="STANDARD">Padrão</option>
+                                    <option value="AUTHOR_ONLY">Sigiloso (só eu leio)</option>
                                 </NativeSelect>
                             </Field>
                         </FormGrid>
