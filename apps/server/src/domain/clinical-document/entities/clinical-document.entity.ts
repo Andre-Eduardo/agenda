@@ -16,6 +16,32 @@ export enum ClinicalDocumentType {
     MEDICAL_CERTIFICATE = 'MEDICAL_CERTIFICATE',
     REFERRAL = 'REFERRAL',
     EXAM_REQUEST = 'EXAM_REQUEST',
+    // Psicologia — Resolução CFP nº 06/2019
+    PSY_DECLARATION = 'PSY_DECLARATION',
+    PSY_CERTIFICATE = 'PSY_CERTIFICATE',
+    PSY_REPORT = 'PSY_REPORT',
+    PSY_EXPERT_REPORT = 'PSY_EXPERT_REPORT',
+    PSY_OPINION = 'PSY_OPINION',
+    // Fisioterapia
+    PHYSIO_REPORT = 'PHYSIO_REPORT',
+    PHYSIO_CERTIFICATE = 'PHYSIO_CERTIFICATE',
+}
+
+/** Documentos psicológicos: só quem os criou lê, como o registro sigiloso (F22). */
+const CONFIDENTIAL_DOCUMENT_TYPES: ReadonlySet<ClinicalDocumentType> = new Set([
+    ClinicalDocumentType.PSY_DECLARATION,
+    ClinicalDocumentType.PSY_CERTIFICATE,
+    ClinicalDocumentType.PSY_REPORT,
+    ClinicalDocumentType.PSY_EXPERT_REPORT,
+    ClinicalDocumentType.PSY_OPINION,
+]);
+
+export function confidentialDocumentTypes(): ClinicalDocumentType[] {
+    return [...CONFIDENTIAL_DOCUMENT_TYPES];
+}
+
+export function isConfidentialDocumentType(type: ClinicalDocumentType): boolean {
+    return CONFIDENTIAL_DOCUMENT_TYPES.has(type);
 }
 
 export enum ClinicalDocumentStatus {
@@ -68,11 +94,63 @@ export type ExamRequestContent = {
     priority?: string;
 };
 
+/** Declaração (CFP 06/2019, art. 9º): só informação objetiva do atendimento, sem sintoma ou diagnóstico. */
+export type PsyDeclarationContent = {
+    requester: string;
+    purpose: string;
+    attendance: string;
+};
+
+/** Atestado psicológico (art. 10): certifica a condição psicológica para a finalidade pedida. */
+export type PsyCertificateContent = {
+    requester: string;
+    purpose: string;
+    condition: string;
+    daysOff?: number;
+    startDate?: string;
+    cid?: string;
+};
+
+/**
+ * Relatório (art. 11), laudo (art. 13) e parecer (art. 14) psicológicos. O parecer não tem
+ * procedimento; laudo e parecer exigem referências.
+ */
+export type PsyReportContent = {
+    requester: string;
+    purpose: string;
+    demand: string;
+    procedure?: string;
+    analysis: string;
+    conclusion: string;
+    references?: string;
+};
+
+export type PhysioReportContent = {
+    purpose: string;
+    periodStart: string;
+    periodEnd: string;
+    sessions?: number;
+    diagnosis: string;
+    treatment: string;
+    evolution: string;
+    conclusion: string;
+};
+
+export type PhysioCertificateContent = {
+    purpose: string;
+    attendance: string;
+};
+
 export type ClinicalDocumentContent =
     | PrescriptionContent
     | MedicalCertificateContent
     | ReferralContent
-    | ExamRequestContent;
+    | ExamRequestContent
+    | PsyDeclarationContent
+    | PsyCertificateContent
+    | PsyReportContent
+    | PhysioReportContent
+    | PhysioCertificateContent;
 
 // ─── Entity ───────────────────────────────────────────────────────────────────
 
@@ -125,6 +203,15 @@ export class ClinicalDocument extends AggregateRoot<ClinicalDocumentId> {
             updatedAt: now,
             deletedAt: null,
         });
+    }
+
+    isConfidential(): boolean {
+        return isConfidentialDocumentType(this.type);
+    }
+
+    linkRecord(recordId: string): void {
+        this.recordId = recordId;
+        this.updatedAt = new Date();
     }
 
     markGenerated(fileId: string, templateId: ClinicalDocumentTemplateId | null): void {

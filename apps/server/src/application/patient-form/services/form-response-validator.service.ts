@@ -1,5 +1,6 @@
 import {Injectable} from '@nestjs/common';
 import {InvalidInputException} from '@domain/@shared/exceptions';
+import {validateStructuredValue} from '@domain/form-template/catalog';
 import type {FormDefinitionJson, FormFieldDefinition, FormAnswer} from '@domain/form-template/types';
 
 export type ValidationInput = {
@@ -152,6 +153,16 @@ export class FormResponseValidatorService {
             case 'datetime': {
                 if (!answer.valueDate) {
                     violations.push({field: field.id, reason: `Field "${field.label}" must be a date.`});
+                }
+
+                break;
+            }
+            case 'goniometry':
+            case 'muscle_strength':
+            case 'special_tests':
+            case 'body_map': {
+                for (const reason of validateStructuredValue(field.type, answer.valueJson)) {
+                    violations.push({field: field.id, reason: `Field "${field.label}": ${reason}.`});
                 }
 
                 break;

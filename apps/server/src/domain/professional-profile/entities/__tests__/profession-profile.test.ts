@@ -52,8 +52,21 @@ describe('ProfessionProfile', () => {
         expect(profile.council).toBe(CouncilKind.CRM);
         expect(profile.recordTemplate).toBe(EvolutionTemplateType.SOAP);
         expect(profile.recordSections.map((s) => s.title)).toEqual(['Subjetivo', 'Objetivo', 'Avaliação', 'Plano']);
-        expect(profile.conductTags).toEqual(Object.values(ConductTag));
-        expect(profile.documentTypes).toEqual(Object.values(ClinicalDocumentType));
+        expect(profile.conductTags).toEqual([
+            ConductTag.GUIDANCE,
+            ConductTag.PRESCRIPTION,
+            ConductTag.EXAM_REQUESTED,
+            ConductTag.REFERRAL,
+            ConductTag.FOLLOW_UP_SCHEDULED,
+            ConductTag.THERAPY_ADJUSTMENT,
+        ]);
+        expect(profile.documentTypes).toEqual([
+            ClinicalDocumentType.PRESCRIPTION,
+            ClinicalDocumentType.PRESCRIPTION_SPECIAL,
+            ClinicalDocumentType.MEDICAL_CERTIFICATE,
+            ClinicalDocumentType.REFERRAL,
+            ClinicalDocumentType.EXAM_REQUEST,
+        ]);
         expect(profile.confidentialByDefault).toBe(false);
     });
 
@@ -79,6 +92,30 @@ describe('ProfessionProfile', () => {
         expect(profile.recordSections.map((s) => s.letter)).toEqual(['d', 'a', 'p']);
         expect(profile.confidentialByDefault).toBe(true);
         expect(profile.documentTypes).not.toContain(ClinicalDocumentType.PRESCRIPTION);
+        expect(profile.documentTypes).toEqual(
+            expect.arrayContaining([
+                ClinicalDocumentType.PSY_DECLARATION,
+                ClinicalDocumentType.PSY_CERTIFICATE,
+                ClinicalDocumentType.PSY_REPORT,
+                ClinicalDocumentType.PSY_EXPERT_REPORT,
+                ClinicalDocumentType.PSY_OPINION,
+            ])
+        );
+    });
+
+    it('offers the physiotherapy conducts only to physiotherapy', () => {
+        expect(getProfessionProfile(ProfessionKind.PHYSIOTHERAPY).conductTags).toEqual(
+            expect.arrayContaining([ConductTag.KINESIOTHERAPY, ConductTag.MANUAL_THERAPY, ConductTag.HOME_EXERCISES])
+        );
+        expect(getProfessionProfile(ProfessionKind.MEDICINE).conductTags).not.toContain(ConductTag.KINESIOTHERAPY);
+    });
+
+    it('offers only CREFITO documents and referrals to physiotherapy', () => {
+        expect(getProfessionProfile(ProfessionKind.PHYSIOTHERAPY).documentTypes).toEqual([
+            ClinicalDocumentType.PHYSIO_REPORT,
+            ClinicalDocumentType.PHYSIO_CERTIFICATE,
+            ClinicalDocumentType.REFERRAL,
+        ]);
     });
 
     it.each(listProfessionProfiles().map((p) => [p.kind, p] as const))(

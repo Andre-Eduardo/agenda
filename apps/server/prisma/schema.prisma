@@ -696,6 +696,19 @@ enum ConductTag {
   REFERRAL
   FOLLOW_UP_SCHEDULED
   THERAPY_ADJUSTMENT
+  KINESIOTHERAPY
+  MANUAL_THERAPY
+  MYOFASCIAL_RELEASE
+  ELECTROTHERAPY
+  THERAPEUTIC_ULTRASOUND
+  LASER_THERAPY
+  CRYOTHERAPY
+  THERMOTHERAPY
+  TAPING
+  CLINICAL_PILATES
+  PROPRIOCEPTIVE_TRAINING
+  NEURAL_MOBILIZATION
+  HOME_EXERCISES
 
   @@map("conduct_tag")
 }
@@ -2020,6 +2033,13 @@ enum ClinicalDocumentType {
   MEDICAL_CERTIFICATE // atestado médico
   REFERRAL // encaminhamento
   EXAM_REQUEST // solicitação de exame
+  PSY_DECLARATION // declaração psicológica (CFP 06/2019)
+  PSY_CERTIFICATE // atestado psicológico
+  PSY_REPORT // relatório psicológico
+  PSY_EXPERT_REPORT // laudo psicológico
+  PSY_OPINION // parecer psicológico
+  PHYSIO_REPORT // relatório fisioterapêutico
+  PHYSIO_CERTIFICATE // declaração de comparecimento da fisioterapia
 
   @@map("clinical_document_type")
 }

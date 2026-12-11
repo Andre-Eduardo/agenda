@@ -4,11 +4,13 @@ import {FormTemplateVersionRepository} from '@domain/form-template-version/form-
 import {STANDARD_FORM_TEMPLATES, type StandardFormTemplate} from '@domain/form-template/catalog';
 import {FormTemplate} from '@domain/form-template/entities';
 import {FormTemplateRepository} from '@domain/form-template/form-template.repository';
+import type {FormDefinitionJson} from '@domain/form-template/types';
 
 /**
  * Garante que as escalas padronizadas (EVA, MRC, PHQ-9, GAD-7...) existam como templates globais,
  * para que o profissional possa aplicá-las sem configuração prévia (F16). Idempotente: só cria o
- * que falta e nunca altera uma versão já publicada.
+ * que falta e nunca altera uma versão já publicada; quando o catálogo sobe a revisão de um modelo
+ * (F20), publica uma versão nova.
  */
 @Injectable()
 export class StandardFormTemplatesInstaller implements OnApplicationBootstrap {
@@ -54,7 +56,7 @@ export class StandardFormTemplatesInstaller implements OnApplicationBootstrap {
 
         const existing = await this.formTemplateVersionRepository.findLatestPublished(template.id);
 
-        if (existing !== null) return;
+        if (existing !== null && publishedRevision(existing.definitionJson) >= standard.revision) return;
 
         const version = FormTemplateVersion.create({
             templateId: template.id,
@@ -69,4 +71,11 @@ export class StandardFormTemplatesInstaller implements OnApplicationBootstrap {
 
         await this.formTemplateVersionRepository.save(version);
     }
+}
+
+/** Revisão do catálogo gravada na versão publicada; versões antigas, sem metadado, contam como 1. */
+function publishedRevision(definition: FormDefinitionJson): number {
+    const revision = definition.metadata?.revision;
+
+    return typeof revision === 'number' ? revision : 1;
 }

@@ -157,6 +157,72 @@ const CONDUCT_TAGS: Array<{value: CreateRecordDtoConductTagsItem; label: string;
         label: 'Retorno agendado',
         icon: <CalendarClock className={icon13} />,
     },
+    // Condutas da fisioterapia (F20): aparecem só quando o perfil da profissão as oferece.
+    {
+        value: CreateRecordDtoConductTagsItem.KINESIOTHERAPY,
+        label: 'Cinesioterapia',
+        icon: <Activity className={icon13} />,
+    },
+    {
+        value: CreateRecordDtoConductTagsItem.MANUAL_THERAPY,
+        label: 'Terapia manual',
+        icon: <Activity className={icon13} />,
+    },
+    {
+        value: CreateRecordDtoConductTagsItem.MYOFASCIAL_RELEASE,
+        label: 'Liberação miofascial',
+        icon: <Activity className={icon13} />,
+    },
+    {
+        value: CreateRecordDtoConductTagsItem.ELECTROTHERAPY,
+        label: 'Eletroterapia/TENS',
+        icon: <Activity className={icon13} />,
+    },
+    {
+        value: CreateRecordDtoConductTagsItem.THERAPEUTIC_ULTRASOUND,
+        label: 'Ultrassom terapêutico',
+        icon: <Activity className={icon13} />,
+    },
+    {
+        value: CreateRecordDtoConductTagsItem.LASER_THERAPY,
+        label: 'Laserterapia',
+        icon: <Activity className={icon13} />,
+    },
+    {
+        value: CreateRecordDtoConductTagsItem.CRYOTHERAPY,
+        label: 'Crioterapia',
+        icon: <Activity className={icon13} />,
+    },
+    {
+        value: CreateRecordDtoConductTagsItem.THERMOTHERAPY,
+        label: 'Termoterapia',
+        icon: <Activity className={icon13} />,
+    },
+    {
+        value: CreateRecordDtoConductTagsItem.TAPING,
+        label: 'Bandagem',
+        icon: <Activity className={icon13} />,
+    },
+    {
+        value: CreateRecordDtoConductTagsItem.CLINICAL_PILATES,
+        label: 'Pilates clínico',
+        icon: <Activity className={icon13} />,
+    },
+    {
+        value: CreateRecordDtoConductTagsItem.PROPRIOCEPTIVE_TRAINING,
+        label: 'Treino proprioceptivo',
+        icon: <Activity className={icon13} />,
+    },
+    {
+        value: CreateRecordDtoConductTagsItem.NEURAL_MOBILIZATION,
+        label: 'Mobilização neural',
+        icon: <Activity className={icon13} />,
+    },
+    {
+        value: CreateRecordDtoConductTagsItem.HOME_EXERCISES,
+        label: 'Exercícios domiciliares',
+        icon: <Activity className={icon13} />,
+    },
 ];
 
 /** Seções usadas enquanto o perfil da profissão carrega (perfil de medicina). */
