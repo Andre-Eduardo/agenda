@@ -9,6 +9,7 @@ import {
     type SaveTriageDto,
 } from '@application/attendance/dtos';
 import {AttendanceScope} from '@application/attendance/services/attendance-scope.service';
+import {ReceptionTaskGenerator} from '@application/reception-task/services/reception-task-generator.service';
 import type {Actor} from '@domain/@shared/actor';
 import {PreconditionException, ResourceNotFoundException} from '@domain/@shared/exceptions';
 import {AtomicExecutor} from '@domain/@shared/repository';
@@ -19,6 +20,7 @@ import {ClinicMemberRepository} from '@domain/clinic-member/clinic-member.reposi
 import {ClinicMemberId} from '@domain/clinic-member/entities';
 import {EventDispatcher} from '@domain/event';
 import {PatientCallRepository} from '@domain/patient-call/patient-call.repository';
+import type {AttendanceOutcome} from '@domain/reception-task/attendance-outcome';
 
 export const PATIENT_NOT_WAITING = 'The patient is not waiting to be called.';
 export const PATIENT_NOT_IN_ATTENDANCE = 'The patient is not in attendance.';
@@ -38,7 +40,8 @@ export class AttendanceService {
         private readonly members: ClinicMemberRepository,
         private readonly scope: AttendanceScope,
         private readonly atomic: AtomicExecutor,
-        private readonly eventDispatcher: EventDispatcher
+        private readonly eventDispatcher: EventDispatcher,
+        private readonly receptionTasks: ReceptionTaskGenerator
     ) {}
 
     async list(actor: Actor, {scope, dateFrom, dateTo}: ListAttendanceDto): Promise<AttendanceQueueDto> {
@@ -155,7 +158,8 @@ export class AttendanceService {
         });
     }
 
-    finish(actor: Actor, id: AppointmentId): Promise<AppointmentDto> {
+    /** Finaliza o atendimento e gera as pendências da recepção pelo desfecho (F05). */
+    finish(actor: Actor, id: AppointmentId, outcome: AttendanceOutcome | null = null): Promise<AppointmentDto> {
         return this.atomic.runAtomically(async () => {
             const appointment = await this.lockOperable(actor, id);
 
@@ -164,6 +168,7 @@ export class AttendanceService {
             }
 
             await this.transition(actor, appointment, () => appointment.complete());
+            await this.receptionTasks.onCompleted(actor, appointment, outcome);
 
             return new AppointmentDto(appointment);
         });

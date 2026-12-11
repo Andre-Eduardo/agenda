@@ -3,6 +3,8 @@ import {
     getListAttendanceQueryKey,
     getSearchAppointmentsQueryKey,
     type AttendanceItem,
+    type FinishAttendanceDtoOutcome,
+    getListReceptionTasksQueryKey,
     type ListAttendanceScope,
     useCallAttendance,
     useFinishAttendance,
@@ -27,10 +29,10 @@ import {
     DialogTitle,
 } from '@/components/ui/componentes/dialog';
 import {Input} from '@/components/ui/componentes/input';
+import {SegmentedControl, SegmentedControlItem} from '@/components/ui/componentes/segmented-control';
 import {Textarea} from '@/components/ui/componentes/textarea';
 import {useCan} from '@/hooks/useCan';
 import {invalidateAppointmentRevenue} from '@/utils/appointment-revenue';
-import {ConfirmDialog} from '@/views/components/ConfirmDialog';
 import {TriageDialog} from '@/views/modules/attendance/components/TriageDialog';
 import styles from './styles.module.css';
 
@@ -144,9 +146,11 @@ export function AttendanceQueue({scope}: {scope: ListAttendanceScope}) {
         }
     }
 
-    async function submitFinish(item: AttendanceItem) {
+    async function submitFinish(item: AttendanceItem, outcome: FinishAttendanceDtoOutcome) {
         try {
-            const appointment = await finish.mutateAsync({id: item.appointmentId});
+            const appointment = await finish.mutateAsync({id: item.appointmentId, data: {outcome}});
+
+            void queryClient.invalidateQueries({queryKey: getListReceptionTasksQueryKey()});
 
             invalidateAppointmentRevenue(queryClient, appointment.clinicId);
             toast.success(t('attendance.finished'));
@@ -370,17 +374,15 @@ export function AttendanceQueue({scope}: {scope: ListAttendanceScope}) {
                     onConfirm={(destination) => void submitCall(action.item, destination)}
                 />
             )}
-            <ConfirmDialog
-                opened={action?.kind === 'finish'}
-                title={t('attendance.finishTitle')}
-                message={t('attendance.finishConfirmation', {name: action?.item.patientName ?? ''})}
-                confirmLabel={t('attendance.finish')}
-                isLoading={busy}
-                onConfirm={() => {
-                    if (action?.kind === 'finish') void submitFinish(action.item);
-                }}
-                onCancel={() => setAction(null)}
-            />
+            {action?.kind === 'finish' && (
+                <FinishDialog
+                    key={action.item.appointmentId}
+                    item={action.item}
+                    busy={busy}
+                    onCancel={() => setAction(null)}
+                    onConfirm={(outcome) => void submitFinish(action.item, outcome)}
+                />
+            )}
             {action?.kind === 'left' && (
                 <LeftDialog
                     key={action.item.appointmentId}
@@ -519,6 +521,143 @@ function LeftDialog({
                         <Button type="submit" disabled={busy}>
                             <UserX size={14} aria-hidden />
                             {t('attendance.leftConfirm')}
+                        </Button>
+                    </DialogFooter>
+                </form>
+            </DialogContent>
+        </Dialog>
+    );
+}
+
+type OutcomeChoice = 'RELEASE' | 'RETURN' | 'REFERRAL';
+
+const RETURN_SHORTCUTS = [7, 15, 30, 90];
+
+/** Finalizar com desfecho (F05): liberar, retorno em X dias ou encaminhar, com recado opcional. */
+function FinishDialog({
+    item,
+    busy,
+    onCancel,
+    onConfirm,
+}: {
+    item: AttendanceItem;
+    busy: boolean;
+    onCancel: () => void;
+    onConfirm: (outcome: FinishAttendanceDtoOutcome) => void;
+}) {
+    const {t} = useTranslation();
+    const [choice, setChoice] = useState<OutcomeChoice>('RELEASE');
+    const [days, setDays] = useState('30');
+    const [referralTo, setReferralTo] = useState('');
+    const [message, setMessage] = useState('');
+    const [touched, setTouched] = useState(false);
+    const returnInDays = Number(days);
+    const invalidDays =
+        choice === 'RETURN' && (!Number.isInteger(returnInDays) || returnInDays < 1 || returnInDays > 365);
+    const invalidReferral = choice === 'REFERRAL' && referralTo.trim().length === 0;
+
+    return (
+        <Dialog open onOpenChange={(open) => !open && !busy && onCancel()}>
+            <DialogContent>
+                <DialogHeader>
+                    <DialogTitle>{t('attendance.finishTitle')}</DialogTitle>
+                    <DialogDescription>
+                        {t('attendance.finishConfirmation', {name: item.patientName})}
+                    </DialogDescription>
+                </DialogHeader>
+                <form
+                    className={styles.form}
+                    onSubmit={(event) => {
+                        event.preventDefault();
+                        setTouched(true);
+
+                        if (invalidDays || invalidReferral) return;
+
+                        onConfirm({
+                            type: choice,
+                            returnInDays: choice === 'RETURN' ? returnInDays : null,
+                            referralTo: choice === 'REFERRAL' ? referralTo.trim() : null,
+                            message: message.trim().length > 0 ? message.trim() : null,
+                        });
+                    }}
+                >
+                    <div className={styles.field}>
+                        <span id={`outcome-${item.appointmentId}`}>{t('attendance.outcome.label')}</span>
+                        <SegmentedControl
+                            aria-labelledby={`outcome-${item.appointmentId}`}
+                            value={choice}
+                            onValueChange={(value) => {
+                                if (value === 'RELEASE' || value === 'RETURN' || value === 'REFERRAL') setChoice(value);
+                            }}
+                        >
+                            <SegmentedControlItem value="RELEASE">
+                                {t('attendance.outcome.release')}
+                            </SegmentedControlItem>
+                            <SegmentedControlItem value="RETURN">{t('attendance.outcome.return')}</SegmentedControlItem>
+                            <SegmentedControlItem value="REFERRAL">
+                                {t('attendance.outcome.referral')}
+                            </SegmentedControlItem>
+                        </SegmentedControl>
+                    </div>
+                    {choice === 'RETURN' && (
+                        <label className={styles.field}>
+                            {t('attendance.outcome.returnInDays')}
+                            <Input
+                                type="number"
+                                min={1}
+                                max={365}
+                                value={days}
+                                onChange={(event) => setDays(event.target.value)}
+                            />
+                            <span className={styles.actions}>
+                                {RETURN_SHORTCUTS.map((shortcut) => (
+                                    <Button
+                                        key={shortcut}
+                                        type="button"
+                                        size="sm"
+                                        variant={days === String(shortcut) ? 'default' : 'outline'}
+                                        onClick={() => setDays(String(shortcut))}
+                                    >
+                                        {t('attendance.outcome.days', {count: shortcut})}
+                                    </Button>
+                                ))}
+                            </span>
+                        </label>
+                    )}
+                    {choice === 'REFERRAL' && (
+                        <label className={styles.field}>
+                            {t('attendance.outcome.referralTo')}
+                            <Input
+                                value={referralTo}
+                                maxLength={250}
+                                onChange={(event) => setReferralTo(event.target.value)}
+                            />
+                        </label>
+                    )}
+                    <label className={styles.field}>
+                        {t('attendance.outcome.message')}
+                        <Textarea
+                            value={message}
+                            maxLength={500}
+                            rows={2}
+                            onChange={(event) => setMessage(event.target.value)}
+                        />
+                        <span className={styles.hint}>{t('attendance.outcome.messageHint')}</span>
+                    </label>
+                    {touched && (invalidDays || invalidReferral) && (
+                        <p role="alert" className={styles.warning}>
+                            {invalidDays
+                                ? t('attendance.outcome.daysRequired')
+                                : t('attendance.outcome.referralRequired')}
+                        </p>
+                    )}
+                    <DialogFooter>
+                        <Button type="button" variant="outline" disabled={busy} onClick={onCancel}>
+                            {t('actions.cancel')}
+                        </Button>
+                        <Button type="submit" disabled={busy}>
+                            <CheckCheck size={14} aria-hidden />
+                            {t('attendance.finish')}
                         </Button>
                     </DialogFooter>
                 </form>

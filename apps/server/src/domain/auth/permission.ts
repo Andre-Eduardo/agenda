@@ -34,6 +34,12 @@ export enum AppointmentPermission {
     TRIAGE = 'appointment:triage',
 }
 
+/** Pendências da recepção geradas pelo desfecho do atendimento (F05). */
+export enum ReceptionTaskPermission {
+    VIEW = 'reception-task:view',
+    UPDATE = 'reception-task:update',
+}
+
 export enum PatientCallPermission {
     OPERATE = 'patient-call:operate',
     CONFIGURE = 'patient-call:configure',
@@ -324,6 +330,7 @@ const PERMISSIONS = [
     ...Object.values(PatientPermission),
     ...Object.values(AppointmentPermission),
     ...Object.values(PatientCallPermission),
+    ...Object.values(ReceptionTaskPermission),
     ...Object.values(ProcedurePermission),
     ...Object.values(RecordPermission),
     ...Object.values(ImportedDocumentPermission),

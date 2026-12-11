@@ -13,6 +13,7 @@ import {
     SaveTriageDto,
 } from '@application/attendance/dtos';
 import {AttendanceService} from '@application/attendance/services';
+import {FinishAttendanceDto} from '@application/reception-task/dtos';
 import {Actor} from '@domain/@shared/actor';
 import {AppointmentId} from '@domain/appointment/entities';
 import {AppointmentPermission} from '@domain/auth';
@@ -89,9 +90,21 @@ export class AttendanceController {
     @ApiOkResponse({type: AppointmentDto})
     finishAttendance(
         @RequestActor() actor: Actor,
-        @ValidatedParam('id', appointmentIdParam) id: AppointmentId
+        @ValidatedParam('id', appointmentIdParam) id: AppointmentId,
+        @Body() {outcome}: FinishAttendanceDto
     ): Promise<AppointmentDto> {
-        return this.attendance.finish(actor, id);
+        return this.attendance.finish(
+            actor,
+            id,
+            outcome == null
+                ? null
+                : {
+                      type: outcome.type,
+                      returnInDays: outcome.returnInDays ?? null,
+                      referralTo: outcome.referralTo ?? null,
+                      message: outcome.message ?? null,
+                  }
+        );
     }
 
     @Authorize(AppointmentPermission.VIEW)

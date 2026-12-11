@@ -81,6 +81,7 @@ Given(
 
         chai.expect(appointment.status, JSON.stringify(appointment.body)).to.equal(201);
         this.setVariableId('appointment', key, appointment.body.id as string);
+        this.setVariableId('patient', key, patient.body.id as string);
         const checkin = await this.agent.patch(`/api/v1/appointments/${appointment.body.id}/checkin`);
 
         chai.expect(checkin.status).to.equal(200);

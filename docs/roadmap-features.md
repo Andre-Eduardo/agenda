@@ -25,7 +25,7 @@ F18 → F19 (agenda), F11 → F10 → F09 (gestão), F14 e F25 (segurança) em p
 
 | ✓ | ID | Feature | Esforço | Depende de | Status | Plano |
 | --- | --- | --- | --- | --- | --- | --- |
-| [ ] | F05 | Tarefas da recepção geradas pelo desfecho | Baixo | F06 (recomendado) | ⏳ Pendente | [F05](plans/F05-tarefas-recepcao.md) |
+| [x] | F05 | Tarefas da recepção geradas pelo desfecho | Baixo | F06 (recomendado) | ✅ Concluída (11/12/2026, [#44](https://github.com/Andre-Eduardo/agenda/pull/44)) | [F05](plans/F05-tarefas-recepcao.md) |
 | [x] | F06 | Estado Chamado separado de Em atendimento, e "não aguardou" | Baixo | — | ✅ Concluída (11/12/2026, [#43](https://github.com/Andre-Eduardo/agenda/pull/43)) | [F06](plans/F06-chamado-e-nao-aguardou.md) |
 | [ ] | F07 | Voz na TV de chamada | Baixo | — | ⏳ Pendente | [F07](plans/F07-voz-na-tv.md) |
 | [ ] | F09 | Lista de espera com aviso no cancelamento | Médio | F02 (depois) | ⏳ Pendente | [F09](plans/F09-lista-de-espera.md) |

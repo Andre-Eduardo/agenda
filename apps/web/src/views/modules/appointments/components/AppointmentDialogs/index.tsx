@@ -15,6 +15,7 @@ import {
     useCompleteAppointment,
     useConfirmAppointment,
     useCreateAppointment,
+    useGetAppointment,
     useGetClinic,
     useGetCurrentClinicMember,
     RegisterPaymentDtoPaymentMethod,
@@ -976,7 +977,9 @@ export function NewAppointmentDialog({prefill, defaultMemberId, followUp, onClos
     const {t} = useTranslation();
     const today = fmtDate(new Date());
     const [patientSearch, setPatientSearch] = useState('');
-    const [selectedPatient, setSelectedPatient] = useState<Patient | null>(followUp?.patient ?? null);
+    const [selectedPatient, setSelectedPatient] = useState<Patient | null>(
+        followUp?.patient ?? prefill?.patient ?? null
+    );
     const [date, setDate] = useState(prefill?.date ?? today);
     const [startTime, setStartTime] = useState(prefill?.start ?? '09:00');
     const [durMin, setDurMin] = useState(60);
@@ -1377,6 +1380,61 @@ export function RecordFollowUpDialog({recordId, onDismiss}: {recordId: string; o
                 void queryClient.invalidateQueries({queryKey: getListAppointmentFollowUpsQueryKey(recordId)});
                 returnToRecord();
             }}
+        />
+    );
+}
+
+/**
+ * Agenda o retorno pedido no desfecho do atendimento (pendência da recepção, F05): mesmo paciente e
+ * mesmo profissional, na data prevista.
+ */
+export function TaskReturnDialog({
+    appointmentId,
+    date,
+    onDismiss,
+    onSaved,
+}: {
+    appointmentId: string;
+    date: string | undefined;
+    onDismiss: () => void;
+    onSaved: () => void;
+}) {
+    const {t} = useTranslation();
+    const appointmentQuery = useGetAppointment(appointmentId);
+    const appointment = appointmentQuery.data;
+    const patientQuery = useGetPatient(appointment?.patientId ?? '', {query: {enabled: !!appointment}});
+
+    if (!appointment || !patientQuery.data) {
+        const failed = appointmentQuery.isError || patientQuery.isError;
+
+        return (
+            <Dialog open onOpenChange={(open) => !open && onDismiss()}>
+                <DialogContent>
+                    <DialogHeader>
+                        <DialogTitle>{t('receptionTasks.bookReturn')}</DialogTitle>
+                        <DialogDescription role="status">
+                            {failed ? t('receptionTasks.returnUnavailable') : t('states.loading')}
+                        </DialogDescription>
+                    </DialogHeader>
+                    <Button variant="outline" onClick={onDismiss}>
+                        {t('actions.close')}
+                    </Button>
+                </DialogContent>
+            </Dialog>
+        );
+    }
+
+    return (
+        <NewAppointmentDialog
+            prefill={{
+                date: date ?? fmtDate(addDays(new Date(), 1)),
+                start: '09:00',
+                attendedByMemberId: appointment.attendedByMemberId,
+                patient: patientQuery.data,
+            }}
+            defaultMemberId={appointment.attendedByMemberId}
+            onClose={onDismiss}
+            onSaved={onSaved}
         />
     );
 }
