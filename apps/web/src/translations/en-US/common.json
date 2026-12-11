@@ -279,7 +279,8 @@
       "follow_up_type_required": "A follow-up linked to a note must stay a follow-up visit.",
       "end_required": "Enter the appointment end time.",
       "member_conflict": "The professional already has an appointment at this time. Choose another time or professional.",
-      "room_conflict": "The room is already booked at this time. Choose another room or time."
+      "room_conflict": "The room is already booked at this time. Choose another room or time.",
+      "holiday": "This day is a holiday."
     },
     "patient_package": {
       "no_credits_left": "This package has no credits left.",
@@ -383,6 +384,16 @@
       "period_not_over": "A payout can only be closed after the month ends.",
       "rule_exists": "A payout rule already exists for this scope.",
       "rule_not_found": "Payout rule not found."
+    },
+    "appointment_series": {
+      "conflict": "A session of the series has a time conflict. Skip the date in the preview.",
+      "availability_warning": "Some sessions fall on holidays or outside working hours. Confirm in the preview.",
+      "package_insufficient_credits": "The series has more sessions than the free package credits.",
+      "package_inactive": "The package is not active.",
+      "empty": "The rule does not produce any session."
+    },
+    "clinic_holiday": {
+      "not_found": "Holiday not found."
     }
   },
   "confirm": {
@@ -1263,5 +1274,81 @@
     "loadError": "Could not load who has access.",
     "since": "since",
     "unknownMember": "Former team member"
+  },
+  "holidays": {
+    "title": "Holidays",
+    "description": "National holidays are added automatically. Add state and city holidays and clinic breaks. Booking on a holiday asks for confirmation.",
+    "date": "Date",
+    "name": "Name",
+    "namePlaceholder": "E.g.: City patron saint",
+    "blocksAgenda": "Ask for confirmation when booking",
+    "add": "Add holiday",
+    "created": "Holiday added",
+    "removed": "Holiday removed",
+    "remove": "Remove {{name}}",
+    "loading": "Loading holidays…",
+    "loadError": "Could not load the holidays.",
+    "saveError": "Could not save the holiday.",
+    "informative": "calendar notice only",
+    "source": {
+      "NATIONAL": "National",
+      "CLINIC": "Clinic"
+    }
+  },
+  "series": {
+    "title": "Series",
+    "repeat": "Repeat (session series)",
+    "weekdays": "Days of the week",
+    "count": "Number of sessions",
+    "package": "Package",
+    "noPackage": "No package",
+    "packageOption": "{{name}} ({{count}} credits)",
+    "skipHolidays": "Skip holidays and extend the series",
+    "preview": "Preview",
+    "previewing": "Building preview…",
+    "previewTitle": "Series preview",
+    "previewError": "Could not build the preview.",
+    "createError": "Could not create the series.",
+    "skip": "Skip",
+    "include": "Include",
+    "summary_one": "{{count}} session will be created.",
+    "summary_other": "{{count}} sessions will be created.",
+    "warnings_one": "{{count}} needs confirmation.",
+    "warnings_other": "{{count}} need confirmation.",
+    "blocking_one": "{{count}} has a conflict: skip the date to continue.",
+    "blocking_other": "{{count}} have conflicts: skip the dates to continue.",
+    "exceedsPackage_one": "The package has only {{count}} free credit. Reduce the number of sessions.",
+    "exceedsPackage_other": "The package has only {{count}} free credits. Reduce the number of sessions.",
+    "create_one": "Create {{count}} session",
+    "create_other": "Create {{count}} sessions",
+    "created_one": "{{count}} session booked",
+    "created_other": "{{count}} sessions booked",
+    "cancelled": "Sessions cancelled",
+    "cancelScope": "Cancel",
+    "scope": {
+      "ONE": "Only this session",
+      "FOLLOWING": "This and the next ones",
+      "ALL": "All remaining sessions"
+    },
+    "session": "Session {{index}}",
+    "sessionOf": "Session {{index}} of {{total}}",
+    "weekday": {
+      "0": "Sun",
+      "1": "Mon",
+      "2": "Tue",
+      "3": "Wed",
+      "4": "Thu",
+      "5": "Fri",
+      "6": "Sat"
+    },
+    "status": {
+      "OK": "OK",
+      "HOLIDAY": "Holiday",
+      "OUTSIDE_WORKING_HOURS": "Outside working hours",
+      "MEMBER_BLOCK": "Block",
+      "CONFLICT": "Conflict",
+      "PAST": "In the past",
+      "SKIPPED": "Skipped"
+    }
   }
 }

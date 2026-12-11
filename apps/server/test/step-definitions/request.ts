@@ -15,7 +15,7 @@ type RequestContext = {
     headers: Record<string, string>;
 };
 
-const requestContext: RequestContext = {
+export const requestContext: RequestContext = {
     response: undefined,
     headers: {'Accept-Language': 'pt-BR'},
 };

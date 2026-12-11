@@ -776,7 +776,7 @@ export const emptyDayCalIcon = css({w: '7', h: '7', color: 'text.tertiary'});
 export const cancelDialogText = css({fontSize: 'sm', color: 'text.secondary'});
 export const detailSheetPanel = css({w: '[400px]', overflowY: 'auto'});
 export const editDialogWidth = css({maxWidth: '[480px]'});
-export const newApptDialogWidth = css({maxWidth: '[520px]'});
+export const newApptDialogWidth = css({maxWidth: '[520px]', maxHeight: '[90dvh]', overflowY: 'auto'});
 export const cancelDialogWidth = css({maxWidth: '[400px]'});
 
 // ── Inline Tailwind migrations ────────────────────────────────────────────────

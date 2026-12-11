@@ -58,3 +58,5 @@ export * from './services/financial-entry';
 export * from './services/payout';
 export * from './services/profession-profile';
 export * from './services/reception-tasks';
+export * from './services/holidays';
+export * from './services/appointment-series';

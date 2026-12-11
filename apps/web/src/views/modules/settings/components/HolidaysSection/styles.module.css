@@ -1,0 +1,29 @@
+@reference "../../../../../app/globals.css";
+
+.list {
+    @apply mt-4 divide-y divide-border;
+}
+
+.item {
+    @apply flex items-center justify-between gap-3 py-2;
+}
+
+.name {
+    @apply font-medium;
+}
+
+.metadata {
+    @apply text-sm text-muted-foreground;
+}
+
+.form {
+    @apply mt-2 grid gap-3 sm:grid-cols-[10rem_1fr_auto_auto] sm:items-end;
+}
+
+.field {
+    @apply flex flex-col gap-1.5;
+}
+
+.toggle {
+    @apply flex items-center gap-2 text-sm;
+}

@@ -126,6 +126,17 @@ export class AppointmentDto extends EntityDto {
     })
     roomId: string | null;
 
+    @ApiProperty({
+        type: String,
+        format: 'uuid',
+        nullable: true,
+        description: 'Session series this appointment belongs to',
+    })
+    seriesId: string | null;
+
+    @ApiProperty({type: Number, nullable: true, description: 'Position in the series, starting at 1'})
+    seriesIndex: number | null;
+
     constructor(appointment: Appointment, revenue: AppointmentRevenue | null = null) {
         super(appointment);
         this.clinicId = appointment.clinicId.toString();
@@ -149,6 +160,8 @@ export class AppointmentDto extends EntityDto {
         this.paymentStatus = revenue?.status ?? null;
         this.revenue = revenue === null ? null : new AppointmentRevenueDto(revenue);
         this.roomId = appointment.roomId?.toString() ?? null;
+        this.seriesId = appointment.seriesId?.toString() ?? null;
+        this.seriesIndex = appointment.seriesIndex;
     }
 }
 

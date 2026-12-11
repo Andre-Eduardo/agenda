@@ -34,7 +34,7 @@ F18 → F19 (agenda), F11 → F10 → F09 (gestão), F14 e F25 (segurança) em p
 | [x] | F14 | Sessão mais segura: refresh rotativo, revogação, bloqueio por e-mail e IP | Médio | — | ✅ Concluída (11/12/2026, [#38](https://github.com/Andre-Eduardo/agenda/pull/38)) | [F14](plans/F14-sessao-segura.md) |
 | [x] | F15 | Perfil por profissão | Médio | — | ✅ Concluída (11/12/2026, [#37](https://github.com/Andre-Eduardo/agenda/pull/37)) | [F15](plans/F15-perfil-por-profissao.md) |
 | [x] | F16 | Tela de formulários, escalas prontas e gráfico de evolução | Médio | F15 | ✅ Concluída (11/12/2026, [#39](https://github.com/Andre-Eduardo/agenda/pull/39)) | [F16](plans/F16-formularios-e-escalas.md) |
-| [ ] | F18 | Série de sessões com feriados, ligada a pacote e assinatura | Médio | — | ⏳ Pendente | [F18](plans/F18-serie-de-sessoes-e-feriados.md) |
+| [x] | F18 | Série de sessões com feriados, ligada a pacote e assinatura | Médio | — | ✅ Concluída (11/12/2026, [#46](https://github.com/Andre-Eduardo/agenda/pull/46)) | [F18](plans/F18-serie-de-sessoes-e-feriados.md) |
 | [ ] | F19 | Atendimento simultâneo (grupo, pilates) | Médio | — | ⏳ Pendente | [F19](plans/F19-atendimento-simultaneo.md) |
 | [x] | F20 | Fisioterapia estruturada | Médio | F15, F16 | ✅ Concluída (11/12/2026, [#42](https://github.com/Andre-Eduardo/agenda/pull/42)) | [F20](plans/F20-fisioterapia-estruturada.md) |
 | [x] | F21 | Documentos do CFP e do CREFITO, conselho por profissional | Médio | F15 | ✅ Concluída (11/12/2026, [#41](https://github.com/Andre-Eduardo/agenda/pull/41)) | [F21](plans/F21-documentos-cfp-crefito.md) |

@@ -1912,6 +1912,11 @@ export const getCreateAppointmentResponseMock = (overrideResponse: Partial<Appoi
         },
     },
     roomId: faker.helpers.arrayElement([faker.string.uuid(), null]),
+    seriesId: faker.helpers.arrayElement([faker.string.uuid(), null]),
+    seriesIndex: faker.helpers.arrayElement([
+        faker.number.float({min: undefined, max: undefined, fractionDigits: 2}),
+        null,
+    ]),
     ...overrideResponse,
 });
 
@@ -1993,6 +1998,11 @@ export const getCreateAppointmentResponseMock201 = (overrideResponse: Partial<Ap
         },
     },
     roomId: faker.helpers.arrayElement([faker.string.uuid(), null]),
+    seriesId: faker.helpers.arrayElement([faker.string.uuid(), null]),
+    seriesIndex: faker.helpers.arrayElement([
+        faker.number.float({min: undefined, max: undefined, fractionDigits: 2}),
+        null,
+    ]),
     ...overrideResponse,
 });
 
@@ -2089,6 +2099,11 @@ export const getSearchAppointmentsResponseMock = (
             },
         },
         roomId: faker.helpers.arrayElement([faker.string.uuid(), null]),
+        seriesId: faker.helpers.arrayElement([faker.string.uuid(), null]),
+        seriesIndex: faker.helpers.arrayElement([
+            faker.number.float({min: undefined, max: undefined, fractionDigits: 2}),
+            null,
+        ]),
         attendedByName: faker.helpers.arrayElement([faker.string.alpha({length: {min: 10, max: 20}}), null]),
         patientName: faker.helpers.arrayElement([faker.string.alpha({length: {min: 10, max: 20}}), null]),
     })),
@@ -2177,6 +2192,11 @@ export const getSearchAppointmentsResponseMock200 = (
             },
         },
         roomId: faker.helpers.arrayElement([faker.string.uuid(), null]),
+        seriesId: faker.helpers.arrayElement([faker.string.uuid(), null]),
+        seriesIndex: faker.helpers.arrayElement([
+            faker.number.float({min: undefined, max: undefined, fractionDigits: 2}),
+            null,
+        ]),
         attendedByName: faker.helpers.arrayElement([faker.string.alpha({length: {min: 10, max: 20}}), null]),
         patientName: faker.helpers.arrayElement([faker.string.alpha({length: {min: 10, max: 20}}), null]),
     })),
@@ -2430,6 +2450,11 @@ export const getGetAppointmentResponseMock = (overrideResponse: Partial<Appointm
         },
     },
     roomId: faker.helpers.arrayElement([faker.string.uuid(), null]),
+    seriesId: faker.helpers.arrayElement([faker.string.uuid(), null]),
+    seriesIndex: faker.helpers.arrayElement([
+        faker.number.float({min: undefined, max: undefined, fractionDigits: 2}),
+        null,
+    ]),
     ...overrideResponse,
 });
 
@@ -2511,6 +2536,11 @@ export const getGetAppointmentResponseMock200 = (overrideResponse: Partial<Appoi
         },
     },
     roomId: faker.helpers.arrayElement([faker.string.uuid(), null]),
+    seriesId: faker.helpers.arrayElement([faker.string.uuid(), null]),
+    seriesIndex: faker.helpers.arrayElement([
+        faker.number.float({min: undefined, max: undefined, fractionDigits: 2}),
+        null,
+    ]),
     ...overrideResponse,
 });
 
@@ -2604,6 +2634,11 @@ export const getUpdateAppointmentResponseMock = (overrideResponse: Partial<Appoi
         },
     },
     roomId: faker.helpers.arrayElement([faker.string.uuid(), null]),
+    seriesId: faker.helpers.arrayElement([faker.string.uuid(), null]),
+    seriesIndex: faker.helpers.arrayElement([
+        faker.number.float({min: undefined, max: undefined, fractionDigits: 2}),
+        null,
+    ]),
     ...overrideResponse,
 });
 
@@ -2685,6 +2720,11 @@ export const getUpdateAppointmentResponseMock200 = (overrideResponse: Partial<Ap
         },
     },
     roomId: faker.helpers.arrayElement([faker.string.uuid(), null]),
+    seriesId: faker.helpers.arrayElement([faker.string.uuid(), null]),
+    seriesIndex: faker.helpers.arrayElement([
+        faker.number.float({min: undefined, max: undefined, fractionDigits: 2}),
+        null,
+    ]),
     ...overrideResponse,
 });
 
@@ -2868,6 +2908,11 @@ export const getCancelAppointmentResponseMock = (overrideResponse: Partial<Appoi
         },
     },
     roomId: faker.helpers.arrayElement([faker.string.uuid(), null]),
+    seriesId: faker.helpers.arrayElement([faker.string.uuid(), null]),
+    seriesIndex: faker.helpers.arrayElement([
+        faker.number.float({min: undefined, max: undefined, fractionDigits: 2}),
+        null,
+    ]),
     ...overrideResponse,
 });
 
@@ -2949,6 +2994,11 @@ export const getCancelAppointmentResponseMock200 = (overrideResponse: Partial<Ap
         },
     },
     roomId: faker.helpers.arrayElement([faker.string.uuid(), null]),
+    seriesId: faker.helpers.arrayElement([faker.string.uuid(), null]),
+    seriesIndex: faker.helpers.arrayElement([
+        faker.number.float({min: undefined, max: undefined, fractionDigits: 2}),
+        null,
+    ]),
     ...overrideResponse,
 });
 
@@ -3044,6 +3094,11 @@ export const getCheckinAppointmentResponseMock = (
         },
     },
     roomId: faker.helpers.arrayElement([faker.string.uuid(), null]),
+    seriesId: faker.helpers.arrayElement([faker.string.uuid(), null]),
+    seriesIndex: faker.helpers.arrayElement([
+        faker.number.float({min: undefined, max: undefined, fractionDigits: 2}),
+        null,
+    ]),
     inPatientCallQueue: faker.datatype.boolean(),
     ...overrideResponse,
 });
@@ -3128,6 +3183,11 @@ export const getCheckinAppointmentResponseMock200 = (
         },
     },
     roomId: faker.helpers.arrayElement([faker.string.uuid(), null]),
+    seriesId: faker.helpers.arrayElement([faker.string.uuid(), null]),
+    seriesIndex: faker.helpers.arrayElement([
+        faker.number.float({min: undefined, max: undefined, fractionDigits: 2}),
+        null,
+    ]),
     inPatientCallQueue: faker.datatype.boolean(),
     ...overrideResponse,
 });
@@ -3222,6 +3282,11 @@ export const getCallAppointmentResponseMock = (overrideResponse: Partial<Appoint
         },
     },
     roomId: faker.helpers.arrayElement([faker.string.uuid(), null]),
+    seriesId: faker.helpers.arrayElement([faker.string.uuid(), null]),
+    seriesIndex: faker.helpers.arrayElement([
+        faker.number.float({min: undefined, max: undefined, fractionDigits: 2}),
+        null,
+    ]),
     ...overrideResponse,
 });
 
@@ -3303,6 +3368,11 @@ export const getCallAppointmentResponseMock200 = (overrideResponse: Partial<Appo
         },
     },
     roomId: faker.helpers.arrayElement([faker.string.uuid(), null]),
+    seriesId: faker.helpers.arrayElement([faker.string.uuid(), null]),
+    seriesIndex: faker.helpers.arrayElement([
+        faker.number.float({min: undefined, max: undefined, fractionDigits: 2}),
+        null,
+    ]),
     ...overrideResponse,
 });
 
@@ -3396,6 +3466,11 @@ export const getStartAppointmentResponseMock = (overrideResponse: Partial<Appoin
         },
     },
     roomId: faker.helpers.arrayElement([faker.string.uuid(), null]),
+    seriesId: faker.helpers.arrayElement([faker.string.uuid(), null]),
+    seriesIndex: faker.helpers.arrayElement([
+        faker.number.float({min: undefined, max: undefined, fractionDigits: 2}),
+        null,
+    ]),
     ...overrideResponse,
 });
 
@@ -3477,6 +3552,11 @@ export const getStartAppointmentResponseMock200 = (overrideResponse: Partial<App
         },
     },
     roomId: faker.helpers.arrayElement([faker.string.uuid(), null]),
+    seriesId: faker.helpers.arrayElement([faker.string.uuid(), null]),
+    seriesIndex: faker.helpers.arrayElement([
+        faker.number.float({min: undefined, max: undefined, fractionDigits: 2}),
+        null,
+    ]),
     ...overrideResponse,
 });
 
@@ -3570,6 +3650,11 @@ export const getConfirmAppointmentResponseMock = (overrideResponse: Partial<Appo
         },
     },
     roomId: faker.helpers.arrayElement([faker.string.uuid(), null]),
+    seriesId: faker.helpers.arrayElement([faker.string.uuid(), null]),
+    seriesIndex: faker.helpers.arrayElement([
+        faker.number.float({min: undefined, max: undefined, fractionDigits: 2}),
+        null,
+    ]),
     ...overrideResponse,
 });
 
@@ -3651,6 +3736,11 @@ export const getConfirmAppointmentResponseMock200 = (overrideResponse: Partial<A
         },
     },
     roomId: faker.helpers.arrayElement([faker.string.uuid(), null]),
+    seriesId: faker.helpers.arrayElement([faker.string.uuid(), null]),
+    seriesIndex: faker.helpers.arrayElement([
+        faker.number.float({min: undefined, max: undefined, fractionDigits: 2}),
+        null,
+    ]),
     ...overrideResponse,
 });
 
@@ -3744,6 +3834,11 @@ export const getCompleteAppointmentResponseMock = (overrideResponse: Partial<App
         },
     },
     roomId: faker.helpers.arrayElement([faker.string.uuid(), null]),
+    seriesId: faker.helpers.arrayElement([faker.string.uuid(), null]),
+    seriesIndex: faker.helpers.arrayElement([
+        faker.number.float({min: undefined, max: undefined, fractionDigits: 2}),
+        null,
+    ]),
     ...overrideResponse,
 });
 
@@ -3825,6 +3920,11 @@ export const getCompleteAppointmentResponseMock200 = (overrideResponse: Partial<
         },
     },
     roomId: faker.helpers.arrayElement([faker.string.uuid(), null]),
+    seriesId: faker.helpers.arrayElement([faker.string.uuid(), null]),
+    seriesIndex: faker.helpers.arrayElement([
+        faker.number.float({min: undefined, max: undefined, fractionDigits: 2}),
+        null,
+    ]),
     ...overrideResponse,
 });
 
@@ -3918,6 +4018,11 @@ export const getMarkNoShowAppointmentResponseMock = (overrideResponse: Partial<A
         },
     },
     roomId: faker.helpers.arrayElement([faker.string.uuid(), null]),
+    seriesId: faker.helpers.arrayElement([faker.string.uuid(), null]),
+    seriesIndex: faker.helpers.arrayElement([
+        faker.number.float({min: undefined, max: undefined, fractionDigits: 2}),
+        null,
+    ]),
     ...overrideResponse,
 });
 
@@ -3999,6 +4104,11 @@ export const getMarkNoShowAppointmentResponseMock200 = (overrideResponse: Partia
         },
     },
     roomId: faker.helpers.arrayElement([faker.string.uuid(), null]),
+    seriesId: faker.helpers.arrayElement([faker.string.uuid(), null]),
+    seriesIndex: faker.helpers.arrayElement([
+        faker.number.float({min: undefined, max: undefined, fractionDigits: 2}),
+        null,
+    ]),
     ...overrideResponse,
 });
 

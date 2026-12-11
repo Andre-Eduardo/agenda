@@ -4,6 +4,7 @@ import {AgentProposalRepository} from '@domain/agent-proposal/agent-proposal.rep
 import {AppointmentPaymentRepository} from '@domain/appointment-payment/appointment-payment.repository';
 import {AppointmentReminderEventRepository} from '@domain/appointment-reminder/appointment-reminder-event.repository';
 import {AppointmentReminderRepository} from '@domain/appointment-reminder/appointment-reminder.repository';
+import {AppointmentSeriesRepository} from '@domain/appointment-series/appointment-series.repository';
 import {AppointmentRepository} from '@domain/appointment/appointment.repository';
 import {AttendanceRepository} from '@domain/attendance/attendance.repository';
 import {AuditLogRepository} from '@domain/audit/audit-log.repository';
@@ -34,6 +35,7 @@ import {FinancialEntryRepository} from '@domain/financial-entry/financial-entry.
 import {FormFieldIndexRepository} from '@domain/form-field-index/form-field-index.repository';
 import {FormTemplateVersionRepository} from '@domain/form-template-version/form-template-version.repository';
 import {FormTemplateRepository} from '@domain/form-template/form-template.repository';
+import {ClinicHolidayRepository} from '@domain/holiday/clinic-holiday.repository';
 import {InsuranceClaimRepository} from '@domain/insurance-claim/insurance-claim.repository';
 import {InsurancePlanRepository} from '@domain/insurance-plan/insurance-plan.repository';
 import {KnowledgeChunkRepository} from '@domain/knowledge-base/knowledge-chunk.repository';
@@ -68,11 +70,13 @@ import {AiAgentProfilePrismaRepository} from '@infrastructure/repository/ai-agen
 import {AppointmentPaymentPrismaRepository} from '@infrastructure/repository/appointment-payment.prisma.repository';
 import {AppointmentReminderEventPrismaRepository} from '@infrastructure/repository/appointment-reminder-event.prisma.repository';
 import {AppointmentReminderPrismaRepository} from '@infrastructure/repository/appointment-reminder.prisma.repository';
+import {AppointmentSeriesPrismaRepository} from '@infrastructure/repository/appointment-series.prisma.repository';
 import {AppointmentPrismaRepository} from '@infrastructure/repository/appointment.prisma.repository';
 import {AttendancePrismaRepository} from '@infrastructure/repository/attendance.prisma.repository';
 import {AuditLogPrismaRepository} from '@infrastructure/repository/audit-log.prisma.repository';
 import {CardPrismaRepository} from '@infrastructure/repository/card.prisma.repository';
 import {CashierPrismaRepository} from '@infrastructure/repository/cashier.prisma.repository';
+import {ClinicHolidayPrismaRepository} from '@infrastructure/repository/clinic-holiday.prisma.repository';
 import {ClinicLicensePrismaRepository} from '@infrastructure/repository/clinic-license.prisma.repository';
 import {ClinicMemberPrismaRepository} from '@infrastructure/repository/clinic-member.prisma.repository';
 import {ClinicPatientAccessPrismaRepository} from '@infrastructure/repository/clinic-patient-access.prisma.repository';
@@ -176,6 +180,8 @@ const repositories: Provider[] = [
     {provide: MemberBlockRepository, useClass: MemberBlockPrismaRepository},
     {provide: RoomRepository, useClass: RoomPrismaRepository},
     {provide: ReceptionTaskRepository, useClass: ReceptionTaskPrismaRepository},
+    {provide: AppointmentSeriesRepository, useClass: AppointmentSeriesPrismaRepository},
+    {provide: ClinicHolidayRepository, useClass: ClinicHolidayPrismaRepository},
     {provide: ClinicLicenseRepository, useClass: ClinicLicensePrismaRepository},
     // Clinical
     {provide: RecordRepository, useClass: RecordPrismaRepository},

@@ -227,6 +227,9 @@ model Clinic {
 
   license ClinicLicense?
 
+  holidays          ClinicHoliday[]
+  appointmentSeries AppointmentSeries[]
+
   @@map("clinic")
 }
 
@@ -593,6 +596,8 @@ model Patient {
   subscriptions                  PatientSubscription[]
   receptionTasks                 ReceptionTask[]
 
+  appointmentSeries AppointmentSeries[]
+
   @@unique([documentId, clinicId], name: "patient_document_clinic_unique")
   @@index([clinicId], name: "patient_clinic_idx")
   @@map("patient")
@@ -936,8 +941,14 @@ model Appointment {
   triage                AppointmentTriage?
   outcome               AttendanceOutcome?
   receptionTasks        ReceptionTask[]
+  /// Série de sessões de que a consulta faz parte (F18).
+  seriesId              String?               @map("series_id") @db.Uuid
+  series                AppointmentSeries?    @relation(fields: [seriesId], references: [id], onDelete: SetNull)
+  /// Posição na série, a partir de 1 ("sessão 4 de 10").
+  seriesIndex           Int?                  @map("series_index")
 
   @@index([clinicId], name: "appointment_clinic_idx")
+  @@index([seriesId, seriesIndex], map: "appointment_series_idx")
   @@index([attendedByMemberId], name: "appointment_attended_by_idx")
   @@index([roomId], name: "appointment_room_idx")
   @@index([clinicId, procedureId])
@@ -2452,6 +2463,8 @@ model PatientPackage {
   credits             PatientPackageCredit[]
   appointmentPayments AppointmentPayment[]
 
+  appointmentSeries AppointmentSeries[]
+
   @@index([clinicId], name: "patient_package_clinic_idx")
   @@index([patientId], name: "patient_package_patient_idx")
   @@map("patient_package")
@@ -2601,6 +2614,8 @@ model PatientSubscription {
 
   usagePeriods        PatientSubscriptionUsage[]
   appointmentPayments AppointmentPayment[]
+
+  appointmentSeries AppointmentSeries[]
 
   @@index([clinicId], name: "patient_subscription_clinic_idx")
   @@index([patientId], name: "patient_subscription_patient_idx")
@@ -3140,4 +3155,65 @@ model ReceptionTask {
   @@index([clinicId, resolvedAt, dueDate], map: "reception_task_open_idx")
   @@index([appointmentId], map: "reception_task_appointment_idx")
   @@map("reception_task")
+}
+
+enum AppointmentSeriesStatus {
+  ACTIVE
+  CANCELLED
+
+  @@map("appointment_series_status")
+}
+
+/// Série de sessões marcada de uma vez (F18). Cada sessão é uma Appointment com seriesId.
+model AppointmentSeries {
+  id                    String                  @id(map: "appointment_series_pk") @db.Uuid
+  clinicId              String                  @map("clinic_id") @db.Uuid
+  clinic                Clinic                  @relation(fields: [clinicId], references: [id])
+  patientId             String                  @map("patient_id") @db.Uuid
+  patient               Patient                 @relation(fields: [patientId], references: [id], onDelete: Cascade)
+  attendedByMemberId    String                  @map("attended_by_member_id") @db.Uuid
+  createdByMemberId     String                  @map("created_by_member_id") @db.Uuid
+  procedureId           String?                 @map("procedure_id") @db.Uuid
+  /// Dias da semana da regra, 0 (domingo) a 6 (sábado).
+  weekdays              Int[]
+  /// Hora local de início (HH:mm), no fuso da clínica.
+  time                  String                  @db.VarChar(5)
+  durationMinutes       Int                     @map("duration_minutes")
+  startDate             DateTime                @map("start_date") @db.Date
+  count                 Int?
+  until                 DateTime?               @db.Date
+  skipHolidays          Boolean                 @map("skip_holidays")
+  totalSessions         Int                     @map("total_sessions")
+  patientPackageId      String?                 @map("patient_package_id") @db.Uuid
+  patientPackage        PatientPackage?         @relation(fields: [patientPackageId], references: [id], onDelete: SetNull)
+  patientSubscriptionId String?                 @map("patient_subscription_id") @db.Uuid
+  patientSubscription   PatientSubscription?    @relation(fields: [patientSubscriptionId], references: [id], onDelete: SetNull)
+  status                AppointmentSeriesStatus
+  canceledAt            DateTime?               @map("canceled_at")
+  createdAt             DateTime                @map("created_at")
+  updatedAt             DateTime                @map("updated_at")
+  deletedAt             DateTime?               @map("deleted_at")
+  appointments          Appointment[]
+
+  @@index([clinicId, patientId], map: "appointment_series_patient_idx")
+  @@index([patientPackageId], map: "appointment_series_package_idx")
+  @@map("appointment_series")
+}
+
+/// Feriado estadual, municipal ou recesso da clínica (F18). Os nacionais são calculados em código.
+model ClinicHoliday {
+  id                String    @id(map: "clinic_holiday_pk") @db.Uuid
+  clinicId          String    @map("clinic_id") @db.Uuid
+  clinic            Clinic    @relation(fields: [clinicId], references: [id])
+  date              DateTime  @db.Date
+  name              String    @db.VarChar(120)
+  /// Falso: só aparece na agenda, sem aviso ao marcar.
+  blocksAgenda      Boolean   @map("blocks_agenda")
+  createdByMemberId String    @map("created_by_member_id") @db.Uuid
+  createdAt         DateTime  @map("created_at")
+  updatedAt         DateTime  @map("updated_at")
+  deletedAt         DateTime? @map("deleted_at")
+
+  @@index([clinicId, date], map: "clinic_holiday_date_idx")
+  @@map("clinic_holiday")
 }

@@ -92,6 +92,16 @@ export type AppointmentListItem = {
      */
     roomId: string | null;
     /**
+     * Session series this appointment belongs to
+     * @nullable
+     */
+    seriesId: string | null;
+    /**
+     * Position in the series, starting at 1
+     * @nullable
+     */
+    seriesIndex: number | null;
+    /**
      * Display name of the scheduled clinic member
      * @nullable
      */
