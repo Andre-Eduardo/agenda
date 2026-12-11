@@ -30,7 +30,28 @@ describe('Environment configuration in production', () => {
             SIGN_UP_INVITE_CODE: undefined,
             SWAGGER_ENABLED: undefined,
             RATE_LIMIT_ENABLED: undefined,
+            CLINICAL_DATA_KEK: Buffer.alloc(32, 7).toString('base64'),
+            CLINICAL_DATA_KEK_ID: undefined,
+            CLINICAL_DATA_PREVIOUS_KEKS: undefined,
         });
+    });
+
+    it('requires the clinical data master key', () => {
+        delete process.env.CLINICAL_DATA_KEK;
+
+        expect(() => EnvConfigService.load()).toThrow('CLINICAL_DATA_KEK must be set in production');
+    });
+
+    it('rejects a clinical data master key that is not 32 bytes', () => {
+        process.env.CLINICAL_DATA_KEK = Buffer.alloc(16, 1).toString('base64');
+
+        expect(() => EnvConfigService.load()).toThrow('CLINICAL_DATA_KEK must be 32 random bytes');
+    });
+
+    it('rejects malformed previous master keys', () => {
+        process.env.CLINICAL_DATA_PREVIOUS_KEKS = 'old=not-a-key';
+
+        expect(() => EnvConfigService.load()).toThrow('CLINICAL_DATA_PREVIOUS_KEKS');
     });
 
     it('loads with strong secrets and safe defaults', () => {

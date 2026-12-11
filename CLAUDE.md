@@ -80,6 +80,7 @@ Sempre que a API do servidor mudar:
 - `docs/observability.md` — OpenTelemetry, métricas de notificação, Grafana (`infra/grafana`)
 - `docs/notification-providers.md` — providers de lembrete, webhooks de entrega/resposta (L2-04)
 - `docs/financial-ledger.md` — livro-caixa da clínica: contas, lançamentos, movimentos, estorno, pagamento dividido
+- `docs/clinical-data-encryption.md` — texto do prontuário cifrado em repouso (F25): chaves, migração, rotação
 - `docs/frontend/` — arquitetura, roteamento, auth, state, forms, i18n
 - `docs/roadmap-features.md` — features escolhidas (F05–F25) com status e planos em `docs/plans/`; **ao concluir uma feature, marque-a como concluída nesse arquivo no mesmo PR**
 

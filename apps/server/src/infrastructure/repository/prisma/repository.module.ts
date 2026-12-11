@@ -1,4 +1,5 @@
 import {Module, Provider} from '@nestjs/common';
+import {ClinicalCipher} from '@domain/@shared/crypto/clinical-cipher';
 import {AtomicExecutor} from '@domain/@shared/repository';
 import {AgentProposalRepository} from '@domain/agent-proposal/agent-proposal.repository';
 import {AppointmentPaymentRepository} from '@domain/appointment-payment/appointment-payment.repository';
@@ -60,6 +61,10 @@ import {RecordAmendmentRepository} from '@domain/record/record-amendment.reposit
 import {RecordRepository} from '@domain/record/record.repository';
 import {RoomRepository} from '@domain/room/room.repository';
 import {UserRepository} from '@domain/user/user.repository';
+import {ConfigModule, EnvConfigService} from '@infrastructure/config';
+import {AesGcmClinicalCipher} from '@infrastructure/crypto/aes-gcm-clinical.cipher';
+import {ClinicDataKeyStore} from '@infrastructure/crypto/clinic-data-key.store';
+import {buildKeyring} from '@infrastructure/crypto/keyring';
 import {MapperModule} from '@infrastructure/mappers';
 import {AgentProposalPrismaRepository} from '@infrastructure/repository/agent-proposal.prisma.repository';
 import {AiAgentProfilePrismaRepository} from '@infrastructure/repository/ai-agent-profile.prisma.repository';
@@ -206,9 +211,29 @@ const repositories: Provider[] = [
     },
 ];
 
+const crypto: Provider[] = [
+    {
+        provide: ClinicDataKeyStore,
+        useFactory: (prisma: PrismaService, env: EnvConfigService) =>
+            new ClinicDataKeyStore(prisma, buildKeyring(env.clinicalData)),
+        inject: [PrismaService, EnvConfigService],
+    },
+    {
+        provide: ClinicalCipher,
+        useFactory: (keys: ClinicDataKeyStore) => new AesGcmClinicalCipher(keys),
+        inject: [ClinicDataKeyStore],
+    },
+];
+
 @Module({
-    imports: [MapperModule],
-    providers: [PrismaService, PrismaProvider, {provide: AtomicExecutor, useExisting: PrismaProvider}, ...repositories],
-    exports: [PrismaProvider, AtomicExecutor, ...repositories],
+    imports: [MapperModule, ConfigModule],
+    providers: [
+        PrismaService,
+        PrismaProvider,
+        {provide: AtomicExecutor, useExisting: PrismaProvider},
+        ...crypto,
+        ...repositories,
+    ],
+    exports: [PrismaProvider, AtomicExecutor, ClinicalCipher, ...repositories],
 })
 export class RepositoryModule {}
