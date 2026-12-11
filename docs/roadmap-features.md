@@ -31,7 +31,7 @@ F18 → F19 (agenda), F11 → F10 → F09 (gestão), F14 e F25 (segurança) em p
 | [ ] | F09 | Lista de espera com aviso no cancelamento | Médio | F02 (depois) | ⏳ Pendente | [F09](plans/F09-lista-de-espera.md) |
 | [ ] | F10 | Filas de recuperação: faltas e retorno vencido | Médio | — | ⏳ Pendente | [F10](plans/F10-filas-de-recuperacao.md) |
 | [ ] | F11 | Painel do dia com ações | Médio | F05, F10 (parcial) | ⏳ Pendente | [F11](plans/F11-painel-do-dia.md) |
-| [ ] | F14 | Sessão mais segura: refresh rotativo, revogação, bloqueio por e-mail e IP | Médio | — | ⏳ Pendente | [F14](plans/F14-sessao-segura.md) |
+| [x] | F14 | Sessão mais segura: refresh rotativo, revogação, bloqueio por e-mail e IP | Médio | — | ✅ Concluída em 11/12/2026 ([PR](https://github.com/Andre-Eduardo/agenda/pulls?q=is%3Apr+head%3Aclaude%2Fproject-thread-m1kor3)) | [F14](plans/F14-sessao-segura.md) |
 | [ ] | F15 | Perfil por profissão | Médio | — | ⏳ Pendente | [F15](plans/F15-perfil-por-profissao.md) |
 | [ ] | F16 | Tela de formulários, escalas prontas e gráfico de evolução | Médio | F15 | ⏳ Pendente | [F16](plans/F16-formularios-e-escalas.md) |
 | [ ] | F18 | Série de sessões com feriados, ligada a pacote e assinatura | Médio | — | ⏳ Pendente | [F18](plans/F18-serie-de-sessoes-e-feriados.md) |
