@@ -33,7 +33,7 @@ F18 → F19 (agenda), F11 → F10 → F09 (gestão), F14 e F25 (segurança) em p
 | [ ] | F11 | Painel do dia com ações | Médio | F05, F10 (parcial) | ⏳ Pendente | [F11](plans/F11-painel-do-dia.md) |
 | [ ] | F14 | Sessão mais segura: refresh rotativo, revogação, bloqueio por e-mail e IP | Médio | — | ⏳ Pendente | [F14](plans/F14-sessao-segura.md) |
 | [x] | F15 | Perfil por profissão | Médio | — | ✅ Concluída (11/12/2026, [#37](https://github.com/Andre-Eduardo/agenda/pull/37)) | [F15](plans/F15-perfil-por-profissao.md) |
-| [ ] | F16 | Tela de formulários, escalas prontas e gráfico de evolução | Médio | F15 | ⏳ Pendente | [F16](plans/F16-formularios-e-escalas.md) |
+| [x] | F16 | Tela de formulários, escalas prontas e gráfico de evolução | Médio | F15 | ✅ Concluída (11/12/2026, [#39](https://github.com/Andre-Eduardo/agenda/pull/39)) | [F16](plans/F16-formularios-e-escalas.md) |
 | [ ] | F18 | Série de sessões com feriados, ligada a pacote e assinatura | Médio | — | ⏳ Pendente | [F18](plans/F18-serie-de-sessoes-e-feriados.md) |
 | [ ] | F19 | Atendimento simultâneo (grupo, pilates) | Médio | — | ⏳ Pendente | [F19](plans/F19-atendimento-simultaneo.md) |
 | [ ] | F20 | Fisioterapia estruturada | Médio | F15, F16 | ⏳ Pendente | [F20](plans/F20-fisioterapia-estruturada.md) |

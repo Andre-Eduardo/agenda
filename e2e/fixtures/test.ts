@@ -23,6 +23,7 @@ import {AppointmentListPage} from '@pages/appointment/appointment-list-page';
 import {DashboardPage} from '@pages/dashboard/dashboard-page';
 import {PatientDetailPage} from '@pages/patient/patient-detail-page';
 import {PatientEditPage} from '@pages/patient/patient-edit-page';
+import {PatientFormsPage} from '@pages/patient/patient-forms-page';
 import {PatientListPage} from '@pages/patient/patient-list-page';
 import {PatientNewPage} from '@pages/patient/patient-new-page';
 import {RecordDetailPage} from '@pages/record/record-detail-page';
@@ -75,6 +76,7 @@ type CustomFixtures = {
     patientDetailPage: PatientDetailPage;
     patientEditPage: PatientEditPage;
     recordNewPage: RecordNewPage;
+    patientFormsPage: PatientFormsPage;
     recordDetailPage: RecordDetailPage;
     settingsPage: SettingsPage;
     teamListPage: TeamListPage;
@@ -198,6 +200,9 @@ export const test = base.extend<CustomFixtures>({
     },
     patientEditPage: async ({page}, use) => {
         await use(new PatientEditPage(page));
+    },
+    patientFormsPage: async ({page}, use) => {
+        await use(new PatientFormsPage(page));
     },
     recordNewPage: async ({page}, use) => {
         await use(new RecordNewPage(page));

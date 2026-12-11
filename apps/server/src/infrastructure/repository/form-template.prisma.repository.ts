@@ -58,6 +58,9 @@ export class FormTemplatePrismaRepository extends PrismaRepository implements Fo
             isPublic: filter.isPublic ?? undefined,
             clinicId: this.normalizeNullableId(filter.clinicId),
             createdByMemberId: this.normalizeNullableId(filter.createdByMemberId),
+            OR: filter.visibleToClinicId
+                ? [{clinicId: null, isPublic: true}, {clinicId: filter.visibleToClinicId.toString()}]
+                : undefined,
         };
 
         const [data, totalCount] = await Promise.all([

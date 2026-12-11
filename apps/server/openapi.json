@@ -6080,7 +6080,17 @@
         ],
         "responses": {
           "200": {
-            "description": "List of versions"
+            "description": "List of versions",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/FormTemplateVersion"
+                  }
+                }
+              }
+            }
           },
           "default": {
             "description": "Request failed",
@@ -6282,6 +6292,17 @@
             }
           },
           {
+            "name": "templateId",
+            "required": false,
+            "in": "query",
+            "description": "Only forms of this template",
+            "schema": {
+              "format": "uuid",
+              "example": "dc5782d4-ce8e-4f95-bb0b-d1a4e130aee8",
+              "type": "string"
+            }
+          },
+          {
             "name": "cursor",
             "required": false,
             "in": "query",
@@ -6412,6 +6433,60 @@
           }
         },
         "summary": "Start a new patient form (opens with empty answers)",
+        "tags": [
+          "PatientForm"
+        ]
+      }
+    },
+    "/api/v1/patients/{patientId}/forms/scores": {
+      "get": {
+        "operationId": "getPatientFormScores",
+        "parameters": [
+          {
+            "name": "patientId",
+            "required": true,
+            "in": "path",
+            "description": "Patient ID",
+            "schema": {
+              "format": "uuid",
+              "type": "string"
+            }
+          },
+          {
+            "name": "templateId",
+            "required": true,
+            "in": "query",
+            "description": "Scored form template",
+            "schema": {
+              "format": "uuid",
+              "example": "dc5782d4-ce8e-4f95-bb0b-d1a4e130aee8",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Score series",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PatientFormScoreSeries"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Request failed",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiProblem"
+                }
+              }
+            }
+          }
+        },
+        "summary": "Score over time of a scored form (EVA, PHQ-9...) for a patient, with classification bands",
         "tags": [
           "PatientForm"
         ]
@@ -19677,6 +19752,70 @@
           "createdByMemberId"
         ]
       },
+      "FormTemplateVersion": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid",
+            "description": "The unique identifier of the entity"
+          },
+          "createdAt": {
+            "type": "string",
+            "format": "date-time",
+            "description": "The date and time the entity was created"
+          },
+          "updatedAt": {
+            "type": "string",
+            "format": "date-time",
+            "description": "The date and time the entity was last updated"
+          },
+          "templateId": {
+            "type": "string",
+            "format": "uuid",
+            "description": "Template ID"
+          },
+          "versionNumber": {
+            "type": "number",
+            "description": "Auto-incremented version number"
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "DRAFT",
+              "PUBLISHED",
+              "DEPRECATED"
+            ],
+            "description": "Version lifecycle status"
+          },
+          "definitionJson": {
+            "type": "object",
+            "description": "Form field structure (JSON)"
+          },
+          "schemaJson": {
+            "type": "object",
+            "nullable": true,
+            "description": "Optional JSON schema for validation"
+          },
+          "publishedAt": {
+            "type": "string",
+            "format": "date-time",
+            "nullable": true,
+            "description": "When this version was published"
+          }
+        },
+        "required": [
+          "id",
+          "createdAt",
+          "updatedAt",
+          "templateId",
+          "versionNumber",
+          "status",
+          "definitionJson",
+          "schemaJson",
+          "publishedAt"
+        ]
+      },
       "CreateFormTemplateVersionInputDto": {
         "type": "object",
         "properties": {
@@ -19891,70 +20030,6 @@
           "definitionJson"
         ]
       },
-      "FormTemplateVersion": {
-        "type": "object",
-        "properties": {
-          "id": {
-            "type": "string",
-            "format": "uuid",
-            "description": "The unique identifier of the entity"
-          },
-          "createdAt": {
-            "type": "string",
-            "format": "date-time",
-            "description": "The date and time the entity was created"
-          },
-          "updatedAt": {
-            "type": "string",
-            "format": "date-time",
-            "description": "The date and time the entity was last updated"
-          },
-          "templateId": {
-            "type": "string",
-            "format": "uuid",
-            "description": "Template ID"
-          },
-          "versionNumber": {
-            "type": "number",
-            "description": "Auto-incremented version number"
-          },
-          "status": {
-            "type": "string",
-            "enum": [
-              "DRAFT",
-              "PUBLISHED",
-              "DEPRECATED"
-            ],
-            "description": "Version lifecycle status"
-          },
-          "definitionJson": {
-            "type": "object",
-            "description": "Form field structure (JSON)"
-          },
-          "schemaJson": {
-            "type": "object",
-            "nullable": true,
-            "description": "Optional JSON schema for validation"
-          },
-          "publishedAt": {
-            "type": "string",
-            "format": "date-time",
-            "nullable": true,
-            "description": "When this version was published"
-          }
-        },
-        "required": [
-          "id",
-          "createdAt",
-          "updatedAt",
-          "templateId",
-          "versionNumber",
-          "status",
-          "definitionJson",
-          "schemaJson",
-          "publishedAt"
-        ]
-      },
       "StartPatientFormInputDto": {
         "type": "object",
         "properties": {
@@ -20071,6 +20146,99 @@
           "computedJson",
           "appliedAt",
           "completedAt"
+        ]
+      },
+      "PatientFormScoreRange": {
+        "type": "object",
+        "properties": {
+          "min": {
+            "type": "number"
+          },
+          "max": {
+            "type": "number"
+          },
+          "classification": {
+            "type": "string",
+            "example": "Moderada"
+          }
+        },
+        "required": [
+          "min",
+          "max",
+          "classification"
+        ]
+      },
+      "PatientFormScorePoint": {
+        "type": "object",
+        "properties": {
+          "patientFormId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "completedAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "totalScore": {
+            "type": "number"
+          },
+          "classification": {
+            "type": "string",
+            "nullable": true
+          },
+          "flags": {
+            "description": "Clinical flags raised by the answers (ex.: RISCO_SUICIDA)",
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          }
+        },
+        "required": [
+          "patientFormId",
+          "completedAt",
+          "totalScore",
+          "classification",
+          "flags"
+        ]
+      },
+      "PatientFormScoreSeries": {
+        "type": "object",
+        "properties": {
+          "templateId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "templateName": {
+            "type": "string",
+            "example": "PHQ-9 — Questionário de saúde do paciente"
+          },
+          "scoreLabel": {
+            "type": "string",
+            "nullable": true,
+            "description": "Label of the scoring rule"
+          },
+          "ranges": {
+            "description": "Classification bands, from the latest version",
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/PatientFormScoreRange"
+            }
+          },
+          "points": {
+            "description": "Completed applications, oldest first",
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/PatientFormScorePoint"
+            }
+          }
+        },
+        "required": [
+          "templateId",
+          "templateName",
+          "scoreLabel",
+          "ranges",
+          "points"
         ]
       },
       "SavePatientFormDraftInputDto": {

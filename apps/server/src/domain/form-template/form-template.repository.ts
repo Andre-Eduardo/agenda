@@ -9,6 +9,8 @@ export type FormTemplateFilter = {
     clinicId?: ClinicId | null;
     createdByMemberId?: ClinicMemberId | null;
     includeDeleted?: boolean;
+    /** Templates globais públicos mais os desta clínica. */
+    visibleToClinicId?: ClinicId;
 };
 
 export type FormTemplateSortOptions = ['createdAt', 'updatedAt', 'name'];

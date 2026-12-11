@@ -1142,7 +1142,16 @@ function PatientProfile({patient}: {patient: Patient}) {
             </SectionCard>
 
             {/* Formulários clínicos */}
-            <SectionCard title="Formulários clínicos">
+            <SectionCard
+                title="Formulários clínicos"
+                action={
+                    <Button variant="outline" size="sm" asChild>
+                        <Link to="/patients/$patientId/forms" params={{patientId: patient.id}}>
+                            Formulários e escalas
+                        </Link>
+                    </Button>
+                }
+            >
                 <FormsContent isLoading={formsQuery.isLoading} forms={forms} />
             </SectionCard>
 
