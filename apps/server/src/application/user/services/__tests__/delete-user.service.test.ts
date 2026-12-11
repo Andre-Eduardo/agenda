@@ -1,4 +1,5 @@
 import {mock} from 'jest-mock-extended';
+import type {UserSessionRepository} from '@domain/auth/user-session.repository';
 import type {Actor} from '../../../../domain/@shared/actor';
 import {AccessDeniedException, ResourceNotFoundException} from '../../../../domain/@shared/exceptions';
 import type {AtomicExecutor} from '../../../../domain/@shared/repository';
@@ -17,10 +18,11 @@ import {DeleteUserService} from '../index';
 
 describe('A delete-user service', () => {
     const userRepository = mock<UserRepository>();
+    const sessions = mock<UserSessionRepository>();
     const clinicMemberRepository = mock<ClinicMemberRepository>();
     const eventDispatcher = mock<EventDispatcher>();
     const atomicExecutor = mock<AtomicExecutor>();
-    const deleteUserService = new DeleteUserService(userRepository, clinicMemberRepository, eventDispatcher);
+    const deleteUserService = new DeleteUserService(userRepository, clinicMemberRepository, sessions, eventDispatcher);
 
     // `@Transactional()` injects the executor as a property; run the callback directly in unit tests.
     (deleteUserService as unknown as {atomicExecutor: AtomicExecutor}).atomicExecutor = atomicExecutor;

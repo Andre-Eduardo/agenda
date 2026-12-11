@@ -50,7 +50,7 @@ Feature: User deletion (DELETE)
         And the user "john_doe" should be soft deleted
         And the clinicMember "john_doe" should be soft deleted
         When I send a "GET" request to "/api/v1/patients"
-        Then the request should fail with a 403 status code
+        Then the request should fail with a 401 status code
 
     Scenario: Delete user without authentication
         When I send a "DELETE" request to "/api/v1/user/${ref:id:user:john_doe}"

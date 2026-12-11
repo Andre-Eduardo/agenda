@@ -28,9 +28,42 @@ model User {
   updatedAt  DateTime   @map("updated_at")
   deletedAt  DateTime?  @map("deleted_at")
 
+  passwordResetRequired Boolean @default(false) @map("password_reset_required")
   members ClinicMember[]
+  sessions UserSession[]
 
   @@map("user")
+}
+
+model UserSession {
+  id               String    @id @db.Uuid
+  userId           String    @map("user_id") @db.Uuid
+  refreshTokenHash String    @unique @map("refresh_token_hash") @db.Char(64)
+  familyId         String    @map("family_id") @db.Uuid
+  createdAt        DateTime  @map("created_at")
+  lastUsedAt       DateTime  @map("last_used_at")
+  expiresAt        DateTime  @map("expires_at")
+  revokedAt        DateTime? @map("revoked_at")
+  revokedReason    String?   @map("revoked_reason")
+  ip               String    @db.Inet
+  userAgent        String?   @map("user_agent")
+
+  user              User               @relation(fields: [userId], references: [id], onDelete: Cascade)
+  usedRefreshTokens UsedRefreshToken[]
+
+  @@index([userId, expiresAt])
+  @@index([familyId])
+  @@map("user_session")
+}
+
+model UsedRefreshToken {
+  hash      String @id @db.Char(64)
+  sessionId String @map("session_id") @db.Uuid
+
+  session UserSession @relation(fields: [sessionId], references: [id], onDelete: Cascade)
+
+  @@index([sessionId])
+  @@map("used_refresh_token")
 }
 
 enum GlobalRole {
@@ -1349,9 +1382,9 @@ model Event {
 /// must not erase the actor and resource identifiers in historical evidence.
 model AuditLog {
   id            String   @id @db.Uuid
-  clinicId      String   @map("clinic_id") @db.Uuid
+  clinicId      String?  @map("clinic_id") @db.Uuid
   actorUserId   String   @map("actor_user_id") @db.Uuid
-  actorMemberId String   @map("actor_member_id") @db.Uuid
+  actorMemberId String?  @map("actor_member_id") @db.Uuid
   resource      String
   resourceId    String?  @map("resource_id")
   action        String

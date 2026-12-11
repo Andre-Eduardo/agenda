@@ -1,4 +1,6 @@
 import {mock} from 'jest-mock-extended';
+import {mockTransactional} from '@domain/@shared/repository/__tests__/mock-transactional';
+import type {UserSessionRepository} from '@domain/auth/user-session.repository';
 import type {Actor} from '../../../../domain/@shared/actor';
 import {PreconditionException, ResourceNotFoundException} from '../../../../domain/@shared/exceptions';
 import {Email} from '../../../../domain/@shared/value-objects';
@@ -27,6 +29,7 @@ const actor: Actor = {
 
 describe('The support user services', () => {
     const userRepository = mock<UserRepository>();
+    const sessions = mock<UserSessionRepository>();
     const eventDispatcher = mock<EventDispatcher>();
 
     it('should create a global support user without clinics', async () => {
@@ -75,7 +78,8 @@ describe('The support user services', () => {
     });
 
     it('should revoke the support role', async () => {
-        const service = new RevokeSupportUserService(userRepository, eventDispatcher);
+        const service = new RevokeSupportUserService(userRepository, sessions, eventDispatcher);
+        mockTransactional(service);
         const support = fakeUser({globalRole: GlobalRole.SUPPORT});
 
         userRepository.findById.mockResolvedValueOnce(support);
@@ -84,12 +88,14 @@ describe('The support user services', () => {
 
         expect(support.globalRole).toBe(GlobalRole.NONE);
         expect(userRepository.save).toHaveBeenCalledWith(support);
+        expect(sessions.revoke).toHaveBeenCalledWith({userId: support.id}, 'USER_DISABLED');
     });
 
     it.each([GlobalRole.SUPER_ADMIN, GlobalRole.OWNER, GlobalRole.NONE])(
         'should not touch a %s user when revoking support',
         async (globalRole) => {
-            const service = new RevokeSupportUserService(userRepository, eventDispatcher);
+            const service = new RevokeSupportUserService(userRepository, sessions, eventDispatcher);
+            mockTransactional(service);
             const user = fakeUser({globalRole});
 
             userRepository.findById.mockResolvedValueOnce(user);

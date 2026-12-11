@@ -7,6 +7,7 @@ import {DocumentBuilder, SwaggerModule} from '@nestjs/swagger';
 import compression from 'compression';
 import cookieParser from 'cookie-parser';
 import helmet from 'helmet';
+import {UserSessionRepository} from '@domain/auth/user-session.repository';
 import {FileStorageType} from '@domain/file/entities';
 import {TokenProvider} from '@domain/user/token';
 import {EnvConfigService} from '@infrastructure/config';
@@ -70,7 +71,8 @@ export function setupApp(app: NestExpressApplication): SetupAppResult {
             ...createProtectedUploadsHandlers(
                 configService.storage.localUploadDir,
                 configService.auth.cookieName,
-                app.get(TokenProvider)
+                app.get(TokenProvider),
+                app.get(UserSessionRepository)
             )
         );
     }

@@ -39,8 +39,17 @@ const envConfigShape = z.object({
     cookieSecret: z.string().min(1).optional(),
     auth: z.object({
         cookieName: z.string().default('session.token'),
+        refreshTtl: z.coerce
+            .number()
+            .int()
+            .positive()
+            .default(14 * 24 * 3600),
         token: z.object({
-            expiration: z.coerce.number().default(24 * 3600), // 1 day in seconds
+            expiration: z.coerce
+                .number()
+                .int()
+                .positive()
+                .default(15 * 60),
             secret: z.string().min(1).optional(),
         }),
     }),
@@ -270,8 +279,9 @@ export class EnvConfigService {
             cookieSecret: process.env.COOKIE_SECRET,
             auth: {
                 cookieName: process.env.AUTH_COOKIE_NAME,
+                refreshTtl: process.env.AUTH_REFRESH_TTL,
                 token: {
-                    expiration: process.env.AUTH_TOKEN_EXPIRATION,
+                    expiration: process.env.AUTH_ACCESS_TTL,
                     secret: process.env.AUTH_TOKEN_SECRET,
                 },
             },

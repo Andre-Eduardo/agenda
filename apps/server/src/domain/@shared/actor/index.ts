@@ -1,3 +1,4 @@
+import type {UserSessionId} from '@domain/auth/entities/user-session';
 import type {ClinicMemberId} from '@domain/clinic-member/entities';
 import type {ClinicId} from '@domain/clinic/entities';
 import type {UserId} from '@domain/user/entities';
@@ -7,6 +8,7 @@ export type MaybeAuthenticatedActor = {
     clinicId: ClinicId | null;
     clinicMemberId: ClinicMemberId | null;
     ip: string;
+    sessionId?: UserSessionId;
 };
 
 export type UnauthenticatedActor = {

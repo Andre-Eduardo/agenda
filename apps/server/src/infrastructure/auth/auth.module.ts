@@ -24,6 +24,7 @@ const providers: Provider[] = [
         useFactory: (configService: EnvConfigService): CookieOptions => ({
             httpOnly: true,
             signed: true,
+            sameSite: 'lax',
             secure: configService.isProd,
         }),
         inject: [EnvConfigService],

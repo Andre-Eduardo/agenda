@@ -4,7 +4,8 @@ import {AuthGuard} from '@application/@shared/auth';
 import {RequestContextMiddleware} from '@application/@shared/auth/context';
 import {ApiExceptionFilter, HttpExceptionFilter, ZodExceptionFilter} from '@application/@shared/exception/filter';
 import {ExceptionLoggerInterceptor, RequestLoggerMiddleware} from '@application/@shared/logger/handlers';
-import {RateLimitGuard} from '@application/@shared/rate-limit';
+import {InMemoryRateLimitStore, RateLimitGuard} from '@application/@shared/rate-limit';
+import {RateLimitModule} from '@application/@shared/rate-limit/rate-limit.module';
 import {ZodValidationPipe} from '@application/@shared/validation';
 import {AgentModule} from '@application/agent/agent.module';
 import {AppointmentPaymentModule} from '@application/appointment-payment/appointment-payment.module';
@@ -63,6 +64,7 @@ import {WhatsAppConfigModule} from '@application/whatsapp-config/whatsapp-config
 import {WorkingHoursModule} from '@application/working-hours/working-hours.module';
 import {AuditLogRepository} from '@domain/audit/audit-log.repository';
 import {createAuthorizer} from '@domain/auth/authorizer';
+import {UserSessionRepository} from '@domain/auth/user-session.repository';
 import {ClinicLicenseRepository} from '@domain/clinic-license/clinic-license.repository';
 import {ClinicMemberRepository} from '@domain/clinic-member/clinic-member.repository';
 import {ClinicRepository} from '@domain/clinic/clinic.repository';
@@ -108,9 +110,9 @@ const guards: Provider[] = [
     // Must stay first: throttles brute force on public auth routes before any other work.
     {
         provide: APP_GUARD,
-        useFactory: (configService: EnvConfigService) =>
-            new RateLimitGuard(new Reflector(), configService.http.rateLimitEnabled),
-        inject: [EnvConfigService],
+        useFactory: (configService: EnvConfigService, store: InMemoryRateLimitStore) =>
+            new RateLimitGuard(new Reflector(), configService.http.rateLimitEnabled, store),
+        inject: [EnvConfigService, InMemoryRateLimitStore],
     },
     {
         provide: APP_GUARD,
@@ -121,7 +123,8 @@ const guards: Provider[] = [
             clinicMemberRepository: ClinicMemberRepository,
             auditLogRepository: AuditLogRepository,
             clinicLicenseRepository: ClinicLicenseRepository,
-            clinicRepository: ClinicRepository
+            clinicRepository: ClinicRepository,
+            sessions: UserSessionRepository
         ) =>
             new AuthGuard(
                 configService.auth.cookieName,
@@ -130,6 +133,7 @@ const guards: Provider[] = [
                 createAuthorizer(userRepository, clinicMemberRepository, clinicLicenseRepository, clinicRepository),
                 new Reflector(),
                 clinicMemberRepository,
+                sessions,
                 auditLogRepository,
                 userRepository
             ),
@@ -141,6 +145,7 @@ const guards: Provider[] = [
             AuditLogRepository,
             ClinicLicenseRepository,
             ClinicRepository,
+            UserSessionRepository,
         ],
     },
 ];
@@ -152,6 +157,7 @@ const guards: Provider[] = [
         AuditModule,
         EventModule,
         AuthModule,
+        RateLimitModule,
         ClinicModule,
         ClinicMemberModule,
         ClinicLicenseModule,

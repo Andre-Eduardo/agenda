@@ -38,6 +38,7 @@ describe('An environment configuration service', () => {
         const authConfig: Partial<EnvConfig> = {
             auth: {
                 cookieName: 'session.token',
+                refreshTtl: 1209600,
                 token: {
                     expiration: 24 * 3600,
                     secret: 'super-secret',
@@ -119,7 +120,7 @@ describe('An environment configuration loader', () => {
             ...productionSecrets,
         },
     ])('should load the environment configuration', async (env) => {
-        process.env = env;
+        process.env = {...env, PUBLIC_BASE_URL: 'http://localhost:3000'};
 
         // Needed the dynamic import to avoid Jest overwriting the process.env.NODE_ENV to 'test'
         const {EnvConfigService: ConfigServiceLoader} = await import('../index');
@@ -151,7 +152,7 @@ describe('An environment configuration loader', () => {
             DATABASE_URL: 'postgresql://postgres@localhost:5432/automo?schema=public',
         },
     ])('should throw an error when the environment configuration is invalid', async (env) => {
-        process.env = env;
+        process.env = {...env, PUBLIC_BASE_URL: 'http://localhost:3000'};
 
         // Needed the dynamic import to avoid Jest overwriting the process.env.NODE_ENV to 'test'
         const {EnvConfigService: ConfigServiceLoader} = await import('../index');

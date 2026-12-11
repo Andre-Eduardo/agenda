@@ -13,7 +13,11 @@ export type UserSearchFilter = {
 export type UserSortOptions = ['createdAt', 'updatedAt'];
 
 export interface UserRepository {
-    lockForPasswordReset(id: UserId): Promise<void>;
+    lockForAuthChange(id: UserId): Promise<void>;
+
+    isPasswordResetRequired(id: UserId): Promise<boolean>;
+
+    setPasswordResetRequired(id: UserId, required: boolean): Promise<void>;
 
     findById(id: UserId): Promise<User | null>;
 

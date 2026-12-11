@@ -1,3 +1,4 @@
+import type {UserSessionId} from '@domain/auth/entities/user-session';
 import type {ClinicMemberId} from '@domain/clinic-member/entities';
 import type {ClinicId} from '@domain/clinic/entities';
 import type {UserId} from '@domain/user/entities';
@@ -27,6 +28,7 @@ export type TokenData = {
     readonly issueTime: Date;
     readonly expirationTime: Date;
     readonly scope: readonly TokenScope[];
+    readonly sessionId?: UserSessionId;
     readonly metadata?: Readonly<Record<string, string | number | boolean>>;
 };
 
@@ -43,6 +45,7 @@ export abstract class Token implements TokenData {
 
     readonly scope: readonly TokenScope[];
 
+    readonly sessionId?: UserSessionId;
     readonly metadata?: Readonly<Record<string, string | number | boolean>>;
 
     protected constructor(metadata: TokenData) {
@@ -52,6 +55,7 @@ export abstract class Token implements TokenData {
         this.issueTime = metadata.issueTime;
         this.expirationTime = metadata.expirationTime;
         this.scope = metadata.scope;
+        this.sessionId = metadata.sessionId;
         this.metadata = metadata.metadata;
     }
 
@@ -63,6 +67,7 @@ export abstract class Token implements TokenData {
             issueTime: this.issueTime,
             expirationTime: this.expirationTime,
             scope: this.scope,
+            sessionId: this.sessionId,
             metadata: this.metadata,
         };
     }
@@ -75,6 +80,7 @@ export type TokenOptions = {
      * The time in seconds that the token will be valid for.
      */
     expiration?: number;
+    sessionId?: UserSessionId;
     /**
      * The scopes that the token will have.
      */

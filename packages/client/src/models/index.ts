@@ -657,6 +657,8 @@ export * from './usageMetricDtoStatus';
 export type * from './usagePeriodDto';
 export type * from './user';
 export type * from './userEmail';
+export type * from './userSession';
+export type * from './userSessionId';
 export type * from './whatsAppConfig';
 export * from './whatsAppConnectionStatus';
 export type * from './whatsAppQrCode';

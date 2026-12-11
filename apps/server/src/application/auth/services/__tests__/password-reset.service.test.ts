@@ -1,4 +1,5 @@
 import {mock} from 'jest-mock-extended';
+import type {UserSessionRepository} from '@domain/auth/user-session.repository';
 import type {UnauthenticatedActor} from '../../../../domain/@shared/actor';
 import {PreconditionException} from '../../../../domain/@shared/exceptions';
 import {mockTransactional} from '../../../../domain/@shared/repository/__tests__/mock-transactional';
@@ -17,13 +18,14 @@ import {INVALID_RESET_LINK, ResetPasswordService} from '../reset-password.servic
 
 describe('The password reset flow', () => {
     const userRepository = mock<UserRepository>();
+    const sessions = mock<UserSessionRepository>();
     const mailer = mock<PasswordResetMailer>();
     const eventDispatcher = mock<EventDispatcher>();
     const tokenProvider = new JsonWebTokenProvider(3600, 'test-secret');
     const config = mock<EnvConfigService>();
 
     const requestService = new RequestPasswordResetService(userRepository, tokenProvider, mailer, config);
-    const resetService = new ResetPasswordService(userRepository, tokenProvider, eventDispatcher);
+    const resetService = new ResetPasswordService(userRepository, tokenProvider, sessions, eventDispatcher);
 
     mockTransactional(resetService);
 
@@ -81,6 +83,8 @@ describe('The password reset flow', () => {
         await resetService.execute({actor, payload: {token, newPassword: 'N3w.Passw0rd!'}});
 
         expect(userRepository.save).toHaveBeenCalledWith(user);
+        expect(userRepository.setPasswordResetRequired).toHaveBeenCalledWith(user.id, false);
+        expect(sessions.revoke).toHaveBeenCalledWith({userId: user.id}, 'PASSWORD_CHANGED');
         await expect(user.password.verify('N3w.Passw0rd!')).resolves.toBe(true);
         expect(eventDispatcher.dispatch).toHaveBeenCalledWith({...actor, userId: user.id}, user);
 

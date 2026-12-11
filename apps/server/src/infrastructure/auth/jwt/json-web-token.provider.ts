@@ -29,6 +29,7 @@ export class JsonWebTokenProvider implements TokenProvider<JsonWebToken> {
                 issueTime: now,
                 expirationTime: new Date(now.getTime() + (options.expiration ?? this.expiration) * 1000),
                 metadata: options.metadata,
+                sessionId: options.sessionId,
             },
             this.secret
         );

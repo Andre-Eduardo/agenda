@@ -42,7 +42,7 @@ export class UserPrismaRepository extends PrismaRepository implements UserReposi
         });
     }
 
-    private static denormalize(user: User): Omit<UserModel, 'members'> {
+    private static denormalize(user: User): Omit<UserModel, 'members' | 'passwordResetRequired'> {
         return {
             id: user.id.toString(),
             username: user.username.toString(),
@@ -57,8 +57,21 @@ export class UserPrismaRepository extends PrismaRepository implements UserReposi
         };
     }
 
-    async lockForPasswordReset(id: UserId): Promise<void> {
+    async lockForAuthChange(id: UserId): Promise<void> {
         await this.prisma.$queryRaw`SELECT id FROM "user" WHERE id = ${id.toString()}::uuid FOR UPDATE`;
+    }
+
+    async isPasswordResetRequired(id: UserId): Promise<boolean> {
+        const user = await this.prisma.user.findUnique({
+            where: {id: id.toString()},
+            select: {passwordResetRequired: true},
+        });
+
+        return user?.passwordResetRequired ?? false;
+    }
+
+    async setPasswordResetRequired(id: UserId, required: boolean): Promise<void> {
+        await this.prisma.user.update({where: {id: id.toString()}, data: {passwordResetRequired: required}});
     }
 
     async findById(id: UserId): Promise<User | null> {

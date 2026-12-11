@@ -1,102 +1,115 @@
 import {Injectable} from '@nestjs/common';
 import {ApplicationService, Command} from '@application/@shared/application.service';
 import {SignInDto} from '@application/auth/dtos';
+import {LoginAttempts} from '@application/auth/services/login-attempts';
+import {createRefreshToken} from '@application/auth/services/refresh-token';
+import {SessionAccess} from '@application/auth/services/session-access';
 import {UnauthenticatedActor} from '@domain/@shared/actor';
 import {AccessDeniedException, AccessDeniedReason} from '@domain/@shared/exceptions';
-import {GlobalRole} from '@domain/auth';
-import {ClinicMemberRepository} from '@domain/clinic-member/clinic-member.repository';
-import {ClinicMemberId} from '@domain/clinic-member/entities';
+import {AtomicExecutor} from '@domain/@shared/repository';
+import {UserSession} from '@domain/auth/entities/user-session';
+import {UserSessionRepository} from '@domain/auth/user-session.repository';
+import type {ClinicMemberId} from '@domain/clinic-member/entities';
 import {EventDispatcher} from '@domain/event';
-import {Token, TokenClinicMember, TokenProvider, TokenScope} from '@domain/user/token';
+import type {Token} from '@domain/user/token';
 import {UserRepository} from '@domain/user/user.repository';
+import {EnvConfigService} from '@infrastructure/config';
 
-type SignInResponse = {
+type SignInInput = SignInDto & {userAgent?: string | null};
+
+export type SessionCredentials = {
     token: Token;
-    clinicMemberId: ClinicMemberId | undefined;
+    refresh: {value: string; expiresAt: Date};
+    clinicMemberId: ClinicMemberId | null;
 };
 
 @Injectable()
-export class SignInService implements ApplicationService<SignInDto, SignInResponse, UnauthenticatedActor> {
+export class SignInService implements ApplicationService<SignInInput, SessionCredentials, UnauthenticatedActor> {
     constructor(
         private readonly userRepository: UserRepository,
-        private readonly clinicMemberRepository: ClinicMemberRepository,
-        private readonly tokenProvider: TokenProvider,
+        private readonly sessions: UserSessionRepository,
+        private readonly sessionAccess: SessionAccess,
+        private readonly attempts: LoginAttempts,
+        private readonly config: EnvConfigService,
+        private readonly atomicExecutor: AtomicExecutor,
         private readonly eventDispatcher: EventDispatcher
     ) {}
 
-    async execute({actor, payload}: Command<SignInDto, UnauthenticatedActor>): Promise<SignInResponse> {
+    async execute({actor, payload}: Command<SignInInput, UnauthenticatedActor>): Promise<SessionCredentials> {
         const {username, password} = payload;
+        const {ip} = actor;
+        const account = await this.userRepository.findByUsername(username);
 
-        const user = await this.userRepository.findByUsername(username);
-
-        if (user === null) {
-            throw new AccessDeniedException(
-                `No user found with username "${username}".`,
-                AccessDeniedReason.UNKNOWN_USER
-            );
+        if (account === null) {
+            this.attempts.checkPair(username, ip);
+            this.attempts.recordFailure(username, ip);
+            throw new AccessDeniedException('Incorrect username or password.', AccessDeniedReason.UNKNOWN_USER);
         }
 
-        if (user.clinicMembers.length === 0 && user.globalRole === GlobalRole.NONE) {
-            throw new AccessDeniedException(
-                `The user "${username}" is not allowed to access the system.`,
-                AccessDeniedReason.NOT_ALLOWED
-            );
-        }
+        const result = await this.atomicExecutor.runAtomically(async () => {
+            await this.userRepository.lockForAuthChange(account.id);
+            const user = await this.userRepository.findById(account.id);
 
-        await user.signIn(password);
-
-        // Resolve the full {clinicMemberId, clinicId} payload for each membership.
-        // If a ClinicMember row was deleted out from under the User aggregate,
-        // drop it silently from the JWT instead of failing sign-in. Support accesses stay out:
-        // a global user enters a clinic only explicitly, through the audited support flow.
-        const clinicMembers: TokenClinicMember[] = [];
-
-        for (const memberId of user.clinicMembers) {
-            const member = await this.clinicMemberRepository.findById(memberId);
-
-            if (member !== null && !member.supportAccess) {
-                clinicMembers.push({
-                    clinicMemberId: member.id,
-                    clinicId: member.clinicId,
-                });
+            if (user === null || !user.username.equals(username)) {
+                throw new AccessDeniedException('Incorrect username or password.', AccessDeniedReason.UNKNOWN_USER);
             }
-        }
 
-        const selectedMemberId = this.getAccessClinicMember(
-            clinicMembers.map(({clinicMemberId}) => clinicMemberId),
-            payload.clinicMemberId
-        );
+            const credentialVersion = user.password.fingerprint();
 
-        const token = await this.tokenProvider.issue(user.id, {
-            scope: [TokenScope.AUTH],
-            clinicMembers,
-            clinicMemberId: selectedMemberId,
+            if (await this.userRepository.isPasswordResetRequired(user.id)) return resetRequired();
+            this.attempts.checkPair(username, ip, credentialVersion);
+
+            try {
+                await user.signIn(password);
+            } catch (error) {
+                if (!(error instanceof AccessDeniedException) || error.reason !== AccessDeniedReason.BAD_CREDENTIALS) {
+                    throw error;
+                }
+
+                if (this.attempts.recordFailure(username, ip, credentialVersion)) {
+                    await this.userRepository.setPasswordResetRequired(user.id, true);
+
+                    return resetRequired();
+                }
+
+                return error;
+            }
+
+            const access = await this.sessionAccess.resolve(user, payload.clinicMemberId);
+
+            if (!access.allowed) {
+                throw new AccessDeniedException(
+                    'The user is not allowed to access the system.',
+                    AccessDeniedReason.NOT_ALLOWED
+                );
+            }
+
+            this.attempts.clearPair(username, ip, credentialVersion);
+
+            const session = UserSession.create(user.id, ip, payload.userAgent ?? null, this.config.auth.refreshTtl);
+            const refresh = createRefreshToken();
+            const token = await this.sessionAccess.issue(user, session.props.id, access);
+
+            await this.sessions.create(session, refresh.hash);
+
+            this.eventDispatcher.dispatch({...actor, userId: user.id}, user);
+
+            return {
+                token,
+                refresh: {value: refresh.value, expiresAt: session.props.expiresAt},
+                clinicMemberId: access.selected?.id ?? null,
+            };
         });
 
-        this.eventDispatcher.dispatch({...actor, userId: user.id}, user);
+        if (result instanceof AccessDeniedException) throw result;
 
-        return {
-            token,
-            clinicMemberId: selectedMemberId,
-        };
+        return result;
     }
+}
 
-    /**
-     * Picks which ClinicMember the new session is scoped to.
-     *
-     * Only memberships that still exist (the ones placed in the token) can be selected,
-     * otherwise the session cookie would point at a member the token does not contain.
-     * If the caller asked for a specific membership and the user has access to it,
-     * use that one. Otherwise fall back to the first membership the user has.
-     */
-    private getAccessClinicMember(
-        availableMemberIds: ClinicMemberId[],
-        clinicMemberId?: ClinicMemberId | null
-    ): ClinicMemberId | undefined {
-        if (clinicMemberId != null && availableMemberIds.some((id) => id.equals(clinicMemberId))) {
-            return clinicMemberId;
-        }
-
-        return availableMemberIds.at(0);
-    }
+function resetRequired(): AccessDeniedException {
+    return new AccessDeniedException(
+        'Reset your password to sign in again.',
+        AccessDeniedReason.PASSWORD_RESET_REQUIRED
+    );
 }

@@ -1,6 +1,7 @@
 import {QueryClient, QueryClientProvider} from '@tanstack/react-query';
 import {RouterProvider, createRouter} from '@tanstack/react-router';
 import {Toaster} from '@/components/ui/componentes/sonner';
+import {installSessionRefresh} from '@/lib/session-refresh';
 import {AppLoader} from '@/views/components/AppLoader';
 import {QueryErrorHandler} from '@/views/components/QueryErrorHandler';
 import {ThemeProvider} from '@/views/components/ThemeProvider';
@@ -31,6 +32,17 @@ export const router = createRouter({
     defaultErrorComponent: ({error, reset}) => <ErrorPage error={error} reset={reset} />,
     defaultNotFoundComponent: () => <NotFoundPage />,
 });
+
+const disposeSessionRefresh = installSessionRefresh(() => {
+    const {pathname} = window.location;
+    useAppStore.getState().setAuth(false);
+    queryClient.clear();
+
+    const loginPath = pathname === '/auth/login' ? pathname : `/auth/login?redirect=${encodeURIComponent(pathname)}`;
+    window.location.replace(loginPath);
+});
+
+import.meta.hot?.dispose(disposeSessionRefresh);
 
 declare module '@tanstack/react-router' {
     interface Register {
