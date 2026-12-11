@@ -3281,6 +3281,16 @@
             }
           }
         ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/FinishAttendanceDto"
+              }
+            }
+          }
+        },
         "responses": {
           "200": {
             "description": "",
@@ -3365,6 +3375,124 @@
         },
         "tags": [
           "Attendance"
+        ]
+      }
+    },
+    "/api/v1/reception-tasks": {
+      "get": {
+        "operationId": "listReceptionTasks",
+        "parameters": [
+          {
+            "name": "status",
+            "required": true,
+            "in": "query",
+            "schema": {
+              "default": "open",
+              "type": "string",
+              "enum": [
+                "open",
+                "resolved"
+              ]
+            }
+          },
+          {
+            "name": "dueUntil",
+            "required": true,
+            "in": "query",
+            "description": "Only tasks due until this date (inclusive) or without a due date",
+            "schema": {
+              "nullable": true,
+              "type": "string"
+            }
+          },
+          {
+            "name": "limit",
+            "required": true,
+            "in": "query",
+            "schema": {
+              "minimum": 1,
+              "maximum": 200,
+              "default": 100,
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ReceptionTaskList"
+                }
+              }
+            }
+          }
+        },
+        "tags": [
+          "Reception tasks"
+        ]
+      }
+    },
+    "/api/v1/reception-tasks/{id}/done": {
+      "post": {
+        "operationId": "completeReceptionTask",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "format": "uuid",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Task done. Completing a done task changes nothing.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ReceptionTask"
+                }
+              }
+            }
+          }
+        },
+        "tags": [
+          "Reception tasks"
+        ]
+      }
+    },
+    "/api/v1/reception-tasks/{id}/cancel": {
+      "post": {
+        "operationId": "cancelReceptionTask",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "format": "uuid",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ReceptionTask"
+                }
+              }
+            }
+          }
+        },
+        "tags": [
+          "Reception tasks"
         ]
       }
     },
@@ -16493,6 +16621,49 @@
           "reason"
         ]
       },
+      "FinishAttendanceDto": {
+        "type": "object",
+        "properties": {
+          "outcome": {
+            "type": "object",
+            "nullable": true,
+            "properties": {
+              "type": {
+                "type": "string",
+                "enum": [
+                  "RELEASE",
+                  "RETURN",
+                  "REFERRAL"
+                ],
+                "description": "RELEASE = nothing to schedule; RETURN = book a return; REFERRAL = arrange a referral"
+              },
+              "returnInDays": {
+                "type": "integer",
+                "nullable": true,
+                "minimum": 1,
+                "maximum": 365,
+                "description": "Required when type is RETURN: book the return within this many days"
+              },
+              "referralTo": {
+                "type": "string",
+                "nullable": true,
+                "maxLength": 250,
+                "description": "Required when type is REFERRAL: specialty or service to refer the patient to"
+              },
+              "message": {
+                "type": "string",
+                "nullable": true,
+                "maxLength": 500,
+                "description": "Optional note for the reception"
+              }
+            },
+            "required": [
+              "type"
+            ],
+            "description": "What the reception must do next. Omit to only finish the visit."
+          }
+        }
+      },
       "AppointmentTriage": {
         "type": "object",
         "properties": {
@@ -16618,6 +16789,133 @@
         },
         "required": [
           "release"
+        ]
+      },
+      "ReceptionTaskKind": {
+        "type": "string",
+        "enum": [
+          "SCHEDULE_RETURN",
+          "COLLECT_PAYMENT",
+          "REFERRAL",
+          "MESSAGE"
+        ]
+      },
+      "ReceptionTaskResolution": {
+        "type": "string",
+        "enum": [
+          "DONE",
+          "AUTO_DONE",
+          "CANCELLED"
+        ]
+      },
+      "ReceptionTask": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "kind": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/ReceptionTaskKind"
+              }
+            ]
+          },
+          "patientId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "patientName": {
+            "type": "string"
+          },
+          "appointmentId": {
+            "type": "string",
+            "format": "uuid",
+            "nullable": true
+          },
+          "appointmentStartAt": {
+            "type": "string",
+            "format": "date-time",
+            "nullable": true
+          },
+          "attendedByMemberId": {
+            "type": "string",
+            "format": "uuid",
+            "nullable": true
+          },
+          "attendedByName": {
+            "type": "string",
+            "nullable": true
+          },
+          "detail": {
+            "type": "string",
+            "nullable": true,
+            "description": "Where to refer the patient (REFERRAL)"
+          },
+          "note": {
+            "type": "string",
+            "nullable": true,
+            "description": "Note from the professional"
+          },
+          "dueDate": {
+            "type": "string",
+            "format": "date",
+            "nullable": true
+          },
+          "amountCents": {
+            "type": "number",
+            "nullable": true,
+            "description": "Pending amount (COLLECT_PAYMENT)"
+          },
+          "resolution": {
+            "nullable": true,
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/ReceptionTaskResolution"
+              }
+            ]
+          },
+          "resolvedAt": {
+            "type": "string",
+            "format": "date-time",
+            "nullable": true
+          },
+          "createdAt": {
+            "type": "string",
+            "format": "date-time"
+          }
+        },
+        "required": [
+          "id",
+          "kind",
+          "patientId",
+          "patientName",
+          "appointmentId",
+          "appointmentStartAt",
+          "attendedByMemberId",
+          "attendedByName",
+          "detail",
+          "note",
+          "dueDate",
+          "amountCents",
+          "resolution",
+          "resolvedAt",
+          "createdAt"
+        ]
+      },
+      "ReceptionTaskList": {
+        "type": "object",
+        "properties": {
+          "items": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/ReceptionTask"
+            }
+          }
+        },
+        "required": [
+          "items"
         ]
       },
       "CreateAppointmentDto": {

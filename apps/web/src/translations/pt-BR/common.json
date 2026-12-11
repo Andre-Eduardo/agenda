@@ -884,7 +884,42 @@
     "leftDescription": "Registre que {{name}} foi embora sem ser atendido. Isso não conta como falta.",
     "leftReason": "Motivo (opcional)",
     "leftHint": "Ex.: não quis esperar, passou mal, precisou sair.",
-    "leftConfirm": "Registrar"
+    "leftConfirm": "Registrar",
+    "outcome": {
+      "label": "Desfecho",
+      "release": "Liberar",
+      "return": "Retorno",
+      "referral": "Encaminhar",
+      "returnInDays": "Retorno em quantos dias",
+      "days_one": "{{count}} dia",
+      "days_other": "{{count}} dias",
+      "referralTo": "Encaminhar para",
+      "message": "Recado para a recepção (opcional)",
+      "messageHint": "A recepção recebe o recado na lista de pendências.",
+      "daysRequired": "Informe um prazo de 1 a 365 dias.",
+      "referralRequired": "Informe para onde encaminhar."
+    }
+  },
+  "receptionTasks": {
+    "title": "Pendências",
+    "subtitle": "O que fazer depois do atendimento: retornos, cobranças, encaminhamentos e recados.",
+    "empty": "Nenhuma pendência agora.",
+    "loadError": "Não foi possível carregar as pendências.",
+    "actionError": "Não foi possível concluir a ação. A lista foi atualizada.",
+    "doneToast": "Pendência concluída.",
+    "cancelledToast": "Pendência cancelada.",
+    "dueOn": "até {{date}}",
+    "bookReturn": "Agendar retorno",
+    "openPayment": "Registrar pagamento",
+    "done": "Concluir",
+    "cancelLabel": "Cancelar pendência de {{name}}",
+    "returnUnavailable": "Não foi possível abrir a consulta de origem.",
+    "kind": {
+      "SCHEDULE_RETURN": "Agendar retorno",
+      "COLLECT_PAYMENT": "Cobrar",
+      "REFERRAL": "Encaminhar",
+      "MESSAGE": "Recado"
+    }
   },
   "agenda": {
     "openCalendar": "Ver calendário",

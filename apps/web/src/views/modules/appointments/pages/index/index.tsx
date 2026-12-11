@@ -1,6 +1,7 @@
 import {useCallback, useEffect, useMemo, useState, type ReactNode} from 'react';
 import type {Appointment, AppointmentStatus, Patient} from '@agenda-app/client';
 import {
+    getListReceptionTasksQueryKey,
     useGetClinic,
     useGetCurrentClinicMember,
     useListManageableProfessionals,
@@ -26,6 +27,7 @@ import {
     EditAppointmentDialog,
     NewAppointmentDialog,
     RecordFollowUpDialog,
+    TaskReturnDialog,
 } from '../../components/AppointmentDialogs';
 import {ProcedureColorDot} from '../../components/ProcedureFields';
 import {
@@ -48,6 +50,8 @@ interface AgendaSearch {
     date?: string;
     appointmentId?: string;
     followUpFromRecordId?: string;
+    /** Agendar o retorno desta consulta (pendência da recepção). */
+    returnFor?: string;
 }
 
 const DATE_PATTERN = /^\d{4}-\d{2}-\d{2}$/;
@@ -63,6 +67,7 @@ export const Route = createFileRoute('/_stackedLayout/appointments')({
         date: dateParam(search.date),
         appointmentId: typeof search.appointmentId === 'string' ? search.appointmentId : undefined,
         followUpFromRecordId: typeof search.followUpFromRecordId === 'string' ? search.followUpFromRecordId : undefined,
+        returnFor: typeof search.returnFor === 'string' ? search.returnFor : undefined,
     }),
     component: AgendaTablePage,
 });
@@ -520,7 +525,19 @@ export function AgendaTablePage() {
                     onDismiss={() => void navigate({to: '/appointments', search: keepFilters, replace: true})}
                 />
             )}
-            {newAppt && !search.followUpFromRecordId && (
+            {search.returnFor && (
+                <TaskReturnDialog
+                    key={search.returnFor}
+                    appointmentId={search.returnFor}
+                    date={search.date}
+                    onDismiss={() => void navigate({to: '/reception'})}
+                    onSaved={() => {
+                        void queryClient.invalidateQueries({queryKey: getListReceptionTasksQueryKey()});
+                        void navigate({to: '/reception'});
+                    }}
+                />
+            )}
+            {newAppt && !search.followUpFromRecordId && !search.returnFor && (
                 <NewAppointmentDialog
                     prefill={typeof newAppt === 'object' ? newAppt : null}
                     defaultMemberId={professionalId || (professionals[0]?.id ?? '')}

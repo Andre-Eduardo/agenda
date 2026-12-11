@@ -884,7 +884,42 @@
     "leftDescription": "Registre que {{name}} se fue sin ser atendido. No cuenta como inasistencia.",
     "leftReason": "Motivo (opcional)",
     "leftHint": "Ej.: no quiso esperar, se sintió mal, tuvo que irse.",
-    "leftConfirm": "Registrar"
+    "leftConfirm": "Registrar",
+    "outcome": {
+      "label": "Resultado",
+      "release": "Liberar",
+      "return": "Retorno",
+      "referral": "Derivar",
+      "returnInDays": "Retorno en cuántos días",
+      "days_one": "{{count}} día",
+      "days_other": "{{count}} días",
+      "referralTo": "Derivar a",
+      "message": "Mensaje para la recepción (opcional)",
+      "messageHint": "La recepción recibe el mensaje en la lista de pendientes.",
+      "daysRequired": "Indique de 1 a 365 días.",
+      "referralRequired": "Indique a dónde derivar."
+    }
+  },
+  "receptionTasks": {
+    "title": "Pendientes",
+    "subtitle": "Qué hacer después de la atención: retornos, cobros, derivaciones y mensajes.",
+    "empty": "No hay pendientes ahora.",
+    "loadError": "No se pudieron cargar los pendientes.",
+    "actionError": "No se pudo completar la acción. La lista se actualizó.",
+    "doneToast": "Pendiente completado.",
+    "cancelledToast": "Pendiente cancelado.",
+    "dueOn": "hasta {{date}}",
+    "bookReturn": "Agendar retorno",
+    "openPayment": "Registrar pago",
+    "done": "Completar",
+    "cancelLabel": "Cancelar pendiente de {{name}}",
+    "returnUnavailable": "No se pudo abrir la consulta de origen.",
+    "kind": {
+      "SCHEDULE_RETURN": "Agendar retorno",
+      "COLLECT_PAYMENT": "Cobrar",
+      "REFERRAL": "Derivar",
+      "MESSAGE": "Mensaje"
+    }
   },
   "agenda": {
     "openCalendar": "Ver calendario",

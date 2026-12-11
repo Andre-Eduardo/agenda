@@ -26,7 +26,13 @@ import {HttpResponse, http} from 'msw';
 import type {RequestHandlerOptions} from 'msw';
 import {apiClient} from '../api-client';
 import type {ErrorType} from '../api-client';
-import type {CallAttendanceDto, ListAttendanceParams, MarkAttendanceLeftDto, SaveTriageDto} from '../models';
+import type {
+    CallAttendanceDto,
+    FinishAttendanceDto,
+    ListAttendanceParams,
+    MarkAttendanceLeftDto,
+    SaveTriageDto,
+} from '../models';
 import {AppointmentPaymentStatus, AttendanceStatus, ProcedureColor, ProcedureModality} from '../models';
 import type {Appointment, AppointmentTriage, AttendanceCallResult, AttendanceQueue} from '../models';
 
@@ -448,14 +454,38 @@ export const useMarkAttendanceLeft = <TError = ErrorType<unknown>, TContext = un
     return useMutation(mutationOptions, queryClient);
 };
 
-export const finishAttendance = (id: string, options?: SecondParameter<typeof apiClient>, signal?: AbortSignal) => {
-    return apiClient<Appointment>({url: `/api/v1/attendance/${id}/finish`, method: 'POST', signal}, options);
+export const finishAttendance = (
+    id: string,
+    finishAttendanceDto: FinishAttendanceDto,
+    options?: SecondParameter<typeof apiClient>,
+    signal?: AbortSignal
+) => {
+    return apiClient<Appointment>(
+        {
+            url: `/api/v1/attendance/${id}/finish`,
+            method: 'POST',
+            headers: {'Content-Type': 'application/json'},
+            data: finishAttendanceDto,
+            signal,
+        },
+        options
+    );
 };
 
 export const getFinishAttendanceMutationOptions = <TError = ErrorType<unknown>, TContext = unknown>(options?: {
-    mutation?: UseMutationOptions<Awaited<ReturnType<typeof finishAttendance>>, TError, {id: string}, TContext>;
+    mutation?: UseMutationOptions<
+        Awaited<ReturnType<typeof finishAttendance>>,
+        TError,
+        {id: string; data: FinishAttendanceDto},
+        TContext
+    >;
     request?: SecondParameter<typeof apiClient>;
-}): UseMutationOptions<Awaited<ReturnType<typeof finishAttendance>>, TError, {id: string}, TContext> => {
+}): UseMutationOptions<
+    Awaited<ReturnType<typeof finishAttendance>>,
+    TError,
+    {id: string; data: FinishAttendanceDto},
+    TContext
+> => {
     const mutationKey = ['finishAttendance'];
     const {mutation: mutationOptions, request: requestOptions} = options
         ? options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey
@@ -463,26 +493,39 @@ export const getFinishAttendanceMutationOptions = <TError = ErrorType<unknown>, 
             : {...options, mutation: {...options.mutation, mutationKey}}
         : {mutation: {mutationKey}, request: undefined};
 
-    const mutationFn: MutationFunction<Awaited<ReturnType<typeof finishAttendance>>, {id: string}> = (props) => {
-        const {id} = props ?? {};
+    const mutationFn: MutationFunction<
+        Awaited<ReturnType<typeof finishAttendance>>,
+        {id: string; data: FinishAttendanceDto}
+    > = (props) => {
+        const {id, data} = props ?? {};
 
-        return finishAttendance(id, requestOptions);
+        return finishAttendance(id, data, requestOptions);
     };
 
     return {mutationFn, ...mutationOptions};
 };
 
 export type FinishAttendanceMutationResult = NonNullable<Awaited<ReturnType<typeof finishAttendance>>>;
-
+export type FinishAttendanceMutationBody = FinishAttendanceDto;
 export type FinishAttendanceMutationError = ErrorType<unknown>;
 
 export const useFinishAttendance = <TError = ErrorType<unknown>, TContext = unknown>(
     options?: {
-        mutation?: UseMutationOptions<Awaited<ReturnType<typeof finishAttendance>>, TError, {id: string}, TContext>;
+        mutation?: UseMutationOptions<
+            Awaited<ReturnType<typeof finishAttendance>>,
+            TError,
+            {id: string; data: FinishAttendanceDto},
+            TContext
+        >;
         request?: SecondParameter<typeof apiClient>;
     },
     queryClient?: QueryClient
-): UseMutationResult<Awaited<ReturnType<typeof finishAttendance>>, TError, {id: string}, TContext> => {
+): UseMutationResult<
+    Awaited<ReturnType<typeof finishAttendance>>,
+    TError,
+    {id: string; data: FinishAttendanceDto},
+    TContext
+> => {
     const mutationOptions = getFinishAttendanceMutationOptions(options);
 
     return useMutation(mutationOptions, queryClient);

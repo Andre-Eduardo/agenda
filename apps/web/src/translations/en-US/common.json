@@ -884,7 +884,42 @@
     "leftDescription": "Record that {{name}} left without being seen. This is not counted as a no-show.",
     "leftReason": "Reason (optional)",
     "leftHint": "E.g.: did not want to wait, felt unwell, had to leave.",
-    "leftConfirm": "Record"
+    "leftConfirm": "Record",
+    "outcome": {
+      "label": "Outcome",
+      "release": "Release",
+      "return": "Return",
+      "referral": "Refer",
+      "returnInDays": "Return in how many days",
+      "days_one": "{{count}} day",
+      "days_other": "{{count}} days",
+      "referralTo": "Refer to",
+      "message": "Note for the reception (optional)",
+      "messageHint": "The reception gets the note in the to-do list.",
+      "daysRequired": "Enter 1 to 365 days.",
+      "referralRequired": "Enter where to refer the patient."
+    }
+  },
+  "receptionTasks": {
+    "title": "To-do",
+    "subtitle": "What to do after the visit: returns, payments, referrals and notes.",
+    "empty": "Nothing to do right now.",
+    "loadError": "Could not load the to-do list.",
+    "actionError": "Could not complete the action. The list was refreshed.",
+    "doneToast": "Task done.",
+    "cancelledToast": "Task cancelled.",
+    "dueOn": "by {{date}}",
+    "bookReturn": "Book return",
+    "openPayment": "Register payment",
+    "done": "Done",
+    "cancelLabel": "Cancel task for {{name}}",
+    "returnUnavailable": "Could not open the original visit.",
+    "kind": {
+      "SCHEDULE_RETURN": "Book return",
+      "COLLECT_PAYMENT": "Collect",
+      "REFERRAL": "Refer",
+      "MESSAGE": "Note"
+    }
   },
   "agenda": {
     "openCalendar": "Open calendar",

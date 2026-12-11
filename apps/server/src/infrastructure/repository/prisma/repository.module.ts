@@ -55,6 +55,7 @@ import {ProfessionalAgendaAccessRepository} from '@domain/professional-agenda-ac
 import {MemberBlockRepository} from '@domain/professional/member-block.repository';
 import {ProfessionalRepository} from '@domain/professional/professional.repository';
 import {WorkingHoursRepository} from '@domain/professional/working-hours.repository';
+import {ReceptionTaskRepository} from '@domain/reception-task/reception-task.repository';
 import {ImportedDocumentRepository} from '@domain/record/imported-document.repository';
 import {RecordAmendmentRepository} from '@domain/record/record-amendment.repository';
 import {RecordRepository} from '@domain/record/record.repository';
@@ -116,6 +117,7 @@ import {PrismaProvider} from '@infrastructure/repository/prisma/prisma.provider'
 import {ProcedurePrismaRepository} from '@infrastructure/repository/procedure.prisma.repository';
 import {ProfessionalAgendaAccessPrismaRepository} from '@infrastructure/repository/professional-agenda-access.prisma.repository';
 import {ProfessionalPrismaRepository} from '@infrastructure/repository/professional.prisma.repository';
+import {ReceptionTaskPrismaRepository} from '@infrastructure/repository/reception-task.prisma.repository';
 import {RecordAmendmentPrismaRepository} from '@infrastructure/repository/record-amendment.prisma.repository';
 import {RecordPrismaRepository} from '@infrastructure/repository/record.prisma.repository';
 import {RoomPrismaRepository} from '@infrastructure/repository/room.prisma.repository';
@@ -170,6 +172,7 @@ const repositories: Provider[] = [
     {provide: WorkingHoursRepository, useClass: WorkingHoursPrismaRepository},
     {provide: MemberBlockRepository, useClass: MemberBlockPrismaRepository},
     {provide: RoomRepository, useClass: RoomPrismaRepository},
+    {provide: ReceptionTaskRepository, useClass: ReceptionTaskPrismaRepository},
     {provide: ClinicLicenseRepository, useClass: ClinicLicensePrismaRepository},
     // Clinical
     {provide: RecordRepository, useClass: RecordPrismaRepository},

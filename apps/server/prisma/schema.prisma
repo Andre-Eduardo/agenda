@@ -173,6 +173,7 @@ model Clinic {
   cashiers                  Cashier[]
   financialCategories       FinancialCategory[]
   cardFeeRules              CardFeeRule[]
+  receptionTasks            ReceptionTask[]
   cardReceivables           CardReceivable[]
   payoutRules               PayoutRule[]
   professionalPayouts       ProfessionalPayout[]
@@ -529,6 +530,7 @@ model Patient {
   patientPackages                PatientPackage[]
   insuranceEnrollments           PatientInsuranceEnrollment[]
   subscriptions                  PatientSubscription[]
+  receptionTasks                 ReceptionTask[]
 
   @@unique([documentId, clinicId], name: "patient_document_clinic_unique")
   @@index([clinicId], name: "patient_clinic_idx")
@@ -841,6 +843,8 @@ model Appointment {
   payment               AppointmentPayment?
   patientCallEntry      PatientCallEntry?
   triage                AppointmentTriage?
+  outcome               AttendanceOutcome?
+  receptionTasks        ReceptionTask[]
 
   @@index([clinicId], name: "appointment_clinic_idx")
   @@index([attendedByMemberId], name: "appointment_attended_by_idx")
@@ -2964,4 +2968,76 @@ model PayoutItem {
 
   @@index([payoutId], name: "payout_item_payout_idx")
   @@map("payout_item")
+}
+
+/// Desfecho registrado pelo profissional ao finalizar o atendimento (F05).
+enum AttendanceOutcomeType {
+  RELEASE
+  RETURN
+  REFERRAL
+
+  @@map("attendance_outcome_type")
+}
+
+/// Desfecho do atendimento, um por agendamento (F05). Histórico do que o profissional pediu à recepção.
+model AttendanceOutcome {
+  appointmentId      String                @id(map: "attendance_outcome_pk") @map("appointment_id") @db.Uuid
+  appointment        Appointment           @relation(fields: [appointmentId], references: [id], onDelete: Cascade)
+  clinicId           String                @map("clinic_id") @db.Uuid
+  type               AttendanceOutcomeType
+  returnInDays       Int?                  @map("return_in_days")
+  referralTo         String?               @map("referral_to") @db.VarChar(250)
+  message            String?               @db.VarChar(500)
+  recordedByMemberId String                @map("recorded_by_member_id") @db.Uuid
+  recordedAt         DateTime              @map("recorded_at")
+
+  @@map("attendance_outcome")
+}
+
+enum ReceptionTaskKind {
+  SCHEDULE_RETURN
+  COLLECT_PAYMENT
+  REFERRAL
+  MESSAGE
+
+  @@map("reception_task_kind")
+}
+
+enum ReceptionTaskResolution {
+  DONE
+  AUTO_DONE
+  CANCELLED
+
+  @@map("reception_task_resolution")
+}
+
+/// Pendência da recepção gerada pelo desfecho do atendimento (F05). Fecha sozinha quando o fluxo normal resolve.
+/// Uma tarefa aberta por (appointment_id, kind): índice único parcial na migration.
+model ReceptionTask {
+  id                 String                   @id(map: "reception_task_pk") @db.Uuid
+  clinicId           String                   @map("clinic_id") @db.Uuid
+  clinic             Clinic                   @relation(fields: [clinicId], references: [id])
+  patientId          String                   @map("patient_id") @db.Uuid
+  patient            Patient                  @relation(fields: [patientId], references: [id])
+  appointmentId      String?                  @map("appointment_id") @db.Uuid
+  appointment        Appointment?             @relation(fields: [appointmentId], references: [id])
+  /// Agenda de origem: decide quem da recepção vê a tarefa (mesmo escopo da fila).
+  attendedByMemberId String?                  @map("attended_by_member_id") @db.Uuid
+  kind               ReceptionTaskKind
+  /// Para quem encaminhar, quando REFERRAL.
+  detail             String?                  @db.VarChar(250)
+  /// Recado do profissional para a recepção.
+  note               String?                  @db.VarChar(500)
+  dueDate            DateTime?                @map("due_date") @db.Date
+  amountCents        Int?                     @map("amount_cents")
+  createdByMemberId  String                   @map("created_by_member_id") @db.Uuid
+  resolution         ReceptionTaskResolution?
+  resolvedAt         DateTime?                @map("resolved_at")
+  resolvedByMemberId String?                  @map("resolved_by_member_id") @db.Uuid
+  createdAt          DateTime                 @map("created_at")
+  updatedAt          DateTime                 @map("updated_at")
+
+  @@index([clinicId, resolvedAt, dueDate], map: "reception_task_open_idx")
+  @@index([appointmentId], map: "reception_task_appointment_idx")
+  @@map("reception_task")
 }

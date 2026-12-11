@@ -108,6 +108,8 @@ export interface NewAppointmentPrefill {
     start: string;
     roomId?: string | null;
     attendedByMemberId?: string;
+    /** Paciente já escolhido (ex.: retorno pedido pela pendência da recepção). */
+    patient?: Patient;
 }
 
 // ── Date helpers ──────────────────────────────────────────────────

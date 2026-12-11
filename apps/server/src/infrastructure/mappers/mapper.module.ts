@@ -49,6 +49,7 @@ import {PayoutMapper} from '@infrastructure/mappers/payout.mapper';
 import {PersonMapper} from '@infrastructure/mappers/person.mapper';
 import {ProfessionalAgendaAccessMapper} from '@infrastructure/mappers/professional-agenda-access.mapper';
 import {ProfessionalMapper} from '@infrastructure/mappers/professional.mapper';
+import {ReceptionTaskMapper} from '@infrastructure/mappers/reception-task.mapper';
 import {RecordAmendmentMapper} from '@infrastructure/mappers/record-amendment.mapper';
 import {RecordMapper} from '@infrastructure/mappers/record.mapper';
 import {RoomMapper} from '@infrastructure/mappers/room.mapper';
@@ -90,6 +91,7 @@ const mappers = [
     WorkingHoursMapper,
     MemberBlockMapper,
     RoomMapper,
+    ReceptionTaskMapper,
     ClinicLicenseMapper,
     // Clinical
     RecordMapper,
