@@ -40,6 +40,7 @@ import {
     Lock,
     Sparkles,
     TriangleAlert,
+    Hourglass,
 } from 'lucide-react';
 import {useTranslation} from 'react-i18next';
 import {AvatarInitials, avatarColorVariants} from '@/components/ui/componentes/avatar';
@@ -78,6 +79,7 @@ import {PatientAlertsSection} from '@/views/modules/patients/components/Clinical
 import {PROFILE_FIELDS} from '@/views/modules/patients/components/ClinicalData/PatientClinicalPreview';
 import {CommunicationPreferencesSection} from '@/views/modules/patients/components/CommunicationPreferencesSection';
 import {PatientPlansSection} from '@/views/modules/patients/components/PatientPlansSection';
+import {AddToWaitlistDialog} from '@/views/modules/waitlist/components/AddToWaitlistDialog';
 import {
     CONFIDENTIAL_HINT,
     CONFIDENTIAL_LABEL,
@@ -850,6 +852,8 @@ function PatientProfile({patient}: {patient: Patient}) {
     const canEditProfile = useCan({has: 'clinical-profile:update'}) && canWriteClinicalData;
     const canReadAlerts = useCan({has: 'patient-alert:view'}) && canReadClinicalData;
     const [profileDialogOpen, setProfileDialogOpen] = useState(false);
+    const canManageWaitlist = useCan({has: 'waitlist:manage'});
+    const [waitlistDialogOpen, setWaitlistDialogOpen] = useState(false);
     const clinicalProfile = useGetClinicalProfile(patient.id, {query: {enabled: canReadProfile}});
     const alertsQuery = useSearchPatientAlerts(
         patient.id,
@@ -966,6 +970,12 @@ function PatientProfile({patient}: {patient: Patient}) {
                             <Pencil className={icon4} />
                             Editar cadastro
                         </Button>
+                        {canManageWaitlist && (
+                            <Button variant="outline" size="sm" onClick={() => setWaitlistDialogOpen(true)}>
+                                <Hourglass className={icon4} />
+                                {t('waitlist.addButton')}
+                            </Button>
+                        )}
                         <MoreMenu />
                     </>
                 }
@@ -1123,6 +1133,14 @@ function PatientProfile({patient}: {patient: Patient}) {
                     patientId={patient.id}
                     profile={clinicalProfile.data}
                     onClose={() => setProfileDialogOpen(false)}
+                />
+            )}
+
+            {waitlistDialogOpen && (
+                <AddToWaitlistDialog
+                    patientId={patient.id}
+                    patientName={patient.name}
+                    onClose={() => setWaitlistDialogOpen(false)}
                 />
             )}
 

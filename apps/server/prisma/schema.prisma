@@ -208,6 +208,8 @@ model Clinic {
   cardFeeRules              CardFeeRule[]
   receptionTasks            ReceptionTask[]
   recoveryActions           RecoveryAction[]
+  waitlistEntries           WaitlistEntry[]
+  waitlistOffers            WaitlistOffer[]
   cardReceivables           CardReceivable[]
   payoutRules               PayoutRule[]
   professionalPayouts       ProfessionalPayout[]
@@ -597,6 +599,8 @@ model Patient {
   subscriptions                  PatientSubscription[]
   receptionTasks                 ReceptionTask[]
   recoveryActions                RecoveryAction[]
+  waitlistEntries                WaitlistEntry[]
+  waitlistOffers                 WaitlistOffer[]
 
   appointmentSeries AppointmentSeries[]
 
@@ -946,6 +950,7 @@ model Appointment {
   outcome               AttendanceOutcome?
   receptionTasks        ReceptionTask[]
   recoveryActions       RecoveryAction[]
+  waitlistOffers        WaitlistOffer[]
   /// Série de sessões de que a consulta faz parte (F18).
   seriesId              String?               @map("series_id") @db.Uuid
   series                AppointmentSeries?    @relation(fields: [seriesId], references: [id], onDelete: SetNull)
@@ -3273,4 +3278,99 @@ model RecoveryAction {
   @@index([clinicId, patientId, createdAt], map: "recovery_action_patient_idx")
   @@index([appointmentId], map: "recovery_action_appointment_idx")
   @@map("recovery_action")
+}
+
+/// Lista de espera (F09).
+enum WaitlistStatus {
+  ACTIVE
+  OFFERED
+  BOOKED
+  REMOVED
+
+  @@map("waitlist_status")
+}
+
+enum DayPeriod {
+  MORNING
+  AFTERNOON
+  EVENING
+
+  @@map("day_period")
+}
+
+enum WaitlistOfferOutcome {
+  PENDING
+  ACCEPTED
+  DECLINED
+  EXPIRED
+
+  @@map("waitlist_offer_outcome")
+}
+
+enum WaitlistOfferChannel {
+  WHATSAPP
+  SMS
+  EMAIL
+
+  @@map("waitlist_offer_channel")
+}
+
+/// Paciente esperando um horário (F09).
+model WaitlistEntry {
+  id                   String          @id(map: "waitlist_entry_pk") @db.Uuid
+  clinicId             String          @map("clinic_id") @db.Uuid
+  clinic               Clinic          @relation(fields: [clinicId], references: [id])
+  patientId            String          @map("patient_id") @db.Uuid
+  patient              Patient         @relation(fields: [patientId], references: [id])
+  /// Profissional desejado; null = qualquer um.
+  professionalMemberId String?         @map("professional_member_id") @db.Uuid
+  procedureId          String?         @map("procedure_id") @db.Uuid
+  /// Dias da semana aceitos (0 = domingo); vazio = qualquer dia.
+  weekdays             Int[]
+  periods              DayPeriod[]
+  /// Não oferecer antes deste dia (dia local).
+  earliestDate         DateTime?       @map("earliest_date") @db.Date
+  note                 String?         @db.VarChar(500)
+  status               WaitlistStatus
+  createdByMemberId    String          @map("created_by_member_id") @db.Uuid
+  createdAt            DateTime        @map("created_at")
+  updatedAt            DateTime        @map("updated_at")
+  offers               WaitlistOffer[]
+
+  @@index([clinicId, status, professionalMemberId], map: "waitlist_entry_status_idx")
+  @@index([patientId], map: "waitlist_entry_patient_idx")
+  @@map("waitlist_entry")
+}
+
+/// Oferta de um horário liberado a quem está na lista de espera (F09).
+model WaitlistOffer {
+  id                  String               @id(map: "waitlist_offer_pk") @db.Uuid
+  clinicId            String               @map("clinic_id") @db.Uuid
+  clinic              Clinic               @relation(fields: [clinicId], references: [id])
+  entryId             String               @map("entry_id") @db.Uuid
+  entry               WaitlistEntry        @relation(fields: [entryId], references: [id])
+  patientId           String               @map("patient_id") @db.Uuid
+  patient             Patient              @relation(fields: [patientId], references: [id])
+  /// Profissional do horário oferecido.
+  memberId            String               @map("member_id") @db.Uuid
+  slotStart           DateTime             @map("slot_start")
+  slotEnd             DateTime             @map("slot_end")
+  procedureId         String?              @map("procedure_id") @db.Uuid
+  /// Consulta cancelada que liberou o horário.
+  sourceAppointmentId String?              @map("source_appointment_id") @db.Uuid
+  channel             WaitlistOfferChannel
+  providerMessageId   String?              @map("provider_message_id")
+  sentAt              DateTime             @map("sent_at")
+  sentByMemberId      String               @map("sent_by_member_id") @db.Uuid
+  outcome             WaitlistOfferOutcome
+  resolvedAt          DateTime?            @map("resolved_at")
+  /// Consulta criada quando a oferta foi aceita.
+  appointmentId       String?              @map("appointment_id") @db.Uuid
+  createdAt           DateTime             @map("created_at")
+  updatedAt           DateTime             @map("updated_at")
+  appointment         Appointment?         @relation(fields: [appointmentId], references: [id])
+
+  @@index([clinicId, memberId, slotStart], map: "waitlist_offer_slot_idx")
+  @@index([patientId, sentAt], map: "waitlist_offer_patient_sent_idx")
+  @@map("waitlist_offer")
 }

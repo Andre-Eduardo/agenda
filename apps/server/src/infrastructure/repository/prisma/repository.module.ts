@@ -66,6 +66,7 @@ import {RecordRepository} from '@domain/record/record.repository';
 import {RecoveryRepository} from '@domain/recovery/recovery.repository';
 import {RoomRepository} from '@domain/room/room.repository';
 import {UserRepository} from '@domain/user/user.repository';
+import {WaitlistRepository} from '@domain/waitlist/waitlist.repository';
 import {MapperModule} from '@infrastructure/mappers';
 import {AgentProposalPrismaRepository} from '@infrastructure/repository/agent-proposal.prisma.repository';
 import {AiAgentProfilePrismaRepository} from '@infrastructure/repository/ai-agent-profile.prisma.repository';
@@ -133,6 +134,7 @@ import {RoomPrismaRepository} from '@infrastructure/repository/room.prisma.repos
 import {UploadFilePrismaRepository} from '@infrastructure/repository/upload-file.prisma.repository';
 import {UserSessionPrismaRepository} from '@infrastructure/repository/user-session.prisma.repository';
 import {UserPrismaRepository} from '@infrastructure/repository/user.prisma.repository';
+import {WaitlistPrismaRepository} from '@infrastructure/repository/waitlist.prisma.repository';
 import {WorkingHoursPrismaRepository} from '@infrastructure/repository/working-hours.prisma.repository';
 import {PrismaService} from '.';
 
@@ -188,6 +190,7 @@ const repositories: Provider[] = [
     {provide: ClinicHolidayRepository, useClass: ClinicHolidayPrismaRepository},
     {provide: DashboardRepository, useClass: DashboardPrismaRepository},
     {provide: RecoveryRepository, useClass: RecoveryPrismaRepository},
+    {provide: WaitlistRepository, useClass: WaitlistPrismaRepository},
     {provide: ClinicLicenseRepository, useClass: ClinicLicensePrismaRepository},
     // Clinical
     {provide: RecordRepository, useClass: RecordPrismaRepository},

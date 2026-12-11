@@ -59,5 +59,6 @@ import {InfrastructureModule} from '@infrastructure/infrastructure.module';
             inject: [UserRepository, ClinicMemberRepository, ClinicLicenseRepository, ClinicRepository],
         },
     ],
+    exports: [CreateAppointmentService],
 })
 export class AppointmentModule {}

@@ -66,6 +66,7 @@ import {SubscriptionModule} from '@application/subscription/subscription.module'
 import {SupportAccessModule} from '@application/support-access/support-access.module';
 import {UploadModule} from '@application/upload/upload.module';
 import {UserModule} from '@application/user/user.module';
+import {WaitlistModule} from '@application/waitlist/waitlist.module';
 import {WhatsAppConfigModule} from '@application/whatsapp-config/whatsapp-config.module';
 import {WorkingHoursModule} from '@application/working-hours/working-hours.module';
 import {AuditLogRepository} from '@domain/audit/audit-log.repository';
@@ -182,6 +183,7 @@ const guards: Provider[] = [
         HolidayModule,
         DashboardModule,
         RecoveryModule,
+        WaitlistModule,
         AppointmentSeriesModule,
         AppointmentModule,
         ProcedureModule,

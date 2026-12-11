@@ -3933,71 +3933,167 @@
         ]
       }
     },
-    "/api/v1/appointment-series/preview": {
-      "post": {
-        "operationId": "previewAppointmentSeries",
-        "parameters": [],
-        "requestBody": {
-          "required": true,
-          "content": {
-            "application/json": {
-              "schema": {
-                "$ref": "#/components/schemas/PreviewAppointmentSeriesDto"
-              }
+    "/api/v1/waitlist": {
+      "get": {
+        "operationId": "listWaitlist",
+        "parameters": [
+          {
+            "name": "status",
+            "required": true,
+            "in": "query",
+            "schema": {
+              "default": "waiting",
+              "type": "string",
+              "enum": [
+                "waiting",
+                "all"
+              ]
+            }
+          },
+          {
+            "name": "patientId",
+            "required": true,
+            "in": "query",
+            "schema": {
+              "format": "uuid",
+              "nullable": true,
+              "example": "dc5782d4-ce8e-4f95-bb0b-d1a4e130aee8",
+              "type": "string"
             }
           }
-        },
+        ],
         "responses": {
           "200": {
-            "description": "Dates of the series, each marked as ok, holiday, outside working hours, block or conflict",
+            "description": "",
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/AppointmentSeriesPreview"
+                  "$ref": "#/components/schemas/WaitlistEntryList"
                 }
               }
             }
           }
         },
         "tags": [
-          "Appointment series"
+          "Waitlist"
         ]
-      }
-    },
-    "/api/v1/appointment-series": {
+      },
       "post": {
-        "operationId": "createAppointmentSeries",
+        "operationId": "createWaitlistEntry",
         "parameters": [],
         "requestBody": {
           "required": true,
           "content": {
             "application/json": {
               "schema": {
-                "$ref": "#/components/schemas/CreateAppointmentSeriesDto"
+                "$ref": "#/components/schemas/CreateWaitlistEntryDto"
               }
             }
           }
         },
         "responses": {
           "201": {
-            "description": "All sessions created in one transaction. 409 when a session still conflicts, needs confirmation or exceeds the package credits.",
+            "description": "",
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/AppointmentSeries"
+                  "$ref": "#/components/schemas/WaitlistEntry"
                 }
               }
             }
           }
         },
         "tags": [
-          "Appointment series"
+          "Waitlist"
         ]
       }
     },
-    "/api/v1/appointment-series/{id}": {
+    "/api/v1/waitlist/openings": {
       "get": {
-        "operationId": "getAppointmentSeries",
+        "operationId": "listWaitlistOpenings",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "Slots freed by cancellations, with matching patients",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/WaitlistOpeningList"
+                }
+              }
+            }
+          }
+        },
+        "tags": [
+          "Waitlist"
+        ]
+      }
+    },
+    "/api/v1/waitlist/offers": {
+      "post": {
+        "operationId": "sendWaitlistOffers",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SendWaitlistOffersDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "One result per entry: the offer or why it was skipped",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/WaitlistOfferResultList"
+                }
+              }
+            }
+          }
+        },
+        "tags": [
+          "Waitlist"
+        ]
+      }
+    },
+    "/api/v1/waitlist/offers/{id}/accept": {
+      "post": {
+        "operationId": "acceptWaitlistOffer",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "format": "uuid",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Books the slot for the patient and expires the other offers",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/WaitlistOffer"
+                }
+              }
+            }
+          }
+        },
+        "tags": [
+          "Waitlist"
+        ]
+      }
+    },
+    "/api/v1/waitlist/offers/{id}/decline": {
+      "post": {
+        "operationId": "declineWaitlistOffer",
         "parameters": [
           {
             "name": "id",
@@ -4015,20 +4111,20 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/AppointmentSeries"
+                  "$ref": "#/components/schemas/WaitlistOffer"
                 }
               }
             }
           }
         },
         "tags": [
-          "Appointment series"
+          "Waitlist"
         ]
       }
     },
-    "/api/v1/appointment-series/{id}/cancel": {
-      "post": {
-        "operationId": "cancelAppointmentSeries",
+    "/api/v1/waitlist/{id}": {
+      "patch": {
+        "operationId": "updateWaitlistEntry",
         "parameters": [
           {
             "name": "id",
@@ -4045,25 +4141,54 @@
           "content": {
             "application/json": {
               "schema": {
-                "$ref": "#/components/schemas/CancelAppointmentSeriesDto"
+                "$ref": "#/components/schemas/UpdateWaitlistEntryDto"
               }
             }
           }
         },
         "responses": {
           "200": {
-            "description": "Cancels this session, this and the next ones, or all",
+            "description": "",
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/AppointmentSeries"
+                  "$ref": "#/components/schemas/WaitlistEntry"
                 }
               }
             }
           }
         },
         "tags": [
-          "Appointment series"
+          "Waitlist"
+        ]
+      },
+      "delete": {
+        "operationId": "removeWaitlistEntry",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "format": "uuid",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Removes the patient from the waitlist",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/WaitlistEntry"
+                }
+              }
+            }
+          }
+        },
+        "tags": [
+          "Waitlist"
         ]
       }
     },
@@ -4897,6 +5022,140 @@
         "summary": "Marks an appointment as no-show (SCHEDULED/CONFIRMED → NO_SHOW)",
         "tags": [
           "Appointment"
+        ]
+      }
+    },
+    "/api/v1/appointment-series/preview": {
+      "post": {
+        "operationId": "previewAppointmentSeries",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/PreviewAppointmentSeriesDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Dates of the series, each marked as ok, holiday, outside working hours, block or conflict",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AppointmentSeriesPreview"
+                }
+              }
+            }
+          }
+        },
+        "tags": [
+          "Appointment series"
+        ]
+      }
+    },
+    "/api/v1/appointment-series": {
+      "post": {
+        "operationId": "createAppointmentSeries",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CreateAppointmentSeriesDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "All sessions created in one transaction. 409 when a session still conflicts, needs confirmation or exceeds the package credits.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AppointmentSeries"
+                }
+              }
+            }
+          }
+        },
+        "tags": [
+          "Appointment series"
+        ]
+      }
+    },
+    "/api/v1/appointment-series/{id}": {
+      "get": {
+        "operationId": "getAppointmentSeries",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "format": "uuid",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AppointmentSeries"
+                }
+              }
+            }
+          }
+        },
+        "tags": [
+          "Appointment series"
+        ]
+      }
+    },
+    "/api/v1/appointment-series/{id}/cancel": {
+      "post": {
+        "operationId": "cancelAppointmentSeries",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "format": "uuid",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CancelAppointmentSeriesDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Cancels this session, this and the next ones, or all",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AppointmentSeries"
+                }
+              }
+            }
+          }
+        },
+        "tags": [
+          "Appointment series"
         ]
       }
     },
@@ -18933,373 +19192,24 @@
           "channel"
         ]
       },
-      "PreviewAppointmentSeriesDto": {
-        "type": "object",
-        "properties": {
-          "patientId": {
-            "type": "string",
-            "format": "uuid",
-            "example": "dc5782d4-ce8e-4f95-bb0b-d1a4e130aee8"
-          },
-          "attendedByMemberId": {
-            "type": "string",
-            "format": "uuid",
-            "example": "dc5782d4-ce8e-4f95-bb0b-d1a4e130aee8"
-          },
-          "type": {
-            "type": "string",
-            "enum": [
-              "FIRST_VISIT",
-              "RETURN",
-              "WALK_IN",
-              "TELEMEDICINE",
-              "PROCEDURE"
-            ]
-          },
-          "procedureId": {
-            "type": "string",
-            "format": "uuid",
-            "example": "dc5782d4-ce8e-4f95-bb0b-d1a4e130aee8"
-          },
-          "durationMinutes": {
-            "type": "integer",
-            "minimum": 1,
-            "maximum": 720,
-            "description": "Session length. Defaults to the procedure's duration; required without a procedure"
-          },
-          "startDate": {
-            "type": "string",
-            "pattern": "^\\d{4}-\\d{2}-\\d{2}$",
-            "description": "First possible day (YYYY-MM-DD, clinic time zone)"
-          },
-          "time": {
-            "type": "string",
-            "pattern": "^([01]\\d|2[0-3]):[0-5]\\d$",
-            "description": "Local start time (HH:mm)",
-            "example": "08:00"
-          },
-          "weekdays": {
-            "type": "array",
-            "items": {
-              "type": "integer",
-              "minimum": 0,
-              "maximum": 6
-            },
-            "minItems": 1,
-            "maxItems": 7,
-            "description": "Days of the week, 0 (Sunday) to 6 (Saturday)",
-            "example": [
-              2,
-              4
-            ]
-          },
-          "count": {
-            "type": "integer",
-            "nullable": true,
-            "minimum": 1,
-            "maximum": 60,
-            "description": "Number of sessions"
-          },
-          "until": {
-            "type": "string",
-            "nullable": true,
-            "pattern": "^\\d{4}-\\d{2}-\\d{2}$",
-            "description": "Last possible day, instead of count"
-          },
-          "skipHolidays": {
-            "type": "boolean",
-            "default": true,
-            "description": "Skip national and clinic holidays"
-          },
-          "extendOnSkip": {
-            "type": "boolean",
-            "default": true,
-            "description": "Add a session at the end for each skipped date, keeping the total"
-          },
-          "skipDates": {
-            "type": "array",
-            "items": {
-              "type": "string",
-              "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
-            },
-            "maxItems": 120,
-            "default": [],
-            "description": "Dates the user chose to skip in the preview"
-          },
-          "roomId": {
-            "type": "string",
-            "nullable": true,
-            "format": "uuid",
-            "example": "dc5782d4-ce8e-4f95-bb0b-d1a4e130aee8"
-          },
-          "note": {
-            "type": "string",
-            "nullable": true,
-            "maxLength": 2000
-          },
-          "patientPackageId": {
-            "type": "string",
-            "nullable": true,
-            "format": "uuid",
-            "description": "Package that pays the sessions",
-            "example": "dc5782d4-ce8e-4f95-bb0b-d1a4e130aee8"
-          },
-          "patientSubscriptionId": {
-            "type": "string",
-            "nullable": true,
-            "format": "uuid",
-            "description": "Subscription that covers the sessions",
-            "example": "dc5782d4-ce8e-4f95-bb0b-d1a4e130aee8"
-          }
-        },
-        "required": [
-          "patientId",
-          "attendedByMemberId",
-          "type",
-          "startDate",
-          "time",
-          "weekdays"
-        ]
-      },
-      "SeriesOccurrenceStatus": {
+      "DayPeriod": {
         "type": "string",
         "enum": [
-          "OK",
-          "HOLIDAY",
-          "OUTSIDE_WORKING_HOURS",
-          "MEMBER_BLOCK",
-          "CONFLICT",
-          "PAST",
-          "SKIPPED"
+          "MORNING",
+          "AFTERNOON",
+          "EVENING"
         ]
       },
-      "AppointmentSeriesOccurrence": {
-        "type": "object",
-        "properties": {
-          "index": {
-            "type": "number",
-            "nullable": true,
-            "description": "Session number; null when the date is skipped"
-          },
-          "date": {
-            "type": "string",
-            "format": "date"
-          },
-          "startAt": {
-            "type": "string",
-            "format": "date-time"
-          },
-          "endAt": {
-            "type": "string",
-            "format": "date-time"
-          },
-          "status": {
-            "allOf": [
-              {
-                "$ref": "#/components/schemas/SeriesOccurrenceStatus"
-              }
-            ]
-          },
-          "skipped": {
-            "type": "boolean",
-            "description": "Skipped dates do not become appointments"
-          },
-          "holidayName": {
-            "type": "string",
-            "nullable": true
-          }
-        },
-        "required": [
-          "index",
-          "date",
-          "startAt",
-          "endAt",
-          "status",
-          "skipped",
-          "holidayName"
-        ]
-      },
-      "AppointmentSeriesPreview": {
-        "type": "object",
-        "properties": {
-          "occurrences": {
-            "type": "array",
-            "items": {
-              "$ref": "#/components/schemas/AppointmentSeriesOccurrence"
-            }
-          },
-          "totalSessions": {
-            "type": "number",
-            "description": "Sessions that would be created"
-          },
-          "blockingCount": {
-            "type": "number",
-            "description": "Sessions blocked by a conflict or in the past"
-          },
-          "warningCount": {
-            "type": "number",
-            "description": "Sessions that need confirmation (holiday, outside hours, block)"
-          },
-          "packageAvailableCredits": {
-            "type": "number",
-            "nullable": true,
-            "description": "Package credits not yet reserved by other series"
-          },
-          "exceedsPackage": {
-            "type": "boolean",
-            "description": "The series has more sessions than the package credits"
-          }
-        },
-        "required": [
-          "occurrences",
-          "totalSessions",
-          "blockingCount",
-          "warningCount",
-          "packageAvailableCredits",
-          "exceedsPackage"
-        ]
-      },
-      "CreateAppointmentSeriesDto": {
-        "type": "object",
-        "properties": {
-          "patientId": {
-            "type": "string",
-            "format": "uuid",
-            "example": "dc5782d4-ce8e-4f95-bb0b-d1a4e130aee8"
-          },
-          "attendedByMemberId": {
-            "type": "string",
-            "format": "uuid",
-            "example": "dc5782d4-ce8e-4f95-bb0b-d1a4e130aee8"
-          },
-          "type": {
-            "type": "string",
-            "enum": [
-              "FIRST_VISIT",
-              "RETURN",
-              "WALK_IN",
-              "TELEMEDICINE",
-              "PROCEDURE"
-            ]
-          },
-          "procedureId": {
-            "type": "string",
-            "format": "uuid",
-            "example": "dc5782d4-ce8e-4f95-bb0b-d1a4e130aee8"
-          },
-          "durationMinutes": {
-            "type": "integer",
-            "minimum": 1,
-            "maximum": 720,
-            "description": "Session length. Defaults to the procedure's duration; required without a procedure"
-          },
-          "startDate": {
-            "type": "string",
-            "pattern": "^\\d{4}-\\d{2}-\\d{2}$",
-            "description": "First possible day (YYYY-MM-DD, clinic time zone)"
-          },
-          "time": {
-            "type": "string",
-            "pattern": "^([01]\\d|2[0-3]):[0-5]\\d$",
-            "description": "Local start time (HH:mm)",
-            "example": "08:00"
-          },
-          "weekdays": {
-            "type": "array",
-            "items": {
-              "type": "integer",
-              "minimum": 0,
-              "maximum": 6
-            },
-            "minItems": 1,
-            "maxItems": 7,
-            "description": "Days of the week, 0 (Sunday) to 6 (Saturday)",
-            "example": [
-              2,
-              4
-            ]
-          },
-          "count": {
-            "type": "integer",
-            "nullable": true,
-            "minimum": 1,
-            "maximum": 60,
-            "description": "Number of sessions"
-          },
-          "until": {
-            "type": "string",
-            "nullable": true,
-            "pattern": "^\\d{4}-\\d{2}-\\d{2}$",
-            "description": "Last possible day, instead of count"
-          },
-          "skipHolidays": {
-            "type": "boolean",
-            "default": true,
-            "description": "Skip national and clinic holidays"
-          },
-          "extendOnSkip": {
-            "type": "boolean",
-            "default": true,
-            "description": "Add a session at the end for each skipped date, keeping the total"
-          },
-          "skipDates": {
-            "type": "array",
-            "items": {
-              "type": "string",
-              "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
-            },
-            "maxItems": 120,
-            "default": [],
-            "description": "Dates the user chose to skip in the preview"
-          },
-          "roomId": {
-            "type": "string",
-            "nullable": true,
-            "format": "uuid",
-            "example": "dc5782d4-ce8e-4f95-bb0b-d1a4e130aee8"
-          },
-          "note": {
-            "type": "string",
-            "nullable": true,
-            "maxLength": 2000
-          },
-          "patientPackageId": {
-            "type": "string",
-            "nullable": true,
-            "format": "uuid",
-            "description": "Package that pays the sessions",
-            "example": "dc5782d4-ce8e-4f95-bb0b-d1a4e130aee8"
-          },
-          "patientSubscriptionId": {
-            "type": "string",
-            "nullable": true,
-            "format": "uuid",
-            "description": "Subscription that covers the sessions",
-            "example": "dc5782d4-ce8e-4f95-bb0b-d1a4e130aee8"
-          },
-          "confirmOutsideAvailability": {
-            "type": "boolean",
-            "default": false,
-            "description": "Book sessions on holidays, outside working hours or during blocks"
-          }
-        },
-        "required": [
-          "patientId",
-          "attendedByMemberId",
-          "type",
-          "startDate",
-          "time",
-          "weekdays"
-        ]
-      },
-      "AppointmentSeriesStatus": {
+      "WaitlistStatus": {
         "type": "string",
         "enum": [
           "ACTIVE",
-          "CANCELLED"
+          "OFFERED",
+          "BOOKED",
+          "REMOVED"
         ]
       },
-      "AppointmentSeries": {
+      "WaitlistEntry": {
         "type": "object",
         "properties": {
           "id": {
@@ -19310,9 +19220,22 @@
             "type": "string",
             "format": "uuid"
           },
-          "attendedByMemberId": {
+          "patientName": {
+            "type": "string"
+          },
+          "patientPhone": {
             "type": "string",
-            "format": "uuid"
+            "nullable": true
+          },
+          "professionalMemberId": {
+            "type": "string",
+            "format": "uuid",
+            "nullable": true
+          },
+          "procedureId": {
+            "type": "string",
+            "format": "uuid",
+            "nullable": true
           },
           "weekdays": {
             "type": "array",
@@ -19320,100 +19243,494 @@
               "type": "number"
             }
           },
-          "time": {
-            "type": "string"
+          "periods": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/DayPeriod"
+            }
           },
-          "durationMinutes": {
-            "type": "number"
-          },
-          "startDate": {
-            "type": "string",
-            "format": "date"
-          },
-          "count": {
-            "type": "number",
-            "nullable": true
-          },
-          "until": {
+          "earliestDate": {
             "type": "string",
             "format": "date",
             "nullable": true
           },
-          "skipHolidays": {
-            "type": "boolean"
-          },
-          "totalSessions": {
-            "type": "number"
-          },
-          "patientPackageId": {
+          "note": {
             "type": "string",
-            "format": "uuid",
-            "nullable": true
-          },
-          "patientSubscriptionId": {
-            "type": "string",
-            "format": "uuid",
             "nullable": true
           },
           "status": {
             "allOf": [
               {
-                "$ref": "#/components/schemas/AppointmentSeriesStatus"
+                "$ref": "#/components/schemas/WaitlistStatus"
               }
             ]
           },
-          "appointments": {
-            "type": "array",
-            "items": {
-              "$ref": "#/components/schemas/Appointment"
-            }
+          "createdAt": {
+            "type": "string",
+            "format": "date-time"
           }
         },
         "required": [
           "id",
           "patientId",
-          "attendedByMemberId",
+          "patientName",
+          "patientPhone",
+          "professionalMemberId",
+          "procedureId",
           "weekdays",
-          "time",
-          "durationMinutes",
-          "startDate",
-          "count",
-          "until",
-          "skipHolidays",
-          "totalSessions",
-          "patientPackageId",
-          "patientSubscriptionId",
+          "periods",
+          "earliestDate",
+          "note",
           "status",
-          "appointments"
+          "createdAt"
         ]
       },
-      "CancelAppointmentSeriesDto": {
+      "WaitlistEntryList": {
         "type": "object",
         "properties": {
-          "scope": {
+          "data": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/WaitlistEntry"
+            }
+          }
+        },
+        "required": [
+          "data"
+        ]
+      },
+      "CreateWaitlistEntryDto": {
+        "type": "object",
+        "properties": {
+          "professionalMemberId": {
             "type": "string",
-            "enum": [
-              "ONE",
-              "FOLLOWING",
-              "ALL"
+            "nullable": true,
+            "format": "uuid",
+            "description": "Wanted professional; empty = any professional",
+            "example": "dc5782d4-ce8e-4f95-bb0b-d1a4e130aee8"
+          },
+          "procedureId": {
+            "type": "string",
+            "nullable": true,
+            "format": "uuid",
+            "example": "dc5782d4-ce8e-4f95-bb0b-d1a4e130aee8"
+          },
+          "weekdays": {
+            "type": "array",
+            "items": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 6
+            },
+            "maxItems": 7,
+            "default": [],
+            "description": "Accepted weekdays, 0 (Sunday) to 6; empty = any day"
+          },
+          "periods": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "enum": [
+                "MORNING",
+                "AFTERNOON",
+                "EVENING"
+              ]
+            },
+            "maxItems": 3,
+            "default": [],
+            "description": "Empty = any period"
+          },
+          "earliestDate": {
+            "type": "string",
+            "nullable": true,
+            "pattern": "^\\d{4}-\\d{2}-\\d{2}$",
+            "description": "Do not offer before this local date"
+          },
+          "note": {
+            "type": "string",
+            "nullable": true,
+            "maxLength": 500
+          },
+          "patientId": {
+            "type": "string",
+            "format": "uuid",
+            "example": "dc5782d4-ce8e-4f95-bb0b-d1a4e130aee8"
+          }
+        },
+        "required": [
+          "patientId"
+        ]
+      },
+      "WaitlistOfferChannel": {
+        "type": "string",
+        "enum": [
+          "WHATSAPP",
+          "SMS",
+          "EMAIL"
+        ]
+      },
+      "WaitlistOfferOutcome": {
+        "type": "string",
+        "enum": [
+          "PENDING",
+          "ACCEPTED",
+          "DECLINED",
+          "EXPIRED"
+        ]
+      },
+      "WaitlistOffer": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "entryId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "patientId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "memberId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "slotStart": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "slotEnd": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "channel": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/WaitlistOfferChannel"
+              }
+            ]
+          },
+          "sentAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "outcome": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/WaitlistOfferOutcome"
+              }
             ]
           },
           "appointmentId": {
             "type": "string",
+            "format": "uuid",
+            "nullable": true
+          }
+        },
+        "required": [
+          "id",
+          "entryId",
+          "patientId",
+          "memberId",
+          "slotStart",
+          "slotEnd",
+          "channel",
+          "sentAt",
+          "outcome",
+          "appointmentId"
+        ]
+      },
+      "WaitlistCandidate": {
+        "type": "object",
+        "properties": {
+          "entryId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "patientId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "patientName": {
+            "type": "string"
+          },
+          "patientPhone": {
+            "type": "string",
+            "nullable": true
+          },
+          "offersToday": {
+            "type": "number",
+            "description": "Offers sent to the patient today"
+          },
+          "limitReached": {
+            "type": "boolean",
+            "description": "The patient already got the daily maximum of offers"
+          },
+          "offer": {
+            "nullable": true,
+            "description": "Latest offer of this slot to the patient",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/WaitlistOffer"
+              }
+            ]
+          }
+        },
+        "required": [
+          "entryId",
+          "patientId",
+          "patientName",
+          "patientPhone",
+          "offersToday",
+          "limitReached",
+          "offer"
+        ]
+      },
+      "WaitlistOpening": {
+        "type": "object",
+        "properties": {
+          "memberId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "memberName": {
+            "type": "string",
+            "nullable": true,
+            "description": "Professional name"
+          },
+          "startAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "endAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "procedureId": {
+            "type": "string",
+            "format": "uuid",
+            "nullable": true
+          },
+          "sourceAppointmentId": {
+            "type": "string",
+            "format": "uuid",
+            "nullable": true
+          },
+          "candidates": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/WaitlistCandidate"
+            }
+          }
+        },
+        "required": [
+          "memberId",
+          "memberName",
+          "startAt",
+          "endAt",
+          "procedureId",
+          "sourceAppointmentId",
+          "candidates"
+        ]
+      },
+      "WaitlistOpeningList": {
+        "type": "object",
+        "properties": {
+          "data": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/WaitlistOpening"
+            }
+          }
+        },
+        "required": [
+          "data"
+        ]
+      },
+      "SendWaitlistOffersDto": {
+        "type": "object",
+        "properties": {
+          "slot": {
+            "type": "object",
+            "properties": {
+              "memberId": {
+                "type": "string",
+                "format": "uuid",
+                "example": "dc5782d4-ce8e-4f95-bb0b-d1a4e130aee8"
+              },
+              "startAt": {
+                "type": "string",
+                "format": "date-time",
+                "description": "A datetime in ISO 8601 format."
+              },
+              "endAt": {
+                "type": "string",
+                "format": "date-time",
+                "description": "A datetime in ISO 8601 format."
+              },
+              "procedureId": {
+                "type": "string",
+                "nullable": true,
+                "format": "uuid",
+                "example": "dc5782d4-ce8e-4f95-bb0b-d1a4e130aee8"
+              },
+              "sourceAppointmentId": {
+                "type": "string",
+                "nullable": true,
+                "format": "uuid",
+                "example": "dc5782d4-ce8e-4f95-bb0b-d1a4e130aee8"
+              }
+            }
+          },
+          "entryIds": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "minItems": 1,
+            "maxItems": 50
+          },
+          "channel": {
+            "type": "string",
+            "enum": [
+              "WHATSAPP",
+              "SMS",
+              "EMAIL"
+            ]
+          },
+          "message": {
+            "type": "string",
+            "nullable": true,
+            "minLength": 1,
+            "maxLength": 1000,
+            "description": "Text to send. Defaults to the ready-made offer message."
+          }
+        },
+        "required": [
+          "slot",
+          "entryIds",
+          "channel"
+        ]
+      },
+      "WaitlistOfferSkipReason": {
+        "type": "string",
+        "enum": [
+          "NOT_WAITING",
+          "NOT_MATCHING",
+          "ALREADY_OFFERED",
+          "DAILY_LIMIT",
+          "OPTED_OUT",
+          "NO_CONTACT",
+          "SEND_FAILED"
+        ]
+      },
+      "WaitlistOfferResult": {
+        "type": "object",
+        "properties": {
+          "entryId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "offer": {
+            "nullable": true,
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/WaitlistOffer"
+              }
+            ]
+          },
+          "skipped": {
+            "nullable": true,
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/WaitlistOfferSkipReason"
+              }
+            ]
+          }
+        },
+        "required": [
+          "entryId",
+          "offer",
+          "skipped"
+        ]
+      },
+      "WaitlistOfferResultList": {
+        "type": "object",
+        "properties": {
+          "data": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/WaitlistOfferResult"
+            }
+          }
+        },
+        "required": [
+          "data"
+        ]
+      },
+      "UpdateWaitlistEntryDto": {
+        "type": "object",
+        "properties": {
+          "professionalMemberId": {
+            "type": "string",
             "nullable": true,
             "format": "uuid",
-            "description": "Session the action starts from. Required for ONE and FOLLOWING",
+            "description": "Wanted professional; empty = any professional",
             "example": "dc5782d4-ce8e-4f95-bb0b-d1a4e130aee8"
           },
-          "reason": {
+          "procedureId": {
             "type": "string",
-            "minLength": 1,
+            "nullable": true,
+            "format": "uuid",
+            "example": "dc5782d4-ce8e-4f95-bb0b-d1a4e130aee8"
+          },
+          "weekdays": {
+            "type": "array",
+            "items": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 6
+            },
+            "maxItems": 7,
+            "default": [],
+            "description": "Accepted weekdays, 0 (Sunday) to 6; empty = any day"
+          },
+          "periods": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "enum": [
+                "MORNING",
+                "AFTERNOON",
+                "EVENING"
+              ]
+            },
+            "maxItems": 3,
+            "default": [],
+            "description": "Empty = any period"
+          },
+          "earliestDate": {
+            "type": "string",
+            "nullable": true,
+            "pattern": "^\\d{4}-\\d{2}-\\d{2}$",
+            "description": "Do not offer before this local date"
+          },
+          "note": {
+            "type": "string",
+            "nullable": true,
             "maxLength": 500
           }
         },
         "required": [
-          "scope",
-          "reason"
+          "professionalMemberId",
+          "procedureId",
+          "weekdays",
+          "periods",
+          "earliestDate",
+          "note"
         ]
       },
       "CreateAppointmentDto": {
@@ -20199,6 +20516,489 @@
           "seriesId",
           "seriesIndex",
           "inPatientCallQueue"
+        ]
+      },
+      "PreviewAppointmentSeriesDto": {
+        "type": "object",
+        "properties": {
+          "patientId": {
+            "type": "string",
+            "format": "uuid",
+            "example": "dc5782d4-ce8e-4f95-bb0b-d1a4e130aee8"
+          },
+          "attendedByMemberId": {
+            "type": "string",
+            "format": "uuid",
+            "example": "dc5782d4-ce8e-4f95-bb0b-d1a4e130aee8"
+          },
+          "type": {
+            "type": "string",
+            "enum": [
+              "FIRST_VISIT",
+              "RETURN",
+              "WALK_IN",
+              "TELEMEDICINE",
+              "PROCEDURE"
+            ]
+          },
+          "procedureId": {
+            "type": "string",
+            "format": "uuid",
+            "example": "dc5782d4-ce8e-4f95-bb0b-d1a4e130aee8"
+          },
+          "durationMinutes": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 720,
+            "description": "Session length. Defaults to the procedure's duration; required without a procedure"
+          },
+          "startDate": {
+            "type": "string",
+            "pattern": "^\\d{4}-\\d{2}-\\d{2}$",
+            "description": "First possible day (YYYY-MM-DD, clinic time zone)"
+          },
+          "time": {
+            "type": "string",
+            "pattern": "^([01]\\d|2[0-3]):[0-5]\\d$",
+            "description": "Local start time (HH:mm)",
+            "example": "08:00"
+          },
+          "weekdays": {
+            "type": "array",
+            "items": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 6
+            },
+            "minItems": 1,
+            "maxItems": 7,
+            "description": "Days of the week, 0 (Sunday) to 6 (Saturday)",
+            "example": [
+              2,
+              4
+            ]
+          },
+          "count": {
+            "type": "integer",
+            "nullable": true,
+            "minimum": 1,
+            "maximum": 60,
+            "description": "Number of sessions"
+          },
+          "until": {
+            "type": "string",
+            "nullable": true,
+            "pattern": "^\\d{4}-\\d{2}-\\d{2}$",
+            "description": "Last possible day, instead of count"
+          },
+          "skipHolidays": {
+            "type": "boolean",
+            "default": true,
+            "description": "Skip national and clinic holidays"
+          },
+          "extendOnSkip": {
+            "type": "boolean",
+            "default": true,
+            "description": "Add a session at the end for each skipped date, keeping the total"
+          },
+          "skipDates": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
+            },
+            "maxItems": 120,
+            "default": [],
+            "description": "Dates the user chose to skip in the preview"
+          },
+          "roomId": {
+            "type": "string",
+            "nullable": true,
+            "format": "uuid",
+            "example": "dc5782d4-ce8e-4f95-bb0b-d1a4e130aee8"
+          },
+          "note": {
+            "type": "string",
+            "nullable": true,
+            "maxLength": 2000
+          },
+          "patientPackageId": {
+            "type": "string",
+            "nullable": true,
+            "format": "uuid",
+            "description": "Package that pays the sessions",
+            "example": "dc5782d4-ce8e-4f95-bb0b-d1a4e130aee8"
+          },
+          "patientSubscriptionId": {
+            "type": "string",
+            "nullable": true,
+            "format": "uuid",
+            "description": "Subscription that covers the sessions",
+            "example": "dc5782d4-ce8e-4f95-bb0b-d1a4e130aee8"
+          }
+        },
+        "required": [
+          "patientId",
+          "attendedByMemberId",
+          "type",
+          "startDate",
+          "time",
+          "weekdays"
+        ]
+      },
+      "SeriesOccurrenceStatus": {
+        "type": "string",
+        "enum": [
+          "OK",
+          "HOLIDAY",
+          "OUTSIDE_WORKING_HOURS",
+          "MEMBER_BLOCK",
+          "CONFLICT",
+          "PAST",
+          "SKIPPED"
+        ]
+      },
+      "AppointmentSeriesOccurrence": {
+        "type": "object",
+        "properties": {
+          "index": {
+            "type": "number",
+            "nullable": true,
+            "description": "Session number; null when the date is skipped"
+          },
+          "date": {
+            "type": "string",
+            "format": "date"
+          },
+          "startAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "endAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "status": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/SeriesOccurrenceStatus"
+              }
+            ]
+          },
+          "skipped": {
+            "type": "boolean",
+            "description": "Skipped dates do not become appointments"
+          },
+          "holidayName": {
+            "type": "string",
+            "nullable": true
+          }
+        },
+        "required": [
+          "index",
+          "date",
+          "startAt",
+          "endAt",
+          "status",
+          "skipped",
+          "holidayName"
+        ]
+      },
+      "AppointmentSeriesPreview": {
+        "type": "object",
+        "properties": {
+          "occurrences": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/AppointmentSeriesOccurrence"
+            }
+          },
+          "totalSessions": {
+            "type": "number",
+            "description": "Sessions that would be created"
+          },
+          "blockingCount": {
+            "type": "number",
+            "description": "Sessions blocked by a conflict or in the past"
+          },
+          "warningCount": {
+            "type": "number",
+            "description": "Sessions that need confirmation (holiday, outside hours, block)"
+          },
+          "packageAvailableCredits": {
+            "type": "number",
+            "nullable": true,
+            "description": "Package credits not yet reserved by other series"
+          },
+          "exceedsPackage": {
+            "type": "boolean",
+            "description": "The series has more sessions than the package credits"
+          }
+        },
+        "required": [
+          "occurrences",
+          "totalSessions",
+          "blockingCount",
+          "warningCount",
+          "packageAvailableCredits",
+          "exceedsPackage"
+        ]
+      },
+      "CreateAppointmentSeriesDto": {
+        "type": "object",
+        "properties": {
+          "patientId": {
+            "type": "string",
+            "format": "uuid",
+            "example": "dc5782d4-ce8e-4f95-bb0b-d1a4e130aee8"
+          },
+          "attendedByMemberId": {
+            "type": "string",
+            "format": "uuid",
+            "example": "dc5782d4-ce8e-4f95-bb0b-d1a4e130aee8"
+          },
+          "type": {
+            "type": "string",
+            "enum": [
+              "FIRST_VISIT",
+              "RETURN",
+              "WALK_IN",
+              "TELEMEDICINE",
+              "PROCEDURE"
+            ]
+          },
+          "procedureId": {
+            "type": "string",
+            "format": "uuid",
+            "example": "dc5782d4-ce8e-4f95-bb0b-d1a4e130aee8"
+          },
+          "durationMinutes": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 720,
+            "description": "Session length. Defaults to the procedure's duration; required without a procedure"
+          },
+          "startDate": {
+            "type": "string",
+            "pattern": "^\\d{4}-\\d{2}-\\d{2}$",
+            "description": "First possible day (YYYY-MM-DD, clinic time zone)"
+          },
+          "time": {
+            "type": "string",
+            "pattern": "^([01]\\d|2[0-3]):[0-5]\\d$",
+            "description": "Local start time (HH:mm)",
+            "example": "08:00"
+          },
+          "weekdays": {
+            "type": "array",
+            "items": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 6
+            },
+            "minItems": 1,
+            "maxItems": 7,
+            "description": "Days of the week, 0 (Sunday) to 6 (Saturday)",
+            "example": [
+              2,
+              4
+            ]
+          },
+          "count": {
+            "type": "integer",
+            "nullable": true,
+            "minimum": 1,
+            "maximum": 60,
+            "description": "Number of sessions"
+          },
+          "until": {
+            "type": "string",
+            "nullable": true,
+            "pattern": "^\\d{4}-\\d{2}-\\d{2}$",
+            "description": "Last possible day, instead of count"
+          },
+          "skipHolidays": {
+            "type": "boolean",
+            "default": true,
+            "description": "Skip national and clinic holidays"
+          },
+          "extendOnSkip": {
+            "type": "boolean",
+            "default": true,
+            "description": "Add a session at the end for each skipped date, keeping the total"
+          },
+          "skipDates": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
+            },
+            "maxItems": 120,
+            "default": [],
+            "description": "Dates the user chose to skip in the preview"
+          },
+          "roomId": {
+            "type": "string",
+            "nullable": true,
+            "format": "uuid",
+            "example": "dc5782d4-ce8e-4f95-bb0b-d1a4e130aee8"
+          },
+          "note": {
+            "type": "string",
+            "nullable": true,
+            "maxLength": 2000
+          },
+          "patientPackageId": {
+            "type": "string",
+            "nullable": true,
+            "format": "uuid",
+            "description": "Package that pays the sessions",
+            "example": "dc5782d4-ce8e-4f95-bb0b-d1a4e130aee8"
+          },
+          "patientSubscriptionId": {
+            "type": "string",
+            "nullable": true,
+            "format": "uuid",
+            "description": "Subscription that covers the sessions",
+            "example": "dc5782d4-ce8e-4f95-bb0b-d1a4e130aee8"
+          },
+          "confirmOutsideAvailability": {
+            "type": "boolean",
+            "default": false,
+            "description": "Book sessions on holidays, outside working hours or during blocks"
+          }
+        },
+        "required": [
+          "patientId",
+          "attendedByMemberId",
+          "type",
+          "startDate",
+          "time",
+          "weekdays"
+        ]
+      },
+      "AppointmentSeriesStatus": {
+        "type": "string",
+        "enum": [
+          "ACTIVE",
+          "CANCELLED"
+        ]
+      },
+      "AppointmentSeries": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "patientId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "attendedByMemberId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "weekdays": {
+            "type": "array",
+            "items": {
+              "type": "number"
+            }
+          },
+          "time": {
+            "type": "string"
+          },
+          "durationMinutes": {
+            "type": "number"
+          },
+          "startDate": {
+            "type": "string",
+            "format": "date"
+          },
+          "count": {
+            "type": "number",
+            "nullable": true
+          },
+          "until": {
+            "type": "string",
+            "format": "date",
+            "nullable": true
+          },
+          "skipHolidays": {
+            "type": "boolean"
+          },
+          "totalSessions": {
+            "type": "number"
+          },
+          "patientPackageId": {
+            "type": "string",
+            "format": "uuid",
+            "nullable": true
+          },
+          "patientSubscriptionId": {
+            "type": "string",
+            "format": "uuid",
+            "nullable": true
+          },
+          "status": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/AppointmentSeriesStatus"
+              }
+            ]
+          },
+          "appointments": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/Appointment"
+            }
+          }
+        },
+        "required": [
+          "id",
+          "patientId",
+          "attendedByMemberId",
+          "weekdays",
+          "time",
+          "durationMinutes",
+          "startDate",
+          "count",
+          "until",
+          "skipHolidays",
+          "totalSessions",
+          "patientPackageId",
+          "patientSubscriptionId",
+          "status",
+          "appointments"
+        ]
+      },
+      "CancelAppointmentSeriesDto": {
+        "type": "object",
+        "properties": {
+          "scope": {
+            "type": "string",
+            "enum": [
+              "ONE",
+              "FOLLOWING",
+              "ALL"
+            ]
+          },
+          "appointmentId": {
+            "type": "string",
+            "nullable": true,
+            "format": "uuid",
+            "description": "Session the action starts from. Required for ONE and FOLLOWING",
+            "example": "dc5782d4-ce8e-4f95-bb0b-d1a4e130aee8"
+          },
+          "reason": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 500
+          }
+        },
+        "required": [
+          "scope",
+          "reason"
         ]
       },
       "Procedure": {

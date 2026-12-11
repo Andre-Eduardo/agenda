@@ -404,6 +404,15 @@
       "no_contact": "The patient has no contact for this channel.",
       "channel_unavailable": "This channel is not available.",
       "send_failed": "Sending failed. Try again or use another channel."
+    },
+    "waitlist": {
+      "not_waiting": "The patient is no longer on the waitlist.",
+      "slot_unavailable": "This slot is no longer free.",
+      "not_found": "Waitlist entry not found."
+    },
+    "waitlist_offer": {
+      "not_pending": "This offer was already answered.",
+      "not_found": "Offer not found."
     }
   },
   "confirm": {
@@ -1461,5 +1470,74 @@
       "DECLINED": "Does not want to come back",
       "NO_ANSWER": "No answer"
     }
+  },
+  "waitlist": {
+    "title": "Waitlist",
+    "subtitle": "Slots freed by cancellations and the patients waiting for one.",
+    "addButton": "Waitlist",
+    "addTitle": "Add {{patient}} to the waitlist",
+    "addHint": "When a matching slot is freed, the front desk sees the patient as a candidate and can offer it.",
+    "professional": "Professional",
+    "anyProfessional": "Any professional",
+    "weekdays": "Weekdays",
+    "periods": "Periods",
+    "emptyMeansAny": "Leave empty for any day or period.",
+    "earliestDate": "Do not offer before",
+    "note": "Note",
+    "add": "Add",
+    "added": "Patient added to the waitlist.",
+    "addError": "Could not add to the waitlist.",
+    "period": {
+      "MORNING": "Morning",
+      "AFTERNOON": "Afternoon",
+      "EVENING": "Evening"
+    },
+    "channel": "Channel",
+    "channels": {
+      "WHATSAPP": "WhatsApp",
+      "SMS": "SMS",
+      "EMAIL": "Email"
+    },
+    "openings": "Freed slots",
+    "noOpenings": "No freed slots with candidates.",
+    "openingLabel": "Freed slot {{when}}",
+    "offersToday": "{{count}} offer(s) today",
+    "limitReached": "Daily offer limit reached",
+    "outcome": {
+      "PENDING": "Offer sent, waiting for an answer",
+      "ACCEPTED": "Accepted",
+      "DECLINED": "Declined",
+      "EXPIRED": "Offer expired"
+    },
+    "status": {
+      "ACTIVE": "Waiting",
+      "OFFERED": "Has an open offer",
+      "BOOKED": "Booked",
+      "REMOVED": "Removed"
+    },
+    "skipped": {
+      "NOT_WAITING": "The patient is no longer waiting.",
+      "NOT_MATCHING": "The slot does not match the patient preferences.",
+      "ALREADY_OFFERED": "This slot was already offered to the patient.",
+      "DAILY_LIMIT": "The patient already got the maximum offers today.",
+      "OPTED_OUT": "The patient does not accept messages on this channel.",
+      "NO_CONTACT": "The patient has no contact for this channel.",
+      "SEND_FAILED": "Sending the message failed."
+    },
+    "offer": "Offer",
+    "offerTo": "Offer slot to {{patient}}",
+    "offerSent": "Offer sent.",
+    "book": "Book",
+    "bookFor": "Book {{patient}} in the slot",
+    "booked": "Appointment booked from the waitlist.",
+    "decline": "Declined",
+    "declined": "Decline recorded.",
+    "waiting": "Waiting for a slot",
+    "noEntries": "Nobody on the waitlist.",
+    "any": "any",
+    "remove": "Remove",
+    "removeFor": "Remove {{patient}} from the waitlist",
+    "removed": "Patient removed from the waitlist.",
+    "actionError": "Could not complete the action."
   }
 }
