@@ -349,6 +349,7 @@ export type * from './memberUsageSummaryItemDto';
 export * from './memberUsageSummaryItemDtoPlanCode';
 export type * from './modelBreakdownEntry';
 export * from './moduleType';
+export type * from './moveAppointmentGroupDto';
 export type * from './onboardSoloDto';
 export * from './onboardSoloDtoAcceptTerms';
 export * from './onboardSoloDtoSpecialtyNormalized';

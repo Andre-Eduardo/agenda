@@ -49,6 +49,7 @@ export interface AppointmentRepository {
     ): Promise<PaginatedList<Appointment>>;
 
     save(appointment: Appointment): Promise<void>;
+    saveChanges(appointment: Appointment, previous: Appointment): Promise<void>;
 
     saveStatusTransition(
         appointment: Appointment,
@@ -63,10 +64,25 @@ export interface AppointmentRepository {
         attendedByMemberId: ClinicMemberId,
         startAt: Date,
         endAt: Date,
-        excludeId?: AppointmentId
+        exclude?: AppointmentId | AppointmentId[]
     ): Promise<Appointment[]>;
 
-    findRoomConflicts(roomId: RoomId, startAt: Date, endAt: Date, excludeId?: AppointmentId): Promise<Appointment[]>;
+    findRoomConflicts(
+        roomId: RoomId,
+        startAt: Date,
+        endAt: Date,
+        exclude?: AppointmentId | AppointmentId[]
+    ): Promise<Appointment[]>;
+
+    findPatientConflicts(
+        clinicId: ClinicId,
+        patientIds: PatientId[],
+        startAt: Date,
+        endAt: Date,
+        exclude?: AppointmentId | AppointmentId[]
+    ): Promise<Appointment[]>;
+
+    lockPatientSchedule(patientId: PatientId): Promise<void>;
 
     /**
      * Acquires a Postgres advisory lock (transaction-scoped) for the given member's schedule.

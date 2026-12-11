@@ -18,6 +18,7 @@ export class ProcedureCatalogService {
     async create({actor, payload}: Command<CreateProcedureDto>): Promise<ProcedureDto> {
         const entry = await this.procedures.create({
             ...payload,
+            maxConcurrentPatients: payload.maxConcurrentPatients ?? 1,
             id: ProcedureId.generate(),
             clinicId: actor.clinicId,
             active: true,

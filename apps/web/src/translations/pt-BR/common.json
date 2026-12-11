@@ -80,7 +80,29 @@
     "listError": "Não foi possível carregar os retornos desta evolução.",
     "open": "Ver retorno de {{date}}"
   },
+  "roomCapacity": {
+    "label": "Capacidade",
+    "summary_one": "{{count}} paciente",
+    "summary_other": "{{count}} pacientes",
+    "editRoom": "Editar capacidade de {{name}}",
+    "invalid": "Informe um número inteiro entre 1 e 2.147.483.647.",
+    "saveError": "Não foi possível atualizar a capacidade.",
+    "description": "Configure quantos pacientes cada sala física pode receber ao mesmo tempo.",
+    "management": "Quando ativo, cada consulta pode ser vinculada a uma sala. A agenda verifica a capacidade da sala ao salvar."
+  },
+  "calendarGroup": {
+    "patients": "Pacientes do grupo",
+    "moveTitle": "Mover grupo",
+    "move": "Mover",
+    "professional": "o profissional selecionado",
+    "movePrompt_one": "Mover {{count}} paciente para {{time}} com {{member}}?",
+    "movePrompt_other": "Mover {{count}} pacientes para {{time}} com {{member}}?",
+    "moved": "Grupo movido.",
+    "moveError": "Não foi possível atualizar o agendamento."
+  },
   "procedure": {
+    "maxConcurrentPatients": "Máximo de pacientes simultâneos",
+    "capacitySummary": "Até {{count}} pacientes simultâneos",
     "title": "Procedimentos e serviços",
     "description": "Cadastre as opções que a equipe pode selecionar na agenda.",
     "add": "Novo procedimento",
@@ -279,7 +301,10 @@
       "follow_up_type_required": "Um retorno vinculado à evolução deve manter o tipo Retorno.",
       "end_required": "Informe o horário de término do agendamento.",
       "member_conflict": "O profissional já tem uma consulta nesse horário. Escolha outro horário ou profissional.",
-      "room_conflict": "A sala já está reservada nesse horário. Escolha outra sala ou horário."
+      "group_full": "Este grupo atingiu o limite de pacientes. Escolha outro horário.",
+      "patient_conflict": "O paciente já tem uma consulta nesse horário.",
+      "schedule_changed": "A agenda mudou. Confira os agendamentos atualizados e tente novamente.",
+      "room_conflict": "A sala atingiu a capacidade nesse horário. Escolha outra sala ou horário."
     },
     "patient_package": {
       "no_credits_left": "Este pacote não possui mais créditos disponíveis.",

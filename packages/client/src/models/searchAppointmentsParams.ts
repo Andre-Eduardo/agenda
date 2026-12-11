@@ -43,4 +43,8 @@ export type SearchAppointmentsParams = {
      * @nullable
      */
     dateTo: string | null;
+    /**
+     * @minimum 1
+     */
+    page?: number;
 };

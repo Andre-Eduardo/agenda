@@ -27,6 +27,15 @@ export class ProcedurePrismaRepository implements ProcedureRepository {
         return row === null ? null : toDomain(row);
     }
 
+    async findCapacities(clinicId: ClinicId, ids: ProcedureId[]): Promise<Map<string, number>> {
+        const rows = await this.prismaProvider.client.procedure.findMany({
+            where: {clinicId: clinicId.toString(), id: {in: ids.map((id) => id.toString())}},
+            select: {id: true, maxConcurrentPatients: true},
+        });
+
+        return new Map(rows.map((row) => [row.id, row.maxConcurrentPatients]));
+    }
+
     async create({id, clinicId, ...details}: Procedure): Promise<Procedure> {
         const row = await this.prismaProvider.client.procedure.create({
             data: {...details, id: id.toString(), clinicId: clinicId.toString()},
@@ -35,7 +44,11 @@ export class ProcedurePrismaRepository implements ProcedureRepository {
         return toDomain(row);
     }
 
-    async update({id, clinicId, ...details}: Procedure): Promise<Procedure | null> {
+    async update({
+        id,
+        clinicId,
+        ...details
+    }: Omit<Procedure, 'maxConcurrentPatients'> & {maxConcurrentPatients?: number}): Promise<Procedure | null> {
         const [row] = await this.prismaProvider.client.procedure.updateManyAndReturn({
             where: {id: id.toString(), clinicId: clinicId.toString()},
             data: details,

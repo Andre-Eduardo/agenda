@@ -544,7 +544,7 @@ export const roomRow = css({
 });
 
 export const roomNameText = css({fontSize: 'sm', color: 'text.primary', flex: '1'});
-export const roomAddRow = css({display: 'flex', alignItems: 'center', gap: '2', mt: '4'});
+export const roomAddRow = css({display: 'flex', alignItems: 'end', flexWrap: 'wrap', gap: '2', mt: '4'});
 
 // ─── Subscription ────────────────────────────────────────────────────────────
 

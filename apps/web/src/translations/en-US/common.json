@@ -80,7 +80,29 @@
     "listError": "The follow-ups for this note could not be loaded.",
     "open": "View follow-up on {{date}}"
   },
+  "roomCapacity": {
+    "label": "Capacity",
+    "summary_one": "{{count}} patient",
+    "summary_other": "{{count}} patients",
+    "editRoom": "Edit capacity for {{name}}",
+    "invalid": "Enter a whole number between 1 and 2,147,483,647.",
+    "saveError": "Could not update the capacity.",
+    "description": "Set how many patients each room can accommodate at the same time.",
+    "management": "When enabled, each appointment can be assigned to a room. The calendar checks room capacity when you save."
+  },
+  "calendarGroup": {
+    "patients": "Group patients",
+    "moveTitle": "Move group",
+    "move": "Move",
+    "professional": "the selected professional",
+    "movePrompt_one": "Move {{count}} patient to {{time}} with {{member}}?",
+    "movePrompt_other": "Move {{count}} patients to {{time}} with {{member}}?",
+    "moved": "Group moved.",
+    "moveError": "Could not update the appointment."
+  },
   "procedure": {
+    "maxConcurrentPatients": "Maximum concurrent patients",
+    "capacitySummary": "Up to {{count}} patients at a time",
     "title": "Procedures and services",
     "description": "Set up the options your team can select when scheduling.",
     "add": "New procedure",
@@ -279,7 +301,10 @@
       "follow_up_type_required": "A follow-up linked to a note must stay a follow-up visit.",
       "end_required": "Enter the appointment end time.",
       "member_conflict": "The professional already has an appointment at this time. Choose another time or professional.",
-      "room_conflict": "The room is already booked at this time. Choose another room or time."
+      "group_full": "This group is full. Choose another time.",
+      "patient_conflict": "The patient already has an appointment at this time.",
+      "schedule_changed": "The schedule changed. Review the updated appointments and try again.",
+      "room_conflict": "This room is at capacity at this time. Choose another room or time."
     },
     "patient_package": {
       "no_credits_left": "This package has no credits left.",

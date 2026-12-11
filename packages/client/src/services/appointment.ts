@@ -29,6 +29,7 @@ import type {ErrorType} from '../api-client';
 import type {
     CancelAppointmentInputDto,
     CreateAppointmentDto,
+    MoveAppointmentGroupDto,
     SearchAppointmentsParams,
     SearchOperationalAppointmentsParams,
     UpdateAppointmentInputDto,
@@ -1473,6 +1474,87 @@ export function useListStatusTransitionsSuspense<
 }
 
 /**
+ * @summary Moves all appointments in a group in one transaction
+ */
+export const moveAppointmentGroup = (
+    id: string,
+    moveAppointmentGroupDto: MoveAppointmentGroupDto,
+    options?: SecondParameter<typeof apiClient>
+) => {
+    return apiClient<void>(
+        {
+            url: `/api/v1/appointments/${id}/group`,
+            method: 'PATCH',
+            headers: {'Content-Type': 'application/json'},
+            data: moveAppointmentGroupDto,
+        },
+        options
+    );
+};
+
+export const getMoveAppointmentGroupMutationOptions = <TError = ErrorType<ApiProblem>, TContext = unknown>(options?: {
+    mutation?: UseMutationOptions<
+        Awaited<ReturnType<typeof moveAppointmentGroup>>,
+        TError,
+        {id: string; data: MoveAppointmentGroupDto},
+        TContext
+    >;
+    request?: SecondParameter<typeof apiClient>;
+}): UseMutationOptions<
+    Awaited<ReturnType<typeof moveAppointmentGroup>>,
+    TError,
+    {id: string; data: MoveAppointmentGroupDto},
+    TContext
+> => {
+    const mutationKey = ['moveAppointmentGroup'];
+    const {mutation: mutationOptions, request: requestOptions} = options
+        ? options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey
+            ? options
+            : {...options, mutation: {...options.mutation, mutationKey}}
+        : {mutation: {mutationKey}, request: undefined};
+
+    const mutationFn: MutationFunction<
+        Awaited<ReturnType<typeof moveAppointmentGroup>>,
+        {id: string; data: MoveAppointmentGroupDto}
+    > = (props) => {
+        const {id, data} = props ?? {};
+
+        return moveAppointmentGroup(id, data, requestOptions);
+    };
+
+    return {mutationFn, ...mutationOptions};
+};
+
+export type MoveAppointmentGroupMutationResult = NonNullable<Awaited<ReturnType<typeof moveAppointmentGroup>>>;
+export type MoveAppointmentGroupMutationBody = MoveAppointmentGroupDto;
+export type MoveAppointmentGroupMutationError = ErrorType<ApiProblem>;
+
+/**
+ * @summary Moves all appointments in a group in one transaction
+ */
+export const useMoveAppointmentGroup = <TError = ErrorType<ApiProblem>, TContext = unknown>(
+    options?: {
+        mutation?: UseMutationOptions<
+            Awaited<ReturnType<typeof moveAppointmentGroup>>,
+            TError,
+            {id: string; data: MoveAppointmentGroupDto},
+            TContext
+        >;
+        request?: SecondParameter<typeof apiClient>;
+    },
+    queryClient?: QueryClient
+): UseMutationResult<
+    Awaited<ReturnType<typeof moveAppointmentGroup>>,
+    TError,
+    {id: string; data: MoveAppointmentGroupDto},
+    TContext
+> => {
+    const mutationOptions = getMoveAppointmentGroupMutationOptions(options);
+
+    return useMutation(mutationOptions, queryClient);
+};
+
+/**
  * @summary Cancels an appointment
  */
 export const cancelAppointment = (
@@ -2076,6 +2158,7 @@ export const getSearchAppointmentsResponseMock = (
         roomId: faker.helpers.arrayElement([faker.string.uuid(), null]),
         attendedByName: faker.helpers.arrayElement([faker.string.alpha({length: {min: 10, max: 20}}), null]),
         patientName: faker.helpers.arrayElement([faker.string.alpha({length: {min: 10, max: 20}}), null]),
+        maxConcurrentPatients: faker.number.int({min: 1, max: undefined}),
     })),
     totalCount: faker.number.float({min: undefined, max: undefined, fractionDigits: 2}),
     ...overrideResponse,
@@ -2159,6 +2242,7 @@ export const getSearchAppointmentsResponseMock200 = (
         roomId: faker.helpers.arrayElement([faker.string.uuid(), null]),
         attendedByName: faker.helpers.arrayElement([faker.string.alpha({length: {min: 10, max: 20}}), null]),
         patientName: faker.helpers.arrayElement([faker.string.alpha({length: {min: 10, max: 20}}), null]),
+        maxConcurrentPatients: faker.number.int({min: 1, max: undefined}),
     })),
     totalCount: faker.number.float({min: undefined, max: undefined, fractionDigits: 2}),
     ...overrideResponse,
@@ -2723,6 +2807,18 @@ export const getListStatusTransitionsResponseMock200 = (): AppointmentStatusTran
 export const getListStatusTransitionsResponseMockDefault = (
     overrideResponse: Partial<ApiProblem> = {}
 ): ApiProblem => ({
+    title: faker.string.alpha({length: {min: 10, max: 20}}),
+    type: faker.internet.url(),
+    detail: faker.string.alpha({length: {min: 10, max: 20}}),
+    status: faker.helpers.arrayElement([
+        400, 401, 402, 403, 404, 405, 406, 407, 408, 409, 410, 411, 412, 413, 414, 415, 416, 417, 418, 421, 422, 423,
+        424, 428, 429, 456, 500, 501, 502, 503, 504, 505, 507, 508,
+    ] as const),
+    instance: faker.string.alpha({length: {min: 10, max: 20}}),
+    ...overrideResponse,
+});
+
+export const getMoveAppointmentGroupResponseMockDefault = (overrideResponse: Partial<ApiProblem> = {}): ApiProblem => ({
     title: faker.string.alpha({length: {min: 10, max: 20}}),
     type: faker.internet.url(),
     detail: faker.string.alpha({length: {min: 10, max: 20}}),
@@ -4540,6 +4636,64 @@ export const getListStatusTransitionsMockHandlerDefault = (
     );
 };
 
+export const getMoveAppointmentGroupMockHandler = (
+    overrideResponse?: void | ((info: Parameters<Parameters<typeof http.patch>[1]>[0]) => Promise<void> | void),
+    options?: RequestHandlerOptions
+) => {
+    return http.patch(
+        '*/api/v1/appointments/:id/group',
+        async (info) => {
+            if (typeof overrideResponse === 'function') {
+                await overrideResponse(info);
+            }
+
+            return new HttpResponse(null, {status: 204});
+        },
+        options
+    );
+};
+
+export const getMoveAppointmentGroupMockHandler204 = (
+    overrideResponse?: void | ((info: Parameters<Parameters<typeof http.patch>[1]>[0]) => Promise<void> | void),
+    options?: RequestHandlerOptions
+) => {
+    return http.patch(
+        '*/api/v1/appointments/:id/group',
+        async (info) => {
+            if (typeof overrideResponse === 'function') {
+                await overrideResponse(info);
+            }
+
+            return new HttpResponse(null, {status: 204});
+        },
+        options
+    );
+};
+
+export const getMoveAppointmentGroupMockHandlerDefault = (
+    overrideResponse?:
+        | ApiProblem
+        | ((info: Parameters<Parameters<typeof http.patch>[1]>[0]) => Promise<ApiProblem> | ApiProblem),
+    options?: RequestHandlerOptions
+) => {
+    return http.patch(
+        '*/api/v1/appointments/:id/group',
+        async (info) => {
+            return new HttpResponse(
+                JSON.stringify(
+                    overrideResponse !== undefined
+                        ? typeof overrideResponse === 'function'
+                            ? await overrideResponse(info)
+                            : overrideResponse
+                        : getMoveAppointmentGroupResponseMockDefault()
+                ),
+                {status: 200, headers: {'Content-Type': 'application/json'}}
+            );
+        },
+        options
+    );
+};
+
 export const getCancelAppointmentMockHandler = (
     overrideResponse?:
         | Appointment
@@ -5058,6 +5212,7 @@ export const getAppointmentMock = () => [
     getUpdateAppointmentMockHandler(),
     getDeleteAppointmentMockHandler(),
     getListStatusTransitionsMockHandler(),
+    getMoveAppointmentGroupMockHandler(),
     getCancelAppointmentMockHandler(),
     getCheckinAppointmentMockHandler(),
     getCallAppointmentMockHandler(),

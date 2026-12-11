@@ -10,6 +10,11 @@ export type UpdateRoomInputDto = {
      * @minLength 1
      * @maxLength 255
      */
-    name: string;
-    active: boolean;
+    name?: string;
+    active?: boolean;
+    /**
+     * @minimum 1
+     * @maximum 2147483647
+     */
+    capacity?: number;
 };

@@ -16,6 +16,7 @@ export class CreateRoomService implements ApplicationService<CreateRoomDto, Room
         const room = Room.create({
             clinicId: actor.clinicId,
             name: payload.name,
+            capacity: payload.capacity,
             active: true,
         });
 

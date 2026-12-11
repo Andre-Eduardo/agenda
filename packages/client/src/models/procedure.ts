@@ -11,6 +11,8 @@ export type Procedure = {
     id: string;
     name: string;
     durationMinutes: number;
+    /** @minimum 1 */
+    maxConcurrentPatients: number;
     color: ProcedureColor;
     /** Price in BRL cents */
     priceInCents: number;

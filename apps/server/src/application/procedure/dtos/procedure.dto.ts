@@ -15,6 +15,7 @@ export const procedureOverridesSchema = z.object({
 const createProcedureSchema = procedureOverridesSchema.extend({
     name: z.string().trim().min(1).max(120),
     durationMinutes: z.number().int().min(1).max(720),
+    maxConcurrentPatients: z.number().int().min(1).max(2_147_483_647).optional(),
 });
 
 const updateProcedureSchema = createProcedureSchema.extend({active: z.boolean()});
@@ -33,6 +34,9 @@ export class ProcedureDto {
     @ApiProperty()
     durationMinutes: number;
 
+    @ApiProperty({type: 'integer', minimum: 1, default: 1})
+    maxConcurrentPatients: number;
+
     @ApiProperty({enum: ProcedureColor, enumName: 'ProcedureColor'})
     color: ProcedureColor;
 
@@ -49,6 +53,7 @@ export class ProcedureDto {
         this.id = procedure.id.toString();
         this.name = procedure.name;
         this.durationMinutes = procedure.durationMinutes;
+        this.maxConcurrentPatients = procedure.maxConcurrentPatients;
         this.color = procedure.color;
         this.priceInCents = procedure.priceInCents;
         this.modality = procedure.modality;

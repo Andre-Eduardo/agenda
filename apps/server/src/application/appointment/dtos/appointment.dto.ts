@@ -148,15 +148,20 @@ export class AppointmentListItemDto extends AppointmentDto {
     @ApiProperty({type: String, nullable: true, description: 'Patient name, for the reception day list'})
     patientName: string | null;
 
+    @ApiProperty({type: 'integer', minimum: 1, description: 'Current procedure capacity, or 1 without a procedure'})
+    maxConcurrentPatients: number;
+
     constructor(
         appointment: Appointment,
         revenue: AppointmentRevenue | null,
         attendedByName: string | null,
-        patientName: string | null = null
+        patientName: string | null = null,
+        maxConcurrentPatients = 1
     ) {
         super(appointment, revenue);
         this.attendedByName = attendedByName;
         this.patientName = patientName;
+        this.maxConcurrentPatients = maxConcurrentPatients;
     }
 }
 

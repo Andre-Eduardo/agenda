@@ -15,6 +15,7 @@ import {
     SearchAppointmentsService,
     UpdateAppointmentService,
 } from '@application/appointment/services';
+import {AppointmentScheduleService} from '@application/appointment/services/appointment-schedule.service';
 import {ResolveScheduledProcedureService} from '@application/appointment/services/resolve-scheduled-procedure.service';
 import {AttendanceModule} from '@application/attendance/attendance.module';
 import {ClinicPatientAccessModule} from '@application/clinic-patient-access/clinic-patient-access.module';
@@ -40,6 +41,7 @@ import {InfrastructureModule} from '@infrastructure/infrastructure.module';
         ConfirmAppointmentService,
         CreateAppointmentService,
         ResolveScheduledProcedureService,
+        AppointmentScheduleService,
         GetAppointmentService,
         ListAppointmentStatusTransitionsService,
         MarkNoShowAppointmentService,

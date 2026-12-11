@@ -50,7 +50,7 @@ test.describe('Room-aware appointments', () => {
             professional: professionalName,
         });
 
-        await appointmentListPage.createAppointmentExpectConflict(patientB.name, /sala já está reservada/i, {
+        await appointmentListPage.createAppointmentExpectConflict(patientB.name, /sala atingiu a capacidade/i, {
             startTime: '10:30',
             durationMin: 30,
             room: room.name,

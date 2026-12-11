@@ -25,6 +25,7 @@ export type Procedure = ProcedureDetails & {
     id: ProcedureId;
     clinicId: ClinicId;
     active: boolean;
+    maxConcurrentPatients: number;
 };
 
 export type ScheduledProcedure = Readonly<Omit<ProcedureDetails, 'durationMinutes'> & {id: string}>;

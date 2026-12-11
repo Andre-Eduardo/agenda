@@ -93,7 +93,7 @@ export class AppointmentPrismaRepository extends PrismaRepository implements App
         const [data, totalCount] = await Promise.all([
             this.prisma.appointment.findMany({
                 where,
-                ...this.normalizePagination(pagination, {createdAt: 'desc'}),
+                ...this.normalizePagination(pagination, {createdAt: 'desc', id: 'asc'}),
             }),
             this.prisma.appointment.count({where}),
         ]);
@@ -112,6 +112,28 @@ export class AppointmentPrismaRepository extends PrismaRepository implements App
             create: data,
             update: data,
         });
+    }
+
+    async saveChanges(appointment: Appointment, previous: Appointment): Promise<void> {
+        const data = this.mapper.toPersistence(appointment);
+        const {count} = await this.prisma.appointment.updateMany({
+            where: {
+                id: data.id,
+                clinicId: data.clinicId,
+                attendedByMemberId: previous.attendedByMemberId.toString(),
+                startAt: previous.startAt,
+                endAt: previous.endAt,
+                status: previous.status,
+                updatedAt: previous.updatedAt,
+                deletedAt: null,
+                patient: {deletedAt: null},
+            },
+            data,
+        });
+
+        if (count !== 1) {
+            throw new PreconditionException('appointment.schedule_changed');
+        }
     }
 
     async saveStatusTransition(
@@ -199,37 +221,50 @@ export class AppointmentPrismaRepository extends PrismaRepository implements App
         }));
     }
 
-    async findConflicts(
+    findConflicts(
         attendedByMemberId: ClinicMemberId,
         startAt: Date,
         endAt: Date,
-        excludeId?: AppointmentId
+        exclude?: AppointmentId | AppointmentId[]
     ): Promise<Appointment[]> {
-        const records = await this.prisma.appointment.findMany({
-            where: {
-                attendedByMemberId: attendedByMemberId.toString(),
-                id: excludeId ? {not: excludeId.toString()} : undefined,
-                status: {notIn: ['CANCELLED', 'COMPLETED', 'NO_SHOW']},
-                startAt: {lt: endAt},
-                endAt: {gt: startAt},
-                deletedAt: null,
-                patient: {deletedAt: null},
-            },
-        });
-
-        return records.map((r) => this.mapper.toDomain(r));
+        return this.findOverlapping({attendedByMemberId: attendedByMemberId.toString()}, startAt, endAt, exclude);
     }
 
-    async findRoomConflicts(
+    findRoomConflicts(
         roomId: RoomId,
         startAt: Date,
         endAt: Date,
-        excludeId?: AppointmentId
+        exclude?: AppointmentId | AppointmentId[]
     ): Promise<Appointment[]> {
+        return this.findOverlapping({roomId: roomId.toString()}, startAt, endAt, exclude);
+    }
+
+    findPatientConflicts(
+        clinicId: ClinicId,
+        patientIds: PatientId[],
+        startAt: Date,
+        endAt: Date,
+        exclude?: AppointmentId | AppointmentId[]
+    ): Promise<Appointment[]> {
+        return this.findOverlapping(
+            {clinicId: clinicId.toString(), patientId: {in: patientIds.map((id) => id.toString())}},
+            startAt,
+            endAt,
+            exclude
+        );
+    }
+
+    private async findOverlapping(
+        scope: PrismaClient.Prisma.AppointmentWhereInput,
+        startAt: Date,
+        endAt: Date,
+        exclude?: AppointmentId | AppointmentId[]
+    ): Promise<Appointment[]> {
+        const excludedIds = exclude instanceof AppointmentId ? [exclude] : (exclude ?? []);
         const records = await this.prisma.appointment.findMany({
             where: {
-                roomId: roomId.toString(),
-                id: excludeId ? {not: excludeId.toString()} : undefined,
+                ...scope,
+                id: {notIn: excludedIds.map((id) => id.toString())},
                 status: {notIn: ['CANCELLED', 'COMPLETED', 'NO_SHOW']},
                 startAt: {lt: endAt},
                 endAt: {gt: startAt},
@@ -238,7 +273,7 @@ export class AppointmentPrismaRepository extends PrismaRepository implements App
             },
         });
 
-        return records.map((r) => this.mapper.toDomain(r));
+        return records.map((record) => this.mapper.toDomain(record));
     }
 
     // pg_advisory_xact_lock returns void, which $queryRaw cannot deserialize (P2010 on Prisma 6.19),
@@ -246,6 +281,11 @@ export class AppointmentPrismaRepository extends PrismaRepository implements App
     async lockMemberSchedule(attendedByMemberId: ClinicMemberId): Promise<void> {
         await this.prisma
             .$executeRaw`SELECT pg_advisory_xact_lock(hashtext(${`appointment-member:${attendedByMemberId.toString()}`}))`;
+    }
+
+    async lockPatientSchedule(patientId: PatientId): Promise<void> {
+        await this.prisma
+            .$executeRaw`SELECT pg_advisory_xact_lock(hashtext(${`appointment-patient:${patientId.toString()}`}))`;
     }
 
     async lockRoomSchedule(roomId: RoomId): Promise<void> {

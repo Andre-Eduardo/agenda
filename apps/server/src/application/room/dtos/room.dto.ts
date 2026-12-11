@@ -13,10 +13,14 @@ export class RoomDto extends EntityDto {
     @ApiProperty({description: 'Whether this room is available for scheduling'})
     active: boolean;
 
+    @ApiProperty({type: 'integer', minimum: 1, default: 1})
+    capacity: number;
+
     constructor(room: Room) {
         super(room);
         this.clinicId = room.clinicId.toString();
         this.name = room.name;
         this.active = room.active;
+        this.capacity = room.capacity;
     }
 }

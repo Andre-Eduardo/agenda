@@ -24,6 +24,7 @@ describe('ResolveScheduledProcedureService', () => {
         clinicId: actor.clinicId,
         name: 'Evaluation',
         durationMinutes: 35,
+        maxConcurrentPatients: 1,
         color: ProcedureColor.GREEN,
         priceInCents: 16_500,
         modality: ProcedureModality.REMOTE,

@@ -770,16 +770,17 @@ enum ProcedureModality {
 }
 
 model Procedure {
-  id              String            @id @db.Uuid
-  clinicId        String            @map("clinic_id") @db.Uuid
-  clinic          Clinic            @relation(fields: [clinicId], references: [id])
-  name            String            @db.VarChar(120)
-  durationMinutes Int               @map("duration_minutes")
-  color           ProcedureColor
-  priceInCents    Int               @map("price_in_cents")
-  modality        ProcedureModality
-  active          Boolean           @default(true)
-  appointments    Appointment[]
+  id                    String            @id @db.Uuid
+  clinicId              String            @map("clinic_id") @db.Uuid
+  clinic                Clinic            @relation(fields: [clinicId], references: [id])
+  name                  String            @db.VarChar(120)
+  durationMinutes       Int               @map("duration_minutes")
+  maxConcurrentPatients Int               @default(1) @map("max_concurrent_patients")
+  color                 ProcedureColor
+  priceInCents          Int               @map("price_in_cents")
+  modality              ProcedureModality
+  active                Boolean           @default(true)
+  appointments          Appointment[]
 
   @@unique([clinicId, id])
   @@index([clinicId, active, name])
@@ -838,6 +839,7 @@ model Appointment {
   @@index([clinicId], name: "appointment_clinic_idx")
   @@index([attendedByMemberId], name: "appointment_attended_by_idx")
   @@index([roomId], name: "appointment_room_idx")
+  @@index([clinicId, patientId, startAt], map: "appointment_patient_schedule_idx")
   @@index([clinicId, procedureId])
   @@index([clinicId, followUpFromRecordId], map: "appointment_follow_up_source_idx")
   @@map("appointment")
@@ -1033,6 +1035,7 @@ model Room {
   clinic    Clinic    @relation(fields: [clinicId], references: [id])
   name      String
   active    Boolean   @default(true)
+  capacity  Int       @default(1)
   createdAt DateTime  @map("created_at")
   updatedAt DateTime  @map("updated_at")
   deletedAt DateTime? @map("deleted_at")

@@ -35,7 +35,7 @@ F18 → F19 (agenda), F11 → F10 → F09 (gestão), F14 e F25 (segurança) em p
 | [ ] | F15 | Perfil por profissão | Médio | — | ⏳ Pendente | [F15](plans/F15-perfil-por-profissao.md) |
 | [ ] | F16 | Tela de formulários, escalas prontas e gráfico de evolução | Médio | F15 | ⏳ Pendente | [F16](plans/F16-formularios-e-escalas.md) |
 | [ ] | F18 | Série de sessões com feriados, ligada a pacote e assinatura | Médio | — | ⏳ Pendente | [F18](plans/F18-serie-de-sessoes-e-feriados.md) |
-| [ ] | F19 | Atendimento simultâneo (grupo, pilates) | Médio | — | ⏳ Pendente | [F19](plans/F19-atendimento-simultaneo.md) |
+| [x] | F19 | Atendimento simultâneo (grupo, pilates) | Médio | — | ✅ Concluída em 11/12/2026 ([PR](https://github.com/Andre-Eduardo/agenda/pulls?q=is%3Apr+head%3Aclaude%2Ff19-atendimento-simultaneo)) | [F19](plans/F19-atendimento-simultaneo.md) |
 | [ ] | F20 | Fisioterapia estruturada | Médio | F15, F16 | ⏳ Pendente | [F20](plans/F20-fisioterapia-estruturada.md) |
 | [ ] | F21 | Documentos do CFP e do CREFITO, conselho por profissional | Médio | F15 | ⏳ Pendente | [F21](plans/F21-documentos-cfp-crefito.md) |
 | [ ] | F22 | Sigilo por autor e tipos de registro do CFP na psicologia | Médio | F15 | ⏳ Pendente | [F22](plans/F22-sigilo-psicologia.md) |

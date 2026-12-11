@@ -1,5 +1,5 @@
-import {Body, Controller, Delete, Get, Patch, Post, Put, Query} from '@nestjs/common';
-import {ApiTags} from '@nestjs/swagger';
+import {Body, Controller, Delete, Get, HttpCode, Patch, Post, Put, Query} from '@nestjs/common';
+import {ApiQuery, ApiTags} from '@nestjs/swagger';
 import {Authorize} from '@application/@shared/auth';
 import {RequestActor} from '@application/@shared/auth/request-actor.decorator';
 import {ApiOperation} from '@application/@shared/openapi/decorators';
@@ -13,6 +13,7 @@ import {
     AppointmentStatusTransitionDto,
     CancelAppointmentInputDto,
     CreateAppointmentDto,
+    MoveAppointmentGroupDto,
     PaginatedAppointmentsDto,
     PaginatedOperationalAppointmentsDto,
     SearchAppointmentsDto,
@@ -85,6 +86,7 @@ export class AppointmentController {
         summary: 'Lists and searches appointments',
         responses: [{status: 200, description: 'Appointments list', type: PaginatedAppointmentsDto}],
     })
+    @ApiQuery({name: 'page', required: false, schema: {type: 'integer', minimum: 1}})
     @Authorize(AppointmentPermission.VIEW)
     @Get()
     searchAppointments(
@@ -174,6 +176,22 @@ export class AppointmentController {
         @Body() payload: UpdateAppointmentInputDto
     ): Promise<AppointmentDto> {
         return this.updateAppointmentService.execute({actor, payload: {id, ...payload}});
+    }
+
+    @ApiOperation({
+        summary: 'Moves all appointments in a group in one transaction',
+        parameters: [entityIdParam('Appointment ID')],
+        responses: [{status: 204, description: 'Appointment group moved'}],
+    })
+    @Authorize(AppointmentPermission.UPDATE)
+    @Patch(':id/group')
+    @HttpCode(204)
+    moveAppointmentGroup(
+        @RequestActor() actor: Actor,
+        @ValidatedParam('id', updateAppointmentSchema.shape.id) id: AppointmentId,
+        @Body() payload: MoveAppointmentGroupDto
+    ): Promise<void> {
+        return this.updateAppointmentService.moveGroup({actor, payload: {id, ...payload}});
     }
 
     @ApiOperation({

@@ -3393,6 +3393,15 @@
               "nullable": true,
               "type": "string"
             }
+          },
+          {
+            "name": "page",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "type": "integer",
+              "minimum": 1
+            }
           }
         ],
         "responses": {
@@ -3782,6 +3791,52 @@
           }
         },
         "summary": "Lists the status transition history of an appointment",
+        "tags": [
+          "Appointment"
+        ]
+      }
+    },
+    "/api/v1/appointments/{id}/group": {
+      "patch": {
+        "operationId": "moveAppointmentGroup",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "description": "Appointment ID",
+            "schema": {
+              "format": "uuid",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/MoveAppointmentGroupDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "204": {
+            "description": "Appointment group moved"
+          },
+          "default": {
+            "description": "Request failed",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiProblem"
+                }
+              }
+            }
+          }
+        },
+        "summary": "Moves all appointments in a group in one transaction",
         "tags": [
           "Appointment"
         ]
@@ -16720,6 +16775,11 @@
             "type": "string",
             "nullable": true,
             "description": "Patient name, for the reception day list"
+          },
+          "maxConcurrentPatients": {
+            "type": "integer",
+            "minimum": 1,
+            "description": "Current procedure capacity, or 1 without a procedure"
           }
         },
         "required": [
@@ -16745,7 +16805,8 @@
           "revenue",
           "roomId",
           "attendedByName",
-          "patientName"
+          "patientName",
+          "maxConcurrentPatients"
         ]
       },
       "PaginatedAppointments": {
@@ -17010,6 +17071,57 @@
           }
         }
       },
+      "MoveAppointmentGroupDto": {
+        "type": "object",
+        "properties": {
+          "appointmentIds": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "format": "uuid",
+              "example": "dc5782d4-ce8e-4f95-bb0b-d1a4e130aee8"
+            },
+            "minItems": 1
+          },
+          "sourceMemberId": {
+            "type": "string",
+            "format": "uuid",
+            "example": "dc5782d4-ce8e-4f95-bb0b-d1a4e130aee8"
+          },
+          "sourceStartAt": {
+            "type": "string",
+            "format": "date-time",
+            "description": "A datetime in ISO 8601 format."
+          },
+          "sourceEndAt": {
+            "type": "string",
+            "format": "date-time",
+            "description": "A datetime in ISO 8601 format."
+          },
+          "startAt": {
+            "type": "string",
+            "format": "date-time",
+            "description": "A datetime in ISO 8601 format."
+          },
+          "attendedByMemberId": {
+            "type": "string",
+            "format": "uuid",
+            "example": "dc5782d4-ce8e-4f95-bb0b-d1a4e130aee8"
+          },
+          "confirmOutsideAvailability": {
+            "type": "boolean",
+            "default": false
+          }
+        },
+        "required": [
+          "appointmentIds",
+          "sourceMemberId",
+          "sourceStartAt",
+          "sourceEndAt",
+          "startAt",
+          "attendedByMemberId"
+        ]
+      },
       "CancelAppointmentInputDto": {
         "type": "object",
         "properties": {
@@ -17200,6 +17312,11 @@
           "durationMinutes": {
             "type": "number"
           },
+          "maxConcurrentPatients": {
+            "type": "integer",
+            "minimum": 1,
+            "default": 1
+          },
           "color": {
             "allOf": [
               {
@@ -17226,6 +17343,7 @@
           "id",
           "name",
           "durationMinutes",
+          "maxConcurrentPatients",
           "color",
           "priceInCents",
           "modality",
@@ -17265,6 +17383,11 @@
             "type": "integer",
             "minimum": 1,
             "maximum": 720
+          },
+          "maxConcurrentPatients": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 2147483647
           }
         },
         "required": [
@@ -17308,6 +17431,11 @@
             "type": "integer",
             "minimum": 1,
             "maximum": 720
+          },
+          "maxConcurrentPatients": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 2147483647
           },
           "active": {
             "type": "boolean"
@@ -23125,6 +23253,11 @@
             "type": "string",
             "minLength": 1,
             "maxLength": 255
+          },
+          "capacity": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 2147483647
           }
         },
         "required": [
@@ -23162,6 +23295,11 @@
           "active": {
             "type": "boolean",
             "description": "Whether this room is available for scheduling"
+          },
+          "capacity": {
+            "type": "integer",
+            "minimum": 1,
+            "default": 1
           }
         },
         "required": [
@@ -23170,7 +23308,8 @@
           "updatedAt",
           "clinicId",
           "name",
-          "active"
+          "active",
+          "capacity"
         ]
       },
       "UpdateRoomInputDto": {
@@ -23183,12 +23322,13 @@
           },
           "active": {
             "type": "boolean"
+          },
+          "capacity": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 2147483647
           }
-        },
-        "required": [
-          "name",
-          "active"
-        ]
+        }
       },
       "FinancialAccountType": {
         "type": "string",

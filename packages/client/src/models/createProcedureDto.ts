@@ -25,4 +25,9 @@ export type CreateProcedureDto = {
      * @maximum 720
      */
     durationMinutes: number;
+    /**
+     * @minimum 1
+     * @maximum 2147483647
+     */
+    maxConcurrentPatients?: number;
 };

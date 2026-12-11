@@ -29,7 +29,7 @@ import {
     type Professional,
     type UpdateClinicDto,
     type UpdateProfessionalInputDto,
-    type UpdateRoomInputDto,
+    type Room,
     type ActivateSubscriptionDto,
     type AddonCatalogItem,
     type ApiProblem,
@@ -72,6 +72,7 @@ import {
 } from 'lucide-react';
 import {useTranslation} from 'react-i18next';
 import {toast} from 'sonner';
+import {z} from 'zod';
 import {Button} from '@/components/ui/componentes/button';
 import {Dialog, DialogContent, DialogFooter, DialogHeader, DialogTitle} from '@/components/ui/componentes/dialog';
 import {Input} from '@/components/ui/componentes/input';
@@ -90,6 +91,7 @@ import {PatientCallPanelSettings} from '@/views/modules/patient-call/components/
 import {ClinicAccountSection} from '@/views/modules/settings/components/ClinicAccountSection';
 import {RemindersSection} from '@/views/modules/settings/components/RemindersSection';
 import {WhatsAppSection} from '@/views/modules/settings/components/WhatsAppSection';
+import {capacitySchema} from '../../components/capacity-schema';
 import {ProcedureCatalog} from '../../components/ProcedureCatalog';
 import {
     FooterBar,
@@ -445,7 +447,11 @@ function AgendaSection() {
 
 // ─── Salas ──────────────────────────────────────────────────────────────────
 
+const newRoomSchema = z.object({name: z.string().trim().min(1).max(255), capacity: capacitySchema});
+
 function RoomsSection() {
+    const {t} = useTranslation();
+    const capacityId = useId();
     const memberQuery = useGetCurrentClinicMember();
     const clinicId = memberQuery.data?.clinicId;
 
@@ -460,6 +466,9 @@ function RoomsSection() {
     const deleteRoom = useDeleteRoom();
 
     const [newRoomName, setNewRoomName] = useState('');
+    const [newRoomCapacity, setNewRoomCapacity] = useState('1');
+    const [invalidCapacity, setInvalidCapacity] = useState(false);
+    const [editingRoom, setEditingRoom] = useState<Room | null>(null);
 
     const isLoading = memberQuery.isLoading || clinicQuery.isLoading;
 
@@ -481,14 +490,21 @@ function RoomsSection() {
     }
 
     function handleCreateRoom() {
-        if (!newRoomName.trim()) return;
+        const room = newRoomSchema.safeParse({name: newRoomName, capacity: Number(newRoomCapacity)});
+
+        if (!room.success) {
+            setInvalidCapacity(room.error.issues.some((issue) => issue.path[0] === 'capacity'));
+
+            return;
+        }
 
         createRoom.mutate(
-            {data: {name: newRoomName.trim()}},
+            {data: room.data},
             {
                 onSuccess: () => {
                     toast.success('Sala criada');
                     setNewRoomName('');
+                    setNewRoomCapacity('1');
                     void roomsQuery.refetch();
                 },
                 onError: () => toast.error('Erro ao criar sala.'),
@@ -498,8 +514,7 @@ function RoomsSection() {
 
     function handleToggleRoomActive(roomId: string, active: boolean) {
         updateRoom.mutate(
-            // See UpdateClinicDto cast above — same partial-update typing issue.
-            {roomId, data: {active} as UpdateRoomInputDto},
+            {roomId, data: {active}},
             {
                 onSuccess: () => void roomsQuery.refetch(),
                 onError: () => toast.error('Erro ao atualizar sala.'),
@@ -524,10 +539,7 @@ function RoomsSection() {
         <div>
             <PageHeading>
                 <h1 className="title">Salas</h1>
-                <p className="sub">
-                    Ative o controle de salas físicas para evitar que duas consultas usem o mesmo consultório ao mesmo
-                    tempo.
-                </p>
+                <p className="sub">{t('roomCapacity.description')}</p>
             </PageHeading>
 
             <FormCard>
@@ -545,10 +557,7 @@ function RoomsSection() {
                             <span className="sec-num">1</span>
                             <div>
                                 <div className={sectionTitle}>Gerenciamento de salas</div>
-                                <div className={sectionSub}>
-                                    Quando ativo, cada consulta pode ser vinculada a uma sala e o sistema impede dois
-                                    agendamentos na mesma sala e horário.
-                                </div>
+                                <div className={sectionSub}>{t('roomCapacity.management')}</div>
                             </div>
                         </div>
 
@@ -575,6 +584,14 @@ function RoomsSection() {
                                     {(roomsQuery.data ?? []).map((room) => (
                                         <div key={room.id} className={roomRow} role="group" aria-label={room.name}>
                                             <span className={roomNameText}>{room.name}</span>
+                                            <Button
+                                                variant="ghost"
+                                                size="sm"
+                                                aria-label={t('roomCapacity.editRoom', {name: room.name})}
+                                                onClick={() => setEditingRoom(room)}
+                                            >
+                                                {t('roomCapacity.summary', {count: room.capacity})}
+                                            </Button>
                                             <SegmentedControl
                                                 value={room.active ? 'on' : 'off'}
                                                 onValueChange={(v) => handleToggleRoomActive(room.id, v === 'on')}
@@ -597,10 +614,29 @@ function RoomsSection() {
 
                                 <div className={roomAddRow}>
                                     <Input
+                                        className="min-w-40 flex-1"
                                         placeholder="Nome da sala, ex.: Consultório 2"
+                                        maxLength={255}
                                         value={newRoomName}
                                         onChange={(e) => setNewRoomName(e.target.value)}
                                     />
+                                    <div className="shrink-0">
+                                        <Label htmlFor={capacityId}>{t('roomCapacity.label')}</Label>
+                                        <Input
+                                            id={capacityId}
+                                            className="w-24"
+                                            type="number"
+                                            min={1}
+                                            step={1}
+                                            value={newRoomCapacity}
+                                            aria-invalid={invalidCapacity}
+                                            aria-describedby={invalidCapacity ? `${capacityId}-error` : undefined}
+                                            onChange={(event) => {
+                                                setNewRoomCapacity(event.target.value);
+                                                setInvalidCapacity(false);
+                                            }}
+                                        />
+                                    </div>
                                     <Button
                                         variant="outline"
                                         size="sm"
@@ -611,12 +647,94 @@ function RoomsSection() {
                                         Adicionar sala
                                     </Button>
                                 </div>
+                                {invalidCapacity && (
+                                    <p id={`${capacityId}-error`} role="alert">
+                                        {t('roomCapacity.invalid')}
+                                    </p>
+                                )}
                             </div>
                         )}
                     </FormSection>
                 )}
             </FormCard>
+            {editingRoom && (
+                <RoomCapacityDialog
+                    room={editingRoom}
+                    onClose={() => setEditingRoom(null)}
+                    onSaved={() => void roomsQuery.refetch()}
+                />
+            )}
         </div>
+    );
+}
+
+function RoomCapacityDialog({room, onClose, onSaved}: {room: Room; onClose: () => void; onSaved: () => void}) {
+    const {t} = useTranslation();
+    const capacityId = useId();
+    const update = useUpdateRoom();
+    const [value, setValue] = useState(String(room.capacity));
+    const [invalid, setInvalid] = useState(false);
+
+    return (
+        <Dialog open onOpenChange={(open) => !open && onClose()}>
+            <DialogContent aria-describedby={undefined}>
+                <DialogHeader>
+                    <DialogTitle>{t('roomCapacity.editRoom', {name: room.name})}</DialogTitle>
+                </DialogHeader>
+                <form
+                    noValidate
+                    onSubmit={(event) => {
+                        event.preventDefault();
+
+                        const capacity = capacitySchema.safeParse(Number(value));
+
+                        if (!capacity.success) {
+                            setInvalid(true);
+                            return;
+                        }
+
+                        update.mutate(
+                            {roomId: room.id, data: {capacity: capacity.data}},
+                            {
+                                onSuccess: () => {
+                                    onSaved();
+                                    onClose();
+                                },
+                                onError: () => toast.error(t('roomCapacity.saveError')),
+                            }
+                        );
+                    }}
+                >
+                    <Label htmlFor={capacityId}>{t('roomCapacity.label')}</Label>
+                    <Input
+                        id={capacityId}
+                        type="number"
+                        min={1}
+                        step={1}
+                        value={value}
+                        aria-invalid={invalid}
+                        aria-describedby={invalid ? `${capacityId}-error` : undefined}
+                        onChange={(event) => {
+                            setValue(event.target.value);
+                            setInvalid(false);
+                        }}
+                    />
+                    {invalid && (
+                        <p id={`${capacityId}-error`} role="alert">
+                            {t('roomCapacity.invalid')}
+                        </p>
+                    )}
+                    <DialogFooter className="mt-4">
+                        <Button type="button" variant="outline" onClick={onClose}>
+                            {t('actions.cancel')}
+                        </Button>
+                        <Button type="submit" disabled={update.isPending}>
+                            {t('actions.save')}
+                        </Button>
+                    </DialogFooter>
+                </form>
+            </DialogContent>
+        </Dialog>
     );
 }
 
