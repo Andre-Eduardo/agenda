@@ -28,7 +28,7 @@ cp server.env.example server.env  # variáveis da aplicação (segredos, URL pú
 mkdir -p secrets backups
 openssl rand -hex 32 > secrets/backup.key && chmod 600 secrets/backup.key
 chmod 700 backups
-# preencha .env e server.env (POSTGRES_PASSWORD, COOKIE_SECRET, AUTH_TOKEN_SECRET, PUBLIC_BASE_URL...)
+# preencha .env e server.env (POSTGRES_PASSWORD, COOKIE_SECRET, AUTH_TOKEN_SECRET, CLINICAL_DATA_KEK, PUBLIC_BASE_URL...)
 
 docker compose -f docker-compose.prod.yml up -d --build                 # atrás de um proxy/LB próprio
 docker compose -f docker-compose.prod.yml --profile tls up -d --build   # com HTTPS via Caddy
@@ -40,6 +40,9 @@ docker compose -f docker-compose.prod.yml --profile tls up -d --build   # com HT
 - `PUBLIC_BASE_URL` deve ser a origem pública (ex.: `https://agenda.clinica.com.br`).
 - As variáveis `AGENT_*` em `server.env` são lidas na inicialização; o server não
   sobe se faltar alguma.
+- `CLINICAL_DATA_KEK` (gere com `openssl rand -base64 32`) cifra o texto do prontuário; o server
+  não sobe sem ela. Guarde uma cópia em local seguro, separado dos backups: sem a chave o
+  backup não serve. Detalhes em [clinical-data-encryption.md](clinical-data-encryption.md).
 
 ## Atualização
 

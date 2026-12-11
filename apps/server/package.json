@@ -31,7 +31,10 @@
     "postinstall": "pnpm prisma:generate",
     "ingest:knowledge": "ts-node --swc scripts/ingest-knowledge.ts",
     "validate:agent": "ts-node --swc scripts/validate-agent.ts",
-    "backfill:costs": "ts-node --swc src/application/billing/backfill-costs.command.ts"
+    "backfill:costs": "ts-node --swc src/application/billing/backfill-costs.command.ts",
+    "clinical-data:encrypt": "ts-node -T -O '{\"rootDir\":\".\"}' -r tsconfig-paths/register src/infrastructure/crypto/clinical-data-encryption.command.ts encrypt",
+    "clinical-data:verify": "ts-node -T -O '{\"rootDir\":\".\"}' -r tsconfig-paths/register src/infrastructure/crypto/clinical-data-encryption.command.ts verify",
+    "clinical-data:rewrap-keys": "ts-node -T -O '{\"rootDir\":\".\"}' -r tsconfig-paths/register src/infrastructure/crypto/clinical-data-encryption.command.ts rewrap-keys"
   },
   "dependencies": {
     "@asteasolutions/zod-to-openapi": "^7.3.0",

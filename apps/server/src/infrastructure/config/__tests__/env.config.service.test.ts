@@ -95,6 +95,7 @@ describe('An environment configuration loader', () => {
     const productionSecrets = {
         COOKIE_SECRET: 'a-random-cookie-secret-with-at-least-32-chars',
         AUTH_TOKEN_SECRET: 'a-random-token-secret-with-at-least-32-chars',
+        CLINICAL_DATA_KEK: Buffer.alloc(32, 5).toString('base64'),
     };
 
     beforeEach(() => {

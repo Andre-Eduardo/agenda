@@ -1,19 +1,36 @@
 import {Injectable} from '@nestjs/common';
 import * as PrismaClient from '@prisma/client';
+import {ClinicalCipher} from '@domain/@shared/crypto/clinical-cipher';
 import {PaginatedList, Pagination} from '@domain/@shared/repository';
 import {toEnumOrNull} from '@domain/@shared/utils';
-import type {ClinicId} from '@domain/clinic/entities';
+import {ClinicId} from '@domain/clinic/entities';
 import {Record, RecordId} from '@domain/record/entities/record.entity';
 import {RecordRepository, RecordSearchFilter, RecordSortOptions} from '@domain/record/record.repository';
-import {RecordMapper} from '@infrastructure/mappers/record.mapper';
+import {transformClinicalFields} from '@infrastructure/crypto/clinical-fields';
+import {RecordMapper, type RecordModel} from '@infrastructure/mappers/record.mapper';
 import {PrismaRepository} from '@infrastructure/repository/prisma.repository';
 import {PrismaProvider} from '@infrastructure/repository/prisma/prisma.provider';
+
+/** Texto livre do prontuário, gravado cifrado (F25). */
+export const RECORD_TEXT_FIELDS = [
+    'title',
+    'description',
+    'subjective',
+    'objective',
+    'assessment',
+    'plan',
+    'freeNotes',
+] as const satisfies ReadonlyArray<keyof PrismaClient.Record>;
+
+/** Com o texto cifrado, a busca por termo decifra no máximo tantos registros (os mais recentes). */
+export const RECORD_TERM_SCAN_LIMIT = 2000;
 
 @Injectable()
 export class RecordPrismaRepository extends PrismaRepository implements RecordRepository {
     constructor(
         readonly prismaProvider: PrismaProvider,
-        private readonly mapper: RecordMapper
+        private readonly mapper: RecordMapper,
+        private readonly cipher: ClinicalCipher
     ) {
         super(prismaProvider);
     }
@@ -38,7 +55,7 @@ export class RecordPrismaRepository extends PrismaRepository implements RecordRe
             },
         });
 
-        return record === null ? null : this.mapper.toDomain(record);
+        return record === null ? null : this.toDomain(record);
     }
 
     /** Soft delete: the clinical record is retained, only hidden from every read. */
@@ -81,7 +98,6 @@ export class RecordPrismaRepository extends PrismaRepository implements RecordRe
         const where: PrismaClient.Prisma.RecordWhereInput = {
             AND: [accessScope, deniedScope, readableScope].filter((scope) => scope !== undefined),
             id: filter.ids ? {in: filter.ids.map((id) => id.toString())} : undefined,
-            description: filter.term ? {contains: filter.term, mode: 'insensitive'} : undefined,
             clinicId: filter.clinicId ? filter.clinicId.toString() : undefined,
             patientId: filter.patientId?.toString() ?? (patientIds ? {in: patientIds} : undefined),
             createdByMemberId: filter.createdByMemberId ? filter.createdByMemberId.toString() : undefined,
@@ -104,6 +120,8 @@ export class RecordPrismaRepository extends PrismaRepository implements RecordRe
             patient: {deletedAt: null},
         };
 
+        if (filter.term) return this.searchByTerm(pagination, where, filter.term);
+
         const [data, totalCount] = await Promise.all([
             this.prisma.record.findMany({
                 where,
@@ -114,19 +132,65 @@ export class RecordPrismaRepository extends PrismaRepository implements RecordRe
         ]);
 
         return {
-            data: data.map((item) => this.mapper.toDomain(item)),
+            data: await Promise.all(data.map((item) => this.toDomain(item))),
             totalCount,
         };
     }
 
     async save(record: Record): Promise<void> {
-        const data = this.mapper.toPersistence(record);
-        const {files, ...recordData} = data;
+        const {files, ...plain} = this.mapper.toPersistence(record);
+        const recordData = await transformClinicalFields(
+            this.cipher,
+            'encrypt',
+            record.clinicId,
+            'record',
+            plain.id,
+            plain,
+            RECORD_TEXT_FIELDS
+        );
 
         await this.prisma.record.upsert({
             where: {id: recordData.id},
             create: recordData,
             update: recordData,
         });
+    }
+
+    /**
+     * O texto fica cifrado no banco, então o termo é procurado na descrição já decifrada, entre os
+     * registros mais recentes que passam pelos demais filtros.
+     */
+    private async searchByTerm(
+        pagination: Pagination<RecordSortOptions>,
+        where: PrismaClient.Prisma.RecordWhereInput,
+        term: string
+    ): Promise<PaginatedList<Record>> {
+        const {skip, take, orderBy} = this.normalizePagination(pagination, {createdAt: 'desc'});
+        const rows = await this.prisma.record.findMany({
+            where,
+            include: {files: true},
+            orderBy,
+            take: RECORD_TERM_SCAN_LIMIT,
+        });
+        const needle = term.toLocaleLowerCase();
+        const records = await Promise.all(rows.map((row) => this.toDomain(row)));
+        const matches = records.filter((record) => record.description?.toLocaleLowerCase().includes(needle));
+        const start = skip ?? 0;
+
+        return {data: matches.slice(start, start + take), totalCount: matches.length};
+    }
+
+    private async toDomain(model: RecordModel): Promise<Record> {
+        const plain = await transformClinicalFields(
+            this.cipher,
+            'decrypt',
+            ClinicId.from(model.clinicId),
+            'record',
+            model.id,
+            model,
+            RECORD_TEXT_FIELDS
+        );
+
+        return this.mapper.toDomain(plain);
     }
 }

@@ -228,12 +228,29 @@ model Clinic {
   patientSubscriptions        PatientSubscription[]
   patientSubscriptionUsages   PatientSubscriptionUsage[]
 
-  license ClinicLicense?
+  license  ClinicLicense?
+  dataKeys ClinicDataKey[]
 
   holidays          ClinicHoliday[]
   appointmentSeries AppointmentSeries[]
 
   @@map("clinic")
+}
+
+/// Chave de dados (DEK) da clínica para o texto clínico em repouso (F25), cifrada pela chave
+/// mestra (KEK) `kekId`. A versão mais alta é a usada para cifrar; as anteriores só para ler.
+model ClinicDataKey {
+  id         String   @id(map: "clinic_data_key_pk") @db.Uuid
+  clinicId   String   @map("clinic_id") @db.Uuid
+  clinic     Clinic   @relation(fields: [clinicId], references: [id])
+  version    Int
+  kekId      String   @map("kek_id")
+  wrappedKey String   @map("wrapped_key")
+  createdAt  DateTime @map("created_at")
+  updatedAt  DateTime @map("updated_at")
+
+  @@unique([clinicId, version], map: "clinic_data_key_version_uq")
+  @@map("clinic_data_key")
 }
 
 // ─────────────────────────────────────────────────────────────────────────────

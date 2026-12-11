@@ -88,8 +88,10 @@ test('completes a visit from scheduling through payment and follow-up', async ({
             responsibleProfessionalId: professional.id,
             signedByMemberId: clinicMemberId,
             isLocked: true,
-            plan,
         });
+        // O texto do prontuário fica cifrado no banco (F25) e aparece normal na tela.
+        expect(signed.plan).toMatch(/^v1:/);
+        expect(signed.plan).not.toContain(plan);
         return signed;
     });
 
