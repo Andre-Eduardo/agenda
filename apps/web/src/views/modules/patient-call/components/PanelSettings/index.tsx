@@ -1,4 +1,4 @@
-import {useState} from 'react';
+import {useMemo, useState} from 'react';
 import {
     getGetPatientCallAvailabilityQueryKey,
     getGetPatientCallSettingsQueryKey,
@@ -21,6 +21,12 @@ import {useCanState} from '@/hooks/useCan';
 import {ConfirmDialog} from '@/views/components/ConfirmDialog';
 import {isApiError} from '@/views/components/QueryErrorHandler';
 import {PatientCallDisplay} from '@/views/modules/patient-call/components/Display';
+import {
+    browserSpeech,
+    createCallAnnouncer,
+    DEFAULT_VOICE_TEMPLATE,
+    voiceText,
+} from '@/views/modules/patient-call/utils/voice';
 import {PageHeading} from '@/views/modules/settings/pages/index/styles';
 import styles from './styles.module.css';
 
@@ -34,6 +40,8 @@ const formSchema = z.object({
     soundEnabled: z.boolean(),
     showRecentCalls: z.boolean(),
     displaySeconds: z.number().int().min(8).max(60),
+    voiceEnabled: z.boolean().optional(),
+    voiceTemplate: z.string().trim().max(120).nullish(),
 });
 
 /** Configuração do painel de chamada (TV). Fica em Configurações, não na recepção. */
@@ -61,7 +69,8 @@ export function PatientCallPanelSettings() {
 }
 
 function SettingsForm({settings}: {settings: PanelSettingsData}) {
-    const {t} = useTranslation();
+    const {t, i18n} = useTranslation();
+    const speech = useMemo(browserSpeech, []);
     const client = useQueryClient();
     const [confirm, setConfirm] = useState<'rotate' | 'revoke' | null>(null);
     const options = {mutation: {retry: false, onError: () => undefined}};
@@ -98,6 +107,15 @@ function SettingsForm({settings}: {settings: PanelSettingsData}) {
 
             toast.error(t(status === 400 ? 'patientCall.contrastError' : 'reception.actionError'));
         }
+    }
+
+    function testVoice() {
+        const text = voiceText(preview.voiceTemplate, {
+            patientName: t('patientCall.examplePatient'),
+            destination: t('patientCall.exampleDestination'),
+        });
+
+        createCallAnnouncer(speech, i18n.language || 'pt-BR').announce(`test-${Date.now()}`, text);
     }
 
     async function changeLink(action: 'publish' | 'revoke') {
@@ -165,6 +183,28 @@ function SettingsForm({settings}: {settings: PanelSettingsData}) {
                     <input type="checkbox" {...form.register('showRecentCalls')} />
                     {t('patientCall.showRecentCalls')}
                 </label>
+                <label className={styles.toggle}>
+                    <input type="checkbox" {...form.register('voiceEnabled')} />
+                    {t('patientCall.voice')}
+                </label>
+                {preview.voiceEnabled && (
+                    <label className={styles.field}>
+                        {t('patientCall.voiceTemplate')}
+                        <Input
+                            {...form.register('voiceTemplate')}
+                            maxLength={120}
+                            placeholder={DEFAULT_VOICE_TEMPLATE}
+                        />
+                        <span>{t('patientCall.voiceTemplateHint')}</span>
+                        {speech ? (
+                            <Button type="button" variant="outline" size="sm" onClick={testVoice}>
+                                {t('patientCall.testVoice')}
+                            </Button>
+                        ) : (
+                            <span role="status">{t('patientCall.voiceUnsupported')}</span>
+                        )}
+                    </label>
+                )}
                 {Object.keys(form.formState.errors).length > 0 && <p role="alert">{t('patientCall.invalidFields')}</p>}
                 <Button disabled={busy} type="submit">
                     {t('actions.save')}
@@ -269,5 +309,7 @@ function formValues(settings: PanelSettingsData): SavePatientCallPanelDto {
         soundEnabled: settings.soundEnabled,
         showRecentCalls: settings.showRecentCalls,
         displaySeconds: settings.displaySeconds,
+        voiceEnabled: settings.voiceEnabled,
+        voiceTemplate: settings.voiceTemplate ?? '',
     };
 }

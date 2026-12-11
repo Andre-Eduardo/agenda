@@ -28,4 +28,12 @@ export type SavePatientCallPanelDto = {
      * @maximum 60
      */
     displaySeconds: number;
+    /** Speak the name and destination after the chime */
+    voiceEnabled?: boolean;
+    /**
+     * Sentence spoken on the TV. {nome} and {destino} are replaced. Empty = "{nome}, {destino}"
+     * @maxLength 120
+     * @nullable
+     */
+    voiceTemplate?: string | null;
 };

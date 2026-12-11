@@ -12,6 +12,10 @@ export type PatientCallIdentity = {
     soundEnabled: boolean;
     showRecentCalls: boolean;
     displaySeconds: number;
+    /** Falar o nome e o destino depois do som (F07). */
+    voiceEnabled: boolean;
+    /** Frase falada; {nome} e {destino} viram o que a TV mostra. null = padrão. */
+    voiceTemplate: string | null;
 };
 
 export const defaultPatientCallIdentity: PatientCallIdentity = {
@@ -23,6 +27,8 @@ export const defaultPatientCallIdentity: PatientCallIdentity = {
     soundEnabled: false,
     showRecentCalls: false,
     displaySeconds: 15,
+    voiceEnabled: false,
+    voiceTemplate: null,
 };
 
 export type PatientCallPanel = PatientCallIdentity & {

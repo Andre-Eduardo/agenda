@@ -17450,6 +17450,15 @@
           "soundEnabled": {
             "type": "boolean"
           },
+          "voiceEnabled": {
+            "type": "boolean",
+            "description": "Speak the name and destination after the chime"
+          },
+          "voiceTemplate": {
+            "type": "string",
+            "nullable": true,
+            "description": "Sentence spoken; null = \"{nome}, {destino}\""
+          },
           "enabled": {
             "type": "boolean"
           },
@@ -17477,6 +17486,8 @@
           "foregroundColor",
           "backgroundColor",
           "soundEnabled",
+          "voiceEnabled",
+          "voiceTemplate",
           "enabled",
           "publicToken",
           "clinicLogoUrl",
@@ -17519,6 +17530,17 @@
             "type": "integer",
             "minimum": 8,
             "maximum": 60
+          },
+          "voiceEnabled": {
+            "type": "boolean",
+            "default": false,
+            "description": "Speak the name and destination after the chime"
+          },
+          "voiceTemplate": {
+            "type": "string",
+            "nullable": true,
+            "maxLength": 120,
+            "description": "Sentence spoken on the TV. {nome} and {destino} are replaced. Empty = \"{nome}, {destino}\""
           }
         },
         "required": [
@@ -17585,6 +17607,15 @@
           "soundEnabled": {
             "type": "boolean"
           },
+          "voiceEnabled": {
+            "type": "boolean",
+            "description": "Speak the name and destination after the chime"
+          },
+          "voiceTemplate": {
+            "type": "string",
+            "nullable": true,
+            "description": "Sentence spoken; null = \"{nome}, {destino}\""
+          },
           "logoUrl": {
             "type": "string",
             "nullable": true
@@ -17610,6 +17641,8 @@
           "foregroundColor",
           "backgroundColor",
           "soundEnabled",
+          "voiceEnabled",
+          "voiceTemplate",
           "logoUrl",
           "call",
           "recentCalls"
