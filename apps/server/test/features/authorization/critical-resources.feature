@@ -129,10 +129,11 @@ Feature: Critical resource authorization
             | patientId | ${ref:id:patient:restricted} |
             | limit     | 10                           |
         Then the request should succeed with a 200 status code
-        And the response should match:
+        # Quem acessa o prontuário vê que a evolução existe, sem o conteúdo (só o autor lê).
+        And the response should contain the JSON:
             """JSON
             {
-              "data": [],
-              "totalCount": 0
+              "data": [{"id": "${ref:id:record:restricted}", "redacted": true, "description": null}],
+              "totalCount": 1
             }
             """

@@ -5080,6 +5080,49 @@
         ]
       }
     },
+    "/api/v1/patients/{patientId}/care-history": {
+      "get": {
+        "operationId": "getPatientCareHistory",
+        "parameters": [
+          {
+            "name": "patientId",
+            "required": true,
+            "in": "path",
+            "description": "Patient ID",
+            "schema": {
+              "format": "uuid",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Care history",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PatientCareHistory"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Request failed",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiProblem"
+                }
+              }
+            }
+          }
+        },
+        "summary": "Gets the patient's appointment history, grouped by professional",
+        "tags": [
+          "Appointment"
+        ]
+      }
+    },
     "/api/v1/appointment-series/preview": {
       "post": {
         "operationId": "previewAppointmentSeries",
@@ -20663,6 +20706,213 @@
           "inPatientCallQueue"
         ]
       },
+      "PatientCareHistoryProfessional": {
+        "type": "object",
+        "properties": {
+          "memberId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "name": {
+            "type": "string",
+            "nullable": true
+          },
+          "professionKind": {
+            "nullable": true,
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/ProfessionKind"
+              }
+            ]
+          },
+          "specialty": {
+            "type": "string",
+            "nullable": true
+          },
+          "totalCount": {
+            "type": "integer",
+            "description": "All appointments with this professional"
+          },
+          "completedCount": {
+            "type": "integer"
+          },
+          "missedCount": {
+            "type": "integer",
+            "description": "No-show or left without being seen"
+          },
+          "canceledCount": {
+            "type": "integer"
+          },
+          "upcomingCount": {
+            "type": "integer",
+            "description": "Scheduled from now on"
+          },
+          "firstAt": {
+            "type": "string",
+            "format": "date-time",
+            "nullable": true,
+            "description": "First appointment held"
+          },
+          "lastAt": {
+            "type": "string",
+            "format": "date-time",
+            "nullable": true,
+            "description": "Last appointment held"
+          },
+          "nextAt": {
+            "type": "string",
+            "format": "date-time",
+            "nullable": true,
+            "description": "Next scheduled appointment"
+          }
+        },
+        "required": [
+          "memberId",
+          "name",
+          "professionKind",
+          "specialty",
+          "totalCount",
+          "completedCount",
+          "missedCount",
+          "canceledCount",
+          "upcomingCount",
+          "firstAt",
+          "lastAt",
+          "nextAt"
+        ]
+      },
+      "PatientCareHistoryAppointmentStatus": {
+        "type": "string",
+        "enum": [
+          "SCHEDULED",
+          "CONFIRMED",
+          "CANCELLED",
+          "COMPLETED",
+          "NO_SHOW",
+          "ARRIVED",
+          "CALLED",
+          "IN_PROGRESS",
+          "LEFT"
+        ]
+      },
+      "PatientCareHistoryAppointmentType": {
+        "type": "string",
+        "enum": [
+          "FIRST_VISIT",
+          "RETURN",
+          "WALK_IN",
+          "TELEMEDICINE",
+          "PROCEDURE"
+        ]
+      },
+      "PatientCareHistoryAppointment": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "startAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "endAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "status": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/PatientCareHistoryAppointmentStatus"
+              }
+            ]
+          },
+          "type": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/PatientCareHistoryAppointmentType"
+              }
+            ]
+          },
+          "procedureName": {
+            "type": "string",
+            "nullable": true,
+            "description": "Procedure name, as scheduled"
+          },
+          "attendedByMemberId": {
+            "type": "string",
+            "format": "uuid",
+            "description": "Clinic member who attends"
+          },
+          "attendedByName": {
+            "type": "string",
+            "nullable": true
+          },
+          "seriesId": {
+            "type": "string",
+            "format": "uuid",
+            "nullable": true,
+            "description": "Session series (F18)"
+          },
+          "seriesIndex": {
+            "type": "integer",
+            "nullable": true,
+            "description": "Position in the series, from 1"
+          },
+          "seriesTotal": {
+            "type": "integer",
+            "nullable": true,
+            "description": "Sessions planned in the series"
+          },
+          "recordCount": {
+            "type": "integer",
+            "nullable": true,
+            "description": "Evolutions linked to this appointment (existence only). Null when the reader cannot see the clinical record."
+          }
+        },
+        "required": [
+          "id",
+          "startAt",
+          "endAt",
+          "status",
+          "type",
+          "procedureName",
+          "attendedByMemberId",
+          "attendedByName",
+          "seriesId",
+          "seriesIndex",
+          "seriesTotal",
+          "recordCount"
+        ]
+      },
+      "PatientCareHistory": {
+        "type": "object",
+        "properties": {
+          "professionals": {
+            "description": "One entry per professional",
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/PatientCareHistoryProfessional"
+            }
+          },
+          "appointments": {
+            "description": "Newest first",
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/PatientCareHistoryAppointment"
+            }
+          },
+          "totalCount": {
+            "type": "integer",
+            "description": "All appointments of the patient; the list may be capped"
+          }
+        },
+        "required": [
+          "professionals",
+          "appointments",
+          "totalCount"
+        ]
+      },
       "PreviewAppointmentSeriesDto": {
         "type": "object",
         "properties": {
@@ -22148,6 +22398,25 @@
             "format": "uuid",
             "description": "Professional clinically responsible"
           },
+          "authorName": {
+            "type": "string",
+            "nullable": true,
+            "description": "Display name of the member who wrote the record"
+          },
+          "responsibleProfessionalName": {
+            "type": "string",
+            "nullable": true,
+            "description": "Display name of the responsible professional"
+          },
+          "responsibleProfessionKind": {
+            "nullable": true,
+            "description": "Profession of the responsible professional",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/ProfessionKind"
+              }
+            ]
+          },
           "description": {
             "type": "object",
             "nullable": true,
@@ -22199,7 +22468,7 @@
           },
           "redacted": {
             "type": "boolean",
-            "description": "True when the reader may only know the record exists: the content fields come empty and the title is a placeholder"
+            "description": "True when the reader may only know the record exists (date, author, kind): the content fields come empty and the title is a placeholder. Only the author reads the content of an evolution."
           },
           "clinicalStatus": {
             "type": "string",
@@ -22328,6 +22597,9 @@
           "patientId",
           "createdByMemberId",
           "responsibleProfessionalId",
+          "authorName",
+          "responsibleProfessionalName",
+          "responsibleProfessionKind",
           "description",
           "templateType",
           "title",

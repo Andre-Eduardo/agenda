@@ -5,10 +5,10 @@ import {assertEntityBelongsToClinic} from '@application/@shared/validators/cross
 import {PatientAccessChecker} from '@application/clinic-patient-access/services/patient-access-checker.service';
 import {RecordAuthorAccess} from '@application/clinic-patient-access/services/record-author-access.service';
 import {RecordDto, SearchRecordsDto} from '@application/record/dtos';
+import {RecordPeopleResolver} from '@application/record/services/record-people.service';
 import {AccessDeniedException, AccessDeniedReason, ResourceNotFoundException} from '@domain/@shared/exceptions';
 import {PatientRepository} from '@domain/patient/patient.repository';
-import {confidentialRecordPlaceholder, type ProfessionKind} from '@domain/professional-profile/entities';
-import {ProfessionalRepository} from '@domain/professional/professional.repository';
+import {authorRestrictedRecordPlaceholder, confidentialRecordPlaceholder} from '@domain/professional-profile/entities';
 import type {Record} from '@domain/record/entities';
 import {RecordRepository} from '@domain/record/record.repository';
 
@@ -17,9 +17,9 @@ export class SearchRecordsService implements ApplicationService<SearchRecordsDto
     constructor(
         private readonly recordRepository: RecordRepository,
         private readonly patientRepository: PatientRepository,
-        private readonly professionalRepository: ProfessionalRepository,
         private readonly patientAccessChecker: PatientAccessChecker,
-        private readonly recordAuthorAccess: RecordAuthorAccess
+        private readonly recordAuthorAccess: RecordAuthorAccess,
+        private readonly recordPeople: RecordPeopleResolver
     ) {}
 
     async execute({actor, payload}: Command<SearchRecordsDto>): Promise<PaginatedDto<RecordDto>> {
@@ -27,8 +27,14 @@ export class SearchRecordsService implements ApplicationService<SearchRecordsDto
         const authorScope = await this.recordAuthorAccess.authorScope(actor);
         const grantedRecordIds =
             authorScope.kind === 'all' ? [] : await this.recordAuthorAccess.grantedRecordIds(actor);
+        // Quem tem acesso ao prontuário vê que cada evolução existe (data, autor, tipo); só o autor lê o
+        // conteúdo. A busca por termo e o filtro de situação clínica olham o conteúdo, então nesses
+        // casos a lista fica restrita ao que o ator pode ler, para não vazar o texto pelo filtro.
+        const listsExistence = !term && !clinicalStatus;
 
-        if (authorScope.kind === 'none' && grantedRecordIds.length === 0) return {data: [], totalCount: 0};
+        if (!listsExistence && authorScope.kind === 'none' && grantedRecordIds.length === 0) {
+            return {data: [], totalCount: 0};
+        }
 
         if (patientId) {
             const patient = await this.patientRepository.findById(patientId);
@@ -65,7 +71,7 @@ export class SearchRecordsService implements ApplicationService<SearchRecordsDto
                 deniedRecordIds: visibility?.deniedRecordIds,
                 clinicId: actor.clinicId ?? undefined,
                 readableBy:
-                    authorScope.kind === 'all'
+                    listsExistence || authorScope.kind === 'all'
                         ? undefined
                         : {
                               memberId: authorScope.kind === 'author' ? authorScope.memberId : null,
@@ -79,41 +85,34 @@ export class SearchRecordsService implements ApplicationService<SearchRecordsDto
             }
         );
 
-        // Só o SUPER_ADMIN alcança registros sigilosos de outros autores aqui: vê que houve
-        // atendimento, nunca o conteúdo (F22).
-        const kinds =
-            authorScope.kind === 'all' ? await this.professionKinds(result.data) : new Map<string, ProfessionKind>();
+        const granted = new Set(grantedRecordIds.map((id) => id.toString()));
+
+        const canRead = (record: Record): boolean => {
+            if (authorScope.kind === 'all') return !record.isAuthorOnly();
+
+            if (authorScope.kind === 'author' && record.isAuthoredBy(authorScope.memberId)) return true;
+
+            return record.isAuthorOnly() && granted.has(record.id.toString());
+        };
+
+        const peopleOf = await this.recordPeople.resolve(actor.clinicId, result.data);
 
         return {
-            data: result.data.map((record) =>
-                authorScope.kind === 'all' && record.isAuthorOnly()
-                    ? new RecordDto(
-                          record,
-                          confidentialRecordPlaceholder(
-                              kinds.get(record.responsibleProfessionalId.toString()) ?? null,
-                              record.eventDate ?? record.createdAt
-                          )
-                      )
-                    : new RecordDto(record)
-            ),
+            data: result.data.map((record) => {
+                const people = peopleOf(record);
+
+                if (canRead(record)) return new RecordDto(record, {people});
+
+                const date = record.eventDate ?? record.createdAt;
+
+                return new RecordDto(record, {
+                    people,
+                    redactedTitle: record.isAuthorOnly()
+                        ? confidentialRecordPlaceholder(people.responsibleProfessionKind, date)
+                        : authorRestrictedRecordPlaceholder(date),
+                });
+            }),
             totalCount: result.totalCount,
         };
-    }
-
-    private async professionKinds(records: Record[]): Promise<Map<string, ProfessionKind>> {
-        const professionalIds = new Map(
-            records
-                .filter((record) => record.isAuthorOnly())
-                .map((record) => [record.responsibleProfessionalId.toString(), record.responsibleProfessionalId])
-        );
-        const kinds = new Map<string, ProfessionKind>();
-
-        for (const [key, id] of professionalIds) {
-            const professional = await this.professionalRepository.findById(id);
-
-            if (professional !== null) kinds.set(key, professional.professionKind);
-        }
-
-        return kinds;
     }
 }

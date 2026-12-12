@@ -87,6 +87,12 @@ liberação explícita.
   o bloco "Quem pode ler este registro" (liberar e retirar).
 - Migração dos registros antigos: decisão em `docs/lgpd-inventario-dados.md` (seção 5.1).
 
+### Depois do F22: existência visível para quem acessa o prontuário (12/2026)
+- O item 4 do plano ("para os demais profissionais, o registro aparece só como placeholder") passou a
+  valer para todos com acesso ao prontuário, e para as evoluções comuns também: a lista mostra data,
+  autor e tipo de toda evolução, e só o autor lê o conteúdo. Detalhes em `docs/rbac-matrix.md`
+  (v0.7.0) e `docs/historico-do-paciente.md`.
+
 ### Pendências
 - Formulários e `FormFieldIndex` aplicados por psicólogo (ex.: PHQ-9) não ficaram sigilosos: o
   formulário é entidade própria, sem `confidentiality`. Fica para quando formulário vinculado a

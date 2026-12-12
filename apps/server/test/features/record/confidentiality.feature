@@ -83,8 +83,14 @@ Feature: Confidential records (F22)
             | patientId | ${ref:id:patient:psy_patient} |
             | limit     | 10                            |
         Then the request should succeed with a 200 status code
-        And the response should contain:
-            | totalCount | 0 |
+        And the response should contain the JSON:
+            """JSON
+            {
+                "totalCount": 1,
+                "data": [{"id": "${ref:id:record:session}", "redacted": true, "subjective": null, "files": []}]
+            }
+            """
+        And the first record title should mention "Sessão de psicologia" and "conteúdo sigiloso"
 
     Scenario: The clinic owner cannot release the session to someone else
         Given I am signed in as "dr_house" with professional "${ref:id:professional:dr_house}"

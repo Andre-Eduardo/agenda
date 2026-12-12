@@ -1,5 +1,6 @@
 import {ApiProperty, ApiSchema} from '@nestjs/swagger';
 import {EntityDto} from '@application/@shared/dto';
+import {ProfessionKind} from '@domain/professional-profile/entities';
 import type {Record} from '@domain/record/entities';
 import {
     EvolutionTemplateType,
@@ -10,6 +11,13 @@ import {
     RecordKind,
     RecordSource,
 } from '@domain/record/entities';
+
+/** Quem escreveu a evolução e quem responde por ela, com nome e profissão para a lista. */
+export type RecordPeople = {
+    authorName: string | null;
+    responsibleProfessionalName: string | null;
+    responsibleProfessionKind: ProfessionKind | null;
+};
 
 class FileDto {
     @ApiProperty({format: 'uuid'})
@@ -46,6 +54,20 @@ export class RecordDto extends EntityDto {
     @ApiProperty({format: 'uuid', description: 'Professional clinically responsible'})
     responsibleProfessionalId: string;
 
+    @ApiProperty({type: String, nullable: true, description: 'Display name of the member who wrote the record'})
+    authorName: string | null;
+
+    @ApiProperty({type: String, nullable: true, description: 'Display name of the responsible professional'})
+    responsibleProfessionalName: string | null;
+
+    @ApiProperty({
+        enum: ProfessionKind,
+        enumName: 'ProfessionKind',
+        nullable: true,
+        description: 'Profession of the responsible professional',
+    })
+    responsibleProfessionKind: ProfessionKind | null;
+
     @ApiProperty({nullable: true, description: 'Legacy free-text description'})
     description: string | null;
 
@@ -79,7 +101,8 @@ export class RecordDto extends EntityDto {
 
     @ApiProperty({
         description:
-            'True when the reader may only know the record exists: the content fields come empty and the title is a placeholder',
+            'True when the reader may only know the record exists (date, author, kind): the content fields come empty ' +
+            'and the title is a placeholder. Only the author reads the content of an evolution.',
     })
     redacted: boolean;
 
@@ -142,15 +165,21 @@ export class RecordDto extends EntityDto {
     files: FileDto[];
 
     /**
-     * @param redactedTitle quando informado, devolve só a existência do registro sigiloso
+     * @param options.redactedTitle quando informado, devolve só a existência do registro
      *  (título-placeholder, sem texto clínico, anexos ou etiquetas).
+     * @param options.people nomes do autor e do profissional responsável.
      */
-    constructor(record: Record, redactedTitle?: string) {
+    constructor(record: Record, options: {redactedTitle?: string; people?: RecordPeople} = {}) {
         super(record);
+        const {redactedTitle, people} = options;
+
         this.clinicId = record.clinicId.toString();
         this.patientId = record.patientId.toString();
         this.createdByMemberId = record.createdByMemberId.toString();
         this.responsibleProfessionalId = record.responsibleProfessionalId.toString();
+        this.authorName = people?.authorName ?? null;
+        this.responsibleProfessionalName = people?.responsibleProfessionalName ?? null;
+        this.responsibleProfessionKind = people?.responsibleProfessionKind ?? null;
         this.description = record.description;
         this.templateType = record.templateType;
         this.title = record.title;

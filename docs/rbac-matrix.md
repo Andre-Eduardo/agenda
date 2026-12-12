@@ -1,6 +1,6 @@
-# Matriz RBAC da clínica — v0.6.0
+# Matriz RBAC da clínica — v0.7.0
 
-**Estado:** v0.2.0 aprovada pelo solicitante em 2026-09-23; extensão v0.3.0 aguarda revisão do PR L3-02; extensão v0.4.0 (pacotes de IA) aguarda revisão; extensão v0.5.0 (conexão do WhatsApp da clínica, L2-02) aguarda revisão; extensão v0.6.0 (registro sigiloso, F22) aguarda revisão.
+**Estado:** v0.2.0 aprovada pelo solicitante em 2026-09-23; extensão v0.3.0 aguarda revisão do PR L3-02; extensão v0.4.0 (pacotes de IA) aguarda revisão; extensão v0.5.0 (conexão do WhatsApp da clínica, L2-02) aguarda revisão; extensão v0.6.0 (registro sigiloso, F22) aguarda revisão; extensão v0.7.0 (existência das evoluções e histórico de atendimentos) aguarda revisão.
 **Referência:** L0-02 e L3-02, Sprint 0.
 
 Esta tabela explicita o teto de capacidade de cada papel para as permissões de
@@ -196,3 +196,25 @@ Alertas ativos de gravidade `HIGH` aparecem como **Alertas críticos** na nova
 evolução e nos detalhes de um atendimento em aberto. Na Recepção, membros com
 acesso clínico veem os dados ao revisar o paciente antes de confirmar a chamada.
 Alertas desativados continuam disponíveis na ficha para consulta e reativação.
+
+## Revisão v0.7.0 (existência das evoluções e histórico de atendimentos)
+
+Regra pedida pelo solicitante em 2026-12-11: quem tem acesso ao prontuário do paciente vê que cada
+evolução existe (data, autor, tipo), mas só o autor lê o conteúdo.
+
+1. `GET /records` sem `term` e sem `clinicalStatus` lista todas as evoluções dos pacientes que o
+   membro pode ler (`ClinicPatientAccess` com leitura, ou OWNER/ADMIN), de qualquer autor. As que ele
+   não pode ler vêm com `redacted: true`: sem texto, anexos, etiquetas e situação clínica, com título
+   "Evolução em dd/mm (conteúdo restrito ao autor)" (`STANDARD`) ou o placeholder de sigilo do perfil
+   (`AUTHOR_ONLY`, ex.: "Sessão de psicologia em dd/mm (conteúdo sigiloso)").
+2. A leitura do conteúdo não mudou: autor; SUPER_ADMIN só nos `STANDARD`; concessão do autor só nos
+   `AUTHOR_ONLY`. `GET /records/:id` de outro autor segue 403.
+3. Busca por termo e filtro de situação clínica olham o conteúdo, então continuam restritos ao que o
+   membro pode ler (senão o filtro vazaria o texto).
+4. Suporte global e quem só tem `REGISTER_ONLY` não veem evoluções. Concessão negada pelo gestor
+   (`DocumentPermission.canView = false`) continua escondendo o registro.
+5. O DTO da evolução traz `authorName`, `responsibleProfessionalName` e `responsibleProfessionKind`.
+6. `GET /patients/:patientId/care-history` (`appointment:view` e acesso `appointment` ao paciente):
+   consultas do paciente com data, profissional, procedimento, situação, posição na série e, para
+   quem lê o prontuário, quantas evoluções cada consulta tem. Agrupa por profissional. Não devolve a
+   observação da consulta nem o motivo do cancelamento.

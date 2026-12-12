@@ -49,6 +49,9 @@ export interface RecordRepository {
     search(pagination: Pagination<RecordSortOptions>, filter?: RecordSearchFilter): Promise<PaginatedList<Record>>;
 
     save(record: Record): Promise<void>;
+
+    /** Quantas evoluções (não apagadas) cada consulta tem. Só a contagem, sem ler o conteúdo. */
+    countByAppointmentIds(clinicId: ClinicId, appointmentIds: AppointmentId[]): Promise<Map<string, number>>;
 }
 
 export abstract class RecordRepository {}
