@@ -24,6 +24,7 @@ import {
     CalendarPlus,
     ChevronLeft,
     Clock,
+    UserRound,
     Sparkles,
     Pencil,
     ShieldCheck,
@@ -675,6 +676,19 @@ function RecordDetailView({
                                 <Clock className={icon13} />
                                 {formatTime(eventDate)}
                             </span>
+                            {(record.authorName ?? record.responsibleProfessionalName) && (
+                                <>
+                                    <span className="meta-sep" />
+                                    <span className="meta-item">
+                                        <UserRound className={icon13} />
+                                        {record.authorName ?? record.responsibleProfessionalName}
+                                        {record.responsibleProfessionalName &&
+                                            record.authorName &&
+                                            record.responsibleProfessionalName !== record.authorName &&
+                                            ` (responsável: ${record.responsibleProfessionalName})`}
+                                    </span>
+                                </>
+                            )}
                             <span className="meta-sep" />
                             {isAI ? (
                                 <Badge origin="ai" className={badgeOrigin}>

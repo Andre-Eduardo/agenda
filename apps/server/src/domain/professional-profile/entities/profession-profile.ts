@@ -359,3 +359,14 @@ export function confidentialRecordPlaceholder(kind: ProfessionKind | null, date:
 
     return `${label} em ${day} (conteúdo sigiloso)`;
 }
+
+/**
+ * Como um registro `STANDARD` de outro autor aparece para quem tem acesso ao prontuário: mostra
+ * que a evolução existe, de quem e quando, sem o conteúdo (só o autor lê o texto).
+ * Ex.: "Evolução em 05/12 (conteúdo restrito ao autor)".
+ */
+export function authorRestrictedRecordPlaceholder(date: Date): string {
+    const day = date.toLocaleDateString('pt-BR', {day: '2-digit', month: '2-digit', timeZone: 'America/Sao_Paulo'});
+
+    return `Evolução em ${day} (conteúdo restrito ao autor)`;
+}

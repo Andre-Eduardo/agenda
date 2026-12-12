@@ -79,6 +79,7 @@ Sempre que a API do servidor mudar:
 - `docs/deploy-producao.md` — Dockerfiles, docker compose de produção, health check, uploads persistentes, backup agendado
 - `docs/observability.md` — OpenTelemetry, métricas de notificação, Grafana (`infra/grafana`)
 - `docs/notification-providers.md` — providers de lembrete, webhooks de entrega/resposta (L2-04)
+- `docs/historico-do-paciente.md` — autor das evoluções (todos veem que existem, só o autor lê) e histórico de atendimentos do paciente
 - `docs/financial-ledger.md` — livro-caixa da clínica: contas, lançamentos, movimentos, estorno, pagamento dividido
 - `docs/clinical-data-encryption.md` — texto do prontuário cifrado em repouso (F25): chaves, migração, rotação
 - `docs/frontend/` — arquitetura, roteamento, auth, state, forms, i18n

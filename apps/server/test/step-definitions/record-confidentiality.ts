@@ -67,3 +67,18 @@ Given(
         });
     }
 );
+
+/**
+ * The care history lists when and with whom, never the appointment note (it may hold clinical text).
+ *
+ * Example:
+ *   Then the care history should not expose appointment notes
+ */
+Then('the care history should not expose appointment notes', function (this: Context) {
+    const response = this.variables.lastResponse as {appointments?: Array<Record<string, unknown>>};
+
+    for (const appointment of response.appointments ?? []) {
+        chai.expect(appointment).to.not.have.property('note');
+        chai.expect(appointment).to.not.have.property('canceledReason');
+    }
+});

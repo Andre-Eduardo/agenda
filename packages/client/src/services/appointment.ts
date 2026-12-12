@@ -34,7 +34,14 @@ import type {
     SearchOperationalAppointmentsParams,
     UpdateAppointmentInputDto,
 } from '../models';
-import {AppointmentPaymentStatus, ProcedureColor, ProcedureModality} from '../models';
+import {
+    AppointmentPaymentStatus,
+    PatientCareHistoryAppointmentStatus,
+    PatientCareHistoryAppointmentType,
+    ProcedureColor,
+    ProcedureModality,
+    ProfessionKind,
+} from '../models';
 import type {
     ApiProblem,
     Appointment,
@@ -44,6 +51,7 @@ import type {
     ClinicMember,
     PaginatedAppointments,
     PaginatedOperationalAppointments,
+    PatientCareHistory,
 } from '../models';
 
 type SecondParameter<T extends (...args: never) => unknown> = Parameters<T>[1];
@@ -1915,6 +1923,212 @@ export const useMarkNoShowAppointment = <TError = ErrorType<ApiProblem>, TContex
 
     return useMutation(mutationOptions, queryClient);
 };
+
+/**
+ * @summary Gets the patient's appointment history, grouped by professional
+ */
+export const getPatientCareHistory = (
+    patientId: string,
+    options?: SecondParameter<typeof apiClient>,
+    signal?: AbortSignal
+) => {
+    return apiClient<PatientCareHistory>(
+        {url: `/api/v1/patients/${patientId}/care-history`, method: 'GET', signal},
+        options
+    );
+};
+
+export const getGetPatientCareHistoryQueryKey = (patientId?: string) => {
+    return [`/api/v1/patients/${patientId}/care-history`] as const;
+};
+
+export const getGetPatientCareHistoryQueryOptions = <
+    TData = Awaited<ReturnType<typeof getPatientCareHistory>>,
+    TError = ErrorType<ApiProblem>,
+>(
+    patientId: string,
+    options?: {
+        query?: Partial<UseQueryOptions<Awaited<ReturnType<typeof getPatientCareHistory>>, TError, TData>>;
+        request?: SecondParameter<typeof apiClient>;
+    }
+) => {
+    const {query: queryOptions, request: requestOptions} = options ?? {};
+
+    const queryKey = queryOptions?.queryKey ?? getGetPatientCareHistoryQueryKey(patientId);
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof getPatientCareHistory>>> = ({signal}) =>
+        getPatientCareHistory(patientId, requestOptions, signal);
+
+    return {queryKey, queryFn, enabled: !!patientId, ...queryOptions} as UseQueryOptions<
+        Awaited<ReturnType<typeof getPatientCareHistory>>,
+        TError,
+        TData
+    > & {queryKey: DataTag<QueryKey, TData, TError>};
+};
+
+export type GetPatientCareHistoryQueryResult = NonNullable<Awaited<ReturnType<typeof getPatientCareHistory>>>;
+export type GetPatientCareHistoryQueryError = ErrorType<ApiProblem>;
+
+export function useGetPatientCareHistory<
+    TData = Awaited<ReturnType<typeof getPatientCareHistory>>,
+    TError = ErrorType<ApiProblem>,
+>(
+    patientId: string,
+    options: {
+        query: Partial<UseQueryOptions<Awaited<ReturnType<typeof getPatientCareHistory>>, TError, TData>> &
+            Pick<
+                DefinedInitialDataOptions<
+                    Awaited<ReturnType<typeof getPatientCareHistory>>,
+                    TError,
+                    Awaited<ReturnType<typeof getPatientCareHistory>>
+                >,
+                'initialData'
+            >;
+        request?: SecondParameter<typeof apiClient>;
+    },
+    queryClient?: QueryClient
+): DefinedUseQueryResult<TData, TError> & {queryKey: DataTag<QueryKey, TData, TError>};
+export function useGetPatientCareHistory<
+    TData = Awaited<ReturnType<typeof getPatientCareHistory>>,
+    TError = ErrorType<ApiProblem>,
+>(
+    patientId: string,
+    options?: {
+        query?: Partial<UseQueryOptions<Awaited<ReturnType<typeof getPatientCareHistory>>, TError, TData>> &
+            Pick<
+                UndefinedInitialDataOptions<
+                    Awaited<ReturnType<typeof getPatientCareHistory>>,
+                    TError,
+                    Awaited<ReturnType<typeof getPatientCareHistory>>
+                >,
+                'initialData'
+            >;
+        request?: SecondParameter<typeof apiClient>;
+    },
+    queryClient?: QueryClient
+): UseQueryResult<TData, TError> & {queryKey: DataTag<QueryKey, TData, TError>};
+export function useGetPatientCareHistory<
+    TData = Awaited<ReturnType<typeof getPatientCareHistory>>,
+    TError = ErrorType<ApiProblem>,
+>(
+    patientId: string,
+    options?: {
+        query?: Partial<UseQueryOptions<Awaited<ReturnType<typeof getPatientCareHistory>>, TError, TData>>;
+        request?: SecondParameter<typeof apiClient>;
+    },
+    queryClient?: QueryClient
+): UseQueryResult<TData, TError> & {queryKey: DataTag<QueryKey, TData, TError>};
+/**
+ * @summary Gets the patient's appointment history, grouped by professional
+ */
+
+export function useGetPatientCareHistory<
+    TData = Awaited<ReturnType<typeof getPatientCareHistory>>,
+    TError = ErrorType<ApiProblem>,
+>(
+    patientId: string,
+    options?: {
+        query?: Partial<UseQueryOptions<Awaited<ReturnType<typeof getPatientCareHistory>>, TError, TData>>;
+        request?: SecondParameter<typeof apiClient>;
+    },
+    queryClient?: QueryClient
+): UseQueryResult<TData, TError> & {queryKey: DataTag<QueryKey, TData, TError>} {
+    const queryOptions = getGetPatientCareHistoryQueryOptions(patientId, options);
+
+    const query = useQuery(queryOptions, queryClient) as UseQueryResult<TData, TError> & {
+        queryKey: DataTag<QueryKey, TData, TError>;
+    };
+
+    query.queryKey = queryOptions.queryKey;
+
+    return query;
+}
+
+export const getGetPatientCareHistorySuspenseQueryOptions = <
+    TData = Awaited<ReturnType<typeof getPatientCareHistory>>,
+    TError = ErrorType<ApiProblem>,
+>(
+    patientId: string,
+    options?: {
+        query?: Partial<UseSuspenseQueryOptions<Awaited<ReturnType<typeof getPatientCareHistory>>, TError, TData>>;
+        request?: SecondParameter<typeof apiClient>;
+    }
+) => {
+    const {query: queryOptions, request: requestOptions} = options ?? {};
+
+    const queryKey = queryOptions?.queryKey ?? getGetPatientCareHistoryQueryKey(patientId);
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof getPatientCareHistory>>> = ({signal}) =>
+        getPatientCareHistory(patientId, requestOptions, signal);
+
+    return {queryKey, queryFn, ...queryOptions} as UseSuspenseQueryOptions<
+        Awaited<ReturnType<typeof getPatientCareHistory>>,
+        TError,
+        TData
+    > & {queryKey: DataTag<QueryKey, TData, TError>};
+};
+
+export type GetPatientCareHistorySuspenseQueryResult = NonNullable<Awaited<ReturnType<typeof getPatientCareHistory>>>;
+export type GetPatientCareHistorySuspenseQueryError = ErrorType<ApiProblem>;
+
+export function useGetPatientCareHistorySuspense<
+    TData = Awaited<ReturnType<typeof getPatientCareHistory>>,
+    TError = ErrorType<ApiProblem>,
+>(
+    patientId: string,
+    options: {
+        query: Partial<UseSuspenseQueryOptions<Awaited<ReturnType<typeof getPatientCareHistory>>, TError, TData>>;
+        request?: SecondParameter<typeof apiClient>;
+    },
+    queryClient?: QueryClient
+): UseSuspenseQueryResult<TData, TError> & {queryKey: DataTag<QueryKey, TData, TError>};
+export function useGetPatientCareHistorySuspense<
+    TData = Awaited<ReturnType<typeof getPatientCareHistory>>,
+    TError = ErrorType<ApiProblem>,
+>(
+    patientId: string,
+    options?: {
+        query?: Partial<UseSuspenseQueryOptions<Awaited<ReturnType<typeof getPatientCareHistory>>, TError, TData>>;
+        request?: SecondParameter<typeof apiClient>;
+    },
+    queryClient?: QueryClient
+): UseSuspenseQueryResult<TData, TError> & {queryKey: DataTag<QueryKey, TData, TError>};
+export function useGetPatientCareHistorySuspense<
+    TData = Awaited<ReturnType<typeof getPatientCareHistory>>,
+    TError = ErrorType<ApiProblem>,
+>(
+    patientId: string,
+    options?: {
+        query?: Partial<UseSuspenseQueryOptions<Awaited<ReturnType<typeof getPatientCareHistory>>, TError, TData>>;
+        request?: SecondParameter<typeof apiClient>;
+    },
+    queryClient?: QueryClient
+): UseSuspenseQueryResult<TData, TError> & {queryKey: DataTag<QueryKey, TData, TError>};
+/**
+ * @summary Gets the patient's appointment history, grouped by professional
+ */
+
+export function useGetPatientCareHistorySuspense<
+    TData = Awaited<ReturnType<typeof getPatientCareHistory>>,
+    TError = ErrorType<ApiProblem>,
+>(
+    patientId: string,
+    options?: {
+        query?: Partial<UseSuspenseQueryOptions<Awaited<ReturnType<typeof getPatientCareHistory>>, TError, TData>>;
+        request?: SecondParameter<typeof apiClient>;
+    },
+    queryClient?: QueryClient
+): UseSuspenseQueryResult<TData, TError> & {queryKey: DataTag<QueryKey, TData, TError>} {
+    const queryOptions = getGetPatientCareHistorySuspenseQueryOptions(patientId, options);
+
+    const query = useSuspenseQuery(queryOptions, queryClient) as UseSuspenseQueryResult<TData, TError> & {
+        queryKey: DataTag<QueryKey, TData, TError>;
+    };
+
+    query.queryKey = queryOptions.queryKey;
+
+    return query;
+}
 
 export const getCreateAppointmentResponseMock = (overrideResponse: Partial<Appointment> = {}): Appointment => ({
     id: faker.string.uuid(),
@@ -4222,6 +4436,90 @@ export const getMarkNoShowAppointmentResponseMockDefault = (
     ...overrideResponse,
 });
 
+export const getGetPatientCareHistoryResponseMock = (
+    overrideResponse: Partial<PatientCareHistory> = {}
+): PatientCareHistory => ({
+    professionals: Array.from({length: faker.number.int({min: 1, max: 10})}, (_, i) => i + 1).map(() => ({
+        memberId: faker.string.uuid(),
+        name: faker.helpers.arrayElement([faker.string.alpha({length: {min: 10, max: 20}}), null]),
+        professionKind: faker.helpers.arrayElement(Object.values(ProfessionKind)),
+        specialty: faker.helpers.arrayElement([faker.string.alpha({length: {min: 10, max: 20}}), null]),
+        totalCount: faker.number.int({min: undefined, max: undefined}),
+        completedCount: faker.number.int({min: undefined, max: undefined}),
+        missedCount: faker.number.int({min: undefined, max: undefined}),
+        canceledCount: faker.number.int({min: undefined, max: undefined}),
+        upcomingCount: faker.number.int({min: undefined, max: undefined}),
+        firstAt: faker.helpers.arrayElement([`${faker.date.past().toISOString().split('.')[0]}Z`, null]),
+        lastAt: faker.helpers.arrayElement([`${faker.date.past().toISOString().split('.')[0]}Z`, null]),
+        nextAt: faker.helpers.arrayElement([`${faker.date.past().toISOString().split('.')[0]}Z`, null]),
+    })),
+    appointments: Array.from({length: faker.number.int({min: 1, max: 10})}, (_, i) => i + 1).map(() => ({
+        id: faker.string.uuid(),
+        startAt: `${faker.date.past().toISOString().split('.')[0]}Z`,
+        endAt: `${faker.date.past().toISOString().split('.')[0]}Z`,
+        status: faker.helpers.arrayElement(Object.values(PatientCareHistoryAppointmentStatus)),
+        type: faker.helpers.arrayElement(Object.values(PatientCareHistoryAppointmentType)),
+        procedureName: faker.helpers.arrayElement([faker.string.alpha({length: {min: 10, max: 20}}), null]),
+        attendedByMemberId: faker.string.uuid(),
+        attendedByName: faker.helpers.arrayElement([faker.string.alpha({length: {min: 10, max: 20}}), null]),
+        seriesId: faker.helpers.arrayElement([faker.string.uuid(), null]),
+        seriesIndex: faker.helpers.arrayElement([faker.number.int({min: undefined, max: undefined}), null]),
+        seriesTotal: faker.helpers.arrayElement([faker.number.int({min: undefined, max: undefined}), null]),
+        recordCount: faker.helpers.arrayElement([faker.number.int({min: undefined, max: undefined}), null]),
+    })),
+    totalCount: faker.number.int({min: undefined, max: undefined}),
+    ...overrideResponse,
+});
+
+export const getGetPatientCareHistoryResponseMock200 = (
+    overrideResponse: Partial<PatientCareHistory> = {}
+): PatientCareHistory => ({
+    professionals: Array.from({length: faker.number.int({min: 1, max: 10})}, (_, i) => i + 1).map(() => ({
+        memberId: faker.string.uuid(),
+        name: faker.helpers.arrayElement([faker.string.alpha({length: {min: 10, max: 20}}), null]),
+        professionKind: faker.helpers.arrayElement(Object.values(ProfessionKind)),
+        specialty: faker.helpers.arrayElement([faker.string.alpha({length: {min: 10, max: 20}}), null]),
+        totalCount: faker.number.int({min: undefined, max: undefined}),
+        completedCount: faker.number.int({min: undefined, max: undefined}),
+        missedCount: faker.number.int({min: undefined, max: undefined}),
+        canceledCount: faker.number.int({min: undefined, max: undefined}),
+        upcomingCount: faker.number.int({min: undefined, max: undefined}),
+        firstAt: faker.helpers.arrayElement([`${faker.date.past().toISOString().split('.')[0]}Z`, null]),
+        lastAt: faker.helpers.arrayElement([`${faker.date.past().toISOString().split('.')[0]}Z`, null]),
+        nextAt: faker.helpers.arrayElement([`${faker.date.past().toISOString().split('.')[0]}Z`, null]),
+    })),
+    appointments: Array.from({length: faker.number.int({min: 1, max: 10})}, (_, i) => i + 1).map(() => ({
+        id: faker.string.uuid(),
+        startAt: `${faker.date.past().toISOString().split('.')[0]}Z`,
+        endAt: `${faker.date.past().toISOString().split('.')[0]}Z`,
+        status: faker.helpers.arrayElement(Object.values(PatientCareHistoryAppointmentStatus)),
+        type: faker.helpers.arrayElement(Object.values(PatientCareHistoryAppointmentType)),
+        procedureName: faker.helpers.arrayElement([faker.string.alpha({length: {min: 10, max: 20}}), null]),
+        attendedByMemberId: faker.string.uuid(),
+        attendedByName: faker.helpers.arrayElement([faker.string.alpha({length: {min: 10, max: 20}}), null]),
+        seriesId: faker.helpers.arrayElement([faker.string.uuid(), null]),
+        seriesIndex: faker.helpers.arrayElement([faker.number.int({min: undefined, max: undefined}), null]),
+        seriesTotal: faker.helpers.arrayElement([faker.number.int({min: undefined, max: undefined}), null]),
+        recordCount: faker.helpers.arrayElement([faker.number.int({min: undefined, max: undefined}), null]),
+    })),
+    totalCount: faker.number.int({min: undefined, max: undefined}),
+    ...overrideResponse,
+});
+
+export const getGetPatientCareHistoryResponseMockDefault = (
+    overrideResponse: Partial<ApiProblem> = {}
+): ApiProblem => ({
+    title: faker.string.alpha({length: {min: 10, max: 20}}),
+    type: faker.internet.url(),
+    detail: faker.string.alpha({length: {min: 10, max: 20}}),
+    status: faker.helpers.arrayElement([
+        400, 401, 402, 403, 404, 405, 406, 407, 408, 409, 410, 411, 412, 413, 414, 415, 416, 417, 418, 421, 422, 423,
+        424, 428, 429, 456, 500, 501, 502, 503, 504, 505, 507, 508,
+    ] as const),
+    instance: faker.string.alpha({length: {min: 10, max: 20}}),
+    ...overrideResponse,
+});
+
 export const getCreateAppointmentMockHandler = (
     overrideResponse?:
         | Appointment
@@ -5438,6 +5736,78 @@ export const getMarkNoShowAppointmentMockHandlerDefault = (
     );
 };
 
+export const getGetPatientCareHistoryMockHandler = (
+    overrideResponse?:
+        | PatientCareHistory
+        | ((info: Parameters<Parameters<typeof http.get>[1]>[0]) => Promise<PatientCareHistory> | PatientCareHistory),
+    options?: RequestHandlerOptions
+) => {
+    return http.get(
+        '*/api/v1/patients/:patientId/care-history',
+        async (info) => {
+            return new HttpResponse(
+                JSON.stringify(
+                    overrideResponse !== undefined
+                        ? typeof overrideResponse === 'function'
+                            ? await overrideResponse(info)
+                            : overrideResponse
+                        : getGetPatientCareHistoryResponseMock()
+                ),
+                {status: 200, headers: {'Content-Type': 'application/json'}}
+            );
+        },
+        options
+    );
+};
+
+export const getGetPatientCareHistoryMockHandler200 = (
+    overrideResponse?:
+        | PatientCareHistory
+        | ((info: Parameters<Parameters<typeof http.get>[1]>[0]) => Promise<PatientCareHistory> | PatientCareHistory),
+    options?: RequestHandlerOptions
+) => {
+    return http.get(
+        '*/api/v1/patients/:patientId/care-history',
+        async (info) => {
+            return new HttpResponse(
+                JSON.stringify(
+                    overrideResponse !== undefined
+                        ? typeof overrideResponse === 'function'
+                            ? await overrideResponse(info)
+                            : overrideResponse
+                        : getGetPatientCareHistoryResponseMock200()
+                ),
+                {status: 200, headers: {'Content-Type': 'application/json'}}
+            );
+        },
+        options
+    );
+};
+
+export const getGetPatientCareHistoryMockHandlerDefault = (
+    overrideResponse?:
+        | ApiProblem
+        | ((info: Parameters<Parameters<typeof http.get>[1]>[0]) => Promise<ApiProblem> | ApiProblem),
+    options?: RequestHandlerOptions
+) => {
+    return http.get(
+        '*/api/v1/patients/:patientId/care-history',
+        async (info) => {
+            return new HttpResponse(
+                JSON.stringify(
+                    overrideResponse !== undefined
+                        ? typeof overrideResponse === 'function'
+                            ? await overrideResponse(info)
+                            : overrideResponse
+                        : getGetPatientCareHistoryResponseMockDefault()
+                ),
+                {status: 200, headers: {'Content-Type': 'application/json'}}
+            );
+        },
+        options
+    );
+};
+
 export const getAppointmentMock = () => [
     getCreateAppointmentMockHandler(),
     getSearchAppointmentsMockHandler(),
@@ -5456,4 +5826,5 @@ export const getAppointmentMock = () => [
     getConfirmAppointmentMockHandler(),
     getCompleteAppointmentMockHandler(),
     getMarkNoShowAppointmentMockHandler(),
+    getGetPatientCareHistoryMockHandler(),
 ];

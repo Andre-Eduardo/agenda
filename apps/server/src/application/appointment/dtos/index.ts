@@ -9,5 +9,6 @@ export * from '@application/appointment/dtos/confirm-appointment.dto';
 export * from '@application/appointment/dtos/create-appointment.dto';
 export * from '@application/appointment/dtos/get-appointment.dto';
 export * from '@application/appointment/dtos/no-show-appointment.dto';
+export * from '@application/appointment/dtos/patient-care-history.dto';
 export * from '@application/appointment/dtos/search-appointments.dto';
 export * from '@application/appointment/dtos/update-appointment.dto';

@@ -7,6 +7,7 @@ import {
     GetRecordAmendmentsService,
     GetRecordService,
     ListRecordAccessGrantsService,
+    RecordPeopleResolver,
     ReopenRecordService,
     SearchRecordsService,
     ShareRecordAccessService,
@@ -21,6 +22,7 @@ import {InfrastructureModule} from '@infrastructure/infrastructure.module';
     providers: [
         CreateRecordService,
         GetRecordService,
+        RecordPeopleResolver,
         GetRecordAmendmentsService,
         SearchRecordsService,
         UpdateRecordService,

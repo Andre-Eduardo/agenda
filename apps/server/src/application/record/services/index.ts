@@ -3,6 +3,7 @@ export * from '@application/record/services/delete-record.service';
 export * from '@application/record/services/get-record-amendments.service';
 export * from '@application/record/services/get-record.service';
 export * from '@application/record/services/list-record-access-grants.service';
+export * from '@application/record/services/record-people.service';
 export * from '@application/record/services/reopen-record.service';
 export * from '@application/record/services/search-records.service';
 export * from '@application/record/services/share-record-access.service';

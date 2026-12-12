@@ -3,6 +3,7 @@ import * as PrismaClient from '@prisma/client';
 import {ClinicalCipher} from '@domain/@shared/crypto/clinical-cipher';
 import {PaginatedList, Pagination} from '@domain/@shared/repository';
 import {toEnumOrNull} from '@domain/@shared/utils';
+import type {AppointmentId} from '@domain/appointment/entities';
 import {ClinicId} from '@domain/clinic/entities';
 import {Record, RecordId} from '@domain/record/entities/record.entity';
 import {RecordRepository, RecordSearchFilter, RecordSortOptions} from '@domain/record/record.repository';
@@ -135,6 +136,24 @@ export class RecordPrismaRepository extends PrismaRepository implements RecordRe
             data: await Promise.all(data.map((item) => this.toDomain(item))),
             totalCount,
         };
+    }
+
+    async countByAppointmentIds(clinicId: ClinicId, appointmentIds: AppointmentId[]): Promise<Map<string, number>> {
+        if (appointmentIds.length === 0) return new Map();
+
+        const groups = await this.prisma.record.groupBy({
+            by: ['appointmentId'],
+            where: {
+                clinicId: clinicId.toString(),
+                appointmentId: {in: appointmentIds.map((id) => id.toString())},
+                deletedAt: null,
+            },
+            _count: {_all: true},
+        });
+
+        return new Map(
+            groups.flatMap((group) => (group.appointmentId === null ? [] : [[group.appointmentId, group._count._all]]))
+        );
     }
 
     async save(record: Record): Promise<void> {

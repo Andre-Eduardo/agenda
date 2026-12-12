@@ -6,6 +6,7 @@ import {
     useSearchPatientAlerts,
     useSearchRecords,
     useSearchPatientForms,
+    useGetPatientCareHistory,
 } from '@agenda-app/client';
 import type {
     ClinicalProfile,
@@ -78,7 +79,9 @@ import {ClinicalProfileDialog} from '@/views/modules/patients/components/Clinica
 import {PatientAlertsSection} from '@/views/modules/patients/components/ClinicalData/PatientAlertsSection';
 import {PROFILE_FIELDS} from '@/views/modules/patients/components/ClinicalData/PatientClinicalPreview';
 import {CommunicationPreferencesSection} from '@/views/modules/patients/components/CommunicationPreferencesSection';
+import {PatientCareHistorySection} from '@/views/modules/patients/components/PatientCareHistorySection';
 import {PatientPlansSection} from '@/views/modules/patients/components/PatientPlansSection';
+import {professionLabel} from '@/views/modules/patients/components/professionLabels';
 import {
     CONFIDENTIAL_HINT,
     CONFIDENTIAL_LABEL,
@@ -300,6 +303,9 @@ const recordConfidentialTag = css({
     color: 'text.secondary',
 });
 
+const recordAuthor = css({mb: '[2px]', fontSize: 'xs', color: 'text.tertiary'});
+const recordAuthorName = css({fontWeight: 'medium', color: 'text.secondary'});
+
 const recordSummary = css({
     lineClamp: '2',
     fontSize: 'sm',
@@ -377,6 +383,8 @@ const monoDate = css({fontFamily: 'mono', fontVariantNumeric: 'tabular-nums'});
 const secLinkBtn = css({h: 'auto', p: '0', fontSize: 'xs'});
 
 // ── Helpers ──────────────────────────────────────────────────────────────────
+
+const AUTHOR_RESTRICTED_HINT = 'Você vê que esta evolução existe, quem a escreveu e quando. Só o autor lê o conteúdo.';
 
 function asStr(v: unknown): string | null {
     return typeof v === 'string' && v ? v : null;
@@ -669,6 +677,10 @@ function RecordsContent({
                 const title = asDisplayStr(r.title);
                 const isAI = r.source === 'IMPORT';
                 const isConfidential = r.confidentiality === 'AUTHOR_ONLY';
+                // Evolução de outro autor: aparece (data, autor, tipo), mas só o autor lê o conteúdo.
+                const isAuthorRestricted = r.redacted && !isConfidential;
+                const authorName = r.authorName ?? r.responsibleProfessionalName;
+                const profession = professionLabel(r.responsibleProfessionKind);
                 const typeLabel =
                     recordKindLabel(r.recordKind) ??
                     (r.attendanceType ? attendanceTypeLabel(r.attendanceType) : 'Consulta');
@@ -703,6 +715,12 @@ function RecordsContent({
                                         {CONFIDENTIAL_LABEL}
                                     </span>
                                 )}
+                                {isAuthorRestricted && (
+                                    <span className={recordConfidentialTag} title={AUTHOR_RESTRICTED_HINT}>
+                                        <Lock className={icon11} />
+                                        Restrito ao autor
+                                    </span>
+                                )}
                                 {isAI && (
                                     <span className={recordAiTag}>
                                         <Sparkles className={icon11} />
@@ -710,6 +728,12 @@ function RecordsContent({
                                     </span>
                                 )}
                             </div>
+                            {authorName && (
+                                <p className={recordAuthor}>
+                                    por <span className={recordAuthorName}>{authorName}</span>
+                                    {profession && ` · ${profession}`}
+                                </p>
+                            )}
                             <p className={recordSummary}>{title ?? description ?? 'Sem descrição'}</p>
                         </div>
                         {!r.redacted && <ChevronRight className={recordChevron} />}
@@ -882,6 +906,16 @@ function PatientProfile({patient}: {patient: Patient}) {
         sort: null,
     } as SearchRecordsParams) as unknown as UseQueryResult<PaginatedPage<MedicalRecord>>;
 
+    const canViewAppointments = useCan({has: 'appointment:view'});
+    // Mesmo cache da seção de histórico: alimenta "Próxima consulta" e "Última consulta".
+    const careHistoryQuery = useGetPatientCareHistory(patient.id, {query: {enabled: canViewAppointments}});
+    const careGroups = careHistoryQuery.data?.professionals ?? [];
+    const nextAppointmentAt = careGroups.flatMap((group) => (group.nextAt ? [group.nextAt] : [])).sort()[0];
+    const lastAppointmentAt = careGroups
+        .flatMap((group) => (group.lastAt ? [group.lastAt] : []))
+        .sort()
+        .at(-1);
+
     const formsQuery = useSearchPatientForms(patient.id, {
         cursor: null,
         limit: 10,
@@ -889,6 +923,12 @@ function PatientProfile({patient}: {patient: Patient}) {
 
     const alerts = canReadAlerts && !alertsQuery.isError ? (alertsQuery.data?.data ?? []) : [];
     const records = recordsQuery.data?.data ?? [];
+    const latestRecord = records[0];
+    let lastAppointmentLabel = '—';
+
+    if (lastAppointmentAt) lastAppointmentLabel = formatRelativeDate(lastAppointmentAt);
+    else if (latestRecord) lastAppointmentLabel = formatRelativeDate(latestRecord.eventDate ?? latestRecord.createdAt);
+
     const totalRecords = recordsTotalQuery.data?.totalCount;
     const forms = formsQuery.data?.data ?? [];
     const totalForms = formsQuery.data?.totalCount;
@@ -1010,14 +1050,13 @@ function PatientProfile({patient}: {patient: Patient}) {
 
             {/* Resumo clínico */}
             <div className={statsGrid}>
-                <StatTile label="Próxima consulta" value="—" icon={<CalendarClock className={icon4} />} />
                 <StatTile
-                    label="Última consulta"
-                    value={
-                        records.length > 0 ? formatRelativeDate(records[0]?.eventDate ?? records[0]?.createdAt) : '—'
-                    }
-                    icon={<History className={icon4} />}
+                    label="Próxima consulta"
+                    value={nextAppointmentAt ? formatDate(nextAppointmentAt) : '—'}
+                    loading={careHistoryQuery.isLoading}
+                    icon={<CalendarClock className={icon4} />}
                 />
+                <StatTile label="Última consulta" value={lastAppointmentLabel} icon={<History className={icon4} />} />
                 <StatTile
                     label="Total de evoluções"
                     value={totalRecords !== undefined ? String(totalRecords) : '—'}
@@ -1055,6 +1094,13 @@ function PatientProfile({patient}: {patient: Patient}) {
             >
                 <RecordsContent isLoading={recordsQuery.isLoading} records={records} patientId={patient.id} />
             </SectionCard>
+
+            {/* Histórico de atendimentos */}
+            {canViewAppointments && (
+                <SectionCard title="Histórico de atendimentos">
+                    <PatientCareHistorySection key={patient.id} patientId={patient.id} />
+                </SectionCard>
+            )}
 
             {/* Two-col */}
             <div className={twoCol}>
